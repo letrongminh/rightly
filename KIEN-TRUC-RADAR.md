@@ -634,7 +634,7 @@ Request đến với cookie của guest đã `merged_into` → chuyển sang use
 
 ---
 
-## 12. Cầu nối sang Pipeline (R-H, GĐ2)
+## 12. Cầu nối sang Pipeline (RAD-042–RAD-044, GĐ2)
 
 ```
 waitlist_click → form:

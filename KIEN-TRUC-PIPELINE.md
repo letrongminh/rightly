@@ -1,15 +1,15 @@
 # Kiến trúc Pipeline — phán đoán, NBA, vòng học
 
-**Phiên bản:** 3.0 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 3.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực — 3.1 chỉ sửa phạm vi sản phẩm ở đầu file (phục vụ tầng 02 + 03), nội dung kiến trúc giữ nguyên
 **Tách từ:** [`archive/08-kien-truc-2.2-gop.md`](archive/08-kien-truc-2.2-gop.md) (bản gộp 2.2) — Đợt 3, 29/11/2026.
-**Sản phẩm:** **Pipeline** — tầng **03 — Revenue Activation** của RIGHTLY, Giai đoạn 3
-**Liên quan:** [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (yêu cầu) · [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (nền tảng — **đọc trước**)
+**Sản phẩm:** **Lens** (tầng 02 — Customer Intelligence) + **Pipeline** (tầng 03 — Revenue Activation), Giai đoạn 3. Tài liệu này là **lõi dùng chung của hai tầng**: phán đoán (§2–§3) phục vụ Lens, NBA/soạn lời/outcome/vòng học (§3–§4) phục vụ Pipeline.
+**Liên quan:** [`PRD-LENS.md`](PRD-LENS.md) + [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (yêu cầu) · [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (nền tảng — **đọc trước**)
 
 **Tài liệu này sở hữu:** bảng riêng tenant (`decision`, `action`, `outcome`, `pipeline`, `weight`) · judgment (§3) · learning (§4) · API sản phẩm (§5) · quyết định còn mở (§6).
 
 **Không sở hữu:** corpus, thu thập, enrichment, chi phí, triển khai, multi-tenancy, API nền tảng → [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md).
 
-> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-NEN-TANG §5.5`, `PRD-PIPELINE.md §8`.
+> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-NEN-TANG §5.5`, ``PRD-LENS.md` §5`.
 
 ---
 
@@ -62,7 +62,7 @@ action(
   channel,                      -- public_reply | own_channel_reply | dm | org_public_channel | offline
   opener_style,                 -- help_answer | resource_share | case_story | clarify_question | honest_pitch
   draft_text, variant, lang,
-  expertise_refs uuid[],        -- mục kho chuyên môn được trích (PIP-038)
+  expertise_refs uuid[],        -- mục kho chuyên môn được trích (PIP-007)
   tracked_link_id NULL,
   repetition jsonb,             -- {max_sim, question_ratio, help_ratio}
   status,                       -- suggested | accepted | posted | skipped
@@ -108,7 +108,7 @@ weight(
 ### 3.1. Chấm điểm — hai làn
 
 ```ts
-// Làn hội thoại (PRD-PIPELINE §8.1)
+// Làn hội thoại (`PRD-LENS.md` §5.1)
 score = intent
       * (1 + authority / 3)
       * heatWeight(branch_latest_at)          // 1.25 / 1.10 / 0.85 / 0.60 / 0.35 / 0.80
@@ -119,7 +119,7 @@ score = intent
 
 partyScore = max(score) * (1 + 0.15 * Math.min(3, relatedCount - 1))
 
-// Làn sự kiện (PRD-PIPELINE §8.2)
+// Làn sự kiện (`PRD-LENS.md` §5.2)
 orgScore = trigger_strength * fit
          * recencyWeight(created_at)          // ≤7d 1.2 · ≤30d 1.0 · ≤60d 0.6 · cũ hơn: loại
          * Math.min(1.45, 1 + 0.15 * otherEventsIn60d)   // sự kiện KHÁC, dedupe theo signal.event_key
@@ -129,7 +129,7 @@ orgScore = trigger_strength * fit
 `score = 0` khi: `!is_human || is_promo || relation_to_offer ∈ {competitor, vendor_other} || !relevance || authorIsTenant`.
 **Chủ bài (`is_op`) không bị loại**: ở nhóm FB, người hỏi thường chính là người đăng bài. `authorIsTenant` = tác giả là chính tenant (handle đã khai trong cấu hình own-channel).
 
-**Ngưỡng (`verdictFromScore`, PRD-PIPELINE §8.3, có `scoring_version`):**
+**Ngưỡng (`verdictFromScore`, `PRD-LENS.md` §5.3, có `scoring_version`):**
 
 ```ts
 function verdictFromScore(lane, s, confidence): Verdict {
@@ -154,7 +154,7 @@ Sinh từ `score_breakdown`, cùng ngôn ngữ với UI:
  'chuyển đổi số' tháng trước → nhu cầu tự động hoá đang mở."
 ```
 
-### 3.3. Độ tin cậy, rủi ro, kết quả kỳ vọng *(mới — PIP-028, PIP-029, PIP-030)*
+### 3.3. Độ tin cậy, rủi ro, kết quả kỳ vọng *(mới — LEN-012, LEN-013, LEN-014)*
 
 ```ts
 // Hàm tất định, có version (scoring_version); giá trị khởi đầu, hiệu chuẩn ở Cổng 1
@@ -183,11 +183,11 @@ verdict    = verdictFromScore(lane, score, confidence)               // §3.1
 | `overlap` | Số tenant đã `thread_claim` thread này |
 | `outreach_quota` | Hạn mức `warm_outreach` còn lại trong ngày |
 
-`expected = { response_rate, n, source }` = `good / n` của `rankSegment` (§4.1: `good` là số action có phản hồi). **Chỉ hiển thị khi `n` thật ≥ 20** (gộp prior + tenant, không tính pseudo-count). Dưới mức đó ghi "chưa đủ dữ liệu". PIP-030 là P1: tắt bằng cờ `decision.expected` ở beta.
+`expected = { response_rate, n, source }` = `good / n` của `rankSegment` (§4.1: `good` là số action có phản hồi). **Chỉ hiển thị khi `n` thật ≥ 20** (gộp prior + tenant, không tính pseudo-count). Dưới mức đó ghi "chưa đủ dữ liệu". LEN-014 là P1: tắt bằng cờ `decision.expected` ở beta.
 
 ### 3.4. Chọn NBA và rào chắn
 
-NBA là **hàm tất định**, theo taxonomy đóng ở PRD-PIPELINE §9.1. LLM chỉ viết nội dung, không chọn loại.
+NBA là **hàm tất định**, theo taxonomy đóng ở `PRD-PIPELINE.md` §8.1. LLM chỉ viết nội dung, không chọn loại.
 
 ```ts
 function chooseNBA(d, ctx): NBA {
@@ -199,7 +199,7 @@ function chooseNBA(d, ctx): NBA {
   if (ctx.thread.is_own_channel)              return "reply_own_channel"
   if (respondedBefore(ctx.tenant, ctx.party)) return "dm_after_reply"   // suy ra từ outcome của đúng tenant
   if (activeClaims(ctx.thread, { excluding: ctx.tenant }) >= ctx.cap)
-                                              return "skip"             // PIP-039, skip_reason: thread_cap
+                                              return "skip"             // PIP-008, skip_reason: thread_cap
   if (ctx.thread.ads_prohibited || !ctx.expertiseMatch)
                                               return "reply_help_only"
   if (ctx.signal.metoo_count >= 2)            return "reply_to_parent"
@@ -209,8 +209,8 @@ function chooseNBA(d, ctx): NBA {
   return "wait"                               // mặc định an toàn, KHÔNG phải reply_now
 }
 
-function outreachAllowed(d, ctx): boolean {   // PRD-PIPELINE §9.1 — rào chắn warm_outreach
-  return d.score >= 4.0                         // ngưỡng PRD-PIPELINE §8.3
+function outreachAllowed(d, ctx): boolean {   // `PRD-PIPELINE.md` §8.1 — rào chắn warm_outreach
+  return d.score >= 4.0                         // ngưỡng `PRD-LENS.md` §5.3
       && ctx.org.public_channels.length > 0
       && outreachReservedOrPostedToday(ctx.tenant) < 5   // tính cả reserved
       && !touchedOrgWithin(ctx.tenant, ctx.org, 30 /* ngày */)
@@ -224,25 +224,25 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
 
 | Rào chắn | Lúc nào | Cách chống vượt khi đồng thời |
 |---|---|---|
-| **Trần thread (PIP-039)** | Khi **impression** (`POST /queue/impressions`, idempotent): `thread_claim` = `reserved`, hết hạn 24 giờ. Accept → `active`. Skip/hết hạn → `released` | `SELECT … FOR UPDATE` trên thread (hoặc advisory lock theo `thread_id`); đếm `reserved + active`; `UNIQUE (thread_id, tenant_id)` |
-| **Slot ngày (PIP-037)** | Khi **accept**: `rate_limit_counter.reserved++`; khi posted: `posted++`; huỷ: `reserved--` | Advisory lock theo `(tenant, platform, day)`; vượt trần → API trả **429** kèm thời điểm mở lại |
-| **Quota outreach (PIP-040)** | Khi **accept**: `outreach_ledger` = `reserved`; posted → `posted`; huỷ/hết hạn 48 giờ → `released` | Lock theo `(tenant, day)`; đếm `reserved + posted` |
+| **Trần thread (PIP-008)** | Khi **impression** (`POST /queue/impressions`, idempotent): `thread_claim` = `reserved`, hết hạn 24 giờ. Accept → `active`. Skip/hết hạn → `released` | `SELECT … FOR UPDATE` trên thread (hoặc advisory lock theo `thread_id`); đếm `reserved + active`; `UNIQUE (thread_id, tenant_id)` |
+| **Slot ngày (PIP-006)** | Khi **accept**: `rate_limit_counter.reserved++`; khi posted: `posted++`; huỷ: `reserved--` | Advisory lock theo `(tenant, platform, day)`; vượt trần → API trả **429** kèm thời điểm mở lại |
+| **Quota outreach (PIP-009)** | Khi **accept**: `outreach_ledger` = `reserved`; posted → `posted`; huỷ/hết hạn 48 giờ → `released` | Lock theo `(tenant, day)`; đếm `reserved + posted` |
 | **Chấp nhận hợp lệ** | `POST /accept` | Chỉ nhận `verdict = act`, hoặc `review` đã có `review_confirmed_at`; NBA ∈ {wait, skip} → **422** |
 
-### 3.5. Soạn lời *(mới — PIP-032, PIP-038)*
+### 3.5. Soạn lời *(mới — PIP-001, PIP-007)*
 
 1. Truy xuất (RAG) top-k `expertise_item` theo `pain` + `angle`.
 2. Sinh 2–3 phương án, mỗi phương án **một `opener_style`** khác nhau. Ở beta, thứ tự hiển thị cố định theo trung bình tốt nhất; bandit (§4.2) là P1, bật bằng cờ.
-3. **Kiểm tra grounding (PIP-038):**
+3. **Kiểm tra grounding (PIP-007):**
    - `case_story`, `resource_share`, `honest_pitch` **bắt buộc** có ≥ 1 `expertise_refs`; câu trích phải khớp nội dung mục đó. Không có mục phù hợp → không sinh 3 kiểu này.
    - `help_answer`, `clarify_question` **không được nhắc sản phẩm/dịch vụ**: kiểm bằng danh sách tên sản phẩm + LLM; vi phạm thì sinh lại, không chỉ đổi nhãn.
-4. Kiểm tra lặp khuôn so với **mọi action đã posted của workspace** (PIP-034), cùng tỷ lệ kết thúc bằng câu hỏi và tỷ lệ giúp/chào.
-5. Có nhắc sản phẩm thì bắt buộc có câu tự nhận là người làm ra nó (PIP-035). Kiểm bằng code + LLM.
+4. Kiểm tra lặp khuôn so với **mọi action đã posted của workspace** (PIP-003), cùng tỷ lệ kết thúc bằng câu hỏi và tỷ lệ giúp/chào.
+5. Có nhắc sản phẩm thì bắt buộc có câu tự nhận là người làm ra nó (PIP-004). Kiểm bằng code + LLM.
 6. Tracked link (tuỳ chọn) chỉ chèn khi cộng đồng không cấm link.
 
 ### 3.6. Hạn dùng và xếp hạng lại
 
-- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` PRD-PIPELINE §8.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
+- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` `PRD-LENS.md` §5.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
 - Queue là **view tính lại mỗi lần đọc**, không phải bảng materialized.
 - Party đã được tiếp cận (có action `posted`) thì **tạm** không vào hàng đợi **30 ngày**, trừ NBA `dm_after_reply`. Sau 30 ngày, party quay lại nếu có tín hiệu mới hoặc sự kiện kích hoạt mới (đúng với cửa sổ 30 ngày của `warm_outreach`).
 - Thread có trả lời mới → tính lại score của các decision trong thread, tạo **bản ghi version mới** (`version + 1`, `is_current = true`), bản cũ chuyển `superseded`; đặt lại `expires_at`. Decision đã `accepted` không bị tính lại.
@@ -283,13 +283,13 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
 | `lost` | `Mất` |
 | `wrong_person`, `no_response` | `Đóng` (không tính là `Mất`) |
 
-**Sự cố an toàn:** `safety_incident` do người dùng khai (beta) hoặc từ kiểm tra còn sống (PIP-041, P1). Tỷ lệ trên 30 ngày, tối thiểu 20 lượt posted; vượt 5% thì tắt `warm_outreach` và thông báo nóng của workspace.
+**Sự cố an toàn:** `safety_incident` do người dùng khai (beta) hoặc từ kiểm tra còn sống (PIP-010, P1). Tỷ lệ trên 30 ngày, tối thiểu 20 lượt posted; vượt 5% thì tắt `warm_outreach` và thông báo nóng của workspace.
 
 ---
 
 ## 4. Learning — prior chung × delta tenant (công thức chuẩn duy nhất)
 
-Đây là **bản chuẩn duy nhất** cho PRD PIP-052/PIP-053. Mọi chỗ khác chỉ tham chiếu tới đây.
+Đây là **bản chuẩn duy nhất** cho PRD PIP-021/PIP-022. Mọi chỗ khác chỉ tham chiếu tới đây.
 
 ### 4.1. Đơn vị đếm
 
@@ -299,7 +299,7 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
   - **`rank`** = `persona | signal_kind | source_id | market` — dùng khi **chấm điểm** (lúc này chưa có lời).
   - **`learn`** = `rank | opener_style` — dùng sau khi có action (bandit, báo cáo kiểu mở lời).
 
-### 4.2. Trọng số xếp hạng (PIP-052)
+### 4.2. Trọng số xếp hạng (PIP-021)
 
 ```
 -- prior chung, LOẠI dữ liệu của chính tenant (leave-one-tenant-out)
@@ -323,7 +323,7 @@ weight(seg)   = clamp( p_t(seg) / p_ref(t), 0.30, 1.60 )
 
 **Golden test bắt buộc:** một bộ `(n, good)` cố định cho 3 tenant × 4 segment, kết quả `weight` được commit vào repo.
 
-### 4.3. Thử nghiệm kiểu mở lời (PIP-054, P1 — tắt bằng cờ `learning.bandit` ở beta)
+### 4.3. Thử nghiệm kiểu mở lời (PIP-023, P1 — tắt bằng cờ `learning.bandit` ở beta)
 
 Với mỗi decision có ≥ 2 phương án:
 - **80%** lượt: phương án có trung bình hậu nghiệm cao nhất lên đầu.
@@ -331,7 +331,7 @@ Với mỗi decision có ≥ 2 phương án:
 
 Trần khám phá 20% vì vậy là **cứng**. Ghi `assignment` vào `nba_payload` (phương án nào hiện đầu, nhánh 80/20) để đo. Mẫu số của bandit là **số lần hiển thị**; mẫu số của learning là **số action posted**; hai số không dùng lẫn.
 
-### 4.4. Học từ dữ liệu âm (PIP-055)
+### 4.4. Học từ dữ liệu âm (PIP-024)
 
 `skip_reason_code` và `wrong_person` cập nhật bộ đếm riêng `skip_rate` theo `rank` segment, dùng để **hạ prefilter/score**, không trộn vào `good/n`.
 
@@ -370,7 +370,7 @@ POST   /v1/safety-incidents                 body: {action_id, kind}
 GET    /v1/pipeline
 GET    /v1/parties/:id
 GET    /v1/views/weekly
-GET    /v1/views/cost-efficiency?project=   # PIP-049: chi phí mỗi cuộc hội thoại vs channel_benchmarks; ROI khi có deal
+GET    /v1/views/cost-efficiency?project=   # PIP-018: chi phí mỗi cuộc hội thoại vs channel_benchmarks; ROI khi có deal
 GET    /v1/views/gtm-knowledge?market=&segment=
 
 # Webhooks (không qua auth tenant; xác thực chữ ký)

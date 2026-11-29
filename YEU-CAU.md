@@ -2,6 +2,16 @@
 
 **Nguồn duy nhất cho TRẠNG THÁI.** Văn bản yêu cầu nằm ở PRD; sổ này nói mỗi yêu cầu đang ở đâu.
 
+Bốn bộ ID, một bộ cho mỗi tầng sản phẩm và một cho lớp nền tảng:
+
+| Tầng / lớp | Tài liệu | Prefix | Số yêu cầu | chưa có | một phần | đã có | đã kiểm |
+|---|---|---|---|---|---|---|---|
+| Radar — tầng 01 (GĐ1–2) | `PRD.md` | `RAD` | 49 | 45 | 3 | 1 | 0 |
+| Lens — tầng 02 (GĐ3) | `PRD-LENS.md` | `LEN` | 19 | 8 | 10 | 1 | 0 |
+| Pipeline — tầng 03 (GĐ3, trả phí) | `PRD-PIPELINE.md` | `PIP` | 36 | 29 | 6 | 1 | 0 |
+| Nền tảng dùng chung (cả 3 tầng) | `PRD-NEN-TANG.md` | `PLT` | 25 | 15 | 6 | 4 | 0 |
+| **Tổng** | — | — | **129** | **97** | **25** | **7** | **0** |
+
 ## Cách dùng
 
 1. Sửa **Trạng thái** và **Bằng chứng** ở đây — không sửa tay cột Trạng thái trong PRD.
@@ -21,14 +31,15 @@
 
 ### Luật
 
-- **ID bất biến.** `RAD-nnn` / `PIP-nnn` cấp tuần tự, không đổi, **không tái sử dụng** kể cả khi yêu cầu bị bỏ.
-- **Một dòng một yêu cầu.** Không gộp.
-- Yêu cầu mới: cấp ID tiếp theo **ở cuối dải** của PRD tương ứng (`RAD-050`, `PIP-081`, …).
+- **ID bất biến.** `RAD` / `LEN` / `PIP` / `PLT` + 3 số, cấp tuần tự trong từng prefix, không đổi, **không tái sử dụng** kể cả khi yêu cầu bị bỏ.
+- **Một dòng một yêu cầu.** Không gộp. Một yêu cầu thuộc đúng **một** tài liệu.
+- Yêu cầu mới: cấp ID tiếp theo **ở cuối dải** của tài liệu tương ứng (`RAD-050`, `LEN-020`, `PIP-037`, `PLT-026`).
 - Đổi nội dung yêu cầu thì sửa PRD; sổ này không chứa nội dung.
+- **Tầng nào sở hữu yêu cầu thì tài liệu tầng đó quyết định.** Trích chéo phải ghi rõ tên file.
 
 ## Sổ
 
-| ID | Tên | PRD | Nhóm | Ưu tiên | Trạng thái | Bằng chứng | Trạng thái gốc |
+| ID | Tên | Tài liệu | Nhóm | Ưu tiên | Trạng thái | Bằng chứng | Trạng thái gốc |
 |---|---|---|---|---|---|---|---|
 | RAD-001 | Sản phẩm mới: Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN) | PRD.md | A | GĐ1 | đã có | `conversation-worker/` | HN: Đã có (worker) |
 | RAD-002 | Ai đang đầu tư: tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói… | PRD.md | A | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | chưa có | — | Chưa có |
@@ -79,85 +90,85 @@
 | RAD-047 | Dashboard nội bộ: các chỉ số §5.2, tín hiệu mới/ngày theo nguồn, chi phí theo nguồn | PRD.md | I | GĐ1 | chưa có | — | — |
 | RAD-048 | Đo độ trễ giao diện cho hành động > 250 ms | PRD.md | I | GĐ1 | chưa có | — | — |
 | RAD-049 | Bật/tắt từng nguồn bằng cấu hình | PRD.md | I | GĐ1 | chưa có | — | — |
-| PIP-001 | Tìm điểm vào ở cả bài đăng lẫn bình luận | PRD-PIPELINE.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker): HN, X; Reddit/YouTube mới ở mức bài/video |
-| PIP-002 | Lọc nhanh bằng LLM | PRD-PIPELINE.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
-| PIP-003 | Bung đủ cây bình luận (Facebook, YouTube, TikTok, Voz qua provider) | PRD-PIPELINE.md | A | P0 | chưa có | — | Chưa có cho nguồn VN |
-| PIP-004 | Quét lại sau 6/24/72 giờ (nguồn Xanh) hoặc 24/72 giờ (nguồn Xám) | PRD-PIPELINE.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
-| PIP-005 | Đọc luật cộng đồng (nội quy nhóm/subreddit) và gắn mức rủi ro | PRD-PIPELINE.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker), Reddit only |
-| PIP-006 | Nhóm Facebook công khai qua provider, không đăng nhập (tầng 🟠) | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có, chờ Cổng 0 |
-| PIP-007 | Fanpage của chính người bán qua Graph API (tầng 🟢) | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
-| PIP-008 | Fanpage công khai (đối thủ, KOL) qua PPCA | PRD-PIPELINE.md | A | P1 (hạ từ P0 để thu phạm vi beta; vẫn **nộp App Review ngay** ở Cổng 0) | chưa có | — | Chưa có |
-| PIP-009 | YouTube (API chính thức, tầng 🟢) và TikTok (provider, 🟠): bình luận dưới video theo chủ đề | PRD-PIPELINE.md | A | P0 (YouTube) · P1 (TikTok) | một phần | `conversation-worker/` | Adapter YouTube có trong worker, chưa có truy vấn VN |
-| PIP-010 | Sự kiện kích hoạt: tin tuyển dụng, gói thầu công khai, doanh nghiệp mới, tin gọi vốn | PRD-PIPELINE.md | A | **P0** (tuyển dụng) · P1 (thầu, còn lại) | chưa có | — | Chưa có |
-| PIP-011 | Chụp 1 chạm: (a) forward cho bot Zalo/Telegram, (b) chia sẻ từ điện thoại (PWA share target), (c… | PRD-PIPELINE.md | A | **P0** (a, c) · P1 (b) | một phần | `demand_signal_agent_v3.html` | (c) Prototype (v3) |
-| PIP-012 | Extension "đọc khi bạn lướt": tô sáng tín hiệu trên trang người dùng đang xem, 1 chạm đưa vào hà… | PRD-PIPELINE.md | A | P1, **chờ ý kiến luật sư** (Q7) | chưa có | — | Chưa có |
-| PIP-013 | Voz, Tinhte, Viblo | PRD-PIPELINE.md | A | P1 | đã có | `conversation-worker/` | HN: Đã có (worker) |
-| PIP-014 | Gắn market, lang, source_id, source_tier (green/grey/capture), origin, license_note cho mọi tín … | PRD-PIPELINE.md | A | P0 | chưa có | — | Chưa có |
-| PIP-015 | Giữ link nguồn và câu trích để kiểm tra được | PRD-PIPELINE.md | A | P0 | đã có | `conversation-worker/` | Đã có (worker) |
-| PIP-016 | Kill switch cho từng nguồn bằng cấu hình | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
-| PIP-017 | Gộp bình luận theo người trong cùng nền tảng | PRD-PIPELINE.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker) |
-| PIP-018 | Vai trò và tổ chức chỉ khi người đó tự nêu | PRD-PIPELINE.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker) |
-| PIP-019 | Tổ chức là một loại đối tượng (cùng bảng với người, kind = person \| organization): tên, website,… | PRD-PIPELINE.md | B | **P0** | chưa có | — | Chưa có |
-| PIP-020 | Nối người với tổ chức chỉ khi người đó tự nêu nơi làm việc | PRD-PIPELINE.md | B | P1 | chưa có | — | Chưa có |
-| PIP-021 | Lịch sử tương tác với đối tượng (đã tiếp cận chưa, kết quả gì) | PRD-PIPELINE.md | B | P0 | chưa có | — | Chưa có |
-| PIP-022 | Ghép người giữa các nền tảng chỉ khi họ tự liên kết công khai | PRD-PIPELINE.md | B | P2 | chưa có | — | Chưa có |
-| PIP-023 | Không tìm thêm email, số điện thoại cá nhân | PRD-PIPELINE.md | B | P0 | chưa có | — | Chưa có |
-| PIP-024 | Chấm điểm theo §8, kèm lý do đọc được | PRD-PIPELINE.md | C | P0 | một phần | `conversation-worker/` | Prototype (worker): có điểm, thiếu lý do |
-| PIP-025 | Phân biệt đối thủ đội lốt người hỏi với founder sản phẩm khác nhưng là khách. "Đối thủ" được xác… | PRD-PIPELINE.md | C | P0 | một phần | `conversation-worker/` | Prototype (worker), đang là nhãn chung — phải sửa |
-| PIP-026 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | PRD-PIPELINE.md | C | P0 | đã có | `conversation-worker/` | Đã có (worker) |
-| PIP-027 | Sinh NBA từ quyết định (taxonomy §9) | PRD-PIPELINE.md | C | P0 | chưa có | — | Chưa có |
-| PIP-028 | Độ tin cậy của quyết định | PRD-PIPELINE.md | C | **P0** (nâng từ P1) | chưa có | — | Chưa có |
-| PIP-029 | Mức rủi ro hiển thị: khả năng bị mod xoá, mức độ nhạy cảm của cộng đồng, overlap | PRD-PIPELINE.md | C | **P0** | một phần | — | Một phần (`rules_risk`) |
-| PIP-030 | Kết quả kỳ vọng ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | PRD-PIPELINE.md | C | P1 | chưa có | — | Chưa có |
-| PIP-031 | Hạn dùng của quyết định: nhánh nóng (trả lời mới nhất ≤ 2 ngày) hết hạn sau 72 giờ, ấm (≤ 7 ngày… | PRD-PIPELINE.md | C | P0 | một phần | — | Một phần |
-| PIP-032 | 2–3 phương án, bám đúng một chi tiết riêng của người đó, mỗi phương án một kiểu mở lời (§9.2) | PRD-PIPELINE.md | D | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3): 1 phương án |
-| PIP-033 | Cùng ngôn ngữ với bình luận gốc | PRD-PIPELINE.md | D | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
-| PIP-034 | Kiểm tra lặp khuôn trước khi copy: độ giống với câu đã gửi (cả workspace), tỷ lệ kết thúc bằng c… | PRD-PIPELINE.md | D | P0 | một phần | `conversation-worker/` | Prototype (worker CLI) |
-| PIP-035 | Bắt buộc nói rõ là người làm sản phẩm khi có nhắc sản phẩm | PRD-PIPELINE.md | D | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, cần kiểm chứng) |
-| PIP-036 | Gợi ý nhắn riêng chỉ mở sau khi người đó phản hồi | PRD-PIPELINE.md | D | P0 | chưa có | — | Chưa có |
-| PIP-037 | Slot, thời gian nghỉ, giới hạn mỗi ngày theo nền tảng và theo workspace. Giá trị khởi đầu (có ve… | PRD-PIPELINE.md | D | P0 | chưa có | — | Chưa có |
-| PIP-038 | Kho chuyên môn: các kiểu case_story, resource_share, honest_pitch bắt buộc trích ≥ 1 nội dung th… | PRD-PIPELINE.md | D | **P0** | chưa có | — | Chưa có |
-| PIP-039 | Trần mỗi thread: tối đa N workspace (mặc định 2) được hiển thị cùng một thread. Suất được giữ kh… | PRD-PIPELINE.md | D | **P0** | chưa có | — | Chưa có |
-| PIP-040 | warm_outreach: chỉ khi org_score ≥ ngưỡng (§8.3) | PRD-PIPELINE.md | D | **P0** | chưa có | — | Chưa có |
-| PIP-041 | Theo dõi câu trả lời còn sống/bị xoá sau 24 giờ | PRD-PIPELINE.md | D | P1 (hạ từ P0; trong beta người dùng khai sự cố) | một phần | `conversation-worker/` | Prototype (worker, Reddit, chạy tay) |
-| PIP-042 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt… | PRD-PIPELINE.md | D | **P0** | chưa có | — | Chưa có |
-| PIP-043 | Tự phát hiện Đã đăng bằng cách tìm câu trả lời của người dùng trong lần quét lại, trên các nguồn… | PRD-PIPELINE.md | E | **P0** | chưa có | — | Chưa có |
-| PIP-044 | Tự phát hiện Họ phản hồi (có người trả lời dưới câu của người dùng) | PRD-PIPELINE.md | E | **P0** | chưa có | — | Chưa có |
-| PIP-045 | Link theo dõi riêng cho mỗi lời (tuỳ chọn, tắt được cho cộng đồng cấm link) → Click | PRD-PIPELINE.md | E | P1 (hạ từ P0) | chưa có | — | Chưa có |
-| PIP-046 | Link đặt lịch gắn mã (Google Calendar/Calendly) → Có cuộc gọi | PRD-PIPELINE.md | E | P1 | chưa có | — | Chưa có |
-| PIP-047 | Ghi tay 1 cú bấm cho phần còn lại: Có cuộc gọi (tới khi có PIP-046), Có deal, Mất, Sai người, sự… | PRD-PIPELINE.md | E | P0 | chưa có | — | Chưa có (chỉ có CLI) |
-| PIP-048 | Pipeline nhẹ, trạng thái tự chảy từ outcome | PRD-PIPELINE.md | E | P0 | chưa có | — | Chưa có |
-| PIP-049 | Báo cáo hiệu quả chi phí theo kênh (§5.3): chi phí mỗi cuộc hội thoại = (phí gói phân bổ cho dự … | PRD-PIPELINE.md | E | **P0** | chưa có | — | Chưa có |
-| PIP-050 | Giá trị deal và lý do thắng/thua (danh sách chọn) | PRD-PIPELINE.md | E | P1 | chưa có | — | Chưa có |
-| PIP-051 | Ranh giới CRM: mọi trường phải hoặc engine tự điền, hoặc NBA cần đến | PRD-PIPELINE.md | E | P0 | đã có | — | Nguyên tắc |
-| PIP-052 | Trọng số học = tỷ lệ thành công của segment (đã co về prior chung, không tính dữ liệu của chính … | PRD-PIPELINE.md | F | **P0** | một phần | — | Prototype một phần (tenant), prior chưa có |
-| PIP-053 | Hai loại segment: segment xếp hạng = persona × loại tín hiệu × nguồn × market (dùng khi chấm điể… | PRD-PIPELINE.md | F | P0 | chưa có | — | Chưa có |
-| PIP-054 | Thử nghiệm kiểu mở lời: 80% lượt hiển thị đưa kiểu tốt nhất theo trung bình lên đầu, 20% chọn th… | PRD-PIPELINE.md | F | P1 (tắt bằng cờ ở beta) | chưa có | — | Chưa có |
-| PIP-055 | Học từ bỏ qua có lý do | PRD-PIPELINE.md | F | P1 | chưa có | — | Chưa có |
-| PIP-056 | Hiển thị bằng chứng học ("kiểu mở lời X có tỷ lệ phản hồi gấp N lần Y ở nhóm Z") | PRD-PIPELINE.md | F | P1 | chưa có | — | Chưa có |
-| PIP-057 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | PRD-PIPELINE.md | G | P0 | chưa có | — | — |
-| PIP-058 | Bản đồ cộng đồng tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | PRD-PIPELINE.md | G | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-057) | chưa có | — | — |
-| PIP-059 | Lấy bù dữ liệu 30 ngày khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0) | PRD-PIPELINE.md | G | P0 | chưa có | — | — |
-| PIP-060 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | PRD-PIPELINE.md | G | P0 | chưa có | — | — |
-| PIP-061 | Đẩy thông báo tín hiệu reply_now qua Zalo/Telegram/email, có giới hạn để không làm phiền | PRD-PIPELINE.md | H | P0 | chưa có | — | — |
-| PIP-062 | Hàng đợi dùng được trên điện thoại (web responsive / PWA) | PRD-PIPELINE.md | H | P0 | chưa có | — | — |
-| PIP-063 | Bot Zalo/Telegram vừa nhận forward (A11a) vừa gửi thông báo (PIP-061) | PRD-PIPELINE.md | H | Gộp vào A11a + PIP-061 (không tính là P0 riêng) | chưa có | — | — |
-| PIP-064 | Webhook khi có outcome mới | PRD-PIPELINE.md | I | P1 | chưa có | — | — |
-| PIP-065 | Đồng bộ đối tượng và deal sang HubSpot / Pipedrive | PRD-PIPELINE.md | I | P1 | chưa có | — | — |
-| PIP-066 | Xuất sự kiện có UTM sang công cụ phân tích của khách | PRD-PIPELINE.md | I | P1 | chưa có | — | — |
-| PIP-067 | API/MCP | PRD-PIPELINE.md | I | P2 | chưa có | — | — |
-| PIP-068 | Từ ngữ người mua dùng (trích nguyên văn, gom theo tần suất) | PRD-PIPELINE.md | J | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
-| PIP-069 | Phản đối hay gặp | PRD-PIPELINE.md | J | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
-| PIP-070 | Tổ chức đang nói nhiều / có nhiều sự kiện kích hoạt | PRD-PIPELINE.md | J | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, một phần) |
-| PIP-071 | Validator: sổ cái giả thuyết, truy vấn phản chứng, khoảng trống hai phía | PRD-PIPELINE.md | J | P2 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
-| PIP-072 | Ứng dụng web host, có đăng nhập, lưu trữ bền vững, multi-tenant | PRD-PIPELINE.md | K | **P0** | chưa có | — | **Chưa có, đây là khoảng cách lớn nhất** |
-| PIP-073 | Chi phí LLM/dữ liệu mỗi tenant trong trần | PRD-PIPELINE.md | K | P0 | chưa có | — | Chưa có |
-| PIP-074 | Trạng thái ghi nguyên tử, chạy lại không tạo bản trùng | PRD-PIPELINE.md | K | P0 | đã có | `conversation-worker/` | Đã có (worker) |
-| PIP-075 | Vòng đời dữ liệu: văn bản gốc từ nguồn Xám, tiêu đề thread và nội dung capture tự xoá sau 30 ngà… | PRD-PIPELINE.md | K | **P0** | chưa có | — | Chưa có |
-| PIP-076 | Xử lý yêu cầu xoá dữ liệu của chủ thể trong ≤ 72 giờ, có theo dõi trạng thái và cảnh báo sắp quá… | PRD-PIPELINE.md | K | **P0** | chưa có | — | Chưa có |
-| PIP-077 | Dashboard nội bộ: phụ thuộc nguồn xám, sức khoẻ actor, chi phí theo nguồn | PRD-PIPELINE.md | K | P0 | chưa có | — | Chưa có |
-| PIP-078 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | PRD-PIPELINE.md | K | P0 | đã có | — | Nguyên tắc |
-| PIP-079 | Nhật ký sự kiện hàng đợi: served, opened, accepted, skipped, expired kèm phiên, thứ hạng, làn — … | PRD-PIPELINE.md | K | **P0** | chưa có | — | Chưa có |
-| PIP-080 | Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0: ý kiến sơ bộ của luật sư,… | PRD-PIPELINE.md | K | **P0** | chưa có | — | Chưa có |
+| LEN-001 | Gộp bình luận theo người trong cùng nền tảng | PRD-LENS.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| LEN-002 | Vai trò và tổ chức chỉ khi người đó tự nêu | PRD-LENS.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| LEN-003 | Tổ chức là một loại đối tượng (cùng bảng với người, kind = person \| organization): tên, website,… | PRD-LENS.md | A | **P0** | chưa có | — | Chưa có |
+| LEN-004 | Nối người với tổ chức chỉ khi người đó tự nêu nơi làm việc | PRD-LENS.md | A | P1 | chưa có | — | Chưa có |
+| LEN-005 | Lịch sử tương tác với đối tượng (đã tiếp cận chưa, kết quả gì) | PRD-LENS.md | A | P0 | chưa có | — | Chưa có |
+| LEN-006 | Ghép người giữa các nền tảng chỉ khi họ tự liên kết công khai | PRD-LENS.md | A | P2 | chưa có | — | Chưa có |
+| LEN-007 | Không tìm thêm email, số điện thoại cá nhân | PRD-LENS.md | A | P0 | chưa có | — | Chưa có |
+| LEN-008 | Chấm điểm theo §5, kèm lý do đọc được | PRD-LENS.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker): có điểm, thiếu lý do |
+| LEN-009 | Phân biệt đối thủ đội lốt người hỏi với founder sản phẩm khác nhưng là khách. "Đối thủ" được xác… | PRD-LENS.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker), đang là nhãn chung — phải sửa |
+| LEN-010 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | PRD-LENS.md | B | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| LEN-011 | Sinh NBA từ quyết định (taxonomy `PRD-PIPELINE.md` §8) | PRD-LENS.md | B | P0 | chưa có | — | Chưa có |
+| LEN-012 | Độ tin cậy của quyết định | PRD-LENS.md | B | **P0** (nâng từ P1) | chưa có | — | Chưa có |
+| LEN-013 | Mức rủi ro hiển thị: khả năng bị mod xoá, mức độ nhạy cảm của cộng đồng, overlap | PRD-LENS.md | B | **P0** | một phần | — | Một phần (`rules_risk`) |
+| LEN-014 | Kết quả kỳ vọng ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | PRD-LENS.md | B | P1 | chưa có | — | Chưa có |
+| LEN-015 | Hạn dùng của quyết định: nhánh nóng (trả lời mới nhất ≤ 2 ngày) hết hạn sau 72 giờ, ấm (≤ 7 ngày… | PRD-LENS.md | B | P0 | một phần | — | Một phần |
+| LEN-016 | Từ ngữ người mua dùng (trích nguyên văn, gom theo tần suất) | PRD-LENS.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| LEN-017 | Phản đối hay gặp | PRD-LENS.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| LEN-018 | Tổ chức đang nói nhiều / có nhiều sự kiện kích hoạt | PRD-LENS.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, một phần) |
+| LEN-019 | Validator: sổ cái giả thuyết, truy vấn phản chứng, khoảng trống hai phía | PRD-LENS.md | C | P2 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| PIP-001 | 2–3 phương án, bám đúng một chi tiết riêng của người đó, mỗi phương án một kiểu mở lời (§8.2) | PRD-PIPELINE.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3): 1 phương án |
+| PIP-002 | Cùng ngôn ngữ với bình luận gốc | PRD-PIPELINE.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| PIP-003 | Kiểm tra lặp khuôn trước khi copy: độ giống với câu đã gửi (cả workspace), tỷ lệ kết thúc bằng c… | PRD-PIPELINE.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker CLI) |
+| PIP-004 | Bắt buộc nói rõ là người làm sản phẩm khi có nhắc sản phẩm | PRD-PIPELINE.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, cần kiểm chứng) |
+| PIP-005 | Gợi ý nhắn riêng chỉ mở sau khi người đó phản hồi | PRD-PIPELINE.md | A | P0 | chưa có | — | Chưa có |
+| PIP-006 | Slot, thời gian nghỉ, giới hạn mỗi ngày theo nền tảng và theo workspace. Giá trị khởi đầu (có ve… | PRD-PIPELINE.md | A | P0 | chưa có | — | Chưa có |
+| PIP-007 | Kho chuyên môn: các kiểu case_story, resource_share, honest_pitch bắt buộc trích ≥ 1 nội dung th… | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-008 | Trần mỗi thread: tối đa N workspace (mặc định 2) được hiển thị cùng một thread. Suất được giữ kh… | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-009 | warm_outreach: chỉ khi org_score ≥ ngưỡng (`PRD-LENS.md` §5.3) | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-010 | Theo dõi câu trả lời còn sống/bị xoá sau 24 giờ | PRD-PIPELINE.md | A | P1 (hạ từ P0; trong beta người dùng khai sự cố) | một phần | `conversation-worker/` | Prototype (worker, Reddit, chạy tay) |
+| PIP-011 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt… | PRD-PIPELINE.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-012 | Tự phát hiện Đã đăng bằng cách tìm câu trả lời của người dùng trong lần quét lại, trên các nguồn… | PRD-PIPELINE.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-013 | Tự phát hiện Họ phản hồi (có người trả lời dưới câu của người dùng) | PRD-PIPELINE.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-014 | Link theo dõi riêng cho mỗi lời (tuỳ chọn, tắt được cho cộng đồng cấm link) → Click | PRD-PIPELINE.md | B | P1 (hạ từ P0) | chưa có | — | Chưa có |
+| PIP-015 | Link đặt lịch gắn mã (Google Calendar/Calendly) → Có cuộc gọi | PRD-PIPELINE.md | B | P1 | chưa có | — | Chưa có |
+| PIP-016 | Ghi tay 1 cú bấm cho phần còn lại: Có cuộc gọi (tới khi có PIP-046), Có deal, Mất, Sai người, sự… | PRD-PIPELINE.md | B | P0 | chưa có | — | Chưa có (chỉ có CLI) |
+| PIP-017 | Pipeline nhẹ, trạng thái tự chảy từ outcome | PRD-PIPELINE.md | B | P0 | chưa có | — | Chưa có |
+| PIP-018 | Báo cáo hiệu quả chi phí theo kênh (§5.3): chi phí mỗi cuộc hội thoại = (phí gói phân bổ cho dự … | PRD-PIPELINE.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-019 | Giá trị deal và lý do thắng/thua (danh sách chọn) | PRD-PIPELINE.md | B | P1 | chưa có | — | Chưa có |
+| PIP-020 | Ranh giới CRM: mọi trường phải hoặc engine tự điền, hoặc NBA cần đến | PRD-PIPELINE.md | B | P0 | đã có | — | Nguyên tắc |
+| PIP-021 | Trọng số học = tỷ lệ thành công của segment (đã co về prior chung, không tính dữ liệu của chính … | PRD-PIPELINE.md | C | **P0** | một phần | — | Prototype một phần (tenant), prior chưa có |
+| PIP-022 | Hai loại segment: segment xếp hạng = persona × loại tín hiệu × nguồn × market (dùng khi chấm điể… | PRD-PIPELINE.md | C | P0 | chưa có | — | Chưa có |
+| PIP-023 | Thử nghiệm kiểu mở lời: 80% lượt hiển thị đưa kiểu tốt nhất theo trung bình lên đầu, 20% chọn th… | PRD-PIPELINE.md | C | P1 (tắt bằng cờ ở beta) | chưa có | — | Chưa có |
+| PIP-024 | Học từ bỏ qua có lý do | PRD-PIPELINE.md | C | P1 | chưa có | — | Chưa có |
+| PIP-025 | Hiển thị bằng chứng học ("kiểu mở lời X có tỷ lệ phản hồi gấp N lần Y ở nhóm Z") | PRD-PIPELINE.md | C | P1 | chưa có | — | Chưa có |
+| PIP-026 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | PRD-PIPELINE.md | D | P0 | chưa có | — | — |
+| PIP-027 | Bản đồ cộng đồng tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | PRD-PIPELINE.md | D | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-057) | chưa có | — | — |
+| PIP-028 | Lấy bù dữ liệu 30 ngày khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0) | PRD-PIPELINE.md | D | P0 | chưa có | — | — |
+| PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | PRD-PIPELINE.md | D | P0 | chưa có | — | — |
+| PIP-030 | Đẩy thông báo tín hiệu reply_now qua Zalo/Telegram/email, có giới hạn để không làm phiền | PRD-PIPELINE.md | E | P0 | chưa có | — | — |
+| PIP-031 | Hàng đợi dùng được trên điện thoại (web responsive / PWA) | PRD-PIPELINE.md | E | P0 | chưa có | — | — |
+| PIP-032 | Bot Zalo/Telegram vừa nhận forward (A11a) vừa gửi thông báo (PIP-061) | PRD-PIPELINE.md | E | Gộp vào A11a + PIP-061 (không tính là P0 riêng) | chưa có | — | — |
+| PIP-033 | Webhook khi có outcome mới | PRD-PIPELINE.md | F | P1 | chưa có | — | — |
+| PIP-034 | Đồng bộ đối tượng và deal sang HubSpot / Pipedrive | PRD-PIPELINE.md | F | P1 | chưa có | — | — |
+| PIP-035 | Xuất sự kiện có UTM sang công cụ phân tích của khách | PRD-PIPELINE.md | F | P1 | chưa có | — | — |
+| PIP-036 | API/MCP | PRD-PIPELINE.md | F | P2 | chưa có | — | — |
+| PLT-001 | Tìm điểm vào ở cả bài đăng lẫn bình luận | PRD-NEN-TANG.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker): HN, X; Reddit/YouTube mới ở mức bài/video |
+| PLT-002 | Lọc nhanh bằng LLM | PRD-NEN-TANG.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| PLT-003 | Bung đủ cây bình luận (Facebook, YouTube, TikTok, Voz qua provider) | PRD-NEN-TANG.md | A | P0 | chưa có | — | Chưa có cho nguồn VN |
+| PLT-004 | Quét lại sau 6/24/72 giờ (nguồn Xanh) hoặc 24/72 giờ (nguồn Xám) | PRD-NEN-TANG.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| PLT-005 | Đọc luật cộng đồng (nội quy nhóm/subreddit) và gắn mức rủi ro | PRD-NEN-TANG.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker), Reddit only |
+| PLT-006 | Nhóm Facebook công khai qua provider, không đăng nhập (tầng 🟠) | PRD-NEN-TANG.md | A | **P0** | chưa có | — | Chưa có, chờ Cổng 0 |
+| PLT-007 | Fanpage của chính người bán qua Graph API (tầng 🟢) | PRD-NEN-TANG.md | A | **P0** | chưa có | — | Chưa có |
+| PLT-008 | Fanpage công khai (đối thủ, KOL) qua PPCA | PRD-NEN-TANG.md | A | P1 (hạ từ P0 để thu phạm vi beta; vẫn **nộp App Review ngay** ở Cổng 0) | chưa có | — | Chưa có |
+| PLT-009 | YouTube (API chính thức, tầng 🟢) và TikTok (provider, 🟠): bình luận dưới video theo chủ đề | PRD-NEN-TANG.md | A | P0 (YouTube) · P1 (TikTok) | một phần | `conversation-worker/` | Adapter YouTube có trong worker, chưa có truy vấn VN |
+| PLT-010 | Sự kiện kích hoạt: tin tuyển dụng, gói thầu công khai, doanh nghiệp mới, tin gọi vốn | PRD-NEN-TANG.md | A | **P0** (tuyển dụng) · P1 (thầu, còn lại) | chưa có | — | Chưa có |
+| PLT-011 | Chụp 1 chạm: (a) forward cho bot Zalo/Telegram, (b) chia sẻ từ điện thoại (PWA share target), (c… | PRD-NEN-TANG.md | A | **P0** (a, c) · P1 (b) | một phần | `demand_signal_agent_v3.html` | (c) Prototype (v3) |
+| PLT-012 | Extension "đọc khi bạn lướt": tô sáng tín hiệu trên trang người dùng đang xem, 1 chạm đưa vào hà… | PRD-NEN-TANG.md | A | P1, **chờ ý kiến luật sư** (Q7) | chưa có | — | Chưa có |
+| PLT-013 | Voz, Tinhte, Viblo | PRD-NEN-TANG.md | A | P1 | đã có | `conversation-worker/` | HN: Đã có (worker) |
+| PLT-014 | Gắn market, lang, source_id, source_tier (green/grey/capture), origin, license_note cho mọi tín … | PRD-NEN-TANG.md | A | P0 | chưa có | — | Chưa có |
+| PLT-015 | Giữ link nguồn và câu trích để kiểm tra được | PRD-NEN-TANG.md | A | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| PLT-016 | Kill switch cho từng nguồn bằng cấu hình | PRD-NEN-TANG.md | A | **P0** | chưa có | — | Chưa có |
+| PLT-017 | Ứng dụng web host, có đăng nhập, lưu trữ bền vững, multi-tenant | PRD-NEN-TANG.md | B | **P0** | chưa có | — | **Chưa có, đây là khoảng cách lớn nhất** |
+| PLT-018 | Chi phí LLM/dữ liệu mỗi tenant trong trần | PRD-NEN-TANG.md | B | P0 | chưa có | — | Chưa có |
+| PLT-019 | Trạng thái ghi nguyên tử, chạy lại không tạo bản trùng | PRD-NEN-TANG.md | B | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| PLT-020 | Vòng đời dữ liệu: văn bản gốc từ nguồn Xám, tiêu đề thread và nội dung capture tự xoá sau 30 ngà… | PRD-NEN-TANG.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-021 | Xử lý yêu cầu xoá dữ liệu của chủ thể trong ≤ 72 giờ, có theo dõi trạng thái và cảnh báo sắp quá… | PRD-NEN-TANG.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-022 | Dashboard nội bộ: phụ thuộc nguồn xám, sức khoẻ actor, chi phí theo nguồn | PRD-NEN-TANG.md | B | P0 | chưa có | — | Chưa có |
+| PLT-023 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | PRD-NEN-TANG.md | B | P0 | đã có | — | Nguyên tắc |
+| PLT-024 | Nhật ký sự kiện hàng đợi: served, opened, accepted, skipped, expired kèm phiên, thứ hạng, làn — … | PRD-NEN-TANG.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-025 | Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0: ý kiến sơ bộ của luật sư,… | PRD-NEN-TANG.md | B | **P0** | chưa có | — | Chưa có |
 
-**Tổng:** 129 yêu cầu — RAD 49 · PIP 80.
+**Tổng:** 129 yêu cầu — RAD 49 · LEN 19 · PIP 36 · PLT 25.

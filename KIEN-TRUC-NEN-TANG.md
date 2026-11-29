@@ -1,15 +1,15 @@
 # Kiến trúc nền tảng — lớp thu thập dùng chung
 
-**Phiên bản:** 3.0 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 3.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực — 3.1 chỉ sửa dòng sản phẩm dùng chung ở đầu file, nội dung kiến trúc giữ nguyên
 **Tách từ:** [`archive/08-kien-truc-2.2-gop.md`](archive/08-kien-truc-2.2-gop.md) (bản gộp 2.2) — Đợt 3, 29/11/2026.
-**Sản phẩm dùng chung:** Radar (GĐ1–2) · Pipeline (GĐ3)
-**Liên quan:** [`PRD.md`](PRD.md) · [`PRD-PIPELINE.md`](PRD-PIPELINE.md) · [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md)
+**Sản phẩm dùng chung:** Radar (tầng 01, GĐ1–2) · Lens (tầng 02, GĐ3) · Pipeline (tầng 03, GĐ3)
+**Liên quan:** [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) (yêu cầu nền tảng) · [`PRD.md`](PRD.md) · [`PRD-LENS.md`](PRD-LENS.md) · [`PRD-PIPELINE.md`](PRD-PIPELINE.md) · [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md)
 
 **Tài liệu này sở hữu:** xương sống dữ liệu và corpus · schema dùng chung · thu thập (§5) · enrichment (§6) · chi phí (§7) · triển khai (§8) · multi-tenancy (§9) · API nền tảng (§10) · mở rộng (§11) · di trú (§12) · lịch sử 2.x (§15).
 
 **Không sở hữu:** bảng riêng tenant, judgment, NBA, vòng học → [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md).
 
-> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-PIPELINE §3.1`, `PRD-PIPELINE.md §8`.
+> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-PIPELINE §3.1`, ``PRD-LENS.md` §5`.
 
 ---
 
@@ -46,7 +46,7 @@ SIGNAL ──► PARTY ──► DECISION ──► ACTION ──► OUTCOME ─
 
 **Thay đổi ở 2.0:** `PERSON` đổi thành **`PARTY`** (`kind = person | organization`). Sự kiện kích hoạt (tuyển dụng, thầu, doanh nghiệp mới) là một loại **`SIGNAL`** có `subject` là một `PARTY` tổ chức. Nhờ vậy PRD 3.0 thêm được tổ chức và `warm_outreach` **mà không cần đối tượng thứ bảy**.
 
-**Phân biệt hai loại bảng** để câu kiểm tra ở PRD-PIPELINE §15 không bị hở:
+**Phân biệt hai loại bảng** để câu kiểm tra ở `PRD-PIPELINE.md` §13 không bị hở:
 
 - **6 đối tượng xương sống:** là thứ *chảy qua vòng lặp*. Mọi tính năng mới phải là view của chúng.
 - **Bảng phụ trợ:** `thread`, `enrichment`, `pipeline`, `weight`, `tenant`, `project`, `query`, `source_config`, `tenant_channel`, `tenant_identity`, `expertise_item`, `capture`, `tracked_link`, `thread_claim`, `outreach_ledger`, `limit_config`, `rate_limit_counter`, `decision_event`, `safety_incident`, `feature_suspension`, `notification`, `subscription`, `cost_event`, `cost_allocation`, `deletion_request`, `tombstone`. Đây là hạ tầng để xương sống chạy. Chúng **không phải** đối tượng nghiệp vụ mới.
@@ -138,7 +138,7 @@ enrichment(
   authority int,                -- 0..3, chỉ từ vai trò tự nêu
   org_type,
   trigger_type NULL,            -- hiring_ai | hiring_digital | tender_software | new_company | funding | ...
-  trigger_strength int NULL,    -- 0..3 (PRD-PIPELINE §8.2)
+  trigger_strength int NULL,    -- 0..3 (`PRD-LENS.md` §5.2)
   topics text[],
   pii_found bool,
   model_version, prompt_version, computed_at
@@ -149,7 +149,7 @@ tenant(                          -- = workspace (đơn vị tính tiền)
   id, name, segment,            -- A_ai_consulting | B_saas | other
   plan, notify jsonb,           -- {zalo, telegram, email, quiet_hours, max_per_day}
   prior_opt_in bool,            -- mặc định false (opt-in)
-  hourly_cost numeric NULL,     -- đơn giá giờ khách tự khai, cho PIP-049
+  hourly_cost numeric NULL,     -- đơn giá giờ khách tự khai, cho PIP-018
   cost_cap_usd_day numeric, cost_spent_usd_day numeric,
   created_at
 )
@@ -159,7 +159,7 @@ project(                         -- = một offer; gói giá bán theo số proj
   offer, target, competitors jsonb, hypotheses jsonb,
   markets jsonb, platforms jsonb,
   lane_ratio jsonb,             -- mặc định {conversation: 7, trigger: 3}
-  channel_benchmarks jsonb,     -- [{channel, period, currency, spend, conversations|leads}] — cùng đơn vị với PIP-049
+  channel_benchmarks jsonb,     -- [{channel, period, currency, spend, conversations|leads}] — cùng đơn vị với PIP-018
   created_at
 )
 
@@ -174,7 +174,7 @@ source_config(                   -- kill switch + tầng (nguyên tắc 4)
   source_id,                    -- "fb_group@apify" | "fb_page@ppca" | "yt@official" | "fb_own_page@graph" | "capture:bot_zalo" | ...
   tier,                         -- green | grey | capture
   scope,                        -- shared | tenant (own-channel, capture: mỗi signal vẫn trỏ về source_id chung, phạm vi dữ liệu do owner_tenant_id quyết định)
-  legal_register_ref,           -- mục trong sổ đăng ký pháp lý (PRD PIP-080); grey không có thì không bật được
+  legal_register_ref,           -- mục trong sổ đăng ký pháp lý (PRD PLT-025); grey không có thì không bật được
   enabled bool, kill_reason, killed_at,
   actors jsonb,                 -- [primary, fallback, ...] — grey phải có ≥ 2
   recheck_hours int[], retention_days int,
@@ -182,7 +182,7 @@ source_config(                   -- kill switch + tầng (nguyên tắc 4)
   updated_at, updated_by
 )
 
-tenant_channel(                  -- kết nối own-channel (PIP-007)
+tenant_channel(                  -- kết nối own-channel (PLT-007)
   id, tenant_id, source_id,     -- "fb_own_page@graph"
   external_id,                  -- page_id
   token_encrypted, scopes text[], status,   -- active | revoked | error
@@ -194,7 +194,7 @@ tenant_identity(                 -- handle của chính tenant: loại "tác gi�
   UNIQUE (tenant_id, platform, handle)
 )
 
-limit_config(                    -- giá trị giới hạn PIP-037, có version
+limit_config(                    -- giá trị giới hạn PIP-006, có version
   version, platform, per_day, per_community_day, cooldown_minutes, active_from
 )
 
@@ -203,48 +203,48 @@ feature_suspension(              -- tạm khoá tính năng theo workspace (sự
   reason, started_at, until NULL, lifted_by NULL
 )
 
-subscription(tenant_id, plan, price, currency, period_start, period_end)   -- cho PIP-049
+subscription(tenant_id, plan, price, currency, period_start, period_end)   -- cho PIP-018
 
 cost_allocation(cost_event_id, tenant_id, project_id, share numeric, usd numeric)   -- phân bổ phần chung
 
-expertise_item(                  -- kho chuyên môn (PIP-038)
+expertise_item(                  -- kho chuyên môn (PIP-007)
   id, tenant_id, kind,          -- case | faq | pricing | doc | link
   title, body, url, embedding vector NULL, created_at
 )
 
-capture(                         -- chụp 1 chạm (PIP-011, PIP-012)
+capture(                         -- chụp 1 chạm (PLT-011, PLT-012)
   id, tenant_id, via,           -- paste | bot_zalo | bot_telegram | share | extension
   raw_payload NULL,             -- đã che PII TRƯỚC khi lưu; xoá sau 30 ngày (raw_expires_at)
   source_url NULL, thread_id NULL,
   source_visibility,            -- public | private_group
-  attested_by_user bool, attested_at NULL,   -- bắt buộc với private_group (PRD PIP-011): là thành viên, chỉ dùng cho mình
+  attested_by_user bool, attested_at NULL,   -- bắt buộc với private_group (PRD PLT-011): là thành viên, chỉ dùng cho mình
   raw_expires_at,               -- 30 ngày; private_group: 7 ngày
   parsed_at, status
 )
 
 tracked_link(id, tenant_id, action_id, code, target_url, clicks int, first_click_at)
 
-thread_claim(                    -- trần mỗi thread (PIP-039): giữ suất lúc HIỂN THỊ
+thread_claim(                    -- trần mỗi thread (PIP-008): giữ suất lúc HIỂN THỊ
   thread_id, tenant_id, decision_id,
   status,                       -- reserved | active | released
   reserved_at, expires_at,      -- reserved hết hạn sau 24 giờ nếu không accept
   UNIQUE (thread_id, tenant_id)
 )
 
-outreach_ledger(                 -- rào chắn warm_outreach (PIP-040)
+outreach_ledger(                 -- rào chắn warm_outreach (PIP-009)
   tenant_id, org_party_id, action_id,
   status,                       -- reserved (lúc accept) | posted | released
   reserved_at, posted_at
   -- kiểm "1 lần/30 ngày" trong transaction có advisory lock theo (tenant_id, org_party_id): chống race xuyên ngày
 )
 
-rate_limit_counter(              -- slot / giới hạn ngày (PIP-037), theo limit_config hiện hành
+rate_limit_counter(              -- slot / giới hạn ngày (PIP-006), theo limit_config hiện hành
   tenant_id, platform, community NULL, day,   -- community NULL = cấp nền tảng; day theo Asia/Ho_Chi_Minh
   reserved int, posted int, last_posted_at, limit_version,
   PRIMARY KEY (tenant_id, platform, coalesce(community, ''), day)
 )
 
-decision_event(                  -- nhật ký hàng đợi, append-only (PIP-079)
+decision_event(                  -- nhật ký hàng đợi, append-only (PLT-024)
   id, tenant_id, project_id, decision_id,
   event_type,                   -- served | opened | review_confirmed | accepted | edited_accepted | skipped | expired
   occurred_at, session_id, rank, lane, score, scoring_version, source_id,
@@ -259,7 +259,7 @@ notification(id, tenant_id, decision_id, channel, sent_at, opened_at)
 cost_event(id, ts, run_id, tenant_id NULL, source_id, origin, actor_id, kind,   -- kind: acquire | llm | embed | notify | hosting
            quantity numeric, unit, unit_price numeric, usd numeric)
 
-deletion_request(id, subject_ref_hash, received_at, due_at, status, completed_at, tombstone_hash,  -- PIP-076, due_at = +72 giờ
+deletion_request(id, subject_ref_hash, received_at, due_at, status, completed_at, tombstone_hash,  -- PLT-021, due_at = +72 giờ
                  downstream jsonb)     -- {provider_dataset, llm_provider, backups_expire_at}: trạng thái xoá ở hệ thống ngoài
 
 tombstone(hash, kind, reason, created_at)               -- xoá theo yêu cầu, chặn thu lại
@@ -392,7 +392,7 @@ SIGNAL ──(enrichment)──► PARTY ──(judgment theo tenant)──► D
 - Mỗi dự án đăng ký truy vấn (sinh tự động từ offer + đối thủ + bản đồ cộng đồng, người dùng duyệt).
 - Registry **dedupe** truy vấn trùng giữa các dự án thành `owner_projects[]`.
 - Thu thập chạy **một lần cho mỗi truy vấn**. Tenant mới đăng ký một truy vấn đã có thì **không tốn thêm chi phí thu thập**.
-- **Lấy bù 30 ngày (PIP-059):** khi dự án mới đăng ký, với mỗi truy vấn, so `query.coverage_from` với `now − 30 ngày`. Corpus đã phủ đủ thì dùng ngay; thiếu khoảng nào thì chạy `backfill` đúng khoảng đó (trần chi phí riêng). Dữ liệu thô đã purge vẫn còn `quote` + nhãn, đủ để chấm điểm.
+- **Lấy bù 30 ngày (PIP-028):** khi dự án mới đăng ký, với mỗi truy vấn, so `query.coverage_from` với `now − 30 ngày`. Corpus đã phủ đủ thì dùng ngay; thiếu khoảng nào thì chạy `backfill` đúng khoảng đó (trần chi phí riêng). Dữ liệu thô đã purge vẫn còn `quote` + nhãn, đủ để chấm điểm.
 
 ### 5.2. Hợp đồng adapter
 
@@ -434,7 +434,7 @@ interface TenantChannelAdapter {
 
 **Vì sao cần `capabilities()`:** để hệ thống không nói dối về độ mới và chi phí. Scheduler đọc `incremental` để chọn nhịp quét lại, đọc `authorMatch` để biết nguồn nào hỗ trợ ghi outcome tự động. Nguồn không hỗ trợ thì UI hiện nút bấm tay thay thế.
 
-Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở PRD-PIPELINE §10.2. **Không sửa lõi.**
+Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở `PRD-NEN-TANG.md` §4. **Không sửa lõi.**
 
 ### 5.3. Chính sách bung cây
 
@@ -470,7 +470,7 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 | PII trong nội dung | Không lưu SĐT/email cá nhân | Che **trước khi** ghi DB (§6.0), áp cho `signal.text`, `signal.quote`, `thread.title`, `capture.raw_payload`; `pii_masked = true` |
 | `thread.title`, `capture.raw_payload` | Xoá sau **30 ngày** như văn bản gốc | Cùng job `purge` |
 | Mặc định | Tự xoá sau **180 ngày** nếu không có decision `accepted`, action hay outcome | Soft-delete rồi hard-delete |
-| Yêu cầu xoá | Xử lý ≤ 72 giờ (PIP-076) | `deletion_request` (due_at = +72 giờ, cảnh báo khi còn 24 giờ) → xoá party + signal → ghi `tombstone` để không thu lại → cập nhật `downstream` |
+| Yêu cầu xoá | Xử lý ≤ 72 giờ (PLT-021) | `deletion_request` (due_at = +72 giờ, cảnh báo khi còn 24 giờ) → xoá party + signal → ghi `tombstone` để không thu lại → cập nhật `downstream` |
 | **Hệ thống ngoài** | Xoá phải lan ra ngoài DB | **Provider:** xoá dataset/run của actor ngay sau khi nhập (job `provider_cleanup`). **LLM:** chỉ dùng endpoint không lưu dữ liệu hoặc có DPA quy định thời hạn. **Backup:** xoay vòng ≤ 35 ngày; `deletion_request.downstream.backups_expire_at` ghi ngày bản backup cuối cùng còn chứa dữ liệu hết hạn |
 | Token fanpage của tenant | Mã hoá khi lưu; xoá ngay khi tenant ngắt kết nối | |
 | Capture | Riêng tenant; xoá theo tenant | |
@@ -479,7 +479,7 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 
 ### 5.6. Nhà cung cấp bên thứ ba
 
-**Quyết định PIP-032 giữ nguyên (PRD-PIPELINE §10.2):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
+**Quyết định D1 của PRD 2.0 giữ nguyên (`PRD-NEN-TANG.md` §4):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
 
 ```
 [Lõi] scheduler → SourceAdapter → { yt@official              🟢
@@ -508,7 +508,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 **Không làm, kể cả khi provider cho phép:** dùng cookie/đăng nhập; xuất bản hàng loạt nội dung thô; export toàn văn; đưa dữ liệu vào corpus mà không có `origin`.
 
-### 5.7. Tầng Xám — cài đặt rào chắn (PRD-PIPELINE §10.3)
+### 5.7. Tầng Xám — cài đặt rào chắn (`PRD-NEN-TANG.md` §5)
 
 | Rào chắn | Cài đặt |
 |---|---|
@@ -522,7 +522,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 > **Đường sống độc lập** thay đổi so với 1.0: không còn là HN (người mua VN không ở HN), mà là **own-channel + capture + YouTube API + muasamcong**.
 
-### 5.8. Kênh của chính tenant (PIP-007)
+### 5.8. Kênh của chính tenant (PLT-007)
 
 - Kết nối bằng OAuth Facebook Login for Business. Quyền tối thiểu để đọc bài và bình luận trên Page của tenant.
 - Đăng ký **Page webhooks** (feed) để nhận bình luận gần thời gian thực; poll mỗi giờ làm dự phòng.
@@ -530,7 +530,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 - **Chỉ đọc.** Không dùng quyền đăng/trả lời. Người dùng tự trả lời trên Facebook.
 - *Cần kiểm chứng ở Cổng 0:* tên quyền chính xác và yêu cầu App Review cho từng quyền.
 
-### 5.9. Nguồn sự kiện kích hoạt (PIP-010)
+### 5.9. Nguồn sự kiện kích hoạt (PLT-010)
 
 | Nguồn | Adapter | Đầu ra |
 |---|---|---|
@@ -540,7 +540,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 Không có `thread`. Tổ chức được dedupe theo domain, mã số thuế hoặc tên chuẩn hoá. `party.public_channels` **chỉ** lấy từ chính tin đăng hoặc website tổ chức.
 
-### 5.10. Capture Gateway (PIP-011, PIP-012)
+### 5.10. Capture Gateway (PLT-011, PLT-012)
 
 | Kênh | Cơ chế | Ghi chú |
 |---|---|---|
@@ -554,7 +554,7 @@ Không có `thread`. Tổ chức được dedupe theo domain, mã số thuế ho
 
 Luồng xử lý: `capture` → **PII mask** → LLM tách thành node (tác giả, nội dung, quan hệ cha–con nếu có) → `thread(kind=captured, source_tier=capture, owner_tenant_id)` + `signal` → enrichment → judgment **chỉ cho tenant đó**.
 
-Bot cũng dùng chiều ngược lại cho **Notifier** (PIP-061, PIP-063).
+Bot cũng dùng chiều ngược lại cho **Notifier** (PIP-030, PIP-032).
 
 ---
 
@@ -586,7 +586,7 @@ LLM **không bao giờ** nhận PII chưa che.
 3. `intent_prior > 0` theo tín hiệu code (có `?`, "tìm", "ai biết", "thay thế cho", me-too)
 4. Signal có `owner_tenant_id` chỉ đi vào fan-out của đúng tenant đó
 
-Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở PRD-PIPELINE §5.2).
+Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở `PRD-PIPELINE.md` §5.2).
 
 **Me-too (code, trước scoring):** `is_metoo` do code đặt (cụm "same here", "+1", "mình cũng vậy"… ngắn, là con trực tiếp). Node me-too **không** gọi pass 2 để lấy intent; `intent = max(0, parent.intent − 1)`, các nhãn khác kế thừa từ cha.
 
@@ -596,7 +596,7 @@ Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số reca
 - `response_format: json_object`, có fallback (đã có trong `llm.js`).
 - LLM không bao giờ trả số điểm cuối, chỉ trả nhãn rời rạc.
 - Cache theo `content_hash`.
-- Bộ mẫu đánh giá: 300 tín hiệu (pass 1 + 2) và 100 câu trả lời (PIP-042). Chạy lại mỗi lần đổi prompt/model.
+- Bộ mẫu đánh giá: 300 tín hiệu (pass 1 + 2) và 100 câu trả lời (PIP-011). Chạy lại mỗi lần đổi prompt/model.
 
 ---
 
@@ -636,10 +636,10 @@ Phần dùng chung của một lần chạy được **phân bổ trước** the
 | 20 | 0,07–0,27 | **0,17–0,47** | 6–18% |
 
 **Kết luận:**
-- Trần $0,50/ngày (PRD-PIPELINE §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
+- Trần $0,50/ngày (`PRD-PIPELINE.md` §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
 - Beachhead **một ngách** là điều kiện kinh tế, không chỉ là lựa chọn chiến lược: N tăng nhanh nhất khi mọi workspace dùng chung một bộ truy vấn.
 - Ở giai đoạn N nhỏ (Cổng 1–2), phải **giới hạn khối lượng grey theo ngách** (ví dụ 1.500 node/ngày) thay vì 5.000, và ưu tiên nguồn green.
-- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (PRD-PIPELINE §11).
+- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (`PRD-PIPELINE.md` §9).
 
 ### 7.4. Ngân sách thu thập theo ngách — cách **bảo đảm** trần beta
 
@@ -656,16 +656,16 @@ nodes_tối_đa/ngày       = grey_budget_niche / giá_grey_mỗi_node
 | 5 | $3,33 | 5.000 (trần nhu cầu; ngân sách cho ~13.000) | ~3.300 |
 | 10 | $6,67 | 5.000 (trần nhu cầu) | ~6.700 → 5.000 |
 
-Scheduler dừng nhận thêm node grey của ngách khi chạm ngân sách ngày; phần còn lại ưu tiên nguồn green và capture. Với N nhỏ và giá cao, độ phủ grey **thấp đi** chứ chi phí không vượt trần. Đây là đánh đổi có chủ ý, phải hiển thị trong dashboard nội bộ (PIP-077).
+Scheduler dừng nhận thêm node grey của ngách khi chạm ngân sách ngày; phần còn lại ưu tiên nguồn green và capture. Với N nhỏ và giá cao, độ phủ grey **thấp đi** chứ chi phí không vượt trần. Đây là đánh đổi có chủ ý, phải hiển thị trong dashboard nội bộ (PLT-022).
 
-### 7.5. Cách tính PIP-049 (hiệu quả chi phí)
+### 7.5. Cách tính PIP-018 (hiệu quả chi phí)
 
 ```
 cost_project_month = subscription.price × (1 / số project của tenant)          -- phân bổ đều phí gói
                    + Σ cost_allocation.usd (project, tháng)                     -- dữ liệu + LLM phần của project
                    + giờ_làm × tenant.hourly_cost
 giờ_làm            = Σ (accepted_at − opened_at) từ decision_event + 3 phút × số action posted (ước lượng thời gian đăng)
-CPConv             = cost_project_month / số cuộc hội thoại thật (PRD-PIPELINE §5 "Đơn vị đo")
+CPConv             = cost_project_month / số cuộc hội thoại thật (`PRD-PIPELINE.md` §5 "Đơn vị đo")
 ```
 
 So với `project.channel_benchmarks` **cùng đơn vị** (chi phí mỗi cuộc hội thoại hoặc mỗi lead). Nếu khách chỉ nhập CAC thì hiển thị riêng, không đặt cạnh nhau. ROI chỉ tính khi có `deal_value` + biên lợi nhuận khách khai.
@@ -689,7 +689,7 @@ Nguyên tắc: **nhàm chán, một ngôn ngữ, ít thành phần.**
 | Tracked link | Route `/l/:code` (302), ghi click | Trong cùng app |
 | Mã hoá token | `pgcrypto` hoặc KMS của cloud | Token fanpage của tenant |
 | Auth | Magic link / Google OAuth | |
-| Observability | Log có cấu trúc + `cost_event` + dashboard nội bộ (PIP-077) | Phải thấy: chi phí theo nguồn, sức khoẻ actor, phụ thuộc grey |
+| Observability | Log có cấu trúc + `cost_event` + dashboard nội bộ (PLT-022) | Phải thấy: chi phí theo nguồn, sức khoẻ actor, phụ thuộc grey |
 
 **Không dùng ở v1:** Kubernetes, microservices, Kafka, vector DB riêng, Redis cluster.
 
@@ -725,7 +725,7 @@ Tất cả đọc/ghi cùng một Postgres. Ở v1 có thể chạy chung một 
 
 ### 9.1. Overlap — đồng hồ **và** trần mỗi thread
 
-1.0 chỉ đo, không chặn. 2.0 giữ nguyên **không chặn khách theo ngách**, nhưng thêm **trần mỗi thread** (PIP-039), vì cộng đồng VN nhỏ và cháy nhanh hơn.
+1.0 chỉ đo, không chặn. 2.0 giữ nguyên **không chặn khách theo ngách**, nhưng thêm **trần mỗi thread** (PIP-008), vì cộng đồng VN nhỏ và cháy nhanh hơn.
 
 ```
 overlap_rate(tuần)    = |distinct thread có event served cho ≥ 2 tenant| / |distinct thread có event served|
@@ -742,16 +742,16 @@ Endpoint nền tảng: thu thập, thiết lập, riêng tư, vận hành.
 
 ```
 # Thiết lập và nguồn vào
-POST   /v1/setup/community-map              # đề xuất bản đồ cộng đồng (PIP-058)
-POST   /v1/setup/backfill                   # lấy bù 30 ngày (PIP-059)
+POST   /v1/setup/community-map              # đề xuất bản đồ cộng đồng (PIP-027)
+POST   /v1/setup/backfill                   # lấy bù 30 ngày (PIP-028)
 GET    /v1/queries · POST /v1/queries
-CRUD   /v1/expertise                        # kho chuyên môn (PIP-060, PIP-038)
+CRUD   /v1/expertise                        # kho chuyên môn (PIP-029, PIP-007)
 POST   /v1/capture                          # paste / share target
 POST   /v1/channels/facebook-page/connect   # OAuth own-channel
 DELETE /v1/channels/:id
 
 # Riêng tư
-POST   /v1/privacy/deletion-requests        # công khai, cho chủ thể dữ liệu (PIP-076) → tạo deletion_request
+POST   /v1/privacy/deletion-requests        # công khai, cho chủ thể dữ liệu (PLT-021) → tạo deletion_request
 GET    /v1/admin/deletion-requests?status=  # nội bộ: theo dõi hạn 72 giờ
 
 # Vận hành (nội bộ)
@@ -766,12 +766,12 @@ GET    /healthz
 
 | Muốn thêm | Phải sửa | Không được sửa |
 |---|---|---|
-| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục PRD-PIPELINE §10.2 | Lõi, schema, UI |
+| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục `PRD-NEN-TANG.md` §4 | Lõi, schema, UI |
 | Một kênh capture mới | 1 handler trong Capture Gateway | Lõi, schema |
 | Một view mới | 1 route đọc + 1 component | Schema |
 | Một loại sự kiện kích hoạt | Giá trị mới cho `signal.kind` / `trigger_type` | Đối tượng dữ liệu |
-| Một loại NBA mới | PRD-PIPELINE §9 + `chooseNBA` | Đối tượng dữ liệu |
-| Một kiểu mở lời mới | PRD-PIPELINE §9.2 + enum `opener_style` | Đối tượng dữ liệu |
+| Một loại NBA mới | `PRD-PIPELINE.md` §8 + `chooseNBA` | Đối tượng dữ liệu |
+| Một kiểu mở lời mới | `PRD-PIPELINE.md` §8.2 + enum `opener_style` | Đối tượng dữ liệu |
 | Một tầng học mới | `weight.scope` | Đối tượng dữ liệu |
 
 **Nếu phải thêm đối tượng thứ bảy → đó là sản phẩm khác, không làm.**
@@ -834,7 +834,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 | 4 | Phát hiện "posted" bằng author match có tin cậy với FB grey (handle có ổn định khi không đăng nhập)? | Đo ở Cổng 1; tỷ lệ thấp thì dùng nút bấm tay + tracked link | Cổng 1 |
 | 5 | Embedding model cho tiếng Việt (prefilter + RAG) | BM25 trước; `pgvector` + model đa ngôn ngữ khi recall < 60% | Cổng 1 |
 | 5a | Giá trị ngưỡng `act` (2,0 / 4,0), α = 10, β = 20, cửa sổ chín 14 ngày | Giá trị khởi đầu; tinh chỉnh bằng dữ liệu Cổng 1, ghi `scoring_version` | Hết Cổng 1 |
-| 5b | Provider/LLM đặt ở nước ngoài có phát sinh nghĩa vụ chuyển dữ liệu ra nước ngoài theo luật VN? | Theo ý kiến luật sư (PRD PIP-080) | Cổng 0a, trước mọi thu thập grey |
+| 5b | Provider/LLM đặt ở nước ngoài có phát sinh nghĩa vụ chuyển dữ liệu ra nước ngoài theo luật VN? | Theo ý kiến luật sư (PRD PLT-025) | Cổng 0a, trước mọi thu thập grey |
 | 6 | Phân quyền người dùng cho agency (nhiều khách trong một workspace) | **Đa dự án đã chốt** (`project`); còn mở: vai trò, quyền xem pipeline giữa người dùng | Trước gói Team |
 | 7 | Giữ v3 như app riêng? | Gộp vào web app (khuyến nghị) | Cổng 2 |
 
@@ -881,7 +881,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 
 ### 15.1. Sửa ở 2.1 theo review độc lập (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở PRD-PIPELINE §16.1.
+Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở `PRD-PIPELINE.md` §14.1.
 
 | Vấn đề | Sửa |
 |---|---|
@@ -916,12 +916,12 @@ Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/20
 | Độ tin cậy/rủi ro không có công thức số | KIEN-TRUC-PIPELINE §3.3: hàm tất định + hiệu chuẩn ở Cổng 1 |
 | Không có cơ chế khoá tính năng | `feature_suspension` |
 | Chống ghi trùng; `GET /queue` có tác dụng phụ | Unique cho thread/signal/decision/action; `GET /queue` chỉ đọc, `POST /queue/impressions` idempotent; phiên = ngắt sau 30 phút |
-| PIP-037 không có giá trị; thiếu `thread_cap` trong enum; race quota 30 ngày | `limit_config` (giá trị ở PRD PIP-037), counter theo cộng đồng; enum bổ sung; advisory lock theo (tenant, org) |
+| PIP-006 không có giá trị; thiếu `thread_cap` trong enum; race quota 30 ngày | `limit_config` (giá trị ở PRD PIP-006), counter theo cộng đồng; enum bổ sung; advisory lock theo (tenant, org) |
 | "Sửa rồi chấp nhận" không làm được | Soạn nháp khi mở dòng; `PATCH /v1/actions/:id`; accept theo `action_id` (§4, §10) |
 | Nóng/ấm chưa định nghĩa; ghi đè version | Theo dải heat; `decision.version`, `superseded` (KIEN-TRUC-PIPELINE §3.6) |
-| PIP-049 thiếu dữ liệu | `subscription`, `cost_allocation`, `cost_event` có quantity/unit_price; công thức §7.5 |
+| PIP-018 thiếu dữ liệu | `subscription`, `cost_allocation`, `cost_event` có quantity/unit_price; công thức §7.5 |
 | Trần $1 không bảo đảm khi N nhỏ; thiếu chi phí vận hành | Ngân sách grey theo ngách (§7.4); thêm recheck/retry, embedding, hosting (§7.2) |
 | YouTube giữ quote; xoá không lan ra ngoài; PII chỉ regex | §5.5: xoá quote YouTube, `provider_cleanup`, LLM không lưu, backup ≤ 35 ngày; §6.0: NER + bộ kiểm |
-| Phiên đầu ≥ 10 dòng không bảo đảm | PRD PIP-059: mục tiêu + trạng thái rỗng có hướng dẫn |
-| Reply survival là KPI beta nhưng PIP-041 ở P1 | PRD-PIPELINE §5.2: chuyển sang Cổng 3 |
+| Phiên đầu ≥ 10 dòng không bảo đảm | PRD PIP-028: mục tiêu + trạng thái rỗng có hướng dẫn |
+| Reply survival là KPI beta nhưng PIP-010 ở P1 | `PRD-PIPELINE.md` §5.2: chuyển sang Cổng 3 |
 

@@ -1,7 +1,7 @@
 # PRD — Radar nhu cầu (Demand Radar → Pipeline)
 
 **Phiên bản:** 4.1 · **Ngày:** 29/11/2026 · **Trạng thái:** Draft để duyệt
-**Thay thế:** PRD 3.2. Spec Pipeline của 3.2 đã được nâng lên [`PRD-PIPELINE.md`](PRD-PIPELINE.md) — **đó là tài liệu có hiệu lực cho Giai đoạn 3**. §16 liệt kê thay đổi so với 3.2.
+**Thay thế:** PRD 3.2. Spec Giai đoạn 3 nay là hai tài liệu có hiệu lực: [`PRD-LENS.md`](PRD-LENS.md) (tầng 02, hiểu ai) và [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (tầng 03, hành động). §16 liệt kê thay đổi so với 3.2.
 **Tên sản phẩm:** **Radar** — tầng **01 — Market Intelligence** của RIGHTLY. Thương hiệu và kiến trúc tầng: [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md).
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
@@ -34,7 +34,7 @@ Hai vế dùng **chung một kho dữ liệu**: hội thoại trong nhóm Facebo
 |---|---|---|---|
 | **1. Radar cung** | Feed: Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường | Biết thị trường đang có gì, mỗi ngày 5 phút | Không |
 | **2. Radar cầu** | + Nỗi đau đang lên · Thị trường của tôi · Giả thuyết · danh sách chờ Pipeline | Biết thị trường của **mình** đang cần gì; kiểm chứng ý tưởng | Không — đo ý định trả tiền |
-| **3. Pipeline** | Hàng đợi quyết định + NBA + soạn lời + outcome (spec `PRD-PIPELINE.md`) | Biết **ai** đang cần, nói gì, đo hiệu quả | Có |
+| **3. Lens + Pipeline** | Lens: hiểu **ai** và **vì sao** (`PRD-LENS.md`) · Pipeline: hàng đợi + NBA + soạn lời + outcome (`PRD-PIPELINE.md`) | Biết ai đang cần, vì sao đáng nói chuyện, nói gì, và đo hiệu quả | Có |
 
 ---
 
@@ -260,7 +260,7 @@ Chi tiết về Disrupt Radar: [`research/2026-11-29-disrupt-radar.md`](research
 | RAD-042 | Nút **"Xem N người đang hỏi"** trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm theo từng nền tảng) đang tìm giải pháp, hỏi giá hoặc so sánh trong 14 ngày; người chỉ than phiền không tính | GĐ2 | chưa có |
 | RAD-043 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp; lưu ngách và chủ đề đang xem làm ngữ cảnh | GĐ2 | chưa có |
 | RAD-044 | **Chấm đủ chuẩn** mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấm RAD-042, watchlist, giả thuyết). Người đủ chuẩn điểm cao nhất được mời làm **10–15 design partner** chạy Pipeline bán thủ công trước khi xây GĐ3; đo phễu danh sách chờ → đủ chuẩn → design partner → trả phí | GĐ2 | chưa có |
-| RAD-045 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `PRD-PIPELINE.md` §6–§9** | GĐ3 | chưa có |
+| RAD-045 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `PRD-PIPELINE.md` §6–§8** | GĐ3 | chưa có |
 
 ### I. Đo lường và vận hành
 
@@ -352,7 +352,7 @@ Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo ng
 | Giai đoạn | Mô hình |
 |---|---|
 | 1–2 | **Miễn phí hoàn toàn.** Chỉ giới hạn số báo cáo giả thuyết (RAD-032) để kiểm soát chi phí |
-| 3 | **Pipeline** theo gói của `PRD-PIPELINE.md` §11 (giả thuyết: Solo $79 · Growth $199 · Team $399, kèm giá VND) |
+| 3 | **Pipeline** theo gói của `PRD-PIPELINE.md` §9 (giả thuyết: Solo $79 · Growth $199 · Team $399, kèm giá VND) |
 | Sau | Có thể thêm **Radar Pro**: không giới hạn giả thuyết, watchlist lớn, xuất dữ liệu, báo cáo theo ngành |
 
 Người đầu tiên được mời vào Pipeline là người có điểm ý định trả tiền cao nhất (RAD-044).
@@ -365,9 +365,9 @@ Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đ
 
 | Giai đoạn | Nội dung | Cổng ra |
 |---|---|---|
-| **1. Radar cung** | RAD-001–RAD-003, RAD-005–RAD-007 · R-B · RAD-015–RAD-017, RAD-019–RAD-022 · RAD-023 (thực thể, ngách), RAD-025 · RAD-028 · RAD-033, RAD-034, RAD-036 · RAD-038–RAD-041 (Google) · R-I | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · mở digest ≥ 40% · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
+| **1. Radar cung** | RAD-001–RAD-003, RAD-005–RAD-007 · RAD-008–RAD-014 · RAD-015–RAD-017, RAD-019–RAD-022 · RAD-023 (thực thể, ngách), RAD-025 · RAD-028 · RAD-033, RAD-034, RAD-036 · RAD-038–RAD-041 (Google) · RAD-046–RAD-049 | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · mở digest ≥ 40% · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
 | **2. Radar cầu** | RAD-002 (thầu), RAD-004 · RAD-018 · RAD-023 (từ khoá, chủ đề), RAD-024, RAD-026, RAD-027 · RAD-029–RAD-032 · RAD-035, RAD-037 · RAD-039 (Zalo) · RAD-042–RAD-044 | **Mở GĐ3:** giữ chân tuần 4 ≥ 25% (cohort đầu tiên đủ 4 tuần) · ≥ 40% người đăng ký có watchlist · ≥ 10% bấm "Xem người đang hỏi" · danh sách chờ ≥ 200, trong đó ≥ 30 đủ chuẩn · 10–15 design partner đã chạy Pipeline bán thủ công |
-| **3. Pipeline** | RAD-045 = spec `PRD-PIPELINE.md` (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của `PRD-PIPELINE.md` §12 |
+| **3. Lens + Pipeline** | RAD-045 = spec `PRD-LENS.md` (hiểu ai) + `PRD-PIPELINE.md` (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của `PRD-PIPELINE.md` §10 |
 
 Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
 
@@ -381,9 +381,9 @@ Theo quyết định ưu tiên tốc độ, các mục sau của `PRD-PIPELINE.m
 
 | Mục `PRD-PIPELINE.md` | Nội dung | Vì sao phải xem lại |
 |---|---|---|
-| PIP-080, §10.3 | Go/no-go pháp lý, sổ đăng ký pháp lý từng nguồn | Pipeline hiển thị từng người cụ thể |
+| PLT-025, §10.3 | Go/no-go pháp lý, sổ đăng ký pháp lý từng nguồn | Pipeline hiển thị từng người cụ thể |
 | §10.1 | Ba tầng dữ liệu Xanh/Xám/Đỏ, kill switch, phụ thuộc nguồn xám | Bán gói trả phí phụ thuộc nguồn dễ bị cắt |
-| PIP-075, PIP-076, PIP-023 | Thời hạn lưu, xoá theo yêu cầu, che PII | Luật bảo vệ dữ liệu cá nhân |
+| PLT-020, PLT-021, LEN-007 | Thời hạn lưu, xoá theo yêu cầu, che PII | Luật bảo vệ dữ liệu cá nhân |
 | §7.L | Thu phạm vi 57 P0 | Pipeline vẫn là phạm vi lớn |
 
 ### 13.2. Câu hỏi mở

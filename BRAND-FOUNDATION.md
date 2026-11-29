@@ -1,6 +1,6 @@
 # RIGHTLY — Brand & Product Foundation
 
-**Phiên bản:** 1.0 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ **ĐÃ CHỐT** — nguồn duy nhất cho ngôn ngữ thương hiệu
+**Phiên bản:** 1.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ **ĐÃ CHỐT** — nguồn duy nhất cho ngôn ngữ thương hiệu
 **Dùng cho:** website · pitch deck · product strategy · investor presentation · tài liệu nội bộ
 
 ---
@@ -104,17 +104,19 @@ Hai tagline **không cạnh tranh** vì chúng phục vụ hai nhiệm vụ khá
 
 **Revenue Intelligence & Activation Platform**
 
-### 01 — MARKET INTELLIGENCE
+### 01 — MARKET INTELLIGENCE · **Radar**
 Understand markets, trends and opportunities.
 *Market research · Trend discovery · Opportunity mapping*
 
-### 02 — CUSTOMER INTELLIGENCE
+### 02 — CUSTOMER INTELLIGENCE · **Lens**
 Discover and understand ideal customers.
 *ICP discovery · Company intelligence · Customer profiling · Buying signals*
 
-### 03 — REVENUE ACTIVATION
+### 03 — REVENUE ACTIVATION · **Pipeline**
 Engage, convert and accelerate opportunities.
 *Personalized outreach · Engagement · Sales activation · Conversion optimization*
+
+> **Ba tên tầng, một họ:** cả ba là **dụng cụ và cơ chế**, không phải tính từ quảng cáo. **Radar** quét rộng toàn cảnh → **Lens** lấy nét vào một người hoặc một tổ chức → **Pipeline** di chuyển cơ hội đó tới doanh thu. Tên tầng khoá như tên brand; đổi phải sửa tại đây trước.
 
 # REVENUE GROWTH
 *The ultimate business outcome*
@@ -126,8 +128,9 @@ Bảng này dùng để deck và roadmap không nói ngược nhau. **Không đ�
 | Tầng thương hiệu | Sản phẩm | Giai đoạn | Tài liệu |
 |---|---|---|---|
 | 01 — Market Intelligence | **Radar** | GĐ1–2 | `PRD.md`, `KIEN-TRUC-RADAR.md` |
-| 02 — Customer Intelligence | *chưa đặt tên* | GĐ3 | `PRD-PIPELINE.md` |
+| 02 — Customer Intelligence | **Lens** | GĐ3 | `PRD-LENS.md`, `KIEN-TRUC-PIPELINE.md` §2–§3 |
 | 03 — Revenue Activation | **Pipeline** | GĐ3 | `PRD-PIPELINE.md`, `KIEN-TRUC-PIPELINE.md` |
+| *(lớp dùng chung)* | *nền tảng, không bán* | GĐ1–3 | `PRD-NEN-TANG.md`, `KIEN-TRUC-NEN-TANG.md` |
 
 ### Cách kể ba tầng với nhà đầu tư
 
@@ -170,18 +173,18 @@ Công thức an toàn khi nói về tham vọng mà không phóng đại:
 
 | Bề mặt | Dùng | Không dùng |
 |---|---|---|
-| Homepage — PIP-061 | Primary tagline | Campaign line, category |
-| Homepage — dòng phụ dưới PIP-061 | Category | Tagline thứ hai |
+| Homepage — H1 | Primary tagline | Campaign line, category |
+| Homepage — dòng phụ dưới H1 | Category | Tagline thứ hai |
 | Homepage — ba khối nội dung | Campaign line làm 3 nhịp (§2 quy tắc 3) | — |
 | Pitch deck — bìa | RIGHTLY + Category | Campaign line |
-| Pitch deck — slide định vị | §5 (3 shifts) | Primary tagline làm PIP-061 |
+| Pitch deck — slide định vị | §5 (3 shifts) | Primary tagline làm H1 |
 | Pitch deck — slide kiến trúc | Campaign line làm 3 nhịp | — |
 | Investor one-liner | Category + Wedge (§5) | — |
 | App / onboarding | Product line (3 nhịp) + tên tầng | Campaign line |
 | Social bio | Primary tagline | — |
 | Quảng cáo chiến dịch | Campaign line | Primary tagline |
 | Email sales 1-1 | "Find the right people. Sell the right things." | Campaign line |
-| Tài liệu kỹ thuật, PRD | Tên sản phẩm (Radar/Pipeline) | Tagline |
+| Tài liệu kỹ thuật, PRD | Tên sản phẩm (Radar/Lens/Pipeline) | Tagline |
 
 ### 6.2. Giọng (voice)
 
@@ -217,6 +220,7 @@ Các câu này không được dùng trong sales, website hay deck — vì sản
 |---|---|
 | **Brand** | RIGHTLY |
 | **Category** | AI-Powered Revenue Intelligence & Activation Platform |
+| **Product lines** | Radar (01 — Market Intelligence) · Lens (02 — Customer Intelligence) · Pipeline (03 — Revenue Activation) |
 | **Primary tagline** | Find the right people. Sell the right things. |
 | **Vision** | Make every business capable of finding, understanding, and winning the right customers. |
 | **Mission** | Turn market intelligence into revenue opportunities — faster, deeper, and more effectively. |
@@ -244,10 +248,13 @@ Các câu này không được dùng trong sales, website hay deck — vì sản
 | Tài liệu | Quan hệ |
 |---|---|
 | `PRD.md` | Yêu cầu sản phẩm Radar (GĐ1–2). Trích §1 của tài liệu này một dòng, không định nghĩa lại thương hiệu |
-| `PRD-PIPELINE.md` | Yêu cầu sản phẩm Pipeline (GĐ3) |
+| `PRD-LENS.md` | Yêu cầu sản phẩm Lens — tầng 02 (GĐ3) |
+| `PRD-PIPELINE.md` | Yêu cầu sản phẩm Pipeline — tầng 03 (GĐ3) |
+| `PRD-NEN-TANG.md` | Yêu cầu lớp nền tảng dùng chung (thu thập, tuân thủ, chi phí) |
 | `KIEN-TRUC-RADAR.md` | Kiến trúc Radar |
 | `KIEN-TRUC-NEN-TANG.md` | Kiến trúc nền tảng + lớp thu thập dùng chung (đọc trước) |
-| `KIEN-TRUC-PIPELINE.md` | Kiến trúc Pipeline (GĐ3): phán đoán, NBA, vòng học |
+| `KIEN-TRUC-PIPELINE.md` | Kiến trúc phán đoán + NBA + vòng học (dùng cho cả tầng 02 và 03) |
+| `YEU-CAU.md` | Sổ yêu cầu: trạng thái của mọi `RAD`/`LEN`/`PIP`/`PLT` |
 | `README.md` | Bản đồ tài liệu; trỏ về đây cho mọi nội dung thương hiệu |
 | `research/` | Bằng chứng thị trường — không dùng làm nguồn ngôn ngữ thương hiệu |
 
@@ -257,4 +264,5 @@ Các câu này không được dùng trong sales, website hay deck — vì sản
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.1 | 29/11/2026 | **Đặt tên tầng 02 là Lens** (CPO chốt). Không đổi tên brand, category, tagline, vision, mission, philosophy, kiến trúc 3 tầng. Thêm dòng Product lines ở §7, cập nhật ánh xạ tầng (§4) và liên kết tài liệu (§9) |
 | 1.0 | 29/11/2026 | Chốt Brand & Product Foundation: giữ nguyên tên, philosophy, tagline, vision, mission, category, kiến trúc 3 tầng do CPO xác lập. Bổ sung: phân cấp tagline + 4 quy tắc, ánh xạ 5 pillar vào sản phẩm, ánh xạ 3 tầng sang sản phẩm đang xây, bảng bề mặt dùng dòng nào, danh sách điều không được hứa |

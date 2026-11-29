@@ -13,10 +13,13 @@ Thư mục này giữ các tài liệu **đã hết hiệu lực** nhưng còn g
 |---|---|
 | [`../BRAND-FOUNDATION.md`](../BRAND-FOUNDATION.md) | Thương hiệu RIGHTLY — tên, tagline, vision, mission, 5 pillar, kiến trúc 3 tầng, quy tắc dùng |
 | [`../PRD.md`](../PRD.md) | PRD **Radar** (GĐ1–2), phiên bản 4.1 |
-| [`../PRD-PIPELINE.md`](../PRD-PIPELINE.md) | PRD **Pipeline** (GĐ3) — nâng từ `07-prd-v3.2.md`, có hiệu lực |
+| [`../PRD-LENS.md`](../PRD-LENS.md) | PRD **Lens** — tầng 02 Customer Intelligence (GĐ3), 1.0 |
+| [`../PRD-PIPELINE.md`](../PRD-PIPELINE.md) | PRD **Pipeline** — tầng 03 Revenue Activation (GĐ3), 3.3 — nâng từ `07-prd-v3.2.md` |
+| [`../PRD-NEN-TANG.md`](../PRD-NEN-TANG.md) | PRD **nền tảng dùng chung** (thu thập, tuân thủ, chi phí), 1.0 |
+| [`../YEU-CAU.md`](../YEU-CAU.md) | Sổ yêu cầu: trạng thái của 129 yêu cầu `RAD`/`LEN`/`PIP`/`PLT` |
 | [`../KIEN-TRUC-RADAR.md`](../KIEN-TRUC-RADAR.md) | Kiến trúc **Radar** (GĐ1–2), 1.1 |
-| [`../KIEN-TRUC-NEN-TANG.md`](../KIEN-TRUC-NEN-TANG.md) | Kiến trúc **nền tảng** + lớp thu thập dùng chung, 3.0 |
-| [`../KIEN-TRUC-PIPELINE.md`](../KIEN-TRUC-PIPELINE.md) | Kiến trúc **Pipeline** (GĐ3), 3.0 |
+| [`../KIEN-TRUC-NEN-TANG.md`](../KIEN-TRUC-NEN-TANG.md) | Kiến trúc **nền tảng** + lớp thu thập dùng chung, 3.1 |
+| [`../KIEN-TRUC-PIPELINE.md`](../KIEN-TRUC-PIPELINE.md) | Kiến trúc **phán đoán + NBA + vòng học** (tầng 02 và 03), 3.1 |
 | [`../README.md`](../README.md) | Bản đồ tài liệu toàn repo |
 
 ---

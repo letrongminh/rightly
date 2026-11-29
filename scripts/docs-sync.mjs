@@ -6,7 +6,7 @@
 //   node scripts/docs-sync.mjs --check   chỉ kiểm, không ghi (mã thoát 1 nếu lỗi)
 //
 // Nguồn sự thật:
-//   - Nội dung yêu cầu  → PRD.md / PRD-PIPELINE.md §7
+//   - Nội dung yêu cầu  → PRD.md / PRD-LENS.md / PRD-PIPELINE.md / PRD-NEN-TANG.md
 //   - Trạng thái        → YEU-CAU.md (cột "Trạng thái")
 // Script này là cầu nối một chiều: sổ → PRD.
 
@@ -17,14 +17,20 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const CHECK = process.argv.includes("--check");
 
 const REGISTER = "YEU-CAU.md";
+
+// Mỗi tầng một bộ ID và một tài liệu sở hữu. Thứ tự này cũng là thứ tự trong sổ.
 const PRDS = [
-  { file: "PRD.md", prefix: "RAD", start: 1 },
-  { file: "PRD-PIPELINE.md", prefix: "PIP", start: 1 },
+  { file: "PRD.md", prefix: "RAD", section: /^## 7\.\s/ },
+  { file: "PRD-LENS.md", prefix: "LEN", section: /^## 6\.\s/ },
+  { file: "PRD-PIPELINE.md", prefix: "PIP", section: /^## 7\.\s/ },
+  { file: "PRD-NEN-TANG.md", prefix: "PLT", section: /^## 7\.\s/ },
 ];
+const PREFIXES = PRDS.map((p) => p.prefix);
 const STATUS = new Set(["chưa có", "một phần", "đã có", "đã kiểm", "hoãn", "bỏ"]);
 const NORMATIVE = [
-  "PRD.md", "PRD-PIPELINE.md", "KIEN-TRUC-NEN-TANG.md", "KIEN-TRUC-PIPELINE.md",
-  "KIEN-TRUC-RADAR.md", "BRAND-FOUNDATION.md", "YEU-CAU.md", "README.md",
+  "PRD.md", "PRD-LENS.md", "PRD-PIPELINE.md", "PRD-NEN-TANG.md",
+  "KIEN-TRUC-NEN-TANG.md", "KIEN-TRUC-PIPELINE.md", "KIEN-TRUC-RADAR.md",
+  "BRAND-FOUNDATION.md", "YEU-CAU.md", "README.md",
 ];
 
 const errs = [];
@@ -36,6 +42,7 @@ const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 /** tách ô markdown, tôn trọng escape \| */
 const cells = (row) => row.replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((s) => s.trim());
 const isReqRow = (line, prefix) => new RegExp(`^\\|\\s*${prefix}-\\d{3}\\s*\\|`).test(line);
+const ID_RE = /^(RAD|LEN|PIP|PLT)-\d{3}$/;
 
 // ---------- 1. đọc sổ ----------
 function parseRegister() {
@@ -45,23 +52,23 @@ function parseRegister() {
   for (const line of lines) {
     if (/^\|\s*ID\s*\|\s*Tên\s*\|/.test(line)) { inTable = true; continue; }
     if (!inTable) continue;
-    if (!line.startsWith("|")) { if (reg.size) break; continue; }
+    if (!line.startsWith("|")) { inTable = false; continue; }
     const c = cells(line);
     if (!c[0] || c[0] === "ID" || /^-+$/.test(c[0])) continue;
-    const [id, , prd, , , status = "", evidence = ""] = c;
-    if (!/^(RAD|PIP)-\d{3}$/.test(id)) continue;
-    reg.set(id, { prd, status: status.trim(), evidence: evidence.trim(), line });
+    const [id, , doc, group, , status = "", evidence = ""] = c;
+    if (!ID_RE.test(id)) continue;
+    reg.set(id, { doc, group, status: status.trim(), evidence: evidence.trim(), line });
   }
   return reg;
 }
 
 // ---------- 2. đọc yêu cầu trong PRD ----------
-function scanPrd(file, prefix) {
+function scanPrd({ file, prefix, section }) {
   const lines = read(file).split("\n");
   let inSection = false;
   const ids = [];
   for (const line of lines) {
-    if (/^## 7\.\s/.test(line)) { inSection = true; continue; }
+    if (section.test(line)) { inSection = true; continue; }
     if (inSection && /^## /.test(line)) break;
     if (inSection && isReqRow(line, prefix)) ids.push(cells(line)[0]);
   }
@@ -69,7 +76,7 @@ function scanPrd(file, prefix) {
 }
 
 // ---------- 3. ghi cột trạng thái ----------
-function syncPrd(file, prefix, reg) {
+function syncPrd({ file, prefix, section }, reg) {
   const src = read(file).split("\n");
   const out = [];
   let inSection = false, tableHasStatus = false, changed = 0;
@@ -77,7 +84,7 @@ function syncPrd(file, prefix, reg) {
   for (let i = 0; i < src.length; i++) {
     const line = src[i];
 
-    if (/^## 7\.\s/.test(line)) inSection = true;
+    if (section.test(line)) inSection = true;
     else if (inSection && /^## /.test(line)) inSection = false;
 
     if (inSection && /^\|\s*ID\s*\|\s*Yêu cầu\s*\|\s*Ưu tiên/.test(line)) {
@@ -100,7 +107,7 @@ function syncPrd(file, prefix, reg) {
       const status = r ? r.status : "chưa có";
       if (!r) fail(`${file}: ${id} không có trong ${REGISTER}`);
       else if (!STATUS.has(status)) fail(`${file}: ${id} có trạng thái lạ "${status}" (hợp lệ: ${[...STATUS].join(", ")})`);
-      const rebuilt = `| ${id} | ${c[1]} | ${tableHasStatus ? c[2] : c[2]} | ${status} |`;
+      const rebuilt = `| ${id} | ${c[1]} | ${c[2]} | ${status} |`;
       if (rebuilt !== line) changed++;
       out.push(rebuilt);
       continue;
@@ -114,30 +121,37 @@ function syncPrd(file, prefix, reg) {
 
 // ---------- 4. kiểm toàn vẹn ----------
 function checkIds(reg) {
-  for (const { file, prefix } of PRDS) {
-    const ids = scanPrd(file, prefix);
+  for (const p of PRDS) {
+    const ids = scanPrd(p);
+    if (!ids.length) { fail(`${p.file}: không thấy yêu cầu ${p.prefix}-nnn nào trong mục yêu cầu`); continue; }
     const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
-    if (dup.length) fail(`${file}: ID trùng — ${[...new Set(dup)].join(", ")}`);
-    const seq = ids.every((id, i) => id === `${prefix}-${String(i + 1).padStart(3, "0")}`);
-    if (!seq) fail(`${file}: ID không tuần tự từ ${prefix}-001`);
-    // sổ ↔ PRD phải khớp
-    const inReg = [...reg.keys()].filter((k) => k.startsWith(prefix));
+    if (dup.length) fail(`${p.file}: ID trùng — ${[...new Set(dup)].join(", ")}`);
+    const seq = ids.every((id, i) => id === `${p.prefix}-${String(i + 1).padStart(3, "0")}`);
+    if (!seq) fail(`${p.file}: ID không tuần tự từ ${p.prefix}-001`);
+
+    // sổ ↔ PRD phải khớp cả hai chiều
+    const inReg = [...reg.keys()].filter((k) => k.startsWith(p.prefix));
     const missing = ids.filter((x) => !reg.has(x));
     const extra = inReg.filter((x) => !ids.includes(x));
-    if (missing.length) fail(`${file}: ${missing.length} ID không có trong sổ — ${missing.slice(0, 5).join(", ")}`);
-    if (extra.length) fail(`${REGISTER}: ${extra.length} ID không có trong ${file} — ${extra.slice(0, 5).join(", ")}`);
-    if (ids.length) warn.push(`${file}: ${ids.length} yêu cầu`);
+    if (missing.length) fail(`${p.file}: ${missing.length} ID không có trong sổ — ${missing.slice(0, 5).join(", ")}`);
+    if (extra.length) fail(`${REGISTER}: ${extra.length} ID ${p.prefix} không có trong ${p.file} — ${extra.slice(0, 5).join(", ")}`);
+    warn.push(`${p.file}: ${ids.length} yêu cầu (${p.prefix})`);
+  }
+
+  // cột "Tài liệu" trong sổ phải đúng tài liệu sở hữu prefix
+  for (const [id, r] of reg) {
+    const p = PRDS.find((x) => x.prefix === id.slice(0, 3));
+    if (p && r.doc !== p.file) fail(`${REGISTER}: ${id} ghi tài liệu "${r.doc}" nhưng thuộc ${p.file}`);
   }
 }
 
-function checkRefs() {
-  const all = new Set();
-  for (const { file, prefix } of PRDS) scanPrd(file, prefix).forEach((x) => all.add(x));
+function checkRefs(reg) {
+  const all = new Set(reg.keys());
   let n = 0;
   // Bỏ YEU-CAU.md: sổ là nguồn cấp ID, phần hướng dẫn có thể nhắc ID kế tiếp chưa tồn tại
   for (const f of NORMATIVE.filter((x) => x !== REGISTER)) {
     const t = read(f);
-    for (const m of t.matchAll(/\b(RAD|PIP)-(\d{3})\b/g)) {
+    for (const m of t.matchAll(/\b(RAD|LEN|PIP|PLT)-(\d{3})\b/g)) {
       n++;
       if (!all.has(m[0])) {
         const line = t.slice(0, m.index).split("\n").length;
@@ -170,15 +184,15 @@ const reg = parseRegister();
 if (!reg.size) { console.error(`Không đọc được bảng trong ${REGISTER}`); process.exit(1); }
 
 let changed = 0;
-if (!CHECK) for (const { file, prefix } of PRDS) changed += syncPrd(file, prefix, reg);
+if (!CHECK) for (const p of PRDS) changed += syncPrd(p, reg);
 
 checkIds(reg);
-checkRefs();
+checkRefs(reg);
 checkLinks();
 
 for (const w of warn) console.log("  · " + w);
 if (changed) console.log(`  · đã ghi ${changed} ô vào PRD`);
-console.log(`  · sổ: ${reg.size} yêu cầu`);
+console.log(`  · sổ: ${reg.size} yêu cầu (${PREFIXES.join(" · ")})`);
 
 if (errs.length) {
   console.error(`\n✗ ${errs.length} lỗi:`);
