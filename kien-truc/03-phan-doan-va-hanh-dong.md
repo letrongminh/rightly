@@ -1,30 +1,30 @@
-# Kiến trúc Pipeline — phán đoán, NBA, vòng học
+# Kiến trúc 03 — Phán đoán, NBA, vòng học (tầng 02–03)
 
-**Phiên bản:** 3.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực — 3.1 chỉ sửa phạm vi sản phẩm ở đầu file (phục vụ tầng 02 + 03), nội dung kiến trúc giữ nguyên
-**Tách từ:** [`archive/08-kien-truc-2.2-gop.md`](archive/08-kien-truc-2.2-gop.md) (bản gộp 2.2) — Đợt 3, 29/11/2026.
-**Sản phẩm:** **Lens** (tầng 02 — Customer Intelligence) + **Pipeline** (tầng 03 — Revenue Activation), Giai đoạn 3. Tài liệu này là **lõi dùng chung của hai tầng**: phán đoán (§2–§3) phục vụ Lens, NBA/soạn lời/outcome/vòng học (§3–§4) phục vụ Pipeline.
-**Liên quan:** [`PRD-LENS.md`](PRD-LENS.md) + [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (yêu cầu) · [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (nền tảng — **đọc trước**)
+**Phiên bản:** 3.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
+**Phục vụ:** **Lens** (tầng 02) + **Pipeline** (tầng 03) — lõi dùng chung của hai tầng: phán đoán (§2–§3) phục vụ Lens, NBA/soạn lời/outcome/vòng học (§3–§4) phục vụ Pipeline.
+**Liên quan:** [`../prd/02-lens.md`](../prd/02-lens.md) + [`../prd/03-pipeline.md`](../prd/03-pipeline.md) (yêu cầu) · [`./01-nen-tang.md`](./01-nen-tang.md) (nền tảng — **đọc trước**).
 
 **Tài liệu này sở hữu:** bảng riêng tenant (`decision`, `action`, `outcome`, `pipeline`, `weight`) · judgment (§3) · learning (§4) · API sản phẩm (§5) · quyết định còn mở (§6).
 
-**Không sở hữu:** corpus, thu thập, enrichment, chi phí, triển khai, multi-tenancy, API nền tảng → [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md).
+**Không sở hữu:** corpus, thu thập, enrichment, chi phí, triển khai, multi-tenancy, API nền tảng → [`01-nen-tang.md`](01-nen-tang.md).
 
-> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-NEN-TANG §5.5`, ``PRD-LENS.md` §5`.
+> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-NEN-TANG §5.5`, ``../prd/02-lens.md` §5`.
 
 ---
 
 ## 1. Phạm vi và quan hệ với nền tảng
 
-Pipeline là sản phẩm trả phí ở **Giai đoạn 3** (`PRD-PIPELINE.md`). Nó **không** tự thu thập dữ liệu: mọi thứ về corpus, adapter, provider, enrichment, chi phí và vận hành nằm ở nền tảng.
+Pipeline là sản phẩm trả phí ở **Giai đoạn 3** (`../prd/03-pipeline.md`). Nó **không** tự thu thập dữ liệu: mọi thứ về corpus, adapter, provider, enrichment, chi phí và vận hành nằm ở nền tảng.
 
 | Pipeline dùng gì | Ở đâu |
 |---|---|
-| `thread`, `signal`, `party` (corpus) | `KIEN-TRUC-NEN-TANG.md` §2.2 |
-| Nhãn khách quan (`enrichment`: người thật? bán gì? loại sự kiện?) | `KIEN-TRUC-NEN-TANG.md` §6 |
-| Thu thập: adapter, provider, tầng Xám, capture | `KIEN-TRUC-NEN-TANG.md` §5 |
-| Chi phí, trần ngân sách, phân bổ theo tenant | `KIEN-TRUC-NEN-TANG.md` §7 |
-| Multi-tenancy và cô lập dữ liệu | `KIEN-TRUC-NEN-TANG.md` §9 |
-| `tenant`, `project`, `query`, `source_config`, `cost_event` | `KIEN-TRUC-NEN-TANG.md` §2.2 |
+| `thread`, `signal`, `party` (corpus) | `01-nen-tang.md` §2.2 |
+| Nhãn khách quan (`enrichment`: người thật? bán gì? loại sự kiện?) | `01-nen-tang.md` §6 |
+| Thu thập: adapter, provider, tầng Xám, capture | `01-nen-tang.md` §5 |
+| Chi phí, trần ngân sách, phân bổ theo tenant | `01-nen-tang.md` §7 |
+| Multi-tenancy và cô lập dữ liệu | `01-nen-tang.md` §9 |
+| `tenant`, `project`, `query`, `source_config`, `cost_event` | `01-nen-tang.md` §2.2 |
 
 Pipeline **sở hữu** phần phụ thuộc offer: phán đoán, xếp hạng, NBA, soạn lời, outcome và vòng học — đúng theo nguyên tắc 2 của nền tảng (*thu thập dùng chung, phán đoán riêng từng tenant*).
 
@@ -108,7 +108,7 @@ weight(
 ### 3.1. Chấm điểm — hai làn
 
 ```ts
-// Làn hội thoại (`PRD-LENS.md` §5.1)
+// Làn hội thoại (`../prd/02-lens.md` §5.1)
 score = intent
       * (1 + authority / 3)
       * heatWeight(branch_latest_at)          // 1.25 / 1.10 / 0.85 / 0.60 / 0.35 / 0.80
@@ -119,7 +119,7 @@ score = intent
 
 partyScore = max(score) * (1 + 0.15 * Math.min(3, relatedCount - 1))
 
-// Làn sự kiện (`PRD-LENS.md` §5.2)
+// Làn sự kiện (`../prd/02-lens.md` §5.2)
 orgScore = trigger_strength * fit
          * recencyWeight(created_at)          // ≤7d 1.2 · ≤30d 1.0 · ≤60d 0.6 · cũ hơn: loại
          * Math.min(1.45, 1 + 0.15 * otherEventsIn60d)   // sự kiện KHÁC, dedupe theo signal.event_key
@@ -129,7 +129,7 @@ orgScore = trigger_strength * fit
 `score = 0` khi: `!is_human || is_promo || relation_to_offer ∈ {competitor, vendor_other} || !relevance || authorIsTenant`.
 **Chủ bài (`is_op`) không bị loại**: ở nhóm FB, người hỏi thường chính là người đăng bài. `authorIsTenant` = tác giả là chính tenant (handle đã khai trong cấu hình own-channel).
 
-**Ngưỡng (`verdictFromScore`, `PRD-LENS.md` §5.3, có `scoring_version`):**
+**Ngưỡng (`verdictFromScore`, `../prd/02-lens.md` §5.3, có `scoring_version`):**
 
 ```ts
 function verdictFromScore(lane, s, confidence): Verdict {
@@ -187,7 +187,7 @@ verdict    = verdictFromScore(lane, score, confidence)               // §3.1
 
 ### 3.4. Chọn NBA và rào chắn
 
-NBA là **hàm tất định**, theo taxonomy đóng ở `PRD-PIPELINE.md` §8.1. LLM chỉ viết nội dung, không chọn loại.
+NBA là **hàm tất định**, theo taxonomy đóng ở `../prd/03-pipeline.md` §8.1. LLM chỉ viết nội dung, không chọn loại.
 
 ```ts
 function chooseNBA(d, ctx): NBA {
@@ -209,8 +209,8 @@ function chooseNBA(d, ctx): NBA {
   return "wait"                               // mặc định an toàn, KHÔNG phải reply_now
 }
 
-function outreachAllowed(d, ctx): boolean {   // `PRD-PIPELINE.md` §8.1 — rào chắn warm_outreach
-  return d.score >= 4.0                         // ngưỡng `PRD-LENS.md` §5.3
+function outreachAllowed(d, ctx): boolean {   // `../prd/03-pipeline.md` §8.1 — rào chắn warm_outreach
+  return d.score >= 4.0                         // ngưỡng `../prd/02-lens.md` §5.3
       && ctx.org.public_channels.length > 0
       && outreachReservedOrPostedToday(ctx.tenant) < 5   // tính cả reserved
       && !touchedOrgWithin(ctx.tenant, ctx.org, 30 /* ngày */)
@@ -242,7 +242,7 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
 
 ### 3.6. Hạn dùng và xếp hạng lại
 
-- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` `PRD-LENS.md` §5.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
+- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` `../prd/02-lens.md` §5.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
 - Queue là **view tính lại mỗi lần đọc**, không phải bảng materialized.
 - Party đã được tiếp cận (có action `posted`) thì **tạm** không vào hàng đợi **30 ngày**, trừ NBA `dm_after_reply`. Sau 30 ngày, party quay lại nếu có tín hiệu mới hoặc sự kiện kích hoạt mới (đúng với cửa sổ 30 ngày của `warm_outreach`).
 - Thread có trả lời mới → tính lại score của các decision trong thread, tạo **bản ghi version mới** (`version + 1`, `is_current = true`), bản cũ chuyển `superseded`; đặt lại `expires_at`. Decision đã `accepted` không bị tính lại.
@@ -386,7 +386,7 @@ GET    /l/:code                             # tracked link
 
 ### 6.1. Quyết định còn mở liên quan trực tiếp Pipeline
 
-Danh sách đầy đủ (gồm cả nền tảng): `KIEN-TRUC-NEN-TANG.md` §13.
+Danh sách đầy đủ (gồm cả nền tảng): `01-nen-tang.md` §13.
 
 | # | Câu hỏi | Lựa chọn | Khi nào chốt |
 |---|---|---|---|
@@ -396,4 +396,4 @@ Danh sách đầy đủ (gồm cả nền tảng): `KIEN-TRUC-NEN-TANG.md` §13.
 
 ### 6.2. Giới hạn cứng
 
-Các điều **không** được làm (không tự đăng, không tự gửi, không tìm email/SĐT, không để agent ghi outcome…) áp dụng cho toàn hệ thống và nằm ở `KIEN-TRUC-NEN-TANG.md` §14. Pipeline không có ngoại lệ.
+Các điều **không** được làm (không tự đăng, không tự gửi, không tìm email/SĐT, không để agent ghi outcome…) áp dụng cho toàn hệ thống và nằm ở `01-nen-tang.md` §14. Pipeline không có ngoại lệ.

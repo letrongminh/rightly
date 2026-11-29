@@ -1,6 +1,7 @@
 # RIGHTLY — Brand & Product Foundation
 
-**Phiên bản:** 1.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ **ĐÃ CHỐT** — nguồn duy nhất cho ngôn ngữ thương hiệu
+**Phiên bản:** 1.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ **ĐÃ CHỐT** — nguồn duy nhất cho ngôn ngữ thương hiệu
+**Vị trí:** phần brand của [`../PRD.md`](../PRD.md). Nội dung không đổi khi tái cấu trúc; chỉ đổi đường dẫn.
 **Dùng cho:** website · pitch deck · product strategy · investor presentation · tài liệu nội bộ
 
 ---
@@ -127,10 +128,10 @@ Bảng này dùng để deck và roadmap không nói ngược nhau. **Không đ�
 
 | Tầng thương hiệu | Sản phẩm | Giai đoạn | Tài liệu |
 |---|---|---|---|
-| 01 — Market Intelligence | **Radar** | GĐ1–2 | `PRD.md`, `KIEN-TRUC-RADAR.md` |
-| 02 — Customer Intelligence | **Lens** | GĐ3 | `PRD-LENS.md`, `KIEN-TRUC-PIPELINE.md` §2–§3 |
-| 03 — Revenue Activation | **Pipeline** | GĐ3 | `PRD-PIPELINE.md`, `KIEN-TRUC-PIPELINE.md` |
-| *(lớp dùng chung)* | *nền tảng, không bán* | GĐ1–3 | `PRD-NEN-TANG.md`, `KIEN-TRUC-NEN-TANG.md` |
+| 01 — Market Intelligence | **Radar** | GĐ1–2 | `01-radar.md`, `../kien-truc/02-radar.md` |
+| 02 — Customer Intelligence | **Lens** | GĐ3 | `02-lens.md`, `../kien-truc/03-phan-doan-va-hanh-dong.md` §2–§3 |
+| 03 — Revenue Activation | **Pipeline** | GĐ3 | `03-pipeline.md`, `../kien-truc/03-phan-doan-va-hanh-dong.md` |
+| *(lớp dùng chung)* | *nền tảng, không bán* | GĐ1–3 | `04-nen-tang.md`, `../kien-truc/01-nen-tang.md` |
 
 ### Cách kể ba tầng với nhà đầu tư
 
@@ -247,14 +248,14 @@ Các câu này không được dùng trong sales, website hay deck — vì sản
 
 | Tài liệu | Quan hệ |
 |---|---|
-| `PRD.md` | Yêu cầu sản phẩm Radar (GĐ1–2). Trích §1 của tài liệu này một dòng, không định nghĩa lại thương hiệu |
-| `PRD-LENS.md` | Yêu cầu sản phẩm Lens — tầng 02 (GĐ3) |
-| `PRD-PIPELINE.md` | Yêu cầu sản phẩm Pipeline — tầng 03 (GĐ3) |
-| `PRD-NEN-TANG.md` | Yêu cầu lớp nền tảng dùng chung (thu thập, tuân thủ, chi phí) |
-| `KIEN-TRUC-RADAR.md` | Kiến trúc Radar |
-| `KIEN-TRUC-NEN-TANG.md` | Kiến trúc nền tảng + lớp thu thập dùng chung (đọc trước) |
-| `KIEN-TRUC-PIPELINE.md` | Kiến trúc phán đoán + NBA + vòng học (dùng cho cả tầng 02 và 03) |
-| `YEU-CAU.md` | Sổ yêu cầu: trạng thái của mọi `RAD`/`LEN`/`PIP`/`PLT` |
+| `prd/01-radar.md` | Yêu cầu sản phẩm Radar (GĐ1–2). Trích §1 của tài liệu này một dòng, không định nghĩa lại thương hiệu |
+| `02-lens.md` | Yêu cầu sản phẩm Lens — tầng 02 (GĐ3) |
+| `03-pipeline.md` | Yêu cầu sản phẩm Pipeline — tầng 03 (GĐ3) |
+| `04-nen-tang.md` | Yêu cầu lớp nền tảng dùng chung (thu thập, tuân thủ, chi phí) |
+| `../kien-truc/02-radar.md` | Kiến trúc Radar |
+| `../kien-truc/01-nen-tang.md` | Kiến trúc nền tảng + lớp thu thập dùng chung (đọc trước) |
+| `../kien-truc/03-phan-doan-va-hanh-dong.md` | Kiến trúc phán đoán + NBA + vòng học (dùng cho cả tầng 02 và 03) |
+| `../ROADMAP.md` | Sổ yêu cầu: trạng thái của mọi `RAD`/`LEN`/`PIP`/`PLT` |
 | `README.md` | Bản đồ tài liệu; trỏ về đây cho mọi nội dung thương hiệu |
 | `research/` | Bằng chứng thị trường — không dùng làm nguồn ngôn ngữ thương hiệu |
 

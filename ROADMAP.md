@@ -1,0 +1,264 @@
+# ROADMAP — RIGHTLY
+
+**Phiên bản:** 1.0 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Đây là gì:** tài liệu trả lời **"đang ở đâu và khi nào mở giai đoạn tiếp theo"**. Nó là **nguồn duy nhất** cho trạng thái yêu cầu và cho quyết định chờ.
+**Không chứa:** nội dung yêu cầu (→ [`PRD.md`](PRD.md) và `prd/`), cách xây (→ [`KIEN-TRUC.md`](KIEN-TRUC.md)).
+
+## 0. Cách dùng
+
+1. Muốn biết **yêu cầu X đang ở đâu** → §4.
+2. Muốn biết **được mở giai đoạn tiếp chưa** → §2 (cổng chỉ số).
+3. Muốn biết **phải quyết gì** → §6.
+4. Sửa trạng thái: sửa **ở đây**, rồi chạy `node scripts/docs-sync.mjs`.
+
+## 1. Nguyên tắc chuyển giai đoạn
+
+- **Chuyển theo cổng chỉ số, không theo thời hạn.** Không đặt ngày cho giai đoạn (chỉ đạo 29/11/2026).
+- **Không mở cổng sau khi trượt cổng trước.** Trượt thì sửa chất lượng, không thêm tính năng.
+- **Cổng đo bằng thứ có số ngay.** Giữ chân tuần 4 đo liên tục từ GĐ1 nhưng chỉ là cổng trước GĐ3.
+- **Cổng không đạt thì được thu hẹp phạm vi**, không được nâng ngưỡng cho dễ qua.
+
+---
+
+## 2. Giai đoạn phát hành
+
+Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đoạn. Thứ tự xây theo phụ thuộc kỹ thuật ở [`kien-truc/02-radar.md`](kien-truc/02-radar.md) §16.
+
+| Giai đoạn | Nội dung | Cổng ra |
+|---|---|---|
+| **1. Radar cung** | RAD-001–RAD-003, RAD-005–RAD-007 · RAD-008–RAD-014 · RAD-015–RAD-017, RAD-019–RAD-022 · RAD-023 (thực thể, ngách), RAD-025 · RAD-028 · RAD-033, RAD-034, RAD-036 · RAD-038–RAD-041 (Google) · RAD-046–RAD-049 | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · mở digest ≥ 40% · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
+| **2. Radar cầu** | RAD-002 (thầu), RAD-004 · RAD-018 · RAD-023 (từ khoá, chủ đề), RAD-024, RAD-026, RAD-027 · RAD-029–RAD-032 · RAD-035, RAD-037 · RAD-039 (Zalo) · RAD-042–RAD-044 | **Mở GĐ3:** giữ chân tuần 4 ≥ 25% (cohort đầu tiên đủ 4 tuần) · ≥ 40% người đăng ký có watchlist · ≥ 10% bấm "Xem người đang hỏi" · danh sách chờ ≥ 200, trong đó ≥ 30 đủ chuẩn · 10–15 design partner đã chạy Pipeline bán thủ công |
+| **3. Lens + Pipeline** | RAD-045 = spec `prd/02-lens.md` (hiểu ai) + `prd/03-pipeline.md` (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của `prd/03-pipeline.md` §10 |
+
+Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
+
+---
+
+## 3. Cổng nội bộ của Pipeline
+
+> Pipeline là **Giai đoạn 3** của dòng sản phẩm (`PRD.md` §12). Các cổng dưới đây là cổng **nội bộ của Pipeline**, bắt đầu sau khi GĐ3 được mở.
+
+Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho nấc (chỉ đạo 29/11/2026, PRD 4.1).
+
+| Nấc | Nội dung | Cổng ra |
+|---|---|---|
+| **0a. Pháp lý sơ bộ** *(mới ở 3.2)* | Làm song song chuẩn bị kỹ thuật. Luật sư cho ý kiến sơ bộ (PLT-025); lập sổ đăng ký pháp lý cho nguồn spike; **nộp App Review PPCA**; dựng adapter nguồn Xanh (YouTube, fanpage của team) | Có **go** cho từng nguồn Xám dùng ở spike. **No-go → spike chỉ chạy nguồn Xanh + capture** |
+| **0b. Spike nguồn** *(mới)* | **Chỉ chạy sau 0a. Spike nội bộ, không có khách; dữ liệu xoá khi kết thúc.** Chạy 2 actor không đăng nhập trên ~20 nhóm FB công khai + 10 fanpage thuộc ngách AI/automation & SaaS VN; thử nguồn tuyển dụng; thử bot Zalo OA nhận tin forward; đo mật độ cho phiên đầu (PIP-028) | Lấy được **≥ 50% bình luận** so với số thật · **≥ 15 tín hiệu đạt chuẩn/tuần** cho 1 dự án mẫu · chi phí ≤ $1/1.000 bình luận. **Trượt → bỏ PLT-006, dồn vào chụp 1 chạm + extension, viết lại §2.5** |
+| **1. Proof** | **Điều kiện vào: go pháp lý (PLT-025) mở rộng cho việc dùng nguồn Xám với design partner**, nếu không thì chỉ chạy nguồn Xanh + capture. **Tenant 0 = chính team** (bán tư vấn AI) + 3 design partner (2 phân khúc A, 1 phân khúc B). Chạy bán thủ công. Gán nhãn 300 tín hiệu + 100 câu trả lời. Gửi tay 30 câu trả lời + 10 `warm_outreach` | Top-10 ≥ 6/10 · hit rate ≥ 15% (trả lời) / ≥ 8% (outreach) · ≥ 3 cuộc gọi · 0 sự cố ban · đo được độ chính xác tự phát hiện `Đã đăng`/`Họ phản hồi` theo nguồn · ngưỡng `prd/02-lens.md` §5.3 đã tinh chỉnh |
+| **2. Product** | v1 hosted tự phục vụ: hàng đợi + NBA + chụp 1 chạm + outcome tự ghi + pipeline + hiệu quả chi phí + thông báo đẩy + nhật ký sự kiện (PLT-024) + **prior dùng chung (seed từ Cổng 1)** | 10 workspace trả tiền · NBA acceptance ≥ 40% · mở-không-quyết ≤ 30% · ghi tự động ≥ 70% (trên nguồn hỗ trợ) · ý kiến pháp lý chính thức |
+| **3. Moat** | Bật bandit kiểu mở lời, lịch hẹn tự ghi (PIP-015), theo dõi câu trả lời còn sống (PIP-010), tích hợp CRM, TikTok/Voz, extension (nếu luật sư đồng ý), B2C giá trị cao | Hit rate cải thiện theo tuần · phụ thuộc nguồn xám < 60% · cost/tenant/day ≤ $0,50 |
+
+**Cổng 1 trượt → sửa bộ chấm và kho chuyên môn/cách soạn lời. Không mở nguồn mới, không thêm tính năng.**
+
+---
+
+## 4. Sổ trạng thái yêu cầu
+
+**Đây là nguồn duy nhất cho trạng thái.** Cột trạng thái trong `prd/*` được **sinh ra từ bảng này** — không sửa tay ở PRD.
+
+### 4.1. Tổng quan
+
+| Tầng / lớp | Prefix | Tài liệu | Yêu cầu | chưa có | một phần | đã có | đã kiểm |
+|---|---|---|---|---|---|---|---|
+| Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 49 | 45 | 3 | 1 | 0 |
+| Lens | `LEN` | [`prd/02-lens.md`](prd/02-lens.md) | 18 | 7 | 10 | 1 | 0 |
+| Pipeline | `PIP` | [`prd/03-pipeline.md`](prd/03-pipeline.md) | 36 | 29 | 6 | 1 | 0 |
+| Nền tảng | `PLT` | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | 25 | 15 | 6 | 4 | 0 |
+| **Tổng** | — | — | **128** | **96** | **25** | **7** | **0** |
+
+### 4.2. Từ vựng trạng thái — chỉ 6 giá trị
+
+| Giá trị | Nghĩa |
+|---|---|
+| `chưa có` | Đã duyệt trong PRD, chưa có dòng code nào |
+| `một phần` | Có prototype/dòng code chạy được, chưa đủ yêu cầu |
+| `đã có` | Đã xây đủ, chưa có bằng chứng kiểm |
+| `đã kiểm` | Có bằng chứng kiểm (test, số đo, demo) ghi ở cột Bằng chứng |
+| `hoãn` | Cố ý chưa làm, có lý do |
+| `bỏ` | Không làm nữa; **ID không được tái sử dụng** |
+
+### 4.3. Sổ
+
+| ID | Tên | Tài liệu | Nhóm | Ưu tiên | Trạng thái | Bằng chứng | Trạng thái gốc |
+|---|---|---|---|---|---|---|---|
+| RAD-001 | Sản phẩm mới: Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN) | prd/01-radar.md | A | GĐ1 | đã có | `conversation-worker/` | HN: Đã có (worker) |
+| RAD-002 | Ai đang đầu tư: tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói… | prd/01-radar.md | A | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | chưa có | — | Chưa có |
+| RAD-003 | Sự kiện thị trường: blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FP… | prd/01-radar.md | A | GĐ1 | chưa có | — | Chưa có |
+| RAD-004 | Tín hiệu cầu: bình luận và bài trong nhóm Facebook công khai (provider), bình luận YouTube, Voz/… | prd/01-radar.md | A | GĐ2 | một phần | `conversation-worker/` | Một phần (worker: YouTube, HN) |
+| RAD-005 | Đo lực kéo bổ sung: sao GitHub 7/30 ngày, upvote, thứ hạng trending | prd/01-radar.md | A | GĐ1 | chưa có | — | Chưa có |
+| RAD-006 | Mỗi tín hiệu giữ source_id, origin, link gốc, ngày sự kiện | prd/01-radar.md | A | GĐ1 | một phần | — | Một phần |
+| RAD-007 | Thêm nguồn = thêm một adapter, không sửa lõi | prd/01-radar.md | A | GĐ1 | một phần | `conversation-worker/` | Prototype (worker) |
+| RAD-008 | Thực thể ≠ lần xuất hiện: một sản phẩm/công ty/chủ đề là một *thực thể* | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-009 | Thẻ 2 dòng: "Là gì" (1–2 câu) + dòng thứ hai theo làn: "Nỗi đau" (1 câu, khuôn "X phải … thay vì… | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-010 | Huy hiệu bằng chứng ngay dưới tên: +520★/7 ngày, #8 trending hôm nay, Tuyển 3 vị trí AI, Gọi vốn… | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-011 | Dòng "Hợp với thị trường VN?": Có / Có thể / Chưa rõ + 1 câu lý do | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-012 | coverage: provisional / partial / complete, hiển thị nhãn | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-013 | Chi tiết thẻ: panel bên (desktop) / sheet (mobile): mô tả, thị trường & gọi vốn, tuyển dụng, nhắ… | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-014 | Không hiển thị trường AI nào chưa chạy được cho đa số thẻ (bài học assistantPotential của Disrup… | prd/01-radar.md | B | GĐ1 | chưa có | — | — |
+| RAD-015 | Làn Sản phẩm mới | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-016 | Làn Ai đang đầu tư (tuyển dụng, gọi vốn, thầu) | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-017 | Làn Sự kiện thị trường, nhóm theo ngày, tóm tắt 2 đoạn (*điều gì xảy ra* + *hệ quả cụ thể*) | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-018 | Làn Nỗi đau đang lên (§9) | prd/01-radar.md | C | GĐ2 | chưa có | — | — |
+| RAD-019 | Sắp xếp: "Nổi bật" (mặc định) · "Mới nhất" | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-020 | "N mới từ lần trước" (pill, không tự chèn làm nhảy trang) | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-021 | Phản hồi 1 chạm trên thẻ: Lưu · Thú vị · Không thú vị | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-022 | Mobile-first: bottom nav, mở thẻ bằng sheet | prd/01-radar.md | C | GĐ1 | chưa có | — | — |
+| RAD-023 | Watchlist: theo dõi thực thể (đối thủ, sản phẩm, công ty), ngách, từ khoá | prd/01-radar.md | D | GĐ1 (thực thể, ngách) · GĐ2 (từ khoá, chủ đề cầu) | chưa có | — | — |
+| RAD-024 | Tab "Thị trường của tôi": dòng thời gian thay đổi của mọi mục đang theo dõi | prd/01-radar.md | D | GĐ2 | chưa có | — | — |
+| RAD-025 | Digest email hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có tha… | prd/01-radar.md | D | GĐ1 | chưa có | — | — |
+| RAD-026 | Digest Zalo (Zalo OA) | prd/01-radar.md | D | GĐ2 | chưa có | — | — |
+| RAD-027 | Cảnh báo tức thì cho sự kiện mạnh của đối thủ trong watchlist (đổi giá, ra tính năng lớn, bị tha… | prd/01-radar.md | D | GĐ2 | chưa có | — | — |
+| RAD-028 | Hỏi về tin/sự kiện: drawer với 5 câu gợi ý + ô hỏi tự do | prd/01-radar.md | E | GĐ1 | chưa có | — | — |
+| RAD-029 | Báo cáo giả thuyết một trang: nhập một câu → báo cáo gồm *Kết luận chính · Là gì · Nỗi đau · Lập… | prd/01-radar.md | E | GĐ2 | chưa có | — | — |
+| RAD-030 | Báo cáo dùng dữ liệu cầu nội bộ (số người nhắc, câu trích ẩn danh, xu hướng) bên cạnh tìm kiếm w… | prd/01-radar.md | E | GĐ2 | chưa có | — | — |
+| RAD-031 | Hiển thị tiến trình theo bước có tên, ghi rõ "tiến trình ước lệ" | prd/01-radar.md | E | GĐ2 | chưa có | — | — |
+| RAD-032 | Giới hạn miễn phí: ví dụ 3 báo cáo/tháng cho tài khoản, 1 cho khách | prd/01-radar.md | E | GĐ2 | chưa có | — | — |
+| RAD-033 | Mỗi thẻ, mỗi chủ đề cầu, mỗi thực thể có trang riêng (URL đọc được, SSR), có trong sitemap | prd/01-radar.md | F | GĐ1 | chưa có | — | — |
+| RAD-034 | Ảnh chia sẻ (OG) riêng cho từng thẻ/chủ đề, sinh tự động | prd/01-radar.md | F | GĐ1 | chưa có | — | — |
+| RAD-035 | Trang tổng hợp có thể chia sẻ: "Top 5 nỗi đau SME Việt về AI tuần này", "10 sản phẩm AI đang lên… | prd/01-radar.md | F | GĐ2 | chưa có | — | — |
+| RAD-036 | Nút chia sẻ Zalo/Facebook/LinkedIn | prd/01-radar.md | F | GĐ1 | chưa có | — | — |
+| RAD-037 | Báo cáo giả thuyết mẫu và chế độ chụp màn hình cho marketing | prd/01-radar.md | F | GĐ2 | chưa có | — | — |
+| RAD-038 | Dùng ngay không cần tài khoản | prd/01-radar.md | G | GĐ1 | chưa có | — | — |
+| RAD-039 | Đăng nhập Google (GĐ1), Zalo (GĐ2), magic link email | prd/01-radar.md | G | GĐ1 / GĐ2 | chưa có | — | — |
+| RAD-040 | Mời đăng nhập đúng lúc sắp mất: khi lưu, theo dõi, bật digest, hoặc hồ sơ khách sắp hết hạn | prd/01-radar.md | G | GĐ1 | chưa có | — | — |
+| RAD-041 | Chọn ngách + đối thủ trong ≤ 30 giây sau 3 thẻ đầu (bỏ qua được) | prd/01-radar.md | G | GĐ1 | chưa có | — | — |
+| RAD-042 | Nút "Xem N người đang hỏi" trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm the… | prd/01-radar.md | H | GĐ2 | chưa có | — | — |
+| RAD-043 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách … | prd/01-radar.md | H | GĐ2 | chưa có | — | — |
+| RAD-044 | Chấm đủ chuẩn mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấ… | prd/01-radar.md | H | GĐ2 | chưa có | — | — |
+| RAD-045 | Pipeline: hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — theo spec prd/03-pipeline.md … | prd/01-radar.md | H | GĐ3 | chưa có | — | — |
+| RAD-046 | Nhật ký sự kiện: hiển thị, đã đọc (≥ 1,5 giây), mở chi tiết, phản hồi, theo dõi, chia sẻ, mở dig… | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
+| RAD-047 | Dashboard nội bộ: các chỉ số §5.2, tín hiệu mới/ngày theo nguồn, chi phí theo nguồn | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
+| RAD-048 | Đo độ trễ giao diện cho hành động > 250 ms | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
+| RAD-049 | Bật/tắt từng nguồn bằng cấu hình | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
+| LEN-001 | Gộp bình luận theo người trong cùng nền tảng | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| LEN-002 | Vai trò và tổ chức chỉ khi người đó tự nêu | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| LEN-003 | Tổ chức là một loại đối tượng (cùng bảng với người, kind = person \| organization): tên, website,… | prd/02-lens.md | A | **P0** | chưa có | — | Chưa có |
+| LEN-004 | Nối người với tổ chức chỉ khi người đó tự nêu nơi làm việc | prd/02-lens.md | A | P1 | chưa có | — | Chưa có |
+| LEN-005 | Lịch sử tương tác với đối tượng (đã tiếp cận chưa, kết quả gì) | prd/02-lens.md | A | P0 | chưa có | — | Chưa có |
+| LEN-006 | Ghép người giữa các nền tảng chỉ khi họ tự liên kết công khai | prd/02-lens.md | A | P2 | chưa có | — | Chưa có |
+| LEN-007 | Không tìm thêm email, số điện thoại cá nhân | prd/02-lens.md | A | P0 | chưa có | — | Chưa có |
+| LEN-008 | Chấm điểm theo §5, kèm lý do đọc được | prd/02-lens.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker): có điểm, thiếu lý do |
+| LEN-009 | Phân biệt đối thủ đội lốt người hỏi với founder sản phẩm khác nhưng là khách. "Đối thủ" được xác… | prd/02-lens.md | B | P0 | một phần | `conversation-worker/` | Prototype (worker), đang là nhãn chung — phải sửa |
+| LEN-010 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | prd/02-lens.md | B | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| LEN-011 | Sinh NBA từ quyết định (taxonomy `prd/03-pipeline.md` §8) | prd/02-lens.md | B | P0 | chưa có | — | Chưa có |
+| LEN-012 | Độ tin cậy của quyết định | prd/02-lens.md | B | **P0** (nâng từ P1) | chưa có | — | Chưa có |
+| LEN-013 | Mức rủi ro hiển thị: khả năng bị mod xoá, mức độ nhạy cảm của cộng đồng, overlap | prd/02-lens.md | B | **P0** | một phần | — | Một phần (`rules_risk`) |
+| LEN-014 | Kết quả kỳ vọng ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | prd/02-lens.md | B | P1 | chưa có | — | Chưa có |
+| LEN-015 | Hạn dùng của quyết định: nhánh nóng (trả lời mới nhất ≤ 2 ngày) hết hạn sau 72 giờ, ấm (≤ 7 ngày… | prd/02-lens.md | B | P0 | một phần | — | Một phần |
+| LEN-016 | Từ ngữ người mua dùng (trích nguyên văn, gom theo tần suất) | prd/02-lens.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| LEN-017 | Phản đối hay gặp | prd/02-lens.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| LEN-018 | Tổ chức đang nói nhiều / có nhiều sự kiện kích hoạt | prd/02-lens.md | C | P1 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, một phần) |
+| LEN-019 | Validator: sổ cái giả thuyết, truy vấn phản chứng, khoảng trống hai phía | prd/02-lens.md | C | P2 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| PIP-001 | 2–3 phương án, bám đúng một chi tiết riêng của người đó, mỗi phương án một kiểu mở lời (§8.2) | prd/03-pipeline.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3): 1 phương án |
+| PIP-002 | Cùng ngôn ngữ với bình luận gốc | prd/03-pipeline.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3) |
+| PIP-003 | Kiểm tra lặp khuôn trước khi copy: độ giống với câu đã gửi (cả workspace), tỷ lệ kết thúc bằng c… | prd/03-pipeline.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker CLI) |
+| PIP-004 | Bắt buộc nói rõ là người làm sản phẩm khi có nhắc sản phẩm | prd/03-pipeline.md | A | P0 | một phần | `demand_signal_agent_v3.html` | Prototype (v3, cần kiểm chứng) |
+| PIP-005 | Gợi ý nhắn riêng chỉ mở sau khi người đó phản hồi | prd/03-pipeline.md | A | P0 | chưa có | — | Chưa có |
+| PIP-006 | Slot, thời gian nghỉ, giới hạn mỗi ngày theo nền tảng và theo workspace. Giá trị khởi đầu (có ve… | prd/03-pipeline.md | A | P0 | chưa có | — | Chưa có |
+| PIP-007 | Kho chuyên môn: các kiểu case_story, resource_share, honest_pitch bắt buộc trích ≥ 1 nội dung th… | prd/03-pipeline.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-008 | Trần mỗi thread: tối đa N workspace (mặc định 2) được hiển thị cùng một thread. Suất được giữ kh… | prd/03-pipeline.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-009 | warm_outreach: chỉ khi org_score ≥ ngưỡng (`prd/02-lens.md` §5.3) | prd/03-pipeline.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-010 | Theo dõi câu trả lời còn sống/bị xoá sau 24 giờ | prd/03-pipeline.md | A | P1 (hạ từ P0; trong beta người dùng khai sự cố) | một phần | `conversation-worker/` | Prototype (worker, Reddit, chạy tay) |
+| PIP-011 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt… | prd/03-pipeline.md | A | **P0** | chưa có | — | Chưa có |
+| PIP-012 | Tự phát hiện Đã đăng bằng cách tìm câu trả lời của người dùng trong lần quét lại, trên các nguồn… | prd/03-pipeline.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-013 | Tự phát hiện Họ phản hồi (có người trả lời dưới câu của người dùng) | prd/03-pipeline.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-014 | Link theo dõi riêng cho mỗi lời (tuỳ chọn, tắt được cho cộng đồng cấm link) → Click | prd/03-pipeline.md | B | P1 (hạ từ P0) | chưa có | — | Chưa có |
+| PIP-015 | Link đặt lịch gắn mã (Google Calendar/Calendly) → Có cuộc gọi | prd/03-pipeline.md | B | P1 | chưa có | — | Chưa có |
+| PIP-016 | Ghi tay 1 cú bấm cho phần còn lại: Có cuộc gọi (tới khi có PIP-046), Có deal, Mất, Sai người, sự… | prd/03-pipeline.md | B | P0 | chưa có | — | Chưa có (chỉ có CLI) |
+| PIP-017 | Pipeline nhẹ, trạng thái tự chảy từ outcome | prd/03-pipeline.md | B | P0 | chưa có | — | Chưa có |
+| PIP-018 | Báo cáo hiệu quả chi phí theo kênh (§5.3): chi phí mỗi cuộc hội thoại = (phí gói phân bổ cho dự … | prd/03-pipeline.md | B | **P0** | chưa có | — | Chưa có |
+| PIP-019 | Giá trị deal và lý do thắng/thua (danh sách chọn) | prd/03-pipeline.md | B | P1 | chưa có | — | Chưa có |
+| PIP-020 | Ranh giới CRM: mọi trường phải hoặc engine tự điền, hoặc NBA cần đến | prd/03-pipeline.md | B | P0 | đã có | — | Nguyên tắc |
+| PIP-021 | Trọng số học = tỷ lệ thành công của segment (đã co về prior chung, không tính dữ liệu của chính … | prd/03-pipeline.md | C | **P0** | một phần | — | Prototype một phần (tenant), prior chưa có |
+| PIP-022 | Hai loại segment: segment xếp hạng = persona × loại tín hiệu × nguồn × market (dùng khi chấm điể… | prd/03-pipeline.md | C | P0 | chưa có | — | Chưa có |
+| PIP-023 | Thử nghiệm kiểu mở lời: 80% lượt hiển thị đưa kiểu tốt nhất theo trung bình lên đầu, 20% chọn th… | prd/03-pipeline.md | C | P1 (tắt bằng cờ ở beta) | chưa có | — | Chưa có |
+| PIP-024 | Học từ bỏ qua có lý do | prd/03-pipeline.md | C | P1 | chưa có | — | Chưa có |
+| PIP-025 | Hiển thị bằng chứng học ("kiểu mở lời X có tỷ lệ phản hồi gấp N lần Y ở nhóm Z") | prd/03-pipeline.md | C | P1 | chưa có | — | Chưa có |
+| PIP-026 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | prd/03-pipeline.md | D | P0 | chưa có | — | — |
+| PIP-027 | Bản đồ cộng đồng tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | prd/03-pipeline.md | D | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-057) | chưa có | — | — |
+| PIP-028 | Lấy bù dữ liệu 30 ngày khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0) | prd/03-pipeline.md | D | P0 | chưa có | — | — |
+| PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | prd/03-pipeline.md | D | P0 | chưa có | — | — |
+| PIP-030 | Đẩy thông báo tín hiệu reply_now qua Zalo/Telegram/email, có giới hạn để không làm phiền | prd/03-pipeline.md | E | P0 | chưa có | — | — |
+| PIP-031 | Hàng đợi dùng được trên điện thoại (web responsive / PWA) | prd/03-pipeline.md | E | P0 | chưa có | — | — |
+| PIP-032 | Bot Zalo/Telegram vừa nhận forward (A11a) vừa gửi thông báo (PIP-061) | prd/03-pipeline.md | E | Gộp vào A11a + PIP-061 (không tính là P0 riêng) | chưa có | — | — |
+| PIP-033 | Webhook khi có outcome mới | prd/03-pipeline.md | F | P1 | chưa có | — | — |
+| PIP-034 | Đồng bộ đối tượng và deal sang HubSpot / Pipedrive | prd/03-pipeline.md | F | P1 | chưa có | — | — |
+| PIP-035 | Xuất sự kiện có UTM sang công cụ phân tích của khách | prd/03-pipeline.md | F | P1 | chưa có | — | — |
+| PIP-036 | API/MCP | prd/03-pipeline.md | F | P2 | chưa có | — | — |
+| PLT-001 | Tìm điểm vào ở cả bài đăng lẫn bình luận | prd/04-nen-tang.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker): HN, X; Reddit/YouTube mới ở mức bài/video |
+| PLT-002 | Lọc nhanh bằng LLM | prd/04-nen-tang.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| PLT-003 | Bung đủ cây bình luận (Facebook, YouTube, TikTok, Voz qua provider) | prd/04-nen-tang.md | A | P0 | chưa có | — | Chưa có cho nguồn VN |
+| PLT-004 | Quét lại sau 6/24/72 giờ (nguồn Xanh) hoặc 24/72 giờ (nguồn Xám) | prd/04-nen-tang.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
+| PLT-005 | Đọc luật cộng đồng (nội quy nhóm/subreddit) và gắn mức rủi ro | prd/04-nen-tang.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker), Reddit only |
+| PLT-006 | Nhóm Facebook công khai qua provider, không đăng nhập (tầng 🟠) | prd/04-nen-tang.md | A | **P0** | chưa có | — | Chưa có, chờ Cổng 0 |
+| PLT-007 | Fanpage của chính người bán qua Graph API (tầng 🟢) | prd/04-nen-tang.md | A | **P0** | chưa có | — | Chưa có |
+| PLT-008 | Fanpage công khai (đối thủ, KOL) qua PPCA | prd/04-nen-tang.md | A | P1 (hạ từ P0 để thu phạm vi beta; vẫn **nộp App Review ngay** ở Cổng 0) | chưa có | — | Chưa có |
+| PLT-009 | YouTube (API chính thức, tầng 🟢) và TikTok (provider, 🟠): bình luận dưới video theo chủ đề | prd/04-nen-tang.md | A | P0 (YouTube) · P1 (TikTok) | một phần | `conversation-worker/` | Adapter YouTube có trong worker, chưa có truy vấn VN |
+| PLT-010 | Sự kiện kích hoạt: tin tuyển dụng, gói thầu công khai, doanh nghiệp mới, tin gọi vốn | prd/04-nen-tang.md | A | **P0** (tuyển dụng) · P1 (thầu, còn lại) | chưa có | — | Chưa có |
+| PLT-011 | Chụp 1 chạm: (a) forward cho bot Zalo/Telegram, (b) chia sẻ từ điện thoại (PWA share target), (c… | prd/04-nen-tang.md | A | **P0** (a, c) · P1 (b) | một phần | `demand_signal_agent_v3.html` | (c) Prototype (v3) |
+| PLT-012 | Extension "đọc khi bạn lướt": tô sáng tín hiệu trên trang người dùng đang xem, 1 chạm đưa vào hà… | prd/04-nen-tang.md | A | P1, **chờ ý kiến luật sư** (Q7) | chưa có | — | Chưa có |
+| PLT-013 | Voz, Tinhte, Viblo | prd/04-nen-tang.md | A | P1 | đã có | `conversation-worker/` | HN: Đã có (worker) |
+| PLT-014 | Gắn market, lang, source_id, source_tier (green/grey/capture), origin, license_note cho mọi tín … | prd/04-nen-tang.md | A | P0 | chưa có | — | Chưa có |
+| PLT-015 | Giữ link nguồn và câu trích để kiểm tra được | prd/04-nen-tang.md | A | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| PLT-016 | Kill switch cho từng nguồn bằng cấu hình | prd/04-nen-tang.md | A | **P0** | chưa có | — | Chưa có |
+| PLT-017 | Ứng dụng web host, có đăng nhập, lưu trữ bền vững, multi-tenant | prd/04-nen-tang.md | B | **P0** | chưa có | — | **Chưa có, đây là khoảng cách lớn nhất** |
+| PLT-018 | Chi phí LLM/dữ liệu mỗi tenant trong trần | prd/04-nen-tang.md | B | P0 | chưa có | — | Chưa có |
+| PLT-019 | Trạng thái ghi nguyên tử, chạy lại không tạo bản trùng | prd/04-nen-tang.md | B | P0 | đã có | `conversation-worker/` | Đã có (worker) |
+| PLT-020 | Vòng đời dữ liệu: văn bản gốc từ nguồn Xám, tiêu đề thread và nội dung capture tự xoá sau 30 ngà… | prd/04-nen-tang.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-021 | Xử lý yêu cầu xoá dữ liệu của chủ thể trong ≤ 72 giờ, có theo dõi trạng thái và cảnh báo sắp quá… | prd/04-nen-tang.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-022 | Dashboard nội bộ: phụ thuộc nguồn xám, sức khoẻ actor, chi phí theo nguồn | prd/04-nen-tang.md | B | P0 | chưa có | — | Chưa có |
+| PLT-023 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | prd/04-nen-tang.md | B | P0 | đã có | — | Nguyên tắc |
+| PLT-024 | Nhật ký sự kiện hàng đợi: served, opened, accepted, skipped, expired kèm phiên, thứ hạng, làn — … | prd/04-nen-tang.md | B | **P0** | chưa có | — | Chưa có |
+| PLT-025 | Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0: ý kiến sơ bộ của luật sư,… | prd/04-nen-tang.md | B | **P0** | chưa có | — | Chưa có |
+
+---
+
+## 5. Thứ tự thi công trong mỗi giai đoạn
+
+Sau review, PRD có **57 dòng yêu cầu P0** (58 nếu tách PLT-010, PLT-011 theo từng phần) (đã hạ PLT-008, PIP-014, PIP-010, PIP-027, PIP-023 xuống P1, gộp PIP-032, thêm PLT-024, PLT-025). Đây vẫn là phạm vi lớn, nên P0 được **xây theo cổng**, không cùng lúc:
+
+| Đợt | Phải xong trước | Nhóm yêu cầu P0 |
+|---|---|---|
+| **0** | Cổng 0b (spike) | PLT-025 (go/no-go pháp lý sơ bộ cho nguồn spike) |
+| **1** | Cổng 1 (chạy bán thủ công cho tenant 0 + design partner) | PLT-001–PLT-006, PLT-009, PLT-010 (tuyển dụng), PLT-011a/c, PLT-014–PLT-016 · LEN-001–LEN-003, LEN-007 · LEN-008–LEN-011, LEN-015 · PIP-001–PIP-004, PIP-007, PIP-011 · PLT-019, PLT-020, PLT-023, PLT-025 (mở rộng cho design partner) |
+| **2** | Cổng 2 (tự phục vụ) | PLT-007 · LEN-005 · LEN-012, LEN-013 · PIP-005, PIP-006, PIP-008, PIP-009 · PIP-012, PIP-013, PIP-016–PIP-018, PIP-020 · PIP-021, PIP-022 · PIP-026, PIP-028, PIP-029 · PIP-030, PIP-031 · PLT-017, PLT-018, PLT-021, PLT-022, PLT-024 |
+
+Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt đầu đợt của nó. Thêm P0 mới phải bỏ hoặc hạ một P0 khác.
+
+---
+
+## 6. Quyết định chờ và tiêu chí dừng
+
+### 6.1. Quyết định chờ
+
+| # | Câu hỏi | Trả lời khi nào |
+|---|---|---|
+| D1 | Ngách thứ hai sau AI/automation | Trong GĐ2 |
+| D2 | Digest mặc định hằng ngày hay hằng tuần | Khi A/B ở GĐ1 đủ mẫu |
+| D3 | Tầng 02 (Lens) là phần của tầng 03 hay sản phẩm riêng có tên riêng | Trước GĐ3 |
+| D4 | Product Hunt cấm thương mại: xin phép, đổi nguồn, hay bỏ | Trước khi viết adapter PH |
+| D5 | Định giá VND cuối cùng (990k / 2.490k / 5.900k là đề xuất) | Sau 10 design partner |
+| D6 | Có mở phía buyer (scouting) không, và khi nào | Sau khi corpus đủ mật độ |
+
+### 6.2. Tiêu chí dừng (kill criteria)
+
+| # | Tiêu chí | Ngưỡng | Hệ quả |
+|---|---|---|---|
+| K1 | % quyết định có outcome sau 90 ngày beta | < 30% | Dừng bán "vòng học"; chỉ bán quyết định + đo lường |
+| K2 | Chi phí dữ liệu / quyết định | > $0,50 | Cắt nguồn grey hoặc đổi đơn vị bán |
+| K3 | Tắt Facebook → hàng đợi có trống? | Trống | Chưa được ra mắt |
+| K4 | % tài khoản dùng ≥ 2 tầng sau 6 tháng | < 40% | Sản phẩm đang là ba tool ghép — cắt một tầng |
+| K5 | WTP của 10 design partner | < 990.000₫/tháng | Trần giá thật thấp hơn giả thuyết — đổi phân khúc |
+| K6 | Chất lượng tiếng Việt so với đối thủ VN (10 từ khoá) | Không hơn | Moat ngôn ngữ không tồn tại — đổi sang "pháp lý + outcome" |
+
+Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md) §7.
+
+---
+
+## 7. Nhật ký
+
+| Ngày | Thay đổi |
+|---|---|
+| 29/11/2026 | Chuẩn hoá ID lần một: `RAD-nnn` / `PIP-nnn` + sổ `ROADMAP.md` + script đồng bộ |
+| 29/11/2026 | Tách tầng: đặt tên tầng 02 là **Lens**; bốn bộ ID `RAD`/`LEN`/`PIP`/`PLT` |
+| 30/11/2026 | Tái cấu trúc tài liệu: root còn ba tài liệu chính (PRD / Roadmap / Kiến trúc); sổ trạng thái hợp nhất vào tài liệu này |

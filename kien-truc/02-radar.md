@@ -1,9 +1,10 @@
-# Kiến trúc Radar — Giai đoạn 1–2
+# Kiến trúc 02 — Radar (tầng 01)
 
-**Phiên bản:** 1.1 · **Ngày:** 29/11/2026 · **Khớp với:** [`PRD.md`](PRD.md) 4.1 (Giai đoạn 1–2)
-**Liên quan:** [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) 3.0 — lớp thu thập dùng chung (§5). Pipeline (GĐ3) ở [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md). Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung.
-**Tham chiếu thiết kế:** [`research/2026-11-29-disrupt-radar.md`](research/2026-11-29-disrupt-radar.md), [`evidence`](research/2026-11-29-disrupt-radar-evidence.md).
-**Review:** [`reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md`](reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md) — các sửa đổi ghi ở §18.
+**Phiên bản:** 1.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
+**Khớp với:** [`../prd/01-radar.md`](../prd/01-radar.md) 4.2. Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung ([`./01-nen-tang.md`](./01-nen-tang.md) §5).
+**Tham chiếu thiết kế:** [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`evidence`](../research/R06-disrupt-radar.md).
+**Review:** [`../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md`](../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md) — các sửa đổi ghi ở §18.
 
 ---
 

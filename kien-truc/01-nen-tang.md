@@ -1,15 +1,15 @@
-# Kiến trúc nền tảng — lớp thu thập dùng chung
+# Kiến trúc 01 — Nền tảng: thu thập, corpus, chi phí
 
-**Phiên bản:** 3.1 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực — 3.1 chỉ sửa dòng sản phẩm dùng chung ở đầu file, nội dung kiến trúc giữ nguyên
-**Tách từ:** [`archive/08-kien-truc-2.2-gop.md`](archive/08-kien-truc-2.2-gop.md) (bản gộp 2.2) — Đợt 3, 29/11/2026.
-**Sản phẩm dùng chung:** Radar (tầng 01, GĐ1–2) · Lens (tầng 02, GĐ3) · Pipeline (tầng 03, GĐ3)
-**Liên quan:** [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) (yêu cầu nền tảng) · [`PRD.md`](PRD.md) · [`PRD-LENS.md`](PRD-LENS.md) · [`PRD-PIPELINE.md`](PRD-PIPELINE.md) · [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md)
+**Phiên bản:** 3.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §2, §5.
+**Phục vụ:** Radar (tầng 01) · Lens (tầng 02) · Pipeline (tầng 03) — lớp dùng chung.
+**Liên quan:** [`../prd/04-nen-tang.md`](../prd/04-nen-tang.md) (yêu cầu nền tảng) · [`./02-radar.md`](./02-radar.md) · [`./03-phan-doan-va-hanh-dong.md`](./03-phan-doan-va-hanh-dong.md).
 
 **Tài liệu này sở hữu:** xương sống dữ liệu và corpus · schema dùng chung · thu thập (§5) · enrichment (§6) · chi phí (§7) · triển khai (§8) · multi-tenancy (§9) · API nền tảng (§10) · mở rộng (§11) · di trú (§12) · lịch sử 2.x (§15).
 
-**Không sở hữu:** bảng riêng tenant, judgment, NBA, vòng học → [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md).
+**Không sở hữu:** bảng riêng tenant, judgment, NBA, vòng học → [`03-phan-doan-va-hanh-dong.md`](03-phan-doan-va-hanh-dong.md).
 
-> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-PIPELINE §3.1`, ``PRD-LENS.md` §5`.
+> **Quy ước trích dẫn:** `§x` là **tự tham chiếu** tới tài liệu này. Trích dẫn chéo luôn ghi rõ tên file — `KIEN-TRUC-PIPELINE §3.1`, ``../prd/02-lens.md` §5`.
 
 ---
 
@@ -46,7 +46,7 @@ SIGNAL ──► PARTY ──► DECISION ──► ACTION ──► OUTCOME ─
 
 **Thay đổi ở 2.0:** `PERSON` đổi thành **`PARTY`** (`kind = person | organization`). Sự kiện kích hoạt (tuyển dụng, thầu, doanh nghiệp mới) là một loại **`SIGNAL`** có `subject` là một `PARTY` tổ chức. Nhờ vậy PRD 3.0 thêm được tổ chức và `warm_outreach` **mà không cần đối tượng thứ bảy**.
 
-**Phân biệt hai loại bảng** để câu kiểm tra ở `PRD-PIPELINE.md` §13 không bị hở:
+**Phân biệt hai loại bảng** để câu kiểm tra ở `../prd/03-pipeline.md` §13 không bị hở:
 
 - **6 đối tượng xương sống:** là thứ *chảy qua vòng lặp*. Mọi tính năng mới phải là view của chúng.
 - **Bảng phụ trợ:** `thread`, `enrichment`, `pipeline`, `weight`, `tenant`, `project`, `query`, `source_config`, `tenant_channel`, `tenant_identity`, `expertise_item`, `capture`, `tracked_link`, `thread_claim`, `outreach_ledger`, `limit_config`, `rate_limit_counter`, `decision_event`, `safety_incident`, `feature_suspension`, `notification`, `subscription`, `cost_event`, `cost_allocation`, `deletion_request`, `tombstone`. Đây là hạ tầng để xương sống chạy. Chúng **không phải** đối tượng nghiệp vụ mới.
@@ -138,7 +138,7 @@ enrichment(
   authority int,                -- 0..3, chỉ từ vai trò tự nêu
   org_type,
   trigger_type NULL,            -- hiring_ai | hiring_digital | tender_software | new_company | funding | ...
-  trigger_strength int NULL,    -- 0..3 (`PRD-LENS.md` §5.2)
+  trigger_strength int NULL,    -- 0..3 (`../prd/02-lens.md` §5.2)
   topics text[],
   pii_found bool,
   model_version, prompt_version, computed_at
@@ -434,7 +434,7 @@ interface TenantChannelAdapter {
 
 **Vì sao cần `capabilities()`:** để hệ thống không nói dối về độ mới và chi phí. Scheduler đọc `incremental` để chọn nhịp quét lại, đọc `authorMatch` để biết nguồn nào hỗ trợ ghi outcome tự động. Nguồn không hỗ trợ thì UI hiện nút bấm tay thay thế.
 
-Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở `PRD-NEN-TANG.md` §4. **Không sửa lõi.**
+Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở `../prd/04-nen-tang.md` §4. **Không sửa lõi.**
 
 ### 5.3. Chính sách bung cây
 
@@ -479,7 +479,7 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 
 ### 5.6. Nhà cung cấp bên thứ ba
 
-**Quyết định D1 của PRD 2.0 giữ nguyên (`PRD-NEN-TANG.md` §4):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
+**Quyết định D1 của PRD 2.0 giữ nguyên (`../prd/04-nen-tang.md` §4):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
 
 ```
 [Lõi] scheduler → SourceAdapter → { yt@official              🟢
@@ -508,7 +508,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 **Không làm, kể cả khi provider cho phép:** dùng cookie/đăng nhập; xuất bản hàng loạt nội dung thô; export toàn văn; đưa dữ liệu vào corpus mà không có `origin`.
 
-### 5.7. Tầng Xám — cài đặt rào chắn (`PRD-NEN-TANG.md` §5)
+### 5.7. Tầng Xám — cài đặt rào chắn (`../prd/04-nen-tang.md` §5)
 
 | Rào chắn | Cài đặt |
 |---|---|
@@ -586,7 +586,7 @@ LLM **không bao giờ** nhận PII chưa che.
 3. `intent_prior > 0` theo tín hiệu code (có `?`, "tìm", "ai biết", "thay thế cho", me-too)
 4. Signal có `owner_tenant_id` chỉ đi vào fan-out của đúng tenant đó
 
-Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở `PRD-PIPELINE.md` §5.2).
+Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở `../prd/03-pipeline.md` §5.2).
 
 **Me-too (code, trước scoring):** `is_metoo` do code đặt (cụm "same here", "+1", "mình cũng vậy"… ngắn, là con trực tiếp). Node me-too **không** gọi pass 2 để lấy intent; `intent = max(0, parent.intent − 1)`, các nhãn khác kế thừa từ cha.
 
@@ -636,10 +636,10 @@ Phần dùng chung của một lần chạy được **phân bổ trước** the
 | 20 | 0,07–0,27 | **0,17–0,47** | 6–18% |
 
 **Kết luận:**
-- Trần $0,50/ngày (`PRD-PIPELINE.md` §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
+- Trần $0,50/ngày (`../prd/03-pipeline.md` §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
 - Beachhead **một ngách** là điều kiện kinh tế, không chỉ là lựa chọn chiến lược: N tăng nhanh nhất khi mọi workspace dùng chung một bộ truy vấn.
 - Ở giai đoạn N nhỏ (Cổng 1–2), phải **giới hạn khối lượng grey theo ngách** (ví dụ 1.500 node/ngày) thay vì 5.000, và ưu tiên nguồn green.
-- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (`PRD-PIPELINE.md` §9).
+- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (`../prd/03-pipeline.md` §9).
 
 ### 7.4. Ngân sách thu thập theo ngách — cách **bảo đảm** trần beta
 
@@ -665,7 +665,7 @@ cost_project_month = subscription.price × (1 / số project của tenant)      
                    + Σ cost_allocation.usd (project, tháng)                     -- dữ liệu + LLM phần của project
                    + giờ_làm × tenant.hourly_cost
 giờ_làm            = Σ (accepted_at − opened_at) từ decision_event + 3 phút × số action posted (ước lượng thời gian đăng)
-CPConv             = cost_project_month / số cuộc hội thoại thật (`PRD-PIPELINE.md` §5 "Đơn vị đo")
+CPConv             = cost_project_month / số cuộc hội thoại thật (`../prd/03-pipeline.md` §5 "Đơn vị đo")
 ```
 
 So với `project.channel_benchmarks` **cùng đơn vị** (chi phí mỗi cuộc hội thoại hoặc mỗi lead). Nếu khách chỉ nhập CAC thì hiển thị riêng, không đặt cạnh nhau. ROI chỉ tính khi có `deal_value` + biên lợi nhuận khách khai.
@@ -693,7 +693,7 @@ Nguyên tắc: **nhàm chán, một ngôn ngữ, ít thành phần.**
 
 **Không dùng ở v1:** Kubernetes, microservices, Kafka, vector DB riêng, Redis cluster.
 
-> Lựa chọn OSS và nguồn dữ liệu chi tiết: [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md). Lưu ý: tài liệu đó viết trước PRD 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> Lựa chọn OSS và nguồn dữ liệu chi tiết: [`../research/R07-oss-va-du-lieu.md`](../research/R07-oss-va-du-lieu.md). Lưu ý: tài liệu đó viết trước PRD 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ### 8.1. Tiến trình
 
@@ -766,12 +766,12 @@ GET    /healthz
 
 | Muốn thêm | Phải sửa | Không được sửa |
 |---|---|---|
-| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục `PRD-NEN-TANG.md` §4 | Lõi, schema, UI |
+| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục `../prd/04-nen-tang.md` §4 | Lõi, schema, UI |
 | Một kênh capture mới | 1 handler trong Capture Gateway | Lõi, schema |
 | Một view mới | 1 route đọc + 1 component | Schema |
 | Một loại sự kiện kích hoạt | Giá trị mới cho `signal.kind` / `trigger_type` | Đối tượng dữ liệu |
-| Một loại NBA mới | `PRD-PIPELINE.md` §8 + `chooseNBA` | Đối tượng dữ liệu |
-| Một kiểu mở lời mới | `PRD-PIPELINE.md` §8.2 + enum `opener_style` | Đối tượng dữ liệu |
+| Một loại NBA mới | `../prd/03-pipeline.md` §8 + `chooseNBA` | Đối tượng dữ liệu |
+| Một kiểu mở lời mới | `../prd/03-pipeline.md` §8.2 + enum `opener_style` | Đối tượng dữ liệu |
 | Một tầng học mới | `weight.scope` | Đối tượng dữ liệu |
 
 **Nếu phải thêm đối tượng thứ bảy → đó là sản phẩm khác, không làm.**
@@ -881,7 +881,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 
 ### 15.1. Sửa ở 2.1 theo review độc lập (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở `PRD-PIPELINE.md` §14.1.
+Nguồn: [`../research/reviews/2026-11-29-opencode-prd3-kientruc2.md`](../research/reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở `../prd/03-pipeline.md` §14.1.
 
 | Vấn đề | Sửa |
 |---|---|
@@ -902,7 +902,7 @@ Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-op
 
 ### 15.2. Sửa ở 2.2 theo review lần hai (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md).
+Nguồn: [`../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md).
 
 | Vấn đề | Sửa |
 |---|---|
@@ -923,5 +923,5 @@ Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/20
 | Trần $1 không bảo đảm khi N nhỏ; thiếu chi phí vận hành | Ngân sách grey theo ngách (§7.4); thêm recheck/retry, embedding, hosting (§7.2) |
 | YouTube giữ quote; xoá không lan ra ngoài; PII chỉ regex | §5.5: xoá quote YouTube, `provider_cleanup`, LLM không lưu, backup ≤ 35 ngày; §6.0: NER + bộ kiểm |
 | Phiên đầu ≥ 10 dòng không bảo đảm | PRD PIP-028: mục tiêu + trạng thái rỗng có hướng dẫn |
-| Reply survival là KPI beta nhưng PIP-010 ở P1 | `PRD-PIPELINE.md` §5.2: chuyển sang Cổng 3 |
+| Reply survival là KPI beta nhưng PIP-010 ở P1 | `../prd/03-pipeline.md` §5.2: chuyển sang Cổng 3 |
 

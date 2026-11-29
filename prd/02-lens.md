@@ -1,9 +1,8 @@
-# PRD — Lens (tầng 02 — Customer Intelligence)
+# PRD 02 — Lens (tầng 02, GĐ3)
 
-**Phiên bản:** 1.0 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 02** (mở ở Giai đoạn 3)
-**Tách ra từ:** [`PRD-PIPELINE.md`](PRD-PIPELINE.md) 3.2 (29/11/2026) — mục *Công thức chấm điểm* (§8 của 3.2) và ba nhóm yêu cầu B, C, J. Nội dung **giữ nguyên**; chỉ đổi nhà và đánh số ID sang `LEN-nnn`.
-**Sản phẩm:** **Lens** — tầng **02 — Customer Intelligence** của RIGHTLY.
-**Liên quan:** [`PRD.md`](PRD.md) (Radar, tầng 01) · [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (tầng 03) · [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) (nền tảng) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) §2–§3 (kiến trúc phán đoán) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md)
+**Phiên bản:** 1.1 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 02**
+**Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái: [`../ROADMAP.md`](../ROADMAP.md) §4 · Kiến trúc phán đoán: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md) §2–§3.
+**Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Công thức chấm điểm* + nhóm yêu cầu B, C, J). Nội dung yêu cầu giữ nguyên, ID đánh lại thành `LEN-nnn`.
 
 ---
 
@@ -13,7 +12,7 @@ Ba tầng nối nhau bằng ba động từ: **Radar quét rộng → Lens lấy
 
 | | **Radar** (tầng 01) | **Lens** (tầng 02) | **Pipeline** (tầng 03) |
 |---|---|---|---|
-| Tài liệu | [`PRD.md`](PRD.md) | tài liệu này | [`PRD-PIPELINE.md`](PRD-PIPELINE.md) |
+| Tài liệu | [`01-radar.md`](01-radar.md) | tài liệu này | [`03-pipeline.md`](03-pipeline.md) |
 | Câu hỏi | Thị trường đang cần gì? | **Ai** đang cần, và **vì sao** đáng nói chuyện? | Nói **gì**, **khi nào**, hiệu quả ra sao? |
 | Đầu vào | tín hiệu thô từ nền tảng | tín hiệu thô từ nền tảng | hàng đợi đã chấm của Lens |
 | Đầu ra | feed, digest, báo cáo tổng hợp | đối tượng + điểm + lý do + độ tin cậy + hạn dùng | hành động, outcome, vòng học |
@@ -21,7 +20,7 @@ Ba tầng nối nhau bằng ba động từ: **Radar quét rộng → Lens lấy
 
 **Lens không phải sản phẩm bán riêng.** Nó là tầng hiểu biết nằm giữa: bán được vì nó làm Pipeline đáng tiền. Người dùng không mua "Lens" — họ mua câu trả lời của Pipeline, và Lens là lý do câu trả lời đó đúng.
 
-> **Ranh giới tài liệu:** thương hiệu ở [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md). Thu thập và tầng dữ liệu ở [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md). Soạn lời, NBA và đo hiệu quả ở [`PRD-PIPELINE.md`](PRD-PIPELINE.md).
+> **Ranh giới tài liệu:** thương hiệu ở [`00-brand.md`](00-brand.md). Thu thập và tầng dữ liệu ở [`04-nen-tang.md`](04-nen-tang.md). Soạn lời, NBA và đo hiệu quả ở [`03-pipeline.md`](03-pipeline.md).
 > **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Trích dẫn chéo phải ghi rõ tên file.
 
 ---
@@ -45,7 +44,7 @@ Nguyên tắc nền: Lens **hiểu** chứ không **thuyết phục**. Mọi th�
 
 ## 2. Vấn đề
 
-Ba nút thắt của người bán B2B được mô tả đầy đủ ở [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §2. Lens chịu trách nhiệm hai nút thắt đầu:
+Ba nút thắt của người bán B2B được mô tả đầy đủ ở [`03-pipeline.md`](03-pipeline.md) §2. Lens chịu trách nhiệm hai nút thắt đầu:
 
 1. **Không biết ai đang cần, ở đâu, lúc nào.** Nhu cầu thật nằm sâu trong bình luận và các nhánh trả lời, không nằm ở tiêu đề bài. Tìm theo từ khoá chỉ vớt được bài của vendor, tin tức và bot.
 2. **Tìm được rồi vẫn không quyết được.** Người dùng mở hồ sơ khách tiềm năng rồi thoát ra, vì thiếu một quyết định tự tin: nên nói hay không, nói gì, có bị coi là spam không.
@@ -65,7 +64,7 @@ Nút thắt thứ ba — **không biết cái gì hiệu quả** — là của P
 5. **Không suy đoán ngoài bằng chứng.** Vai trò và tổ chức chỉ ghi khi người đó **tự nêu**. Không ghép hồ sơ người giữa các nền tảng trừ khi họ tự liên kết công khai. Không tìm thêm email, số điện thoại cá nhân.
 6. **Đối thủ là theo offer của từng dự án.** Cùng một người có thể là đối thủ của dự án này và là khách của dự án khác — nhãn "đối thủ" không phải nhãn toàn cục.
 
-Nguyên tắc nền tảng (thu thập, ba tầng dữ liệu): [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §2. Nguyên tắc hành động: [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §4.
+Nguyên tắc nền tảng (thu thập, ba tầng dữ liệu): [`04-nen-tang.md`](04-nen-tang.md) §2. Nguyên tắc hành động: [`03-pipeline.md`](03-pipeline.md) §4.
 
 ---
 
@@ -78,7 +77,7 @@ Lens hiểu đúng **hai** thứ, không hơn:
 | **Người** (`kind = person`) | người để lại bình luận hoặc bài trong nguồn đã thu thập | câu trích + link + nền tảng + thời điểm |
 | **Tổ chức** (`kind = organization`) | doanh nghiệp có dấu hiệu nhu cầu qua sự kiện kích hoạt (tuyển dụng, gói thầu, gọi vốn, doanh nghiệp mới) | kênh liên hệ **công khai của tổ chức** + chuỗi sự kiện |
 
-Người và tổ chức dùng **cùng một bảng** với `kind` phân biệt. Hợp đồng dữ liệu chi tiết: [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) §2. Ranh giới dữ liệu cá nhân: [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §5.
+Người và tổ chức dùng **cùng một bảng** với `kind` phân biệt. Hợp đồng dữ liệu chi tiết: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md) §2. Ranh giới dữ liệu cá nhân: [`04-nen-tang.md`](04-nen-tang.md) §5.
 
 Lens **không** tạo hồ sơ công ty từ suy đoán, **không** nối người với tổ chức nếu người đó không tự nêu nơi làm việc, **không** mở rộng sang dữ liệu liên hệ cá nhân.
 
@@ -137,10 +136,10 @@ org_score = trigger_strength × fit × w_recency × w_stack × w_learn
 
 **Ưu tiên:** P0 = bắt buộc cho beta · P1 = sau beta · P2 = cân nhắc
 
-> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`YEU-CAU.md`](YEU-CAU.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
+> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`../ROADMAP.md`](../ROADMAP.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
 > Từ vựng trạng thái: `chưa có` · `một phần` · `đã có` · `đã kiểm` · `hoãn` · `bỏ`.
 > **ID bất biến, không tái sử dụng.** Cấp mới: nối vào **cuối dải** `LEN-001`…, kể cả khi yêu cầu cũ đã `bỏ`.
-> Yêu cầu thu thập dùng chung: [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §7. Yêu cầu hành động: [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §7.
+> Yêu cầu thu thập dùng chung: [`04-nen-tang.md`](04-nen-tang.md) §7. Yêu cầu hành động: [`03-pipeline.md`](03-pipeline.md) §7.
 
 **Mỗi yêu cầu P0 phải có tiêu chí nghiệm thu** trong ticket triển khai trước khi bắt đầu làm.
 
@@ -163,8 +162,8 @@ org_score = trigger_strength × fit × w_recency × w_stack × w_learn
 | LEN-008 | Chấm điểm theo §5, **kèm lý do đọc được** | P0 | một phần |
 | LEN-009 | Phân biệt đối thủ đội lốt người hỏi với founder sản phẩm khác nhưng là khách. **"Đối thủ" được xác định theo offer của từng dự án**, không phải nhãn chung: cùng một người có thể là đối thủ của dự án này và là khách của dự án khác | P0 | một phần |
 | LEN-010 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | P0 | đã có |
-| LEN-011 | Sinh **NBA** từ quyết định (taxonomy `PRD-PIPELINE.md` §8) | P0 | chưa có |
-| LEN-012 | **Độ tin cậy** của quyết định; tin cậy thấp thì vào mục "cần xem xét", **không chấp nhận được nếu chưa bấm xác nhận** (`PRD-PIPELINE.md` §6 bước 7) | **P0** (nâng từ P1) | chưa có |
+| LEN-011 | Sinh **NBA** từ quyết định (taxonomy `03-pipeline.md` §8) | P0 | chưa có |
+| LEN-012 | **Độ tin cậy** của quyết định; tin cậy thấp thì vào mục "cần xem xét", **không chấp nhận được nếu chưa bấm xác nhận** (`03-pipeline.md` §6 bước 7) | **P0** (nâng từ P1) | chưa có |
 | LEN-013 | **Mức rủi ro** hiển thị: khả năng bị mod xoá, mức độ nhạy cảm của cộng đồng, overlap | **P0** | một phần |
 | LEN-014 | **Kết quả kỳ vọng** ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | P1 | chưa có |
 | LEN-015 | Hạn dùng của quyết định: nhánh **nóng** (trả lời mới nhất ≤ 2 ngày) hết hạn sau 72 giờ, **ấm** (≤ 7 ngày) sau 7 ngày, làn sự kiện sau 30 ngày; có trả lời mới thì tính lại và giữ lịch sử phiên bản | P0 | một phần |
@@ -181,7 +180,7 @@ org_score = trigger_strength × fit × w_recency × w_stack × w_learn
 
 ## 7. Đo chất lượng phán đoán
 
-Lens **không** sở hữu North Star (của Pipeline ở [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §5.1). Lens chịu trách nhiệm ba thứ, và cả ba đều phải đo được bằng dữ liệu đã lưu:
+Lens **không** sở hữu North Star (của Pipeline ở [`03-pipeline.md`](03-pipeline.md) §5.1). Lens chịu trách nhiệm ba thứ, và cả ba đều phải đo được bằng dữ liệu đã lưu:
 
 | Chỉ số | Định nghĩa | Ngưỡng khởi đầu |
 |---|---|---|
@@ -189,7 +188,7 @@ Lens **không** sở hữu North Star (của Pipeline ở [`PRD-PIPELINE.md`](PR
 | **Độ đầy đủ của bằng chứng** | Tỷ lệ quyết định có đủ câu trích + link + thời điểm, đo trên hàng đợi thật | **100%** — thiếu là lỗi, không phải chỉ số |
 | **Độ chính xác che PII** | Recall của SĐT/email/tên bên thứ ba trên bộ kiểm 200 mẫu (LEN-007) | Recall SĐT/email **≥ 95%** |
 
-Chỉ số chất lượng của **hành động** (acceptance, mở-không-quyết, hit rate): [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §5.2. Ngưỡng chấm điểm: §5.3 dưới đây.
+Chỉ số chất lượng của **hành động** (acceptance, mở-không-quyết, hit rate): [`03-pipeline.md`](03-pipeline.md) §5.2. Ngưỡng chấm điểm: §5.3 dưới đây.
 
 ---
 
@@ -215,7 +214,7 @@ Lens giao cho Pipeline **một hàng đợi đã chấm**, không giao dữ li�
 | Hiển thị | xu hướng, câu trích ẩn danh, số người | hàng đợi có thứ hạng và lý do |
 | Người dùng | bất kỳ ai, không cần tài khoản | người bán có dự án thật |
 
-Nguyên tắc "tầng miễn phí = tổng hợp; tầng trả phí = từng người" ([`PRD.md`](PRD.md) §4) là ranh giới giữa Radar và Lens.
+Nguyên tắc "tầng miễn phí = tổng hợp; tầng trả phí = từng người" ([`01-radar.md`](01-radar.md) §4) là ranh giới giữa Radar và Lens.
 
 ---
 
@@ -228,6 +227,6 @@ Nguyên tắc "tầng miễn phí = tổng hợp; tầng trả phí = từng ng�
 | L3 | Bộ 300 nhãn vàng để đo độ đúng gộp đối tượng do ai gán, gán bao nhiêu lần | Trước Cổng 1 |
 | L4 | Ngưỡng `org_score` cho `warm_outreach` có nên khác ngưỡng chấm người | Tinh chỉnh ở Cổng 1 bằng dữ liệu thật |
 
-Yêu cầu tương ứng: `LEN-nnn` trong sổ [`YEU-CAU.md`](YEU-CAU.md).
+Yêu cầu tương ứng: `LEN-nnn` trong sổ [`../ROADMAP.md`](../ROADMAP.md).
 
 ---

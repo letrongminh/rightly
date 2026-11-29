@@ -1,117 +1,107 @@
-# RIGHTLY — Bản đồ tài liệu
+# RIGHTLY — bản đồ repo
 
-Repo này chứa **tài liệu sản phẩm** của RIGHTLY (AI-Powered Revenue Intelligence & Activation Platform) và **prototype** code đi kèm.
+**RIGHTLY** — AI-Powered Revenue Intelligence & Activation Platform. Repo này chứa tài liệu sản phẩm và prototype code.
 
-> **Quy ước:** một sự thật — một chủ. Mỗi tài liệu sở hữu một nhóm sự thật; nơi khác chỉ **trích một câu + link**, không định nghĩa lại.
+> **Quy ước gốc:** một sự thật — một chủ. Root chỉ có **ba tài liệu chính**; mọi thứ khác hoặc là một phần của chúng, hoặc là bằng chứng trong `research/`, hoặc là lịch sử trong `archive/`.
 
 ---
 
-## 1. Thương hiệu
+## Ba tài liệu chính
 
-| Tài liệu | Nội dung | Trạng thái |
+| Tài liệu | Trả lời câu hỏi | Chứa gì |
 |---|---|---|
-| [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) | Tên, category, tagline (phân cấp), vision, mission, triết lý 5 pillar, kiến trúc 3 tầng **và tên ba tầng (Radar · Lens · Pipeline)**, quy tắc dùng | ✅ **Đã chốt** — nguồn duy nhất |
+| **[`PRD.md`](PRD.md)** | Sản phẩm là gì, vì sao là **một** sản phẩm? | Brand tóm tắt, định vị, ba tầng + nền tảng, hợp đồng bàn giao giữa tầng, chỉ số, luật ID, dẫn nguồn |
+| **[`ROADMAP.md`](ROADMAP.md)** | Đang ở đâu, khi nào mở giai đoạn tiếp? | Giai đoạn và cổng chỉ số, cổng nội bộ Pipeline, **sổ trạng thái 129 yêu cầu**, quyết định chờ, kill criteria |
+| **[`KIEN-TRUC.md`](KIEN-TRUC.md)** | Xây thế nào? | Kiến trúc 4 lớp, xương sống dữ liệu, luật chung, luồng chính, chi phí, nợ kiến trúc |
 
-Mọi nội dung thương hiệu — website, pitch deck, investor presentation, ngôn ngữ trong app — **trích từ đây**. Không sửa cục bộ ở nơi khác.
+## Phần chi tiết (thuộc ba tài liệu trên)
+
+| Thư mục | Nội dung | Thuộc |
+|---|---|---|
+| [`prd/00-brand.md`](prd/00-brand.md) | Brand & Product Foundation — tên, tagline, vision, mission, 5 pillar, 3 tầng (đã khoá) | PRD |
+| [`prd/01-radar.md`](prd/01-radar.md) | Radar — tầng 01, 49 yêu cầu `RAD` | PRD |
+| [`prd/02-lens.md`](prd/02-lens.md) | Lens — tầng 02, 19 yêu cầu `LEN` | PRD |
+| [`prd/03-pipeline.md`](prd/03-pipeline.md) | Pipeline — tầng 03, 36 yêu cầu `PIP` | PRD |
+| [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | Nền tảng dùng chung, 25 yêu cầu `PLT` | PRD |
+| [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) | Thu thập, corpus, enrichment, chi phí, multi-tenancy, API nền tảng | Kiến trúc |
+| [`kien-truc/02-radar.md`](kien-truc/02-radar.md) | `entity`/`occurrence`/`card`, feed, digest, SEO, API tầng 01 | Kiến trúc |
+| [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) | Phán đoán, NBA, soạn lời, outcome, vòng học (tầng 02–03) | Kiến trúc |
 
 ---
 
-## 2. Tài liệu có hiệu lực (normative)
-
-Ba tầng sản phẩm + một lớp nền tảng ⇒ **bốn PRD, bốn bộ ID**:
-
-| Tài liệu | Tầng / lớp | Prefix | Nội dung | Phiên bản |
-|---|---|---|---|---|
-| [`PRD.md`](PRD.md) | **Radar** — 01, GĐ1–2 | `RAD` | Feed tình báo thị trường: làn cung + làn cầu, thẻ, watchlist, digest, giả thuyết, cổng GĐ1–2 | 4.1 |
-| [`PRD-LENS.md`](PRD-LENS.md) | **Lens** — 02, GĐ3 | `LEN` | Hiểu ai: người và tổ chức, chấm điểm + lý do + độ tin cậy + hạn dùng, bàn giao hàng đợi | 1.0 |
-| [`PRD-PIPELINE.md`](PRD-PIPELINE.md) | **Pipeline** — 03, GĐ3 | `PIP` | Hành động: NBA, soạn lời, giới hạn an toàn, outcome, vòng học, gói giá, cổng phát hành | 3.3 |
-| [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) | **Nền tảng** — dùng chung | `PLT` | Thu thập, ba tầng dữ liệu 🟢/🟠/🔴, rào chắn tầng Xám, tuân thủ, chi phí | 1.0 |
-| [`YEU-CAU.md`](YEU-CAU.md) | **Sổ yêu cầu** (register) | cả 4 | Nguồn duy nhất cho **trạng thái** của 129 yêu cầu · luật ID bất biến · từ vựng 6 giá trị | 2.0 |
-| [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) | **Radar** — GĐ1–2 | — | Kiến trúc: `entity`/`occurrence`/`card`, thu thập theo làn, feed, digest, SEO, API | 1.1 |
-| [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) | **Nền tảng** | — | Kiến trúc nền tảng: xương sống, schema corpus, thu thập, enrichment, chi phí, triển khai, multi-tenancy, API | 3.0 |
-| [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) | **Lens + Pipeline** — GĐ3 | — | Kiến trúc lõi của hai tầng: bảng riêng tenant, phán đoán, NBA, soạn lời, outcome, vòng học, API sản phẩm | 3.1 |
-
-### Cách trạng thái được quản
-
-Văn bản yêu cầu nằm ở PRD. **Trạng thái nằm ở [`YEU-CAU.md`](YEU-CAU.md)** — một dòng mỗi yêu cầu.
+## Cách làm việc
 
 ```bash
-node scripts/docs-sync.mjs           # ghi cột Trạng thái từ sổ vào cả 4 PRD
+node scripts/docs-sync.mjs           # ghi cột Trạng thái từ ROADMAP §4 vào 4 PRD
 node scripts/docs-sync.mjs --check   # chỉ kiểm, không ghi (chạy trước khi commit)
 ```
 
-`--check` kiểm năm thứ và trả mã thoát 1 nếu sai:
+`--check` kiểm năm thứ, trả mã thoát 1 nếu sai:
 
 | Phép kiểm | Bắt lỗi gì |
 |---|---|
-| ID tuần tự, không trùng, đúng prefix | Cấp ID sai thứ tự, dùng lại ID, ID đặt sai tầng |
-| Sổ ↔ PRD khớp hai chiều | Có trong PRD mà thiếu trong sổ, và ngược lại |
-| Cột "Tài liệu" trong sổ đúng tài liệu sở hữu prefix | Yêu cầu `LEN` nằm trong sổ dưới tài liệu Pipeline |
-| Mọi `RAD`/`LEN`/`PIP`/`PLT` được trích đều tồn tại | Trích ID đã bỏ hoặc gõ sai |
-| Link nội bộ resolve | Link gãy sau khi đổi tên/tách file |
+| ID tuần tự, không trùng, đúng prefix | cấp ID sai thứ tự, dùng lại ID, ID đặt sai tầng |
+| Sổ ↔ PRD khớp hai chiều | có trong PRD mà thiếu trong sổ, và ngược lại |
+| Cột "Tài liệu" trong sổ đúng tài liệu sở hữu prefix | yêu cầu `LEN` nằm sai tài liệu |
+| Mọi `RAD`/`LEN`/`PIP`/`PLT` được trích đều tồn tại | trích ID đã bỏ hoặc gõ sai |
+| Link nội bộ resolve | link gãy sau khi đổi tên/tách file |
 
-**Không sửa tay cột "Trạng thái" trong PRD** — lần chạy sau sẽ ghi đè.
+**Luật:** không sửa tay cột trạng thái trong PRD; sửa **ROADMAP §4** rồi chạy script. ID bất biến, không tái sử dụng.
 
-**Đọc theo vai:**
+---
 
-| Vai | Thứ tự |
+## Bằng chứng — `research/` (không quy chuẩn)
+
+Không dùng làm căn cứ quyết định. Khi PRD và research xung đột, **PRD thắng** và research phải được sửa hoặc ghi rõ là bằng chứng cũ.
+
+| Tài liệu | Trả lời câu hỏi |
 |---|---|
-| Product / CPO | `BRAND-FOUNDATION` → `PRD` (Radar) → `PRD-LENS` → `PRD-PIPELINE` → `YEU-CAU` |
-| Kỹ thuật / thiết kế | `PRD-NEN-TANG` → `KIEN-TRUC-NEN-TANG` → `KIEN-TRUC-RADAR` (GĐ1–2) · `PRD-LENS` + `PRD-PIPELINE` → `KIEN-TRUC-PIPELINE` (GĐ3) |
-| Sales / founder bán hàng | `BRAND-FOUNDATION` §1, §5, §6.3 → `PRD` §1–5 → `PRD-PIPELINE` §9 (giá) |
-| Investor | `BRAND-FOUNDATION` §1, §4, §5 → `PRD` §1–5, §12 → `PRD-PIPELINE` §9 |
+| [`research/INDEX.md`](research/INDEX.md) | Bản đồ nghiên cứu: câu hỏi → tài liệu → ngày → độ tin cậy |
+| [`R01`](research/R01-thi-truong-doi-thu-toan-cau.md) | Đối thủ toàn cầu: 5 nhóm, ~70 sản phẩm, giá thật, bảng "ai đóng được vòng nào" |
+| [`R02`](research/R02-viet-nam-va-sea.md) | Việt Nam và SEA: TDS, D2, Base, trần giá, luật dữ liệu 1/1/2026 |
+| [`R03`](research/R03-san-pham-da-kiem-chung.md) | 5 sản phẩm đọc trực tiếp: FalcoScan, AIIStack, OpenPitch, MRRScout, StartupRadar |
+| [`R04`](research/R04-nguon-du-lieu-va-phap-ly.md) | Nguồn dữ liệu, giá, điều khoản, rủi ro phụ thuộc nền tảng |
+| [`R05`](research/R05-chien-luoc-swot-pestel.md) | Chiến lược: SWOT, PESTEL, 5 lựa chọn, kill criteria, 90 ngày |
+| [`R06`](research/R06-disrupt-radar.md) | Disrupt Radar — benchmark của tầng 01 |
+| [`R07`](research/R07-oss-va-du-lieu.md) | Mã nguồn mở theo lớp kiến trúc, license, nhà cung cấp dữ liệu |
+| [`research/reviews/`](research/reviews/) | Kết quả review theo mốc thời gian (số mục theo bố cục **cũ**) |
 
 ---
 
-## 3. Bằng chứng — **không quy chuẩn**
+## Lịch sử — `archive/`
 
-Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùng làm căn cứ ra quyết định sản phẩm.
-
-| Tài liệu | Dùng cho |
-|---|---|
-| [`research/`](research/) | Nghiên cứu sâu sản phẩm tham chiếu (Disrupt Radar): mô hình dữ liệu, UX, one-pager, điểm yếu |
-| [`PHAN-TICH-DOI-THU-DISRUPT-RADAR.md`](PHAN-TICH-DOI-THU-DISRUPT-RADAR.md) | Kết quả chạy thử báo cáo giả thuyết; nhóm đối thủ theo dõi nhóm Facebook |
-| [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) | Mã nguồn mở theo lớp kiến trúc, license, nhà cung cấp dữ liệu và giá |
-| [`reviews/`](reviews/) | Kết quả review theo từng mốc thời gian; phát hiện đã được hợp nhất vào PRD §16.1, `PRD-PIPELINE` §14.1–14.2 và `KIEN-TRUC-RADAR` §18 |
+Các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. **Không trích dẫn archive làm căn cứ.** Xem [`archive/README.md`](archive/README.md).
 
 ---
 
-## 4. Lịch sử
-
-[`archive/`](archive/README.md) — các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. **Không trích dẫn archive làm căn cứ** — từ Đợt 2, trong archive không còn tài liệu nào có hiệu lực. (Bảng ánh xạ ID 2.0 → 3.0 giữ ở `archive/07-prd-v3.2.md` Phụ lục B.)
-
----
-
-## 5. Prototype code
+## Prototype code
 
 | Đường dẫn | Là gì |
 |---|---|
 | `conversation-worker/` | Worker Node v0.4: HN/YouTube/Reddit/X, chấm bình luận, hàng đợi. Test 5/5 pass nhưng **chạy trên API giả lập**, chưa từng gọi API thật |
-| `demand_signal_agent_v3.html` | Prototype UI "Demand Ledger v3" một file, gọi API thật trong trình duyệt, **không có lưu trữ bền** |
+| `demand_signal_agent_v3.html` | Prototype UI một file, gọi API thật trong trình duyệt, **không lưu trữ bền** |
 
-Đây là prototype tham chiếu — **không phải kiến trúc đích**. `KIEN-TRUC-NEN-TANG.md` §12.0 ghi lại hiện trạng kỹ thuật và những gì phải xây lại.
+Đây là prototype tham chiếu — **không phải kiến trúc đích**. Hiện trạng kỹ thuật: [`KIEN-TRUC.md`](KIEN-TRUC.md) §5.
 
 ---
 
-## 6. Nợ tài liệu đã biết
+## Nợ tài liệu đã biết
 
 | # | Nợ | Trạng thái |
 |---|---|---|
-| 1 | ~~Pipeline chưa có PRD sống~~ | ✅ **Đã sửa Đợt 2** — nâng thành `PRD-PIPELINE.md` |
-| 2 | ~~Hai hệ ID~~ | ✅ **Đã sửa** — một bộ ID cho mỗi tầng (`RAD` / `LEN` / `PIP` / `PLT`); `YEU-CAU.md` là nguồn duy nhất |
-| 3 | Sáu cross-reference gãy (nay ở `KIEN-TRUC-PIPELINE.md`) | ✅ **Đã sửa Đợt 1** |
-| 4 | 15 tham chiếu `PRD §x` trần (nay ở `KIEN-TRUC-PIPELINE.md`) | ✅ **Đã sửa Đợt 2** — nay là `PRD-PIPELINE §x` |
-| 5 | `archive/06-kien-truc-v1.md` còn 3 link gãy (viết theo vị trí cũ ở root) | ✅ **Đã sửa** — repo không còn link gãy nào |
-| 6 | ~~Yêu cầu tầng 02 và nền tảng nằm nhờ trong PRD Pipeline; tầng 02 chưa có tên~~ | ✅ **Đã sửa Đợt 4** — tách `PRD-LENS.md` (tầng 02, đặt tên **Lens**) + `PRD-NEN-TANG.md`; ID đánh lại một lần theo tầng |
-| 7 | `KIEN-TRUC-PIPELINE.md` phục vụ cả tầng 02 và 03 nhưng chưa tách | ⏳ **Để ngỏ** — chỉ tách khi tầng 02 thành việc thật; hiện một tài liệu, ghi rõ phạm vi ở đầu file |
+| 1 | ~~Pipeline chưa có PRD sống~~ | ✅ đã sửa |
+| 2 | ~~Hai hệ ID~~ | ✅ đã sửa — một bộ ID cho mỗi tầng, sổ ở ROADMAP §4 |
+| 3 | ~~Cross-reference gãy~~ | ✅ đã sửa |
+| 4 | ~~Yêu cầu tầng 02 và nền tảng nằm nhờ trong PRD Pipeline~~ | ✅ đã sửa — tách `prd/02`, `prd/04` |
+| 5 | ~~Nhiều tài liệu ở root, dễ miss~~ | ✅ đã sửa — root còn 3 tài liệu chính; sổ trạng thái hợp nhất vào ROADMAP |
+| 6 | `kien-truc/03` phục vụ cả tầng 02 và 03 | ⏳ để ngỏ — tách khi tầng 02 thành việc thật |
+| 7 | Research cũ trong `research/` còn link theo bố cục trước | ⏳ chấp nhận — là bằng chứng lịch sử; `R01`–`R07` là bản có hiệu lực |
 
 ---
 
-## 7. Ghi chú vận hành
+## Ghi chú vận hành
 
-- **Đã có git.** Baseline commit `be9ef83` (29/11/2026) chụp toàn bộ trạng thái trước tái cấu trúc — mọi thay đổi tài liệu đều có đường lùi.
-- `.gitignore` loại trừ `.DS_Store`, `.gstack/`, `node_modules/`, `data/`, `out/`, `config.json`, `.env*`.
-- Tên file dùng tiếng Việt không dấu, chữ hoa; giữ nguyên để không gãy liên kết.
-- Liên kết nội bộ ghi rõ **tên file** (`PRD-LENS.md` §5). Trích yêu cầu thì dùng **ID** (`PLT-025`), không dùng số mục.
-- Một yêu cầu thuộc đúng **một** tài liệu. Tầng nào sở hữu thì tài liệu tầng đó quyết định; nơi khác trích ID.
-- Trước khi commit thay đổi tài liệu: `node scripts/docs-sync.mjs --check`.
+- **Đã có git.** Baseline `be9ef83` (29/11/2026) chụp toàn bộ trạng thái trước tái cấu trúc — mọi thay đổi đều có đường lùi.
+- Tên file/thư mục: PRD dùng tiếng Việt không dấu chữ hoa ở cấp tài liệu; phần chi tiết dùng số thứ tự (`01-`, `02-`) để giữ thứ tự đọc.
+- Liên kết nội bộ ghi rõ **tên file** (`prd/02-lens.md` §5). Trích yêu cầu thì dùng **ID** (`LEN-012`), không dùng số mục.
+- Trước khi commit: `node scripts/docs-sync.mjs --check`.

@@ -1,10 +1,8 @@
-# PRD — Pipeline (tầng 03 — Revenue Activation)
+# PRD 03 — Pipeline (tầng 03, GĐ3)
 
-**Phiên bản:** 3.3 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03**, sản phẩm trả phí của **Giai đoạn 3**
-**Nâng từ:** [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) (Đợt 2, 29/11/2026). Nội dung 3.2 **giữ nguyên**.
-**Thay đổi ở 3.3 (29/11/2026):** tách hai phần ra tài liệu riêng — tầng 02 thành [`PRD-LENS.md`](PRD-LENS.md) (`LEN-nnn`), lớp nền tảng dùng chung thành [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) (`PLT-nnn`). ID `PIP-nnn` được đánh lại một lần theo tầng; xem §14.
-**Sản phẩm:** **Pipeline** — tầng **03 — Revenue Activation** của RIGHTLY.
-**Liên quan:** [`PRD.md`](PRD.md) (Radar, tầng 01) · [`PRD-LENS.md`](PRD-LENS.md) (tầng 02) · [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) (nền tảng) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) + [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (kiến trúc) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) (thương hiệu)
+**Phiên bản:** 3.4 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
+**Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái và cổng: [`../ROADMAP.md`](../ROADMAP.md) §3, §4 · Kiến trúc: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md).
+**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**.
 
 ---
 
@@ -16,18 +14,18 @@ Pipeline **không tự làm hai đầu**. Nó nhận tín hiệu đã thu thập
 
 | | **Nền tảng** | **Lens** (tầng 02) | **Pipeline** (tầng 03) |
 |---|---|---|---|
-| Tài liệu | [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) | [`PRD-LENS.md`](PRD-LENS.md) | tài liệu này |
+| Tài liệu | [`04-nen-tang.md`](04-nen-tang.md) | [`02-lens.md`](02-lens.md) | tài liệu này |
 | Cho Pipeline cái gì | tín hiệu thô, đã dedupe, đã phân tầng dữ liệu | đối tượng + điểm + lý do + độ tin cậy + hạn dùng | — |
 | Pipeline cho lại | — | outcome dùng làm prior học | doanh thu |
 | Giá | — | không bán riêng | thu phí (§9) |
 
 **Ranh giới tài liệu:**
-- Thương hiệu, tagline, triết lý 5 pillar: [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md). PRD này **không** định nghĩa lại.
-- Nguyên tắc riêng của Radar: [`PRD.md`](PRD.md) §4. Nguyên tắc phán đoán: [`PRD-LENS.md`](PRD-LENS.md) §3. Nguyên tắc thu thập: [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §2. Nguyên tắc trong §4 dưới đây là **của Pipeline**.
-- Nguồn dữ liệu và ba tầng 🟢/🟠/🔴: [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §3–§6. **Không chép lại ở đây.**
-- Công thức chấm điểm: [`PRD-LENS.md`](PRD-LENS.md) §5. Tài liệu này chỉ dùng kết quả của nó.
+- Thương hiệu, tagline, triết lý 5 pillar: [`00-brand.md`](00-brand.md). PRD này **không** định nghĩa lại.
+- Nguyên tắc riêng của Radar: [`01-radar.md`](01-radar.md) §4. Nguyên tắc phán đoán: [`02-lens.md`](02-lens.md) §3. Nguyên tắc thu thập: [`04-nen-tang.md`](04-nen-tang.md) §2. Nguyên tắc trong §4 dưới đây là **của Pipeline**.
+- Nguồn dữ liệu và ba tầng 🟢/🟠/🔴: [`04-nen-tang.md`](04-nen-tang.md) §3–§6. **Không chép lại ở đây.**
+- Công thức chấm điểm: [`02-lens.md`](02-lens.md) §5. Tài liệu này chỉ dùng kết quả của nó.
 
-> **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Khi trích dẫn chéo, ghi rõ tên file — `PRD-LENS.md` §5 (chấm điểm), `KIEN-TRUC-PIPELINE.md` §4 (vòng học).
+> **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Khi trích dẫn chéo, ghi rõ tên file — `02-lens.md` §5 (chấm điểm), `../kien-truc/03-phan-doan-va-hanh-dong.md` §4 (vòng học).
 
 ---
 
@@ -111,7 +109,7 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 *Giả thuyết. Phải đo mật độ ở **Cổng 0** (§10) trước khi cam kết.*
 
-| Nơi | Loại tín hiệu | Tầng dữ liệu (`PRD-NEN-TANG.md` §3) |
+| Nơi | Loại tín hiệu | Tầng dữ liệu (`04-nen-tang.md` §3) |
 |---|---|---|
 | Nhóm Facebook công khai: AI/ChatGPT/n8n, chủ doanh nghiệp/SME, ngành dọc (kế toán, HR, marketing, bán lẻ) | Câu hỏi "làm sao tự động hoá", "tool nào cho…", than phiền về phần mềm | 🟠 Xám |
 | Fanpage của chính người bán | Bình luận hỏi giá, hỏi demo, hỏi cách làm | 🟢 Xanh |
@@ -154,7 +152,7 @@ Giữ nguyên bảng đã kiểm chứng ngày 28/11/2026 (Phụ lục A.1). **K
 
 ## 4. Nguyên tắc sản phẩm
 
-> Nguyên tắc **của Pipeline**. Nguyên tắc phán đoán ở [`PRD-LENS.md`](PRD-LENS.md) §3; nguyên tắc thu thập ở [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §2; triết lý chung ở [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) §3.
+> Nguyên tắc **của Pipeline**. Nguyên tắc phán đoán ở [`02-lens.md`](02-lens.md) §3; nguyên tắc thu thập ở [`04-nen-tang.md`](04-nen-tang.md) §2; triết lý chung ở [`00-brand.md`](00-brand.md) §3.
 
 1. **Giúp trước khi có hội thoại; tiếp cận có lý do khi không có hội thoại.** Có hội thoại công khai thì trả lời công khai trước, nhắn riêng sau. Không có hội thoại (sự kiện kích hoạt) thì được `warm_outreach`, nhưng chỉ qua **kênh công khai của tổ chức**, có lý do cụ thể, có trần số lượng. Mọi câu có nhắc sản phẩm phải nói rõ mình là người làm ra nó.
 2. **Học từ kết quả thật, ưu tiên ghi tự động.** Thứ gì hệ thống tự phát hiện được thì không bắt người dùng bấm.
@@ -276,10 +274,10 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 
 **Ưu tiên:** P0 = bắt buộc cho beta · P1 = sau beta · P2 = cân nhắc
 
-> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`YEU-CAU.md`](YEU-CAU.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
+> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`../ROADMAP.md`](../ROADMAP.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
 > Từ vựng trạng thái: `chưa có` · `một phần` · `đã có` · `đã kiểm` · `hoãn` · `bỏ`.
 > **ID bất biến, không tái sử dụng.** Cấp mới: nối vào **cuối dải** `PIP-001`…, kể cả khi yêu cầu cũ đã `bỏ`.
-> Yêu cầu thu thập dùng chung: [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) §7. Yêu cầu hiểu ai: [`PRD-LENS.md`](PRD-LENS.md) §6.
+> Yêu cầu thu thập dùng chung: [`04-nen-tang.md`](04-nen-tang.md) §7. Yêu cầu hiểu ai: [`02-lens.md`](02-lens.md) §6.
 
 **Mỗi yêu cầu P0 phải có tiêu chí nghiệm thu** trong ticket triển khai trước khi bắt đầu làm.
 
@@ -295,7 +293,7 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 | PIP-006 | Slot, thời gian nghỉ, giới hạn mỗi ngày theo nền tảng **và theo workspace**. Giá trị khởi đầu (có version, chỉnh ở Cổng 1): trả lời công khai FB 10/ngày, YouTube 15/ngày, diễn đàn 5/ngày; tối đa 2/ngày trong cùng một cộng đồng; nghỉ ≥ 10 phút giữa hai lượt cùng nền tảng | P0 | chưa có |
 | PIP-007 | **Kho chuyên môn:** các kiểu `case_story`, `resource_share`, `honest_pitch` **bắt buộc** trích ≥ 1 nội dung thật từ kho. Không có nội dung phù hợp thì chỉ được sinh `help_answer` / `clarify_question`, và hệ thống kiểm tra lời đó **không nhắc sản phẩm** | **P0** | chưa có |
 | PIP-008 | **Trần mỗi thread:** tối đa N workspace (mặc định 2) được **hiển thị** cùng một thread. Suất được giữ khi hiển thị (hết hạn sau 24 giờ nếu không chấp nhận), nhả khi bỏ qua hoặc hết hạn | **P0** | chưa có |
-| PIP-009 | **`warm_outreach`:** chỉ khi `org_score` ≥ ngưỡng (`PRD-LENS.md` §5.3); soạn lời gắn đúng sự kiện kích hoạt; chỉ qua kênh công khai của tổ chức; trần 5/ngày/workspace **tính cả lượt đã chấp nhận chưa đăng**; không có chuỗi follow-up tự động | **P0** | chưa có |
+| PIP-009 | **`warm_outreach`:** chỉ khi `org_score` ≥ ngưỡng (`02-lens.md` §5.3); soạn lời gắn đúng sự kiện kích hoạt; chỉ qua kênh công khai của tổ chức; trần 5/ngày/workspace **tính cả lượt đã chấp nhận chưa đăng**; không có chuỗi follow-up tự động | **P0** | chưa có |
 | PIP-010 | Theo dõi câu trả lời còn sống/bị xoá sau 24 giờ | P1 (hạ từ P0; trong beta người dùng khai sự cố) | một phần |
 | PIP-011 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt/model | **P0** | chưa có |
 
@@ -351,15 +349,7 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 
 ### G. Phạm vi beta và thứ tự xây
 
-Sau review, PRD có **57 dòng yêu cầu P0** (58 nếu tách PLT-010, PLT-011 theo từng phần) (đã hạ PLT-008, PIP-014, PIP-010, PIP-027, PIP-023 xuống P1, gộp PIP-032, thêm PLT-024, PLT-025). Đây vẫn là phạm vi lớn, nên P0 được **xây theo cổng**, không cùng lúc:
-
-| Đợt | Phải xong trước | Nhóm yêu cầu P0 |
-|---|---|---|
-| **0** | Cổng 0b (spike) | PLT-025 (go/no-go pháp lý sơ bộ cho nguồn spike) |
-| **1** | Cổng 1 (chạy bán thủ công cho tenant 0 + design partner) | PLT-001–PLT-006, PLT-009, PLT-010 (tuyển dụng), PLT-011a/c, PLT-014–PLT-016 · LEN-001–LEN-003, LEN-007 · LEN-008–LEN-011, LEN-015 · PIP-001–PIP-004, PIP-007, PIP-011 · PLT-019, PLT-020, PLT-023, PLT-025 (mở rộng cho design partner) |
-| **2** | Cổng 2 (tự phục vụ) | PLT-007 · LEN-005 · LEN-012, LEN-013 · PIP-005, PIP-006, PIP-008, PIP-009 · PIP-012, PIP-013, PIP-016–PIP-018, PIP-020 · PIP-021, PIP-022 · PIP-026, PIP-028, PIP-029 · PIP-030, PIP-031 · PLT-017, PLT-018, PLT-021, PLT-022, PLT-024 |
-
-Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt đầu đợt của nó. Thêm P0 mới phải bỏ hoặc hạ một P0 khác.
+Xem [`../ROADMAP.md`](../ROADMAP.md) §5 — thứ tự thi công trong từng giai đoạn.
 
 ---
 
@@ -374,7 +364,7 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | `reply_to_parent` | Nhiều "me too" dưới một bình luận | Trả lời bình luận gốc |
 | `reply_switch` | Đang than phiền về công cụ/đối thủ họ dùng | Trả lời đúng vấn đề đó |
 | `reply_own_channel` *(mới)* | Bình luận trên fanpage/kênh của chính người bán | Trả lời công khai, mời nhắn riêng nếu họ hỏi giá |
-| `warm_outreach` *(mới)* | Tổ chức có sự kiện kích hoạt, `org_score ≥ 4,0` (`PRD-LENS.md` §5.3) | Gửi **1** tin qua kênh công khai của tổ chức, nêu đúng sự kiện, đưa giá trị trước |
+| `warm_outreach` *(mới)* | Tổ chức có sự kiện kích hoạt, `org_score ≥ 4,0` (`02-lens.md` §5.3) | Gửi **1** tin qua kênh công khai của tổ chức, nêu đúng sự kiện, đưa giá trị trước |
 | `dm_after_reply` | Người đó **đã** phản hồi | Mở nhắn riêng |
 | `wait` | Nhánh nguội / đã có câu trả lời / chưa đủ tín hiệu / dưới ngưỡng `act`. **Là lựa chọn mặc định** khi không NBA nào khác khớp | Để lại, hệ thống quét lại |
 | `skip` | Vendor, đối thủ, sai người, sai thị trường, vượt trần thread | Bỏ qua (kèm lý do) |
@@ -420,19 +410,7 @@ Mỗi lời đã gửi mang đúng **một** kiểu. Đây là cách trả lời
 
 ## 10. Cổng phát hành
 
-> Pipeline là **Giai đoạn 3** của dòng sản phẩm (`PRD.md` §12). Các cổng dưới đây là cổng **nội bộ của Pipeline**, bắt đầu sau khi GĐ3 được mở.
-
-Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho nấc (chỉ đạo 29/11/2026, PRD 4.1).
-
-| Nấc | Nội dung | Cổng ra |
-|---|---|---|
-| **0a. Pháp lý sơ bộ** *(mới ở 3.2)* | Làm song song chuẩn bị kỹ thuật. Luật sư cho ý kiến sơ bộ (PLT-025); lập sổ đăng ký pháp lý cho nguồn spike; **nộp App Review PPCA**; dựng adapter nguồn Xanh (YouTube, fanpage của team) | Có **go** cho từng nguồn Xám dùng ở spike. **No-go → spike chỉ chạy nguồn Xanh + capture** |
-| **0b. Spike nguồn** *(mới)* | **Chỉ chạy sau 0a. Spike nội bộ, không có khách; dữ liệu xoá khi kết thúc.** Chạy 2 actor không đăng nhập trên ~20 nhóm FB công khai + 10 fanpage thuộc ngách AI/automation & SaaS VN; thử nguồn tuyển dụng; thử bot Zalo OA nhận tin forward; đo mật độ cho phiên đầu (PIP-028) | Lấy được **≥ 50% bình luận** so với số thật · **≥ 15 tín hiệu đạt chuẩn/tuần** cho 1 dự án mẫu · chi phí ≤ $1/1.000 bình luận. **Trượt → bỏ PLT-006, dồn vào chụp 1 chạm + extension, viết lại §2.5** |
-| **1. Proof** | **Điều kiện vào: go pháp lý (PLT-025) mở rộng cho việc dùng nguồn Xám với design partner**, nếu không thì chỉ chạy nguồn Xanh + capture. **Tenant 0 = chính team** (bán tư vấn AI) + 3 design partner (2 phân khúc A, 1 phân khúc B). Chạy bán thủ công. Gán nhãn 300 tín hiệu + 100 câu trả lời. Gửi tay 30 câu trả lời + 10 `warm_outreach` | Top-10 ≥ 6/10 · hit rate ≥ 15% (trả lời) / ≥ 8% (outreach) · ≥ 3 cuộc gọi · 0 sự cố ban · đo được độ chính xác tự phát hiện `Đã đăng`/`Họ phản hồi` theo nguồn · ngưỡng `PRD-LENS.md` §5.3 đã tinh chỉnh |
-| **2. Product** | v1 hosted tự phục vụ: hàng đợi + NBA + chụp 1 chạm + outcome tự ghi + pipeline + hiệu quả chi phí + thông báo đẩy + nhật ký sự kiện (PLT-024) + **prior dùng chung (seed từ Cổng 1)** | 10 workspace trả tiền · NBA acceptance ≥ 40% · mở-không-quyết ≤ 30% · ghi tự động ≥ 70% (trên nguồn hỗ trợ) · ý kiến pháp lý chính thức |
-| **3. Moat** | Bật bandit kiểu mở lời, lịch hẹn tự ghi (PIP-015), theo dõi câu trả lời còn sống (PIP-010), tích hợp CRM, TikTok/Voz, extension (nếu luật sư đồng ý), B2C giá trị cao | Hit rate cải thiện theo tuần · phụ thuộc nguồn xám < 60% · cost/tenant/day ≤ $0,50 |
-
-**Cổng 1 trượt → sửa bộ chấm và kho chuyên môn/cách soạn lời. Không mở nguồn mới, không thêm tính năng.**
+Xem [`../ROADMAP.md`](../ROADMAP.md) §2 (cổng mở giai đoạn) và §3 (cổng nội bộ của Pipeline). Tài liệu này **không giữ bản sao**.
 
 ---
 
@@ -440,7 +418,7 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 
 | Rủi ro | Mức | Cách giảm |
 |---|---|---|
-| **Nền tảng cắt nguồn Xám** (Meta đổi điều khoản, chặn kỹ thuật, kiện) | **Cao** | Kill switch, actor dự phòng, chỉ số phụ thuộc, đường Xanh song song (`PRD-NEN-TANG.md` §5). Một nguồn tin thứ cấp cho biết Meta đã sửa điều khoản năm 2025 để chặn cào khi không đăng nhập *(chưa kiểm chứng; luật sư xác nhận ở Cổng 0–2)* |
+| **Nền tảng cắt nguồn Xám** (Meta đổi điều khoản, chặn kỹ thuật, kiện) | **Cao** | Kill switch, actor dự phòng, chỉ số phụ thuộc, đường Xanh song song (`04-nen-tang.md` §5). Một nguồn tin thứ cấp cho biết Meta đã sửa điều khoản năm 2025 để chặn cào khi không đăng nhập *(chưa kiểm chứng; luật sư xác nhận ở Cổng 0–2)* |
 | **Luật Bảo vệ dữ liệu cá nhân VN** (lập hồ sơ người để thương mại) | **Cao** | Thu thập tối thiểu, xoá theo yêu cầu, không làm giàu liên hệ cá nhân; **go/no-go pháp lý sơ bộ trước mọi lần thu thập Xám, kể cả spike (Cổng 0a, PLT-025)**, ý kiến chính thức trước Cổng 2 |
 | **`warm_outreach` biến thành spam** | **Cao** | Rào chắn §8.1; đo tỷ lệ bị báo cáo; tắt tính năng cho workspace vượt ngưỡng |
 | **Người dùng vẫn "mở rồi thoát"** | Cao | Đo trực tiếp tỷ lệ mở-không-quyết; độ tin cậy + rủi ro + kết quả kỳ vọng trên mỗi dòng |
@@ -516,7 +494,7 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 
 ### 14.1. Sửa ở 3.1 theo review độc lập (29/11/2026)
 
-Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Các điểm đã kiểm chứng và sửa:
+Review bằng opencode (`hungerg-free`), output thô ở [`../research/reviews/2026-11-29-opencode-prd3-kientruc2.md`](../research/reviews/2026-11-29-opencode-prd3-kientruc2.md). Các điểm đã kiểm chứng và sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|
@@ -525,16 +503,16 @@ Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-op
 | Công thức học PRD ≠ kiến trúc, chia cho 0, đếm trùng | PIP-021: một công thức chuẩn ở Kiến trúc §8 (leave-one-out, baseline dự phòng, đếm theo action) |
 | Chỉ số Cổng 2 không đo được | §5 "Đơn vị đo"; PLT-024 nhật ký sự kiện hàng đợi |
 | FB "Chỉ dán tay" ở Phụ lục A.2 mâu thuẫn PLT-006 | Sửa A.2 |
-| Pháp lý chỉ bắt buộc ở Cổng 2 | PLT-025 + `PRD-NEN-TANG.md` §5 #7: go/no-go trước khi bật nguồn Xám cho khách; Cổng 0 là spike nội bộ |
-| `reply_now` làm mặc định; `warm_outreach` không có ngưỡng | `PRD-LENS.md` §5.3 ngưỡng; §8.1 `wait` là mặc định |
-| Chủ bài hỏi bị chấm 0 điểm | `PRD-LENS.md` §5.1: chủ bài là tín hiệu hợp lệ |
+| Pháp lý chỉ bắt buộc ở Cổng 2 | PLT-025 + `04-nen-tang.md` §5 #7: go/no-go trước khi bật nguồn Xám cho khách; Cổng 0 là spike nội bộ |
+| `reply_now` làm mặc định; `warm_outreach` không có ngưỡng | `02-lens.md` §5.3 ngưỡng; §8.1 `wait` là mặc định |
+| Chủ bài hỏi bị chấm 0 điểm | `02-lens.md` §5.1: chủ bài là tín hiệu hợp lệ |
 | Dòng "cần xem xét" vẫn chấp nhận được | §6 bước 7, LEN-012 |
 | Trần thread tính lúc chấp nhận; quota outreach chỉ đếm đã đăng | PIP-008 giữ suất lúc hiển thị; PIP-009 đếm cả lượt chưa đăng |
 | "ROI" so khác đơn vị; PIP-018 P0 nhưng chỉ ở Growth | §5.3, PIP-018: "hiệu quả chi phí", có ở mọi gói trả phí |
 | YouTube: PRD dùng provider, kiến trúc dùng API | Chốt API chính thức |
 | Prior P0 nhưng xếp ở Cổng 3; Q10 còn mở | Prior ở Cổng 2, Q10 chốt opt-in |
 | Grounding PIP-007 yếu | PIP-007: bắt buộc trích kho cho 3 kiểu mở lời |
-| `w_stack` lệch một sự kiện; `w_rules` dùng sai cờ | `PRD-LENS.md` §5.1, `PRD-LENS.md` §5.2 |
+| `w_stack` lệch một sự kiện; `w_rules` dùng sai cờ | `02-lens.md` §5.1, `02-lens.md` §5.2 |
 | Capture và tiêu đề thread không bị xoá 30 ngày; xoá dữ liệu không theo dõi được | PLT-020, PLT-021 |
 | Chi phí vượt trần $0,50 | Trần $1,00 ở beta, $0,50 khi ≥ 10–20 workspace/ngách; mô hình lại ở Kiến trúc §9 |
 | 62 P0 | Hạ/gộp còn 57, xây theo 2 đợt (§7.L) |
@@ -543,11 +521,11 @@ Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-op
 
 ### 14.2. Sửa ở 3.2 theo review lần hai (29/11/2026)
 
-Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
+Review lần hai ([`../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|
-| Spike Cổng 0 thu dữ liệu trước khi có ý kiến pháp lý | Tách **Cổng 0a (pháp lý sơ bộ)** trước **0b (spike)**; PLT-025, `PRD-NEN-TANG.md` §5 #7: go/no-go trước mọi thu thập Xám |
+| Spike Cổng 0 thu dữ liệu trước khi có ý kiến pháp lý | Tách **Cổng 0a (pháp lý sơ bộ)** trước **0b (spike)**; PLT-025, `04-nen-tang.md` §5 #7: go/no-go trước mọi thu thập Xám |
 | Capture nhóm kín không có căn cứ; PPCA chưa chắc đúng mục đích | PLT-011: người dùng xác nhận, riêng tư, thô 7 ngày; PLT-025: PPCA chỉ dùng nếu duyệt đúng mục đích |
 | "Phản hồi" tính cả người khác; tỷ lệ bị đẩy cao do đếm sớm | §5 "Đơn vị đo": chỉ tính chính đối tượng; tỷ lệ theo cohort đủ 14 ngày |
 | Reply survival là KPI beta nhưng PIP-010 ở P1 | Chuyển sang Cổng 3; beta dùng tỷ lệ sự cố an toàn |
@@ -557,19 +535,19 @@ Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](r
 | Phiên đầu ≥ 10 dòng không bảo đảm | PIP-028: mục tiêu + trạng thái rỗng |
 | PIP-018 thiếu đầu vào | PIP-018: công thức đầy đủ (Kiến trúc §9.5) |
 | Trần $1 không bảo đảm khi N nhỏ | §5.2: thực thi bằng ngân sách thu thập theo ngách (Kiến trúc §9.4) |
-| YouTube giữ câu trích; xoá không lan ra ngoài; PII chỉ regex | PLT-020, `PRD-NEN-TANG.md` §6, LEN-007 |
+| YouTube giữ câu trích; xoá không lan ra ngoài; PII chỉ regex | PLT-020, `04-nen-tang.md` §6, LEN-007 |
 | Q5 còn ghi đa dự án là câu hỏi mở | Q5 thu hẹp thành phân quyền agency |
 
 Các mục còn lại (schema, idempotency, công thức độ tin cậy, khoá tính năng, kết nối own-channel) nằm ở Kiến trúc §17.2.
 
-> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) và [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) 3.0 (29/11/2026) — tách từ bản gộp 2.2 theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> **Tài liệu kiến trúc đi kèm:** [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md) và [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) 3.0 (29/11/2026) — tách từ bản gộp 2.2 theo PRD 3.0. Tài liệu [`../research/R07-oss-va-du-lieu.md`](../research/R07-oss-va-du-lieu.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ---
 
 ## Phụ lục A — Bối cảnh thị trường & nguồn kiểm chứng
 
 > Giữ nguyên từ PRD 2.0 (kiểm chứng 28/11/2026). **Phải kiểm lại mỗi quý.**
-> Truy cập nền tảng (A.2 và A.5 của 3.2) đã chuyển sang [`PRD-NEN-TANG.md`](PRD-NEN-TANG.md) Phụ lục A — đó là ràng buộc của nền tảng, không của riêng Pipeline.
+> Truy cập nền tảng (A.2 và A.5 của 3.2) đã chuyển sang [`04-nen-tang.md`](04-nen-tang.md) Phụ lục A — đó là ràng buộc của nền tảng, không của riêng Pipeline.
 
 ### A.1. Đối thủ trực tiếp
 
@@ -612,4 +590,4 @@ Hệ quả: khuôn mở lời mà sản phẩm định sinh ra **đã bị ngư�
 
 ## Phụ lục B — Ánh xạ ID 2.0 → 3.0
 
-> Chuyển về tài liệu lịch sử: [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) Phụ lục B. Từ 3.3, ID sống trong [`YEU-CAU.md`](YEU-CAU.md) và ba PRD tầng — không giữ bảng ánh xạ nhóm cũ ở tài liệu có hiệu lực.
+> Chuyển về tài liệu lịch sử: [`../archive/07-prd-v3.2.md`](../archive/07-prd-v3.2.md) Phụ lục B. Từ 3.3, ID sống trong [`../ROADMAP.md`](../ROADMAP.md) và ba PRD tầng — không giữ bảng ánh xạ nhóm cũ ở tài liệu có hiệu lực.

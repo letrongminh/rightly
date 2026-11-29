@@ -16,21 +16,22 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CHECK = process.argv.includes("--check");
 
-const REGISTER = "YEU-CAU.md";
+const REGISTER = "ROADMAP.md";
 
 // Mỗi tầng một bộ ID và một tài liệu sở hữu. Thứ tự này cũng là thứ tự trong sổ.
 const PRDS = [
-  { file: "PRD.md", prefix: "RAD", section: /^## 7\.\s/ },
-  { file: "PRD-LENS.md", prefix: "LEN", section: /^## 6\.\s/ },
-  { file: "PRD-PIPELINE.md", prefix: "PIP", section: /^## 7\.\s/ },
-  { file: "PRD-NEN-TANG.md", prefix: "PLT", section: /^## 7\.\s/ },
+  { file: "prd/01-radar.md", prefix: "RAD", section: /^## 7\.\s/ },
+  { file: "prd/02-lens.md", prefix: "LEN", section: /^## 6\.\s/ },
+  { file: "prd/03-pipeline.md", prefix: "PIP", section: /^## 7\.\s/ },
+  { file: "prd/04-nen-tang.md", prefix: "PLT", section: /^## 7\.\s/ },
 ];
 const PREFIXES = PRDS.map((p) => p.prefix);
 const STATUS = new Set(["chưa có", "một phần", "đã có", "đã kiểm", "hoãn", "bỏ"]);
 const NORMATIVE = [
-  "PRD.md", "PRD-LENS.md", "PRD-PIPELINE.md", "PRD-NEN-TANG.md",
-  "KIEN-TRUC-NEN-TANG.md", "KIEN-TRUC-PIPELINE.md", "KIEN-TRUC-RADAR.md",
-  "BRAND-FOUNDATION.md", "YEU-CAU.md", "README.md",
+  "PRD.md", "ROADMAP.md", "KIEN-TRUC.md",
+  "prd/00-brand.md", "prd/01-radar.md", "prd/02-lens.md", "prd/03-pipeline.md", "prd/04-nen-tang.md",
+  "kien-truc/01-nen-tang.md", "kien-truc/02-radar.md", "kien-truc/03-phan-doan-va-hanh-dong.md",
+  "README.md",
 ];
 
 const errs = [];
@@ -170,7 +171,8 @@ function checkLinks() {
       const target = m[1];
       if (/^https?:/.test(target) || target.startsWith("mailto:")) continue;
       n++;
-      if (!fs.existsSync(path.join(ROOT, target))) {
+      const resolved = path.resolve(path.dirname(path.join(ROOT, f)), target);
+      if (!fs.existsSync(resolved)) {
         const line = t.slice(0, m.index).split("\n").length;
         fail(`${f}:${line} link gãy → ${target}`);
       }

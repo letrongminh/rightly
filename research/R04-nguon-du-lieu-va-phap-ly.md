@@ -2,11 +2,11 @@
 
 **Ngày khảo sát:** 29/11/2026 · **Người thực hiện:** data-supply · **Trạng thái:** bằng chứng sơ cấp, có đánh dấu chỗ chưa kiểm chứng
 
-Mục tiêu: trả lời *"lấy tín hiệu ở đâu, giá thật bao nhiêu, được phép làm gì, và mất nguồn thì sao"* — để lớp nền tảng (`PRD-NEN-TANG.md`, `KIEN-TRUC-NEN-TANG.md`) không phải sửa lại lần hai khi gặp hoá đơn thật hoặc thư luật sư.
+Mục tiêu: trả lời *"lấy tín hiệu ở đâu, giá thật bao nhiêu, được phép làm gì, và mất nguồn thì sao"* — để lớp nền tảng (`../prd/04-nen-tang.md`, `../kien-truc/01-nen-tang.md`) không phải sửa lại lần hai khi gặp hoá đơn thật hoặc thư luật sư.
 
 **Quy ước bằng chứng.** Giá và điều khoản dưới đây **chỉ lấy từ trang chính thức** của nhà cung cấp, đọc ngày 29/11/2026. Chỗ nào trang giá chặn truy cập (Cloudflare/JS-only) hoặc không công bố giá, ghi rõ **"chưa kiểm chứng"** và **không suy đoán con số**. Với điều khoản pháp lý, trích nguyên văn.
 
-**Phát hiện quan trọng nhất của cả báo cáo:** giá thật để lấy 1.000 bình luận Facebook qua Apify ở gói Starter là **$2,00** — gấp **2–8 lần** giả định `$0,25–1,00/1.000` đang dùng trong `KIEN-TRUC-NEN-TANG.md` §7.2. Con số này làm thay đổi kết luận kinh tế của gói $79. Chi tiết ở §3.
+**Phát hiện quan trọng nhất của cả báo cáo:** giá thật để lấy 1.000 bình luận Facebook qua Apify ở gói Starter là **$2,00** — gấp **2–8 lần** giả định `$0,25–1,00/1.000` đang dùng trong `../kien-truc/01-nen-tang.md` §7.2. Con số này làm thay đổi kết luận kinh tế của gói $79. Chi tiết ở §3.
 
 ---
 
@@ -76,7 +76,7 @@ Mục tiêu: trả lời *"lấy tín hiệu ở đâu, giá thật bao nhiêu, 
 
 #### Product Hunt API — **cái bẫy lớn nhất trong nhóm này**
 
-`KIEN-TRUC-NEN-TANG.md` xếp PH là nguồn 🟢. **Điều đó đúng về kỹ thuật và sai về giấy phép.**
+`../kien-truc/01-nen-tang.md` xếp PH là nguồn 🟢. **Điều đó đúng về kỹ thuật và sai về giấy phép.**
 
 Trang tài liệu API chính thức ghi nguyên văn:
 
@@ -142,7 +142,7 @@ Trang giá chính thức cho thấy cấu trúc hai lớp mà rất dễ đọc 
 
 Điểm then chốt: **giá actor thay đổi theo tier của gói bạn mua.** Cùng một actor, cùng 1.000 bình luận: gói Free trả $2,50, gói Starter trả $2,00, gói Business trả $1,40. Chênh **1,8 lần**. Nếu `cost_event` không ghi lại *tier tại thời điểm chạy*, mọi báo cáo biên lợi nhuận sau này sẽ sai (`PLT-026`).
 
-Con số trên trang actor ("Pricing from $1,40/1.000 comments") là **giá tốt nhất (tier Gold)**, không phải giá bạn trả. Đây là cái bẫy đọc hiểu phổ biến nhất — và cũng là cái bẫy đã tạo ra giả định $0,25–1,00 trong `KIEN-TRUC-NEN-TANG.md` §7.2.
+Con số trên trang actor ("Pricing from $1,40/1.000 comments") là **giá tốt nhất (tier Gold)**, không phải giá bạn trả. Đây là cái bẫy đọc hiểu phổ biến nhất — và cũng là cái bẫy đã tạo ra giả định $0,25–1,00 trong `../kien-truc/01-nen-tang.md` §7.2.
 
 #### Apify tính phí **đọc lại** dữ liệu — nhưng rất rẻ, và đó không phải chi phí ẩn thật
 
@@ -177,7 +177,7 @@ Về AI training, Apify tách bạch rất rõ: §5.10 nói về **AI Services c
 
 Actor Terms §4.4 cho biết actor chạy ở hai mức: `limited permissions` (chỉ kho riêng) hoặc **`full permissions`** (truy cập **toàn bộ** dữ liệu và tài nguyên trong account của bạn). Với Community Actor, §4.2 và §9.4 nói rõ: **người viết actor có thể truy cập input/output của bạn**.
 
-Hệ quả trực tiếp cho `KIEN-TRUC-NEN-TANG.md` §5.7, chỗ yêu cầu "actor dự phòng ≥ 2 với nguồn xám": hai actor dự phòng **phải** là actor `limited permissions` hoặc do Apify maintain. Một actor full-permission của người lạ đặt cạnh dữ liệu tenant là lỗ hổng, không phải phương án dự phòng (`PLT-029`).
+Hệ quả trực tiếp cho `../kien-truc/01-nen-tang.md` §5.7, chỗ yêu cầu "actor dự phòng ≥ 2 với nguồn xám": hai actor dự phòng **phải** là actor `limited permissions` hoặc do Apify maintain. Một actor full-permission của người lạ đặt cạnh dữ liệu tenant là lỗ hổng, không phải phương án dự phòng (`PLT-029`).
 
 #### Bright Data / Oxylabs / ScrapingBee / Firecrawl — khi nào đáng trả nhiều hơn
 
@@ -275,7 +275,7 @@ Không có API nội dung công khai; chỉ các chương trình đối tác (Ma
 
 Với RIGHTLY, ba hệ quả trực tiếp:
 
-1. **PII mask trước khi ghi** (`KIEN-TRUC-NEN-TANG.md` §6.0) không còn là "tốt nên làm" — là điều kiện để không vi phạm.
+1. **PII mask trước khi ghi** (`../kien-truc/01-nen-tang.md` §6.0) không còn là "tốt nên làm" — là điều kiện để không vi phạm.
 2. **Chuyển dữ liệu ra nước ngoài** (Apify ở Séc/EU, LLM ở nước ngoài) cần được đánh giá thành một mục riêng của cổng pháp lý, không gộp vào "dùng provider nước ngoài".
 3. **Cơ sở pháp lý cho tầng 🟠** phải viết ra được bằng tiếng Việt, cho cơ quan quản lý VN đọc — tiền lệ *Meta v. Bright Data* không thay thế được tài liệu này.
 
@@ -292,7 +292,7 @@ Với RIGHTLY, ba hệ quả trực tiếp:
 | Giá FB comment | **$2,00/1.000** (Bronze) | Bảng giá nhúng trong trang actor, đọc 29/11/2026 |
 | Giá TikTok comment | **$0,75–1,00/1.000** | `clockworks` Bronze $1,00; `apidojo` $0,30 |
 | Proxy residential | **Chưa xác định có tính thêm hay không** | Trang actor: *"Residential proxies are included with the Starter plan or higher."* Câu này **không** nói rõ là miễn phí hay chỉ là "được dùng" |
-| Chi phí LLM labeling | $0,15–0,30/ngày (pass 1) | Kế thừa `KIEN-TRUC-NEN-TANG.md` §7.2, chưa đo lại |
+| Chi phí LLM labeling | $0,15–0,30/ngày (pass 1) | Kế thừa `../kien-truc/01-nen-tang.md` §7.2, chưa đo lại |
 | Doanh thu gói Solo $79 | ≈ **$2,63/ngày** | $79 ÷ 30 |
 
 > **Cảnh báo về dòng proxy.** Đây là biến chưa kiểm chứng duy nhất có thể làm con số dưới đây tăng. Nếu proxy tính thêm ở $8/GB, và một lượt lấy 1.000 bình luận FB tiêu tốn 50–200 MB (giả định, **chưa đo**), thì cộng thêm **$0,40–1,60**. Vì vậy mọi con số dưới đây trình bày dạng **khoảng**, với sàn là giá actor đã kiểm chứng.
@@ -320,7 +320,7 @@ Gói Solo $79/tháng ≈ **$2,63 doanh thu/ngày**.
 - Nếu khách đó chạy **mỗi ngày** ⇒ $60/tháng tiền dữ liệu = **76% doanh thu** ⇒ sản phẩm lỗ.
 - Ngân sách dữ liệu hợp lý cho gói $79 (giữ ~30% doanh thu cho dữ liệu) = **$23,70/tháng** ⇒ **≈ 11.850 bình luận Facebook/tháng**, tức **~395/ngày**, cho **mỗi** khách.
 
-Đối chiếu với trần trong kiến trúc (`KIEN-TRUC-NEN-TANG.md` §7.4): ở N=1 workspace, ngân sách grey/ngày = $0,67–0,71, và ở đơn giá **$0,002/bình luận** thì mua được **~340–355 bình luận/ngày**. Kiến trúc đang giả định con số này là 2.700 (ở $0,25/1.000) hoặc 670 (ở $1,00/1.000). **Thực tế là ~350.** Nghĩa là:
+Đối chiếu với trần trong kiến trúc (`../kien-truc/01-nen-tang.md` §7.4): ở N=1 workspace, ngân sách grey/ngày = $0,67–0,71, và ở đơn giá **$0,002/bình luận** thì mua được **~340–355 bình luận/ngày**. Kiến trúc đang giả định con số này là 2.700 (ở $0,25/1.000) hoặc 670 (ở $1,00/1.000). **Thực tế là ~350.** Nghĩa là:
 
 > **Ở giai đoạn N=1–2, giả định "5.000 node grey/ngày" trong §7.2 không thể đạt được với ngân sách $1,00/workspace/ngày.** Con số khả thi là **~350 node/ngày/workspace**. Đây không phải tinh chỉnh tham số — là thay đổi kỳ vọng độ phủ của bản beta, và phải nói trước với người dùng bằng banner/"tiến trình ước lệ" (`RAD-031`) chứ không để họ phát hiện.
 
@@ -371,7 +371,7 @@ Xác suất = đánh giá của người khảo sát dựa trên bằng chứng 
 
 ## 5. Bài học cho RIGHTLY
 
-Mỗi bài học gắn thẻ và nêu yêu cầu kiểm chứng được. ID đề xuất theo quy ước `YEU-CAU.md` (ID mới ở **cuối dải**): `PLT-026`+, `RAD-050`+, `LEN-020`+.
+Mỗi bài học gắn thẻ và nêu yêu cầu kiểm chứng được. ID đề xuất theo quy ước `../ROADMAP.md` (ID mới ở **cuối dải**): `PLT-026`+, `RAD-050`+, `LEN-020`+.
 
 ### 5.1. Lớp nền tảng — `[PLT]`
 
@@ -380,7 +380,7 @@ Cùng một actor, giá chênh 1,8 lần giữa gói Free ($2,50/1.000) và Busi
 *Kiểm chứng được:* bảng `cost_event` có cột `plan_tier` + test: chạy cùng query ở 2 tier giả lập, `unit_price` phải khác nhau.
 
 **[PLT-027] — Ước tính trước khi chạy phải dùng đơn giá thật, không dùng hằng số trong tài liệu.**
-`KIEN-TRUC-NEN-TANG.md` §5.6 yêu cầu `ước tính = số seed × costPerResult × hệ số bung cây`. Yêu cầu thêm: `costPerResult` **đọc từ bảng giá đã đăng ký theo nguồn + tier**, có test đối chiếu với hoá đơn thật tháng trước. Không hard-code $0,25/1.000 — đó là con số **thấp hơn thực tế 8 lần** với Facebook.
+`../kien-truc/01-nen-tang.md` §5.6 yêu cầu `ước tính = số seed × costPerResult × hệ số bung cây`. Yêu cầu thêm: `costPerResult` **đọc từ bảng giá đã đăng ký theo nguồn + tier**, có test đối chiếu với hoá đơn thật tháng trước. Không hard-code $0,25/1.000 — đó là con số **thấp hơn thực tế 8 lần** với Facebook.
 
 **[PLT-028] — Trần theo *số bản ghi*, không chỉ theo USD.**
 Vì giá FB là *per-record*, trần USD không bảo vệ được khỏi một truy vấn duy nhất đốt hết ngân sách. Cần hai trần song song: `max_records_per_query` (ví dụ 300 với FB ở N nhỏ) **và** trần USD. Truy vấn vượt trần record bị **hạ seed**, không bị chặn (theo đúng tinh thần §5.6).
@@ -530,6 +530,6 @@ Tất cả truy cập **29/11/2026**. Giá và điều khoản có thể đổi 
 
 ### 7.7. Tài liệu nội bộ đã đối chiếu
 
-- `KIEN-TRUC-NEN-TANG.md` §5.6 (provider), §5.7 (rào chắn tầng Xám), §7.2–7.5 (mô hình chi phí)
-- `PRD-NEN-TANG.md` — quyết định D1 (một provider)
-- `YEU-CAU.md` — PLT-001…025, RAD-001…049, LEN-001…019 (dải ID để cấp tiếp)
+- `../kien-truc/01-nen-tang.md` §5.6 (provider), §5.7 (rào chắn tầng Xám), §7.2–7.5 (mô hình chi phí)
+- `../prd/04-nen-tang.md` — quyết định D1 (một provider)
+- `../ROADMAP.md` — PLT-001…025, RAD-001…049, LEN-001…019 (dải ID để cấp tiếp)

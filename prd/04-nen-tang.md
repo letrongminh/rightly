@@ -1,9 +1,8 @@
-# PRD — Nền tảng dùng chung (RIGHTLY)
+# PRD 04 — Nền tảng dùng chung
 
-**Phiên bản:** 1.0 · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
-**Tách ra từ:** [`PRD-PIPELINE.md`](PRD-PIPELINE.md) 3.2 (29/11/2026) — mục *Nguồn dữ liệu* (§10 của 3.2) và hai nhóm yêu cầu A, K. Nội dung **giữ nguyên**; chỉ đổi nhà, đổi tên nhóm và đánh số ID sang `PLT-nnn`.
-**Sản phẩm:** **lớp nền tảng dùng chung** — thu thập, corpus, tuân thủ, chi phí — phục vụ **Radar** (tầng 01), **Lens** (tầng 02), **Pipeline** (tầng 03).
-**Liên quan:** [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (kiến trúc nền tảng) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) (thương hiệu) · [`YEU-CAU.md`](YEU-CAU.md) (sổ yêu cầu)
+**Phiên bản:** 1.1 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
+**Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái: [`../ROADMAP.md`](../ROADMAP.md) §4 · Kiến trúc nền tảng: [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md).
+**Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Nguồn dữ liệu* + nhóm yêu cầu A, K). Nội dung giữ nguyên, ID đánh lại thành `PLT-nnn`.
 
 ---
 
@@ -13,12 +12,12 @@ Ba tầng sản phẩm dùng **chung một kho dữ liệu**. Tài liệu này l
 
 | | **Radar** (tầng 01) | **Lens** (tầng 02) | **Pipeline** (tầng 03) |
 |---|---|---|---|
-| Tài liệu | [`PRD.md`](PRD.md) | [`PRD-LENS.md`](PRD-LENS.md) | [`PRD-PIPELINE.md`](PRD-PIPELINE.md) |
+| Tài liệu | [`01-radar.md`](01-radar.md) | [`02-lens.md`](02-lens.md) | [`03-pipeline.md`](03-pipeline.md) |
 | Nhận từ nền tảng | tín hiệu thô, đã dedupe, đã phân tầng | như Radar | như Radar |
 
 **Việc gì thuộc nền tảng:** thu thập tín hiệu từ nguồn · giữ bản ghi gốc và câu trích · phân loại ba tầng dữ liệu · chặn nguồn và kill switch · kiểm soát chi phí · tuân thủ pháp lý và điều khoản nền tảng · vòng đời dữ liệu và xoá theo yêu cầu.
 
-**Việc gì không thuộc nền tảng:** phán đoán người và tổ chức (`PRD-LENS.md`), chấm điểm và mở lời (`PRD-PIPELINE.md`), feed và digest (`PRD.md`). **Nền tảng không quyết định ai đáng nói chuyện.**
+**Việc gì không thuộc nền tảng:** phán đoán người và tổ chức (`02-lens.md`), chấm điểm và mở lời (`03-pipeline.md`), feed và digest (`PRD.md`). **Nền tảng không quyết định ai đáng nói chuyện.**
 
 > **Một nguồn sự thật:** ranh giới ba tầng dữ liệu, bảng nguồn và rào chắn tầng Xám sống duy nhất ở đây. Các PRD khác **trích**, không chép lại.
 > **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Trích dẫn chéo phải ghi rõ tên file.
@@ -35,7 +34,7 @@ Ba tầng sản phẩm dùng **chung một kho dữ liệu**. Tài liệu này l
 | Chi phí theo nguồn, kill switch, sức khoẻ actor | Giá bán, gói, cổng thương mại |
 | Tuân thủ: DPIA, DPA, quyền chủ thể, vòng đời dữ liệu | Chiến lược GTM, danh sách chờ |
 
-Chi tiết kỹ thuật của lớp thu thập: [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) §5–§7. Tài liệu này **không** mô tả cách cài đặt, chỉ chốt **quyết định sản phẩm và yêu cầu**.
+Chi tiết kỹ thuật của lớp thu thập: [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5–§7. Tài liệu này **không** mô tả cách cài đặt, chỉ chốt **quyết định sản phẩm và yêu cầu**.
 
 ---
 
@@ -47,7 +46,7 @@ Chi tiết kỹ thuật của lớp thu thập: [`KIEN-TRUC-NEN-TANG.md`](KIEN-T
 4. **Người dùng luôn là người bấm gửi.** Hệ thống không tự đăng, không tự nhắn.
 5. **Vùng xám là cầu nối, không phải nền móng.** Mỗi nguồn 🟠 phải có đường 🟢 song song đang được xây, và phải tắt được trong ≤ 1 giờ mà sản phẩm vẫn chạy.
 
-Nguyên tắc phán đoán: [`PRD-LENS.md`](PRD-LENS.md) §3. Nguyên tắc hành động: [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §4. Triết lý thương hiệu: [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) §3.
+Nguyên tắc phán đoán: [`02-lens.md`](02-lens.md) §3. Nguyên tắc hành động: [`03-pipeline.md`](03-pipeline.md) §4. Triết lý thương hiệu: [`00-brand.md`](00-brand.md) §3.
 
 ---
 ## 3. Ba tầng dữ liệu — ranh giới cứng
@@ -88,7 +87,7 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 |---|---|---|
 | 1 | **Kill switch từng nguồn** | Bật/tắt bằng cấu hình, có hiệu lực trong ≤ 1 giờ; sản phẩm phải chạy được khi tắt mọi nguồn Xám |
 | 2 | **≥ 2 actor dự phòng** mỗi nguồn | Đã kiểm, đổi bằng cấu hình |
-| 3 | **Đo mức phụ thuộc** | Chỉ số "phụ thuộc nguồn xám" (`PRD-PIPELINE.md` §5.2); vượt 60% thì ưu tiên đầu tư nguồn Xanh |
+| 3 | **Đo mức phụ thuộc** | Chỉ số "phụ thuộc nguồn xám" (`03-pipeline.md` §5.2); vượt 60% thì ưu tiên đầu tư nguồn Xanh |
 | 4 | **Thu thập tối thiểu** | Văn bản gốc tự xoá sau 30 ngày; chỉ giữ câu trích ≤ 300 ký tự + link + nhãn; che SĐT/email; không ghép hồ sơ người giữa các nền tảng |
 | 5 | **Không phân phối lại** | Không export toàn văn; UI chỉ hiện câu trích + link về nguồn |
 | 6 | **Truy vết nguồn gốc** | Mọi tín hiệu có `origin`, `source_tier`, `license_note`, `actor_id` |
@@ -111,10 +110,10 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 
 **Ưu tiên:** P0 = bắt buộc cho beta · P1 = sau beta · P2 = cân nhắc
 
-> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`YEU-CAU.md`](YEU-CAU.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
+> **Trạng thái do máy sinh — không sửa tay trong PRD.** Cột "Trạng thái" lấy từ sổ [`../ROADMAP.md`](../ROADMAP.md). Sửa sổ, rồi chạy `node scripts/docs-sync.mjs`.
 > Từ vựng trạng thái: `chưa có` · `một phần` · `đã có` · `đã kiểm` · `hoãn` · `bỏ`.
 > **ID bất biến, không tái sử dụng.** Cấp mới: nối vào **cuối dải** `PLT-001`…, kể cả khi yêu cầu cũ đã `bỏ`.
-> Yêu cầu hiểu ai: [`PRD-LENS.md`](PRD-LENS.md) §6. Yêu cầu hành động: [`PRD-PIPELINE.md`](PRD-PIPELINE.md) §7.
+> Yêu cầu hiểu ai: [`02-lens.md`](02-lens.md) §6. Yêu cầu hành động: [`03-pipeline.md`](03-pipeline.md) §7.
 
 **Mỗi yêu cầu P0 phải có tiêu chí nghiệm thu** trong ticket triển khai trước khi bắt đầu làm.
 
@@ -165,12 +164,12 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 | N3 | Số nguồn 🟠 tối đa có thể chạy đồng thời mà vẫn dưới ngưỡng phụ thuộc 60% | Cổng 1 |
 | N4 | Ngưỡng và cơ chế xoá văn bản gốc: 30 ngày có đủ ngắn để lập luận tuân thủ, có đủ dài để giữ chất lượng tín hiệu | Trước Cổng 2, cùng luật sư |
 
-Yêu cầu tương ứng: `PLT-nnn` trong sổ [`YEU-CAU.md`](YEU-CAU.md).
+Yêu cầu tương ứng: `PLT-nnn` trong sổ [`../ROADMAP.md`](../ROADMAP.md).
 
 ---
 ## Phụ lục A — Truy cập nền tảng (ràng buộc thật, phải thiết kế theo)
 
-> Trích nguyên văn từ `PRD-PIPELINE.md` 3.2 Phụ lục A.2 và A.5. Đây là **ràng buộc của nền tảng**, không của riêng tầng 03 — nên nó thuộc tài liệu này.
+> Trích nguyên văn từ `03-pipeline.md` 3.2 Phụ lục A.2 và A.5. Đây là **ràng buộc của nền tảng**, không của riêng tầng 03 — nên nó thuộc tài liệu này.
 
 ---
 
