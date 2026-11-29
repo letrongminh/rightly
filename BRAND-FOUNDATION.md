@@ -170,11 +170,11 @@ Công thức an toàn khi nói về tham vọng mà không phóng đại:
 
 | Bề mặt | Dùng | Không dùng |
 |---|---|---|
-| Homepage — H1 | Primary tagline | Campaign line, category |
-| Homepage — dòng phụ dưới H1 | Category | Tagline thứ hai |
+| Homepage — PIP-061 | Primary tagline | Campaign line, category |
+| Homepage — dòng phụ dưới PIP-061 | Category | Tagline thứ hai |
 | Homepage — ba khối nội dung | Campaign line làm 3 nhịp (§2 quy tắc 3) | — |
 | Pitch deck — bìa | RIGHTLY + Category | Campaign line |
-| Pitch deck — slide định vị | §5 (3 shifts) | Primary tagline làm H1 |
+| Pitch deck — slide định vị | §5 (3 shifts) | Primary tagline làm PIP-061 |
 | Pitch deck — slide kiến trúc | Campaign line làm 3 nhịp | — |
 | Investor one-liner | Category + Wedge (§5) | — |
 | App / onboarding | Product line (3 nhịp) + tên tầng | Campaign line |

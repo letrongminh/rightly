@@ -201,7 +201,7 @@ watch(id, profile_id, target_kind, target_id, created_at,   -- target: entity | 
 reaction(profile_id, occurrence_id, kind, created_at,        -- save | like | dismiss
          PRIMARY KEY (profile_id, occurrence_id, kind))
 
-event_log(                       -- append-only, nguồn của mọi chỉ số (R-I1)
+event_log(                       -- append-only, nguồn của mọi chỉ số (RAD-046)
   id, profile_id, session_id, occurred_at,
   type,                         -- impression | read_1500 | open_detail | react | watch | share | digest_open
                                 -- | digest_click | ask | hypothesis_create | waitlist_click | page_view | ui_latency
@@ -238,7 +238,7 @@ hypothesis_run(                  -- GĐ2
   cost_usd numeric, model, prompt_version, created_at, completed_at
 )
 
-waitlist(                        -- cầu nối Pipeline (R-H1–H3)
+waitlist(                        -- cầu nối Pipeline (RAD-042–RAD-044)
   id, profile_id UNIQUE,
   sells_what, sells_to,                          -- bắt buộc
   company NULL, role NULL,                       -- chủ/quản lý · sales/marketing · nhân viên · khác
@@ -265,8 +265,8 @@ referral(code PRIMARY KEY, profile_id, clicks int, signups int)
 | Sự kiện | `vendor_rss@rss` (danh sách cấu hình: OpenAI, Anthropic, Google, Microsoft, Meta, FPT, Viettel, VNG, MoMo, Zalo…) | 1–3 giờ | công ty phát hành |
 | Nỗi đau (GĐ2) | `fb_group@apify`, `yt@official`, `voz@crawlee` — **cùng corpus `signal` với Pipeline** | 24 giờ | — (gom chủ đề ở §6) |
 
-- Mọi occurrence ghi một hoặc nhiều dòng `occurrence_source` (R-A6). Cùng một sự kiện từ nhiều nguồn gộp vào một occurrence, mỗi nguồn một dòng.
-- Bật/tắt nguồn qua `source_config.enabled` (R-I4).
+- Mọi occurrence ghi một hoặc nhiều dòng `occurrence_source` (RAD-006). Cùng một sự kiện từ nhiều nguồn gộp vào một occurrence, mỗi nguồn một dòng.
+- Bật/tắt nguồn qua `source_config.enabled` (RAD-049).
 - **Lượt truy cập web:** chưa có adapter. Chỉ số này không vào điểm, trigger hay huy hiệu cho tới khi chọn được một nguồn đo (§17 #8).
 
 ---
@@ -282,7 +282,7 @@ referral(code PRIMARY KEY, profile_id, clicks int, signups int)
 | `what_vi` | mọi entity | 1–2 câu, ≤ 220 ký tự, nói **nó làm gì cho ai** |
 | `pain_vi` | product, topic | 1 câu, khuôn *"[người dùng] phải [làm thủ công / chịu thiệt] thay vì [kết quả]"*. **Nguồn không cho thấy nỗi đau rõ → trả `null`**, không viết cho có |
 | `relevance` | mọi entity | 0–3 với "AI & công nghệ cho doanh nghiệp" |
-| `vn_fit` + lý do | product | `yes` / `maybe` / `unknown`; `unknown` thì không hiện (R-B4, R-B7) |
+| `vn_fit` + lý do | product | `yes` / `maybe` / `unknown`; `unknown` thì không hiện (RAD-011, RAD-014) |
 | `audience`, `niche_ids`, `tags` | mọi entity | Danh sách đóng |
 
 - **Sự kiện thị trường:** `headline_vi`, `body_vi` 2 đoạn (*điều gì xảy ra* + *hệ quả cụ thể, số liệu*), `consequence_vi` 1 câu cho dòng thứ hai của thẻ, nhãn `impact` 0–3 và `vn_relevance` 0–3.
@@ -396,7 +396,7 @@ score = round(100 * (0.40 * min(1, log2(growth+1)/2)
 
 Chọn 3–5 bình luận đại diện (gần centroid nhất, khác cộng đồng, ưu tiên `seeking`). LLM viết lại **ngắn gọn, giữ nghĩa**, bỏ mọi chi tiết định danh (tên, công ty, số điện thoại, địa điểm cụ thể). Lưu vào `topic_quote`; **không lưu link tới người viết** ở tầng Radar.
 
-### 6.5. "Xem N người đang hỏi" (R-H1)
+### 6.5. "Xem N người đang hỏi" (RAD-042)
 
 `N = count(distinct author_key)` của `topic_member` đang hiệu lực, trong 14 ngày, với `need_type ∈ {seeking, pricing, comparison}`. Người chỉ than phiền không tính vào N (họ vẫn tính vào quy mô chủ đề). Ghi chú dưới nút: "đếm theo tài khoản trên từng nền tảng". Radar chỉ hiện con số; danh sách người là của Pipeline (GĐ3).
 
@@ -431,7 +431,7 @@ WITH ranked AS (
     AND (:source IS NULL OR EXISTS (SELECT 1 FROM occurrence_source s
                                     WHERE s.occurrence_id = o.id AND s.source_id = :source))
 ),
-one_per_entity AS (                                             -- R-B1: gộp TRƯỚC phân trang
+one_per_entity AS (                                             -- RAD-008: gộp TRƯỚC phân trang
   SELECT *, ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY rank DESC NULLS LAST, id) AS rn,
             COUNT(*)     OVER (PARTITION BY entity_id) AS sibling_count
   FROM ranked
@@ -457,7 +457,7 @@ Client dùng `IntersectionObserver` với ngưỡng 50% diện tích thẻ:
 
 Sự kiện gom theo lô, gửi `POST /api/events` mỗi 10 giây hoặc khi rời trang (`sendBeacon`). `idempotency_key = profile:session:type:occurrence`, server `ON CONFLICT DO NOTHING`.
 
-### 7.3. Hiệu năng (R-C8)
+### 7.3. Hiệu năng (RAD-022)
 
 - Feed trang đầu render SSR, phần sau tải qua API (cursor).
 - Font: 1 font variable + system fallback; JS client ≤ 150 KB gzip cho trang feed.
@@ -503,9 +503,9 @@ mỗi giờ, với profile có digest_confirmed_at IS NOT NULL, digest_hour = gi
 |---|---|---|
 | Email | Nhà cung cấp email giao dịch (Resend/SES/Postmark); double opt-in đặt `email_verified_at` + `digest_confirmed_at`; pixel mở | GĐ1 |
 | Zalo | Zalo OA: ZNS theo mẫu đã duyệt, hoặc tin tư vấn trong khung 48 giờ sau khi người dùng nhắn OA; người dùng follow OA → `digest_confirmed_at` | GĐ2 — *cần kiểm tra điều kiện duyệt mẫu ZNS và chi phí mỗi tin* |
-| Cảnh báo tức thì (R-D5) | Như trên, chỉ với `strength = 3`, tối đa 2 lần/ngày | GĐ2 |
+| Cảnh báo tức thì (RAD-027) | Như trên, chỉ với `strength = 3`, tối đa 2 lần/ngày | GĐ2 |
 
-### 8.3. Gợi ý theo dõi (R-D1)
+### 8.3. Gợi ý theo dõi (RAD-023)
 
 - Entity có ≥ 2 `read_1500` hoặc `open_detail` của profile mà chưa theo dõi.
 - Ngách chiếm nhiều lượt đọc nhất trong 14 ngày nếu chưa theo dõi.
@@ -517,14 +517,14 @@ Hiện trong tab "Thị trường của tôi" và sau khi bấm Theo dõi một 
 
 ## 9. Hỏi và Giả thuyết
 
-### 9.1. Hỏi về tin/sự kiện (R-E1, GĐ1)
+### 9.1. Hỏi về tin/sự kiện (RAD-028, GĐ1)
 
 - Ngữ cảnh: `headline_vi`, `body_vi`, nội dung các `occurrence_source` (đã lấy lúc ingest), entity liên quan.
 - 5 câu gợi ý cố định: *Vì sao quan trọng · Ai hưởng lợi · Tiếp theo là gì · Rủi ro · Phân tích từng ý*.
 - Trả lời stream, kèm nguồn; cache theo `(occurrence_id, preset)` — câu gợi ý trả từ cache cho mọi người.
 - Giới hạn: khách 5 câu/ngày, tài khoản 30 câu/ngày.
 
-### 9.2. Pipeline báo cáo giả thuyết (R-E2–E5, GĐ2)
+### 9.2. Pipeline báo cáo giả thuyết (RAD-029–RAD-032, GĐ2)
 
 Job bất đồng bộ, hiển thị 8 bước có tên và ghi rõ "tiến trình ước lệ":
 
@@ -564,11 +564,11 @@ Job bất đồng bộ, hiển thị 8 bước có tên và ghi rõ "tiến trì
 
 Khối `internalDemand` là **khác biệt so với Disrupt Radar**: báo cáo dùng dữ liệu cầu thật của Radar, không chỉ tìm kiếm web.
 
-- **Quota (R-E5):** khách 1 báo cáo, tài khoản 3/tháng; vượt thì đưa vào danh sách chờ Radar Pro.
+- **Quota (RAD-032):** khách 1 báo cáo, tài khoản 3/tháng; vượt thì đưa vào danh sách chờ Radar Pro.
 - **Feedback:** Đồng ý/Không đồng ý + lý do lưu vào `hypothesis_run`, dùng làm bộ đánh giá prompt.
 - **Chia sẻ:** bật chia sẻ → sinh `share_slug`, trang công khai `/gia-thuyet/[share_slug]`.
-- **Xuất file (R-E4):** PDF từ print stylesheet của trang báo cáo (worker render bằng headless Chromium khi bấm "Tải PDF"); Markdown sinh từ JSON.
-- **Chế độ chụp (R-F5):** `?capture=1` ẩn điều hướng, cố định khổ 1200×630 / 1080×1350 cho từng khối (KPI, verdict, câu trích) để chụp làm nội dung marketing. Báo cáo mẫu do team tạo bằng tài khoản nội bộ.
+- **Xuất file (RAD-031):** PDF từ print stylesheet của trang báo cáo (worker render bằng headless Chromium khi bấm "Tải PDF"); Markdown sinh từ JSON.
+- **Chế độ chụp (RAD-037):** `?capture=1` ẩn điều hướng, cố định khổ 1200×630 / 1080×1350 cho từng khối (KPI, verdict, câu trích) để chụp làm nội dung marketing. Báo cáo mẫu do team tạo bằng tài khoản nội bộ.
 
 ---
 
@@ -584,7 +584,7 @@ Khối `internalDemand` là **khác biệt so với Disrupt Radar**: báo cáo d
 | `/su-kien/[occurrence.slug]` | Một tin thị trường + "Hỏi" | ISR 1 giờ |
 | `/noi-dau/[entity.slug]` | Topic: tên, câu trích, biểu đồ 8 tuần, đối thủ hay nhắc (GĐ2) | revalidate khi tính lại `topic_week` |
 | `/nganh/[niche]` | Trang ngách: top tuần | ISR 1 giờ |
-| `/tong-hop/[slug]` | Bài tổng hợp: "Top 5 nỗi đau SME Việt về AI tuần 48" (R-F3, GĐ2) | sinh hằng tuần |
+| `/tong-hop/[slug]` | Bài tổng hợp: "Top 5 nỗi đau SME Việt về AI tuần 48" (RAD-035, GĐ2) | sinh hằng tuần |
 | `/gia-thuyet/[share_slug]` | Báo cáo giả thuyết đã bật chia sẻ (GĐ2) | khi tạo |
 
 - Mỗi trang là canonical của chính nó. Occurrence của làn sản phẩm/đầu tư/nỗi đau không có trang riêng; `occurrence.slug` dùng làm anchor (`/san-pham/abc#<slug>`).
@@ -592,11 +592,11 @@ Khối `internalDemand` là **khác biệt so với Disrupt Radar**: báo cáo d
 - `sitemap.xml` chia theo loại, sinh lại mỗi giờ; `robots.txt` cho phép tất cả trang công khai.
 - Slug cũ (`entity_slug_history`, `entity.merged_into`): `301` tới slug hiện hành.
 
-### 10.2. Ảnh chia sẻ (R-F2)
+### 10.2. Ảnh chia sẻ (RAD-034)
 
 Route `/og/[kind]/[id].png` render bằng Satori/`next/og`: tên, 2 dòng thẻ, huy hiệu, logo Radar. Sinh lúc có occurrence mới, lưu object storage, cache CDN.
 
-### 10.3. Chia sẻ và giới thiệu (R-F4)
+### 10.3. Chia sẻ và giới thiệu (RAD-036)
 
 - Nút chia sẻ tạo link `/r/[code]?to=/san-pham/abc` → ghi `event_log(type=page_view, ref_kind=referral, ref_id=code)`; chỉ cộng `referral.clicks` khi người truy cập khác chủ mã; rồi chuyển hướng.
 - Người được giới thiệu đăng ký → `profile.referred_by`, `referral.signups++`.
@@ -608,10 +608,10 @@ Route `/og/[kind]/[id].png` render bằng Satori/`next/og`: tên, 2 dòng thẻ,
 
 | Việc | Cách làm |
 |---|---|
-| Khách (R-G1) | Lần đầu vào: tạo `profile(kind=guest)`, cookie httpOnly `rd_profile`, hết hạn 30 ngày, gia hạn khi hoạt động |
-| Đăng nhập (R-G2) | Auth.js: Google (GĐ1), Zalo OAuth (GĐ2), magic link email. Danh tính đã có (UNIQUE `google_sub`/`zalo_id`/email) → đăng nhập vào user đó, không tạo mới |
-| Mời đăng nhập (R-G3) | Client hiện lời mời khi bấm Lưu / Theo dõi / Bật digest, hoặc khách còn ≤ 5 ngày |
-| Onboarding (R-G4) | Sau 3 `read_1500`: sheet chọn 1–3 ngách + gợi ý 5 đối thủ phổ biến trong ngách (§8.3) |
+| Khách (RAD-038) | Lần đầu vào: tạo `profile(kind=guest)`, cookie httpOnly `rd_profile`, hết hạn 30 ngày, gia hạn khi hoạt động |
+| Đăng nhập (RAD-039) | Auth.js: Google (GĐ1), Zalo OAuth (GĐ2), magic link email. Danh tính đã có (UNIQUE `google_sub`/`zalo_id`/email) → đăng nhập vào user đó, không tạo mới |
+| Mời đăng nhập (RAD-040) | Client hiện lời mời khi bấm Lưu / Theo dõi / Bật digest, hoặc khách còn ≤ 5 ngày |
+| Onboarding (RAD-041) | Sau 3 `read_1500`: sheet chọn 1–3 ngách + gợi ý 5 đối thủ phổ biến trong ngách (§8.3) |
 
 **Chuyển lịch sử khách sang tài khoản** — một transaction, chạy lại được:
 
@@ -664,7 +664,7 @@ invite_score = 4·icp_fit + 3·pain_score + 3·urgency_score
 
 ---
 
-## 13. Chỉ số sản phẩm (R-I1, R-I2)
+## 13. Chỉ số sản phẩm (RAD-046, RAD-047)
 
 Tất cả tính từ `event_log`, job `metrics_rollup` chạy mỗi đêm. Tuần = thứ Hai–Chủ nhật theo giờ Việt Nam. Đơn vị đếm là **profile khác nhau** (sau khi gộp guest), trừ khi ghi khác.
 
@@ -682,7 +682,7 @@ Tất cả tính từ `event_log`, job `metrics_rollup` chạy mỗi đêm. Tu�
 | Thẻ có điểm | occurrence có `impression` và `score IS NOT NULL` | occurrence có `impression` | tuần |
 | Tín hiệu mới mỗi ngày | occurrence theo `created_at`, theo làn và nguồn | — | ngày |
 
-Dashboard nội bộ: một trang admin trong app, đọc bảng rollup. Độ trễ giao diện (R-I3): client gửi `event_log(type=ui_latency)` khi hành động > 250 ms.
+Dashboard nội bộ: một trang admin trong app, đọc bảng rollup. Độ trễ giao diện (RAD-048): client gửi `event_log(type=ui_latency)` khi hành động > 250 ms.
 
 ---
 
@@ -779,19 +779,19 @@ Thứ tự theo phụ thuộc kỹ thuật, không gắn thời hạn. Chuyển 
 
 | Khối | Việc | Yêu cầu PRD |
 |---|---|---|
-| **1. Hợp đồng dữ liệu** | Schema §3.2 (gồm `score_inputs`, `occurrence_source`, slug occurrence, `metric_snapshot` theo ngày, mọi khoá UNIQUE/idempotency) · kiểm thử §15.2 nhóm "chạy lại" và "thiếu dữ liệu" | R-A6 · R-B1, B5 |
-| **2. Nội dung** | Adapter PH, Trendshift/GitHub, HN, RSS sự kiện, RSS startup VN · enrich + kiểm tra · score + coverage · quy tắc occurrence · adapter tuyển dụng + gọi vốn | R-A1–A3, A5, A7 · R-B2–B4, B7 |
-| **3. Đọc** | Feed "Nổi bật"/"Mới nhất" + bộ lọc · trang entity/sự kiện SSR + sitemap + OG · chi tiết thẻ · `event_log` + impression/đọc 1,5 giây · reaction | R-C1–C3, C5–C8 · R-B6 · R-F1, F2 · R-I1 |
-| **4. Giữ chân** | Guest + Google + gộp tài khoản · watchlist (entity, ngách) + gợi ý + change_event · digest email (double opt-in) · Hỏi · onboarding · referral · dashboard admin | R-G1–G4 · R-D1, D3 · R-E1 · R-F4 · R-I2–I4 |
+| **1. Hợp đồng dữ liệu** | Schema §3.2 (gồm `score_inputs`, `occurrence_source`, slug occurrence, `metric_snapshot` theo ngày, mọi khoá UNIQUE/idempotency) · kiểm thử §15.2 nhóm "chạy lại" và "thiếu dữ liệu" | RAD-006 · RAD-008, RAD-012 |
+| **2. Nội dung** | Adapter PH, Trendshift/GitHub, HN, RSS sự kiện, RSS startup VN · enrich + kiểm tra · score + coverage · quy tắc occurrence · adapter tuyển dụng + gọi vốn | RAD-001–RAD-003, RAD-005, RAD-007 · RAD-009–RAD-011, RAD-014 |
+| **3. Đọc** | Feed "Nổi bật"/"Mới nhất" + bộ lọc · trang entity/sự kiện SSR + sitemap + OG · chi tiết thẻ · `event_log` + impression/đọc 1,5 giây · reaction | RAD-015–RAD-017, RAD-019–RAD-022 · RAD-013 · RAD-033, RAD-034 · RAD-046 |
+| **4. Giữ chân** | Guest + Google + gộp tài khoản · watchlist (entity, ngách) + gợi ý + change_event · digest email (double opt-in) · Hỏi · onboarding · referral · dashboard admin | RAD-038–RAD-041 · RAD-023, RAD-025 · RAD-028 · RAD-036 · RAD-047–RAD-049 |
 
 ### 16.2. Giai đoạn 2
 
 | Khối | Việc | Yêu cầu PRD |
 |---|---|---|
-| **1. Corpus cầu** | Adapter nhóm FB/YouTube/Voz vào `signal` · nhãn nhu cầu · chọn model embedding | R-A4 |
-| **2. Chủ đề** | Gom chủ đề + lịch sử gán + `topic_week` + `topic_mention` · điểm topic · câu trích · trang `/noi-dau` · làn Nỗi đau | R-C4 |
-| **3. Thị trường của tôi** | Watchlist từ khoá + chủ đề · tab Thị trường của tôi · cảnh báo tức thì · digest Zalo · đăng nhập Zalo | R-D1, D2, D4, D5 · R-G2 |
-| **4. Đào sâu và cầu nối** | Giả thuyết (8 bước, báo cáo, quota, feedback, chia sẻ, xuất file, chế độ chụp) · "Xem N người đang hỏi" + danh sách chờ + chấm đủ chuẩn · design partner · trang tổng hợp tuần · gói thầu | R-E2–E5 · R-H1–H3 · R-F3, F5 · R-A2 |
+| **1. Corpus cầu** | Adapter nhóm FB/YouTube/Voz vào `signal` · nhãn nhu cầu · chọn model embedding | RAD-004 |
+| **2. Chủ đề** | Gom chủ đề + lịch sử gán + `topic_week` + `topic_mention` · điểm topic · câu trích · trang `/noi-dau` · làn Nỗi đau | RAD-018 |
+| **3. Thị trường của tôi** | Watchlist từ khoá + chủ đề · tab Thị trường của tôi · cảnh báo tức thì · digest Zalo · đăng nhập Zalo | RAD-023, RAD-024, RAD-026, RAD-027 · RAD-039 |
+| **4. Đào sâu và cầu nối** | Giả thuyết (8 bước, báo cáo, quota, feedback, chia sẻ, xuất file, chế độ chụp) · "Xem N người đang hỏi" + danh sách chờ + chấm đủ chuẩn · design partner · trang tổng hợp tuần · gói thầu | RAD-029–RAD-032 · RAD-042–RAD-044 · RAD-035, RAD-037 · RAD-002 |
 
 ---
 
