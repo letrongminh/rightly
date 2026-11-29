@@ -1,0 +1,82 @@
+# RIGHTLY — Bản đồ tài liệu
+
+Repo này chứa **tài liệu sản phẩm** của RIGHTLY (AI-Powered Revenue Intelligence & Activation Platform) và **prototype** code đi kèm.
+
+> **Quy ước:** một sự thật — một chủ. Mỗi tài liệu sở hữu một nhóm sự thật; nơi khác chỉ **trích một câu + link**, không định nghĩa lại.
+
+---
+
+## 1. Thương hiệu
+
+| Tài liệu | Nội dung | Trạng thái |
+|---|---|---|
+| [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) | Tên, category, tagline (phân cấp), vision, mission, triết lý 5 pillar, kiến trúc 3 tầng, quy tắc dùng | ✅ **Đã chốt** — nguồn duy nhất |
+
+Mọi nội dung thương hiệu — website, pitch deck, investor presentation, ngôn ngữ trong app — **trích từ đây**. Không sửa cục bộ ở nơi khác.
+
+---
+
+## 2. Tài liệu có hiệu lực (normative)
+
+| Tài liệu | Sản phẩm | Nội dung | Phiên bản |
+|---|---|---|---|
+| [`PRD.md`](PRD.md) | **Radar** — tầng 01, GĐ1–2 | Yêu cầu sản phẩm: vấn đề, người dùng, chỉ số, luồng, yêu cầu `R-*`, chấm điểm, nguồn, cổng phát hành | 4.1 |
+| [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) | **Radar** — GĐ1–2 | Kiến trúc: mô hình dữ liệu (`entity`/`occurrence`/`card`), thu thập theo làn, feed, digest, SEO, API | 1.1 |
+| [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) | **Pipeline** — tầng 03, GĐ3 | Kiến trúc: xương sống 6 đối tượng, schema, lớp thu thập dùng chung, phán đoán, NBA, outcome, học, chi phí | 2.2 |
+
+**Đọc theo vai:**
+
+| Vai | Thứ tự |
+|---|---|
+| Product / CPO | `BRAND-FOUNDATION` → `PRD` → `KIEN-TRUC-RADAR` |
+| Kỹ thuật / thiết kế | `PRD` → `KIEN-TRUC-RADAR` → `KIEN-TRUC-SAN-PHAM` (khi làm GĐ3) |
+| Sales / founder bán hàng | `BRAND-FOUNDATION` §1, §5, §6.3 → `PRD` §1–5 |
+| Investor | `BRAND-FOUNDATION` → `PRD` §1–5, §12 |
+
+---
+
+## 3. Bằng chứng — **không quy chuẩn**
+
+Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùng làm căn cứ ra quyết định sản phẩm.
+
+| Tài liệu | Dùng cho |
+|---|---|
+| [`research/`](research/) | Nghiên cứu sâu sản phẩm tham chiếu (Disrupt Radar): mô hình dữ liệu, UX, one-pager, điểm yếu |
+| [`PHAN-TICH-DOI-THU-DISRUPT-RADAR.md`](PHAN-TICH-DOI-THU-DISRUPT-RADAR.md) | Kết quả chạy thử báo cáo giả thuyết; nhóm đối thủ theo dõi nhóm Facebook |
+| [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) | Mã nguồn mở theo lớp kiến trúc, license, nhà cung cấp dữ liệu và giá |
+| [`reviews/`](reviews/) | Kết quả review theo từng mốc thời gian; phát hiện đã được hợp nhất vào PRD §16.1 và `KIEN-TRUC-RADAR` §18 |
+
+---
+
+## 4. Lịch sử
+
+[`archive/`](archive/README.md) — các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. **Không trích dẫn archive làm căn cứ**, trừ một ngoại lệ đang tồn tại: `archive/07-prd-v3.2.md` vẫn là spec của Pipeline (GĐ3) cho tới khi tách thành PRD riêng.
+
+---
+
+## 5. Prototype code
+
+| Đường dẫn | Là gì |
+|---|---|
+| `conversation-worker/` | Worker Node v0.4: HN/YouTube/Reddit/X, chấm bình luận, hàng đợi. Test 5/5 pass nhưng **chạy trên API giả lập**, chưa từng gọi API thật |
+| `demand_signal_agent_v3.html` | Prototype UI "Demand Ledger v3" một file, gọi API thật trong trình duyệt, **không có lưu trữ bền** |
+
+Đây là prototype tham chiếu — **không phải kiến trúc đích**. `KIEN-TRUC-SAN-PHAM.md` §14.0 ghi lại hiện trạng kỹ thuật và những gì phải xây lại.
+
+---
+
+## 6. Nợ tài liệu đã biết
+
+Ba điểm đang lệch, cần xử lý theo thứ tự an toàn (chi tiết ở phần tái cấu trúc tài liệu):
+
+1. **Pipeline chưa có PRD sống.** `archive/07-prd-v3.2.md` đang là spec GĐ3.
+2. **Hai hệ ID.** `PRD.md` và `KIEN-TRUC-RADAR.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2.
+3. **Sáu cross-reference gãy** trong `KIEN-TRUC-SAN-PHAM.md` trỏ tới `PRD §8.3`, `§10.2`, `§10.3` — ba mục chỉ tồn tại trong PRD 3.2.
+
+---
+
+## 7. Ghi chú vận hành
+
+- Repo **không có version control**. Trước khi đổi tên, tách hoặc xoá tài liệu: `git init` + commit trước.
+- Tên file dùng tiếng Việt không dấu, chữ hoa; giữ nguyên để không gãy liên kết.
+- Liên kết nội bộ luôn ghi rõ tên file (`PRD.md` §5), không viết trần `PRD §5` — tránh lỗi trích dẫn chéo như mục 6.

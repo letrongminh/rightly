@@ -1,0 +1,68 @@
+{
+  "project": "asr-ngan-hang",
+  "offer": "Mô hình ASR bản địa hoá cho ngành tài chính ngân hàng (tiếng Việt, Nhật, Taglish), chạy on-prem, dùng cho QA và tuân thủ cuộc gọi",
+  "target": "Ngân hàng, công ty bảo hiểm, BPO tổng đài tài chính ở Việt Nam, Nhật, Philippines",
+  "competitors": ["AmiVoice", "Verint", "CallMiner", "Google Speech-to-Text", "Whisper tự dựng", "nghe lại thủ công"],
+  "hypotheses": [
+    { "id": "H1", "statement": "Ngân hàng/bảo hiểm Nhật trả tiền cho ASR tiếng Nhật để QA/compliance call-center" },
+    { "id": "H5", "statement": "Demand trả tiền tập trung ở QA cuộc gọi có quy định; buyer cần on-prem và ngôn ngữ địa phương" },
+    { "id": "H6", "statement": "Buyer mặc định dùng cách làm tạm: nghe lại thủ công, cloud API, Whisper tự dựng" }
+  ],
+  "llm": {
+    "endpoint": "https://token-api.fpt.ai/v1/chat/completions",
+    "model": "DeepSeek-V4.1-Flash",
+    "apiKeyEnv": "FPT_API_KEY",
+    "concurrency": 3,
+    "jsonMode": true
+  },
+  "platforms": {
+    "hn": {
+      "enabled": true,
+      "queries": [
+        { "q": "call center speech analytics", "market": "global" },
+        { "q": "transcription accuracy accents", "market": "global" },
+        { "q": "on-prem whisper compliance", "market": "global" }
+      ]
+    },
+    "reddit": {
+      "enabled": false,
+      "clientIdEnv": "REDDIT_CLIENT_ID",
+      "clientSecretEnv": "REDDIT_CLIENT_SECRET",
+      "userAgent": "server:demand-ledger-worker:0.4 (by /u/YOUR_REDDIT_USERNAME)",
+      "subreddits": ["callcentres", "CustomerService", "fintech", "SaaS"],
+      "queries": [
+        { "q": "call QA speech analytics", "market": "global" },
+        { "q": "transcription accents call center", "market": "global" }
+      ]
+    },
+    "x": {
+      "enabled": false,
+      "bearerEnv": "X_BEARER_TOKEN",
+      "includeQuotes": true,
+      "queries": [
+        { "q": "\"speech analytics\" (bank OR insurance) (looking OR recommend OR alternative)", "market": "global", "lang": "en" },
+        { "q": "コールセンター 音声認識 (おすすめ OR 比較 OR 導入)", "market": "jp", "lang": "ja" }
+      ]
+    },
+    "youtube": {
+      "enabled": false,
+      "apiKeyEnv": "YT_API_KEY",
+      "queries": [
+        { "q": "chấm điểm cuộc gọi tổng đài ngân hàng AI", "market": "vn" },
+        { "q": "コールセンター 音声認識 比較", "market": "jp" },
+        { "q": "call center QA automation BPO Philippines", "market": "ph" }
+      ]
+    }
+  },
+  "limits": {
+    "seedsPerQuery": 10,
+    "expandTopShare": 0.2,
+    "minExpand": 5,
+    "maxExpandPerRun": 40,
+    "maxNodesPerThread": 500,
+    "maxClassifyPerRun": 1500,
+    "sinceDays": 30
+  },
+  "recheckHours": [6, 24, 72],
+  "watchIntervalMinutes": 60
+}

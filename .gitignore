@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Công cụ / log môi trường
+.gstack/
+*.log
+
+# Node
+node_modules/
+
+# Dữ liệu chạy của worker — không commit
+data/
+out/
+*.state.json
+
+# Cấu hình thật (chứa thông tin dự án); chỉ commit bản mẫu
+config.json
+!config.example.json
+
+# Bí mật
+.env
+.env.*

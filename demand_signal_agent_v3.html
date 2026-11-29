@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Demand Ledger v3 – sổ cái demand + lớp hội thoại</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e3e2dd;--acc:#2f6fdb;--ok:#1f8a4c;--bad:#c0392b;--warn:#b7791f;--chip:#eef2fb}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:1280px;margin:0 auto;padding:24px}
+  h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;margin:0 0 10px} h3{font-size:14px;margin:14px 0 6px}
+  p.sub{color:var(--mute);margin:0 0 18px;max-width:980px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+  label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+  input[type=text],input[type=password],input[type=number],input[type=date],textarea,select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;background:#fff}
+  textarea{min-height:70px}
+  .chk{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .chk label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px;margin:0}
+  button{border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+  button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .step{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--mute)}
+  .step.on{background:var(--acc);color:#fff;border-color:var(--acc)} .step.done{background:var(--chip);color:var(--acc);border-color:var(--chip)}
+  .modes{display:flex;gap:8px;flex-wrap:wrap}
+  .mode{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;background:#fff;min-width:170px;flex:1}
+  .mode b{display:block;font-size:13px} .mode span{font-size:12px;color:var(--mute)}
+  .mode.on{border-color:var(--acc);background:#f4f7fe;box-shadow:inset 0 0 0 1px var(--acc)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;font-size:12px;position:sticky;top:0;background:#fff}
+  td input[type=text]{padding:4px 6px;font-size:12px} td select{padding:3px;font-size:12px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl-wrap{max-height:440px;overflow:auto}
+  .stats{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+  .stat b{display:block;font-size:22px} .stat span{color:var(--mute);font-size:12px}
+  #log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#1d1d1b;color:#e9e9e4;border-radius:8px;padding:12px;max-height:220px;overflow:auto;white-space:pre-wrap}
+  .hyp{border-left:3px solid var(--acc);padding:6px 10px;margin:6px 0;background:#fafbff}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;margin-right:6px}
+  .v-supported{background:#e3f4ea;color:var(--ok)} .v-weak{background:#fbf1de;color:var(--warn)} .v-contradicted,.v-no_evidence{background:#f9e3e0;color:var(--bad)}
+  .s3{color:var(--ok);font-weight:700} .s2{color:var(--acc);font-weight:600} .s1{color:var(--mute)}
+  .note{font-size:12px;color:var(--mute)} .chg{color:var(--warn);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  a{color:var(--acc)} .hidden{display:none} code{background:#f2f2ef;padding:0 4px;border-radius:4px}
+  details summary{cursor:pointer;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Demand Ledger v3</h1>
+  <p class="sub">Sổ cái bằng chứng demand cho người bán nhỏ. Bạn chọn giai đoạn bán hàng, mô tả thứ mình bán. AI tách thành giả thuyết có thể bác bỏ, gồm cả truy vấn <b>phản chứng</b>, rồi tìm trên các nguồn công khai và kênh địa phương. Mỗi kết quả được chấm điểm; số đếm ủng hộ/bác bỏ do <b>code</b> tính, không do LLM. Mỗi vòng được lưu vào sổ cái để thấy kết luận thay đổi theo thời gian. Bạn đánh dấu tín hiệu nào dẫn đến phản hồi hay deal, công cụ học tín hiệu nào đáng tin. Không lưu tên người. Key chỉ nằm trong tab này. Dự án lưu bằng file <code>.json</code> do bạn tải về. <b>Mới ở v3:</b> lớp hội thoại khai thác cả cây bình luận (HN, YouTube, và luồng bạn dán từ LinkedIn/Facebook/X/Threads/TikTok) để ra danh sách "nói chuyện với ai tuần này".</p>
+
+  <div class="steps">
+    <span class="step on" id="st1">1. Phân rã</span><span class="step" id="st2">2. Duyệt chiến lược</span><span class="step" id="st3">3. Tìm kiếm</span><span class="step" id="st4">4. Chấm tín hiệu</span><span class="step" id="st5">5. Tổng hợp &amp; sổ cái</span><span class="step" id="st6">6. Hành động &amp; kết quả</span>
+  </div>
+
+  <div class="card">
+    <h2>Cấu hình</h2>
+    <div class="row">
+      <div style="flex:3;min-width:260px"><label for="endpoint">LLM endpoint (OpenAI-compatible)</label><input id="endpoint" type="text" value="https://token-api.fpt.ai/v1/chat/completions"></div>
+      <div style="flex:1.4;min-width:170px"><label for="model">Model</label><input id="model" type="text" value="DeepSeek-V4.1-Flash"></div>
+      <div style="flex:2;min-width:200px"><label for="akey">LLM API key</label><input id="akey" type="password" placeholder="dán key FPT AI" autocomplete="off"></div>
+      <div style="flex:2;min-width:200px"><label for="apify">Apify token (Google, X)</label><input id="apify" type="password" placeholder="apify_api_..." autocomplete="off"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1;min-width:100px"><label for="maxq">Số chiến lược tối đa</label><input id="maxq" type="number" value="40"></div>
+      <div style="flex:1;min-width:90px"><label for="perq">Kết quả / truy vấn</label><input id="perq" type="number" value="10"></div>
+      <div style="flex:1;min-width:130px"><label for="since">Từ ngày</label><input id="since" type="date" value="2025-06-01"></div>
+      <div style="flex:1;min-width:100px"><label for="budget">Trần Apify (USD)</label><input id="budget" type="number" step="0.1" value="1"></div>
+      <div style="flex:1;min-width:100px"><label for="maxcls">Chấm tối đa (mục)</label><input id="maxcls" type="number" value="600"></div>
+      <div style="flex:1;min-width:100px"><label for="conc">Lô chấm song song</label><input id="conc" type="number" value="3"></div>
+      <div style="flex:1.2;min-width:150px"><label for="price">Giá token (USD / 1M, vào/ra)</label><input id="price" type="text" value="0.1/0.4" title="Chỉ để ước tính chi phí; sửa theo bảng giá FPT AI của bạn"></div>
+    </div>
+    <div class="chk"><label><input type="checkbox" id="jsonmode" checked> Bật <code>response_format: json_object</code> (tự tắt nếu endpoint báo lỗi)</label></div>
+    <div class="chk"><b style="font-size:12px;color:var(--mute)">Thị trường:</b>
+      <label><input type="checkbox" class="mk" value="global" checked> Global</label><label><input type="checkbox" class="mk" value="jp" checked> Nhật</label>
+      <label><input type="checkbox" class="mk" value="ph" checked> Philippines</label><label><input type="checkbox" class="mk" value="vn" checked> Việt Nam</label>
+      <label><input type="checkbox" class="mk" value="id"> Indonesia</label><label><input type="checkbox" class="mk" value="th"> Thái</label>
+    </div>
+    <div class="chk"><b style="font-size:12px;color:var(--mute)">Nguồn:</b>
+      <label><input type="checkbox" class="src" value="google" checked> Google (Apify)</label><label><input type="checkbox" class="src" value="x" checked> X (Apify)</label>
+      <label><input type="checkbox" class="src" value="hn" checked> Hacker News</label><label><input type="checkbox" class="src" value="qiita" checked> Qiita</label>
+      <label><input type="checkbox" class="src" value="se"> StackExchange</label><label><input type="checkbox" class="src" value="gh"> GitHub Issues</label>
+    </div>
+    <div class="chk"><b style="font-size:12px;color:var(--mute)">Phía:</b>
+      <label><input type="checkbox" id="sideB" checked> Người mua</label><label><input type="checkbox" id="sideS" checked> Người bán / phía cung</label>
+    </div>
+    <details style="margin-top:8px"><summary>Gặp lỗi CORS khi gọi LLM từ trình duyệt?</summary><p class="note">Chạy <code>node fpt_proxy.js</code> (đi kèm file này) rồi đổi endpoint thành <code>http://localhost:8787/v1/chat/completions</code>. Proxy chỉ chuyển tiếp request và thêm header CORS, không lưu key.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>Dự án</h2>
+    <div class="row" style="margin-bottom:10px">
+      <div style="flex:2;min-width:200px"><label for="pname">Tên dự án</label><input id="pname" type="text" placeholder="VD: Dịch vụ AI chatbot cho phòng khám PH"></div>
+      <div style="margin-left:auto;display:flex;gap:8px"><button class="sec" id="bSave">Lưu dự án (.json)</button><button class="sec" id="bLoad">Mở dự án…</button><input type="file" id="fLoad" accept=".json" class="hidden"></div>
+    </div>
+    <label>Giai đoạn bán hàng</label>
+    <div class="modes" id="modes"></div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:2;min-width:220px"><label for="offer">Bạn bán gì</label><input id="offer" type="text" placeholder="VD: AI scribe hiểu Taglish cho phòng khám nhỏ"></div>
+      <div style="flex:2;min-width:220px"><label for="target">Cho ai</label><input id="target" type="text" placeholder="VD: phòng khám tư 1–10 bác sĩ ở Metro Manila"></div>
+      <div style="flex:2;min-width:200px"><label for="comps">Đối thủ / cách làm thay thế (phẩy)</label><input id="comps" type="text" placeholder="VD: Freed, Heidi, thuê medical scribe, gõ tay"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:3;min-width:260px"><label for="question">Câu hỏi nghiên cứu (để trống thì tự sinh theo giai đoạn)</label><textarea id="question"></textarea></div>
+      <div style="flex:2;min-width:220px"><label for="context">Bối cảnh / điều muốn bác bỏ</label><textarea id="context" placeholder="VD: nghi ngờ người mua chỉ muốn dịch vụ trọn gói"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="bDecompose">1. Phân rã</button><span class="note" id="qPreview"></span></div>
+  </div>
+
+  <div class="card hidden" id="planCard">
+    <h2>Giả thuyết &amp; chiến lược</h2>
+    <div id="hyps"></div>
+    <h3>Chiến lược (sửa truy vấn, bỏ chọn dòng không chạy). Cột "Hướng": <b>xác nhận</b> hay <b>phản chứng</b></h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th></th><th>ID</th><th>GT</th><th>Hướng</th><th>Phía</th><th>Ý định</th><th>Nguồn</th><th>TT</th><th style="width:40%">Truy vấn</th><th>Vì sao</th></tr></thead>
+      <tbody id="plan"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:10px">
+      <button id="bAdd" class="sec">+ Thêm dòng</button><span class="note" id="planNote"></span>
+      <div style="margin-left:auto;display:flex;gap:8px"><button id="bRun">2–5. Tìm, chấm &amp; tổng hợp</button><button id="bStop" class="sec" disabled>Dừng</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="sRound">0</b><span>vòng trong sổ cái</span></div>
+      <div class="stat"><b id="sItems">0</b><span>kết quả thô</span></div>
+      <div class="stat"><b id="sSig">0</b><span>tín hiệu (≥1)</span></div>
+      <div class="stat"><b id="sStrong">0</b><span>mạnh, không vendor (≥2)</span></div>
+      <div class="stat"><b id="sOut">0</b><span>đã ghi kết quả</span></div>
+      <div class="stat"><b id="sCost">$0.00</b><span>Apify</span></div>
+      <div class="stat"><b id="sTok">0</b><span id="sTokL">token LLM</span></div>
+      <div class="stat"><b id="sBlk">0</b><span>nguồn bị chặn</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="sec dl" data-k="sigcsv" disabled>signals.csv</button>
+        <button class="sec dl" data-k="report" disabled>report.md</button>
+        <button class="sec dl" data-k="log" disabled>run_log.csv</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="reportCard">
+    <h2>Sổ cái: kết luận theo giả thuyết</h2>
+    <p class="note">"Code" = kết luận tính từ số đếm (ủng hộ/bác bỏ mức ≥2, không vendor, có trọng số tiền và độ mới, ≥3 domain khác nhau). "AI" = kết luận của LLM khi đọc cùng dữ liệu. Hai cột lệch nhau là chỗ cần đọc kỹ.</p>
+    <div id="report"></div>
+    <div class="grid2">
+      <div><h3>Khoảng trống hai phía (tín hiệu ≥2, không vendor)</h3><div id="gap"></div></div>
+      <div><h3>Tín hiệu mạnh mới trong vòng này</h3><div id="newsig" class="note">Xuất hiện từ vòng 2.</div></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="bNext">Thêm chiến lược gợi ý (vòng tiếp)</button><button id="bAct" class="sec">Tạo gói hành động</button><span class="note">Kết quả cũ được giữ, chỉ chạy dòng mới.</span></div>
+  </div>
+
+  <div class="card hidden" id="actCard">
+    <h2>Gói hành động</h2>
+    <div id="act"></div>
+  </div>
+
+  <div class="card" id="convCard">
+    <h2>Lớp hội thoại: ai đang nói, nên nói chuyện với ai</h2>
+    <p class="note">Khai thác <b>cả cây bình luận</b> (bài chính và các nhánh trả lời), chấm từng bình luận, lọc bot và vendor, gom theo người rồi xếp hạng: ý định × quyền quyết định × độ nóng × người thật. Chỉ lưu tài khoản công khai kèm link tới bình luận gốc. Không tìm email hay số điện thoại, không gửi tin tự động. Với LinkedIn, Facebook, X, Threads, TikTok: dán nội dung luồng bạn đang xem vào ô bên dưới.</p>
+    <div class="row">
+      <div style="flex:2;min-width:200px"><label for="ytkey">YouTube Data API key (miễn phí, 10.000 đơn vị/ngày)</label><input id="ytkey" type="password" placeholder="AIza..." autocomplete="off"></div>
+      <div style="flex:1;min-width:110px"><label for="cSeeds">Luồng gốc / truy vấn</label><input id="cSeeds" type="number" value="5"></div>
+      <div style="flex:1;min-width:110px"><label for="cMax">Bình luận tối đa / luồng</label><input id="cMax" type="number" value="200"></div>
+      <div style="flex:1;min-width:110px"><label for="cDays">Độ mới (ngày)</label><input id="cDays" type="number" value="365"></div>
+      <div style="flex:1;min-width:120px"><label for="cCls">Chấm tối đa (bình luận)</label><input id="cCls" type="number" value="800"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="bCQ" class="sec">A. Tạo truy vấn tìm luồng</button><button id="bCQadd" class="sec">+ Thêm dòng</button>
+      <span class="note" id="cqNote"></span>
+      <div style="margin-left:auto;display:flex;gap:8px"><button id="bConv">B. Khai thác luồng &amp; chấm</button></div>
+    </div>
+    <div class="tbl-wrap" style="max-height:260px;margin-top:8px"><table>
+      <thead><tr><th></th><th>Nền tảng</th><th>TT</th><th style="width:45%">Truy vấn tìm luồng</th><th>Vì sao</th></tr></thead>
+      <tbody id="cq"></tbody></table></div>
+    <details style="margin-top:10px"><summary>Dán một luồng từ LinkedIn, Facebook, X, Threads, TikTok, Reddit… (bạn tự mở và copy, công cụ không đăng nhập hộ)</summary>
+      <div class="row" style="margin-top:8px">
+        <div style="flex:1;min-width:130px"><label for="pxPlat">Nền tảng</label><select id="pxPlat"><option>linkedin</option><option>facebook</option><option>x</option><option>threads</option><option>tiktok</option><option>reddit</option><option>khác</option></select></div>
+        <div style="flex:1;min-width:110px"><label for="pxMk">Thị trường</label><select id="pxMk"><option>global</option><option>jp</option><option>vn</option><option>ph</option><option>id</option><option>th</option></select></div>
+        <div style="flex:3;min-width:260px"><label for="pxUrl">URL của luồng</label><input id="pxUrl" type="text" placeholder="https://www.linkedin.com/posts/..."></div>
+      </div>
+      <label for="pxText" style="margin-top:8px">Nội dung luồng (Ctrl+A, Ctrl+C trên trang đã mở hết bình luận)</label><textarea id="pxText" style="min-height:120px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="bPaste" class="sec">Phân tích luồng dán vào</button></div>
+    </details>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b id="cThreads">0</b><span>luồng</span></div><div class="stat"><b id="cNodes">0</b><span>bình luận</span></div>
+      <div class="stat"><b id="cHuman">0</b><span>người thật, liên quan</span></div><div class="stat"><b id="cPeople">0</b><span>người nên liên hệ</span></div>
+      <div class="stat"><b id="cYt">0</b><span>đơn vị quota YouTube</span></div>
+      <div style="margin-left:auto"><button class="sec dl" data-k="people" disabled>people.csv</button></div>
+    </div>
+    <h3>Nói chuyện với ai tuần này</h3>
+    <div class="row" style="margin-bottom:8px">
+      <div style="flex:1;min-width:140px"><label>Vai trò trong luồng</label><select id="pfP"><option value="">Tất cả</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Nền tảng</label><select id="pfPl"><option value="">Tất cả</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Độ nóng</label><select id="pfH"><option value="">Tất cả</option><option>Nóng</option><option>Ấm</option><option>Nguội dần</option><option>Cũ</option><option>Không rõ</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Ý định tối thiểu</label><select id="pfI"><option value="1">≥1</option><option value="2" selected>≥2</option><option value="3">3</option></select></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Điểm</th><th>Người (công khai)</th><th>Vai trò tự nêu / tổ chức</th><th>Kiểu</th><th>Ý/Quyền</th><th>Nỗi đau &amp; trích</th><th>Độ nóng</th><th>Góc trả lời</th><th>Kết quả</th><th></th></tr></thead>
+      <tbody id="people"></tbody></table></div>
+    <div id="draftBox" class="hyp hidden" style="margin-top:10px"></div>
+    <div class="grid2">
+      <div><h3>Tổ chức lộ ra từ hội thoại</h3><div id="convAcc" class="note">Chưa có.</div></div>
+      <div><h3>Hiệu chuẩn theo kiểu người</h3><div id="pCalib" class="note">Ghi cột "Kết quả" để biết kiểu người nào hay phản hồi.</div></div>
+    </div>
+    <h3>Luồng đã khai thác</h3><div id="threads" class="note">Chưa có.</div>
+  </div>
+
+  <div class="card hidden" id="sigCard">
+    <h2>Tín hiệu đã chấm &amp; kết quả thật</h2>
+    <div class="row" style="margin-bottom:8px">
+      <div style="flex:1;min-width:140px"><label>Giả thuyết</label><select id="fH"><option value="">Tất cả</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Phía</label><select id="fS"><option value="">Cả hai</option><option value="buyer">Người mua</option><option value="seller">Người bán</option></select></div>
+      <div style="flex:1;min-width:110px"><label>Mức tối thiểu</label><select id="fM"><option value="1">≥1</option><option value="2" selected>≥2</option><option value="3">3</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Vendor</label><select id="fV"><option value="hide" selected>Ẩn vendor</option><option value="">Hiện tất cả</option></select></div>
+      <div style="flex:1;min-width:120px"><label>Vòng</label><select id="fR"><option value="">Mọi vòng</option></select></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Điểm</th><th>Mức</th><th>GT</th><th>Phía</th><th>Loại</th><th>Nỗi đau / ý chính</th><th>Tiền</th><th>Trích</th><th>Nguồn</th><th>Kết quả của bạn</th></tr></thead>
+      <tbody id="sigs"></tbody>
+    </table></div>
+    <h3>Hiệu chuẩn: loại tín hiệu nào dẫn đến kết quả</h3>
+    <div id="calib" class="note">Đánh dấu cột "Kết quả của bạn" để bắt đầu. Số liệu này là dữ liệu riêng của bạn và sẽ được dùng để xếp hạng tín hiệu ở các vòng sau.</div>
+  </div>
+
+  <div class="card"><div id="log">Sẵn sàng. Chọn giai đoạn, mô tả thứ bạn bán, rồi bấm "1. Phân rã".</div></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clip = (s, n = 3000) => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const GLOC = {global:["us","en"], jp:["jp","ja"], ph:["ph","en"], vn:["vn","vi"], id:["id","id"], th:["th","th"]};
+const API = "https://api.apify.com/v2";
+const MODES = {
+  discover:{t:"1. Chọn thị trường", d:"Có demand có tiền không, ở đâu, ai đang bán", intents:"tender, hiring, price, workaround, need, supply, revenue"},
+  position:{t:"2. Định vị & định giá", d:"Người mua dùng từ gì, so sánh theo tiêu chí nào, giá mốc", intents:"comparison, price, complaint, switching, need"},
+  find:{t:"3. Tìm khách ngay", d:"Ai đang hỏi, mời thầu, tuyển người, đăng dự án gần đây", intents:"need, tender, hiring, workaround"},
+  close:{t:"4. Chốt đơn", d:"Phản đối hay gặp, vì sao chọn đối thủ", intents:"objection, comparison, switching, complaint, price"},
+  expand:{t:"5. Giữ & mở rộng", d:"Khách đối thủ đang bực, nhu cầu liền kề", intents:"complaint, switching, workaround, need"}
+};
+const PACKS = {
+  global:"site:upwork.com, site:indiehackers.com, site:producthunt.com, site:g2.com, site:capterra.com, site:community.n8n.io",
+  jp:"site:note.com, site:zenn.dev, site:lancers.jp, site:crowdworks.jp, site:coconala.com, site:njss.info (入札), site:jp.indeed.com",
+  vn:"site:muasamcong.mpi.gov.vn (đấu thầu), site:topcv.vn, site:vietnamworks.com, site:vlance.vn, site:tinhte.vn, site:voz.vn, site:facebook.com/groups",
+  ph:"site:philgeps.gov.ph (tender), site:onlinejobs.ph, site:jobstreet.com.ph, site:facebook.com/groups, site:pinoyexchange.com",
+  id:"site:projects.co.id, site:sribulancer.com, site:kaskus.co.id, site:glints.com, LPSE (tender)",
+  th:"site:fastwork.co, site:pantip.com, site:jobthai.com, site:gprocurement.go.th"
+};
+const OUT = {"":"—", contacted:"Đã liên hệ", replied:"Có phản hồi", deal:"Có deal / trả tiền", wrong:"Sai tín hiệu"};
+const blank = () => ({version:3, name:"", mode:"discover", inputs:{}, question:"", hypotheses:[], strategies:[], raw:[], signals:{}, outcomes:{}, history:[], report:null, actions:null, logRows:[], seq:0, round:0, conv:{queries:[], threads:{}, nodes:{}, removed:[], seq:0}, pout:{}});
+let P = blank();
+const R = {seen:new Set(), cost:0, tin:0, tout:0, blocked:new Set(), stop:false, json:true};
+
+function log(m){ const el = $("log"); el.textContent += "\n" + new Date().toLocaleTimeString() + "  " + m; el.scrollTop = el.scrollHeight; }
+function step(n){ for (let i = 1; i <= 6; i++){ $("st" + i).className = "step" + (i < n ? " done" : i === n ? " on" : ""); } }
+const cfg = () => ({endpoint:$("endpoint").value.trim(), akey:$("akey").value.trim(), model:$("model").value.trim(), apify:$("apify").value.trim(),
+  maxq:+$("maxq").value || 40, perq:Math.min(30, +$("perq").value || 10), since:$("since").value || "2025-06-01", budget:+$("budget").value || 1,
+  maxcls:+$("maxcls").value || 600, conc:Math.max(1, Math.min(6, +$("conc").value || 3)),
+  markets:[...document.querySelectorAll(".mk:checked")].map(c => c.value), sources:[...document.querySelectorAll(".src:checked")].map(c => c.value),
+  sides:[$("sideB").checked && "buyer", $("sideS").checked && "seller"].filter(Boolean)});
+const normUrl = u => { u = String(u || ""); if (/news\.ycombinator\.com\/item\?id=/.test(u)) return u.toLowerCase(); return u.split("?")[0].split("#")[0].replace(/\/$/, "").replace("twitter.com", "x.com").replace(/^https?:\/\/(www\.)?/, "").toLowerCase(); };
+const domainOf = r => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch(e){ return r.source; } };
+
+// ---------- điểm tín hiệu (do code tính) ----------
+function recencyW(d){ if (!d) return 0.8; const t = Date.parse(d); if (isNaN(t)) return 0.8; const days = (Date.now() - t) / 864e5; return days <= 90 ? 1 : days <= 365 ? 0.8 : 0.6; }
+function calibW(type){ const c = calibStats()[type]; if (!c || c.n < 3) return 1; return 0.7 + 0.8 * ((c.replied + c.deal) / c.n) - 0.5 * (c.wrong / c.n); }
+function score(s){ if (!s.relevant || !s.strength) return 0;
+  const m = s.money === "explicit" ? 1.3 : s.money === "indirect" ? 1.1 : 1;
+  return +(s.strength * (s.vendor ? 0.4 : 1) * m * recencyW(s.date) * Math.max(0.3, calibW(s.signal_type))).toFixed(2); }
+const sigList = () => Object.values(P.signals).filter(s => s.relevant && s.strength >= 1);
+const strongReal = () => sigList().filter(s => s.strength >= 2 && !s.vendor);
+
+function hypStats(hid){
+  const L = sigList().filter(s => s.hypothesis_id === hid && !s.vendor);
+  const f = L.filter(s => s.stance === "for" && s.strength >= 2), a = L.filter(s => s.stance === "against" && s.strength >= 2);
+  const wf = f.reduce((x, s) => x + score(s), 0), wa = a.reduce((x, s) => x + score(s), 0);
+  const doms = new Set(f.map(s => s.domain)), mk = new Set(f.map(s => s.market));
+  let v = "no_evidence";
+  if (wf >= 6 && wf >= 2 * wa && doms.size >= 3) v = "supported";
+  else if (wa >= 4 && wa > wf) v = "contradicted";
+  else if (L.filter(s => s.strength >= 2).length >= 2 || wf + wa >= 3) v = "weak";
+  return {for_n:f.length, against_n:a.length, w_for:+wf.toFixed(1), w_against:+wa.toFixed(1), domains:doms.size, markets:[...mk], money:f.filter(s => s.money === "explicit").length, verdict:v};
+}
+function calibStats(){
+  const o = {}; Object.entries(P.outcomes).forEach(([i, st]) => { const s = P.signals[i]; if (!s || !st) return;
+    const k = s.signal_type || "other"; o[k] = o[k] || {n:0, contacted:0, replied:0, deal:0, wrong:0}; o[k].n++; o[k][st]++; });
+  return o;
+}
+
+function refresh(){
+  const sig = sigList(), [pin, pout] = ($("price").value || "0/0").split("/").map(Number);
+  $("sRound").textContent = P.history.length; $("sItems").textContent = P.raw.length; $("sSig").textContent = sig.length; $("sStrong").textContent = strongReal().length;
+  $("sOut").textContent = Object.values(P.outcomes).filter(Boolean).length;
+  $("sCost").textContent = "$" + R.cost.toFixed(2); $("sTok").textContent = (R.tin + R.tout).toLocaleString();
+  $("sTokL").textContent = `token LLM (~$${((R.tin * (pin || 0) + R.tout * (pout || 0)) / 1e6).toFixed(3)})`; $("sBlk").textContent = R.blocked.size;
+  document.querySelectorAll(".dl").forEach(b => { const k = b.dataset.k; b.disabled = !((k === "people" && P.conv && Object.keys(P.conv.nodes).length) || (k === "sigcsv" && sig.length) || (k === "report" && P.report) || (k === "log" && P.logRows.length)); });
+}
+
+// ---------- LLM (OpenAI-compatible: FPT AI / DeepSeek) ----------
+async function llm(system, user, maxTokens = 8000){
+  const c = cfg(); if (!c.akey) throw new Error("Thiếu LLM API key");
+  const body = {model:c.model, max_tokens:maxTokens, temperature:0.2, messages:[{role:"system", content:system}, {role:"user", content:user}]};
+  if (R.json && $("jsonmode").checked) body.response_format = {type:"json_object"};
+  let res;
+  try { res = await fetch(c.endpoint, {method:"POST", headers:{"Authorization":"Bearer " + c.akey, "Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("Không gọi được endpoint (có thể do CORS). Thử chạy fpt_proxy.js. Chi tiết: " + e.message); }
+  const t = await res.text();
+  if (!res.ok){
+    if (body.response_format && res.status === 400 && /response_format|json/i.test(t)){ R.json = false; log("Endpoint không nhận response_format, chuyển sang chế độ thường."); return llm(system, user, maxTokens); }
+    if (res.status === 429){ log("LLM 429, chờ 8 giây rồi thử lại…"); await sleep(8000); return llm(system, user, maxTokens); }
+    throw new Error(`LLM HTTP ${res.status}: ${t.slice(0, 200)}`);
+  }
+  const d = JSON.parse(t); R.tin += d.usage?.prompt_tokens || 0; R.tout += d.usage?.completion_tokens || 0; refresh();
+  const msg = d.choices?.[0]?.message || {};
+  return String(msg.content || "").replace(/<think>[\s\S]*?<\/think>/g, "");
+}
+function parseJSON(t){
+  const s = t.replace(/```json|```/g, "");
+  const a = Math.min(...["{","["].map(ch => { const i = s.indexOf(ch); return i < 0 ? 1e9 : i; }));
+  const b = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
+  if (a === 1e9 || b < a) throw new Error("LLM không trả JSON: " + s.slice(0, 120));
+  return JSON.parse(s.slice(a, b + 1));
+}
+
+// ---------- 0. Dự án ----------
+function renderModes(){ $("modes").innerHTML = Object.entries(MODES).map(([k, m]) => `<div class="mode${P.mode === k ? " on" : ""}" data-m="${k}"><b>${m.t}</b><span>${m.d}</span></div>`).join("");
+  $("modes").querySelectorAll(".mode").forEach(el => el.onclick = () => { P.mode = el.dataset.m; renderModes(); previewQ(); }); }
+function autoQuestion(){
+  const o = $("offer").value.trim() || "(sản phẩm)", t = $("target").value.trim() || "(khách mục tiêu)", c = $("comps").value.trim();
+  return {
+    discover:`${t} có thật sự cần "${o}" không, họ đang trả tiền cho cách giải quyết nào (thuê người, freelancer, phần mềm, thầu), ở thị trường nào demand có tiền rõ nhất, và phía cung (ai đang bán thứ tương tự) đông hay thưa?`,
+    position:`${t} mô tả vấn đề mà "${o}" giải quyết bằng từ ngữ nào, so sánh giải pháp theo tiêu chí gì, mức giá họ thấy hợp lý hoặc đang trả là bao nhiêu${c ? `, và họ chê gì ở ${c}` : ""}?`,
+    find:`Ai trong nhóm ${t} đang công khai tìm giải pháp cho "${o}" gần đây (hỏi gợi ý, đăng dự án, mời thầu, tuyển người), ở kênh nào?`,
+    close:`Vì sao ${t} chần chừ hoặc từ chối mua "${o}"${c ? `, khi nào họ chọn ${c} thay vì giải pháp mới` : ""}, và điều gì làm họ quyết định?`,
+    expand:`Người dùng ${c || "các giải pháp hiện có"} cho nhu cầu "${o}" đang phàn nàn hay đổi sang cái khác vì sao, và nhu cầu liền kề nào đang nổi lên ở ${t}?`
+  }[P.mode];
+}
+function previewQ(){ $("qPreview").textContent = $("question").value.trim() ? "" : "Câu hỏi tự sinh: " + autoQuestion(); }
+["offer","target","comps","question"].forEach(id => $(id).oninput = previewQ);
+
+// ---------- 1. Phân rã ----------
+const DECOMP_SYS = `Bạn là nhà nghiên cứu thị trường B2B cho người bán nhỏ ở châu Á. Biến câu hỏi thành giả thuyết kiểm chứng được và chiến lược tìm tín hiệu demand trên web công khai.
+Nguyên tắc:
+- 3–6 giả thuyết, phát biểu sao cho có thể bị bác bỏ, mỗi cái có "evidence_for" và "evidence_against" cụ thể.
+- Phía "buyer": người cần giải pháp (trigger, tìm kiếm, so sánh, quyết định có tiền, sau mua). Phía "seller": ai đang bán thứ tương tự hoặc chuyên gia muốn bán tri thức (bán gì, ở đâu, giá, vướng gì).
+- BẮT BUỘC ít nhất 30% chiến lược có "probe":"disconfirm": truy vấn tìm bằng chứng BÁC BỎ (vd "X is overkill", "do it manually", "free alternative", "không cần", "không đáng tiền", "要らない").
+- Nếu có đối thủ: có truy vấn "<đối thủ> alternative / pricing / switched from / chê / 比較".
+- Ưu tiên ý định tạo tín hiệu mạnh theo giai đoạn được giao. Tránh truy vấn chung chung chỉ ra trang vendor hoặc listicle.
+- Viết bằng ngôn ngữ và từ ngữ người địa phương thật sự dùng (jp tiếng Nhật, vn tiếng Việt, id Bahasa, th tiếng Thái, ph tiếng Anh/Taglish, global tiếng Anh). Gọi đúng tên chứng từ, tác vụ, cơ quan, tiêu chuẩn của ngành và thị trường.
+- Dùng gói kênh địa phương được cung cấp cho truy vấn google (site:).
+- Cú pháp theo nguồn: google 4–10 từ, được dùng "cụm", OR, site:; x 2–6 từ khoá, tối đa 1 nhóm OR, có thể lang:ja/vi/th/id và -filter:retweets; hn 2–4 từ tiếng Anh, chỉ global; qiita 2–3 từ tiếng Nhật, chỉ jp; se 2–5 từ tiếng Anh (StackExchange softwarerecs), chỉ global; gh 2–5 từ tiếng Anh (GitHub issues: feature request, "looking for"), chỉ global. Không dùng site:reddit.com.
+Chỉ trả JSON:
+{"hypotheses":[{"id":"H1","statement":"...","side":"buyer|seller|both","evidence_for":"...","evidence_against":"..."}],
+ "strategies":[{"hypothesis_id":"H1","probe":"confirm|disconfirm","side":"buyer|seller","intent":"price|tender|hiring|switching|workaround|comparison|complaint|objection|need|monetize|revenue|supply|trigger","source":"google|x|hn|qiita|se|gh","market":"global|jp|ph|vn|id|th","query":"...","rationale":"ngắn"}]}`;
+
+async function decompose(){
+  const c = cfg(), q = $("question").value.trim() || autoQuestion();
+  if (!$("offer").value.trim() && !$("question").value.trim()){ alert("Nhập 'Bạn bán gì' hoặc câu hỏi nghiên cứu."); return; }
+  if (!c.markets.length || !c.sources.length || !c.sides.length){ alert("Chọn ít nhất 1 thị trường, 1 nguồn và 1 phía."); return; }
+  if (P.hypotheses.length && !confirm("Phân rã lại sẽ thay giả thuyết hiện tại (tín hiệu cũ vẫn giữ). Tiếp tục?")) return;
+  $("bDecompose").disabled = true; log("Đang phân rã câu hỏi…");
+  try {
+    const m = MODES[P.mode];
+    const user = `Giai đoạn: ${m.t} (${m.d}). Ý định ưu tiên: ${m.intents}.
+Câu hỏi: ${q}
+Sản phẩm: ${$("offer").value.trim() || "(không rõ)"} | Khách mục tiêu: ${$("target").value.trim() || "(không rõ)"} | Đối thủ/thay thế: ${$("comps").value.trim() || "(không rõ)"}
+Bối cảnh: ${$("context").value.trim() || "(không có)"}
+Thị trường: ${c.markets.join(", ")} | Nguồn: ${c.sources.join(", ")} | Phía: ${c.sides.join(", ")}
+Gói kênh địa phương:\n${c.markets.map(k => `- ${k}: ${PACKS[k]}`).join("\n")}
+Tối đa ${c.maxq} chiến lược, phân bổ đều giữa giả thuyết, thị trường, nguồn.`;
+    const plan = parseJSON(await llm(DECOMP_SYS, user, 8000));
+    P.question = q; P.name = $("pname").value.trim() || P.name;
+    P.hypotheses = (plan.hypotheses || []).map((h, i) => ({...h, id:h.id || "H" + (i + 1)}));
+    const st = (plan.strategies || []).filter(s => c.sources.includes(s.source) && c.markets.includes(s.market) && c.sides.includes(s.side)).slice(0, c.maxq);
+    P.strategies = P.strategies.filter(s => s.ran).concat(st.map(s => ({...s, id:"S" + (++P.seq), on:true, round:P.round + 1})));
+    const dis = st.filter(s => s.probe === "disconfirm").length;
+    renderPlan(); step(2); log(`Đã tạo ${P.hypotheses.length} giả thuyết, ${st.length} chiến lược (${dis} phản chứng).` + (dis < st.length * 0.25 ? " Cảnh báo: ít truy vấn phản chứng, nên thêm tay." : ""));
+  } catch(e){ log("Lỗi phân rã: " + e.message); }
+  $("bDecompose").disabled = false; refresh();
+}
+
+function renderPlan(){
+  $("planCard").classList.remove("hidden");
+  $("hyps").innerHTML = P.hypotheses.map(h => `<div class="hyp"><b>${esc(h.id)}</b> · <span class="note">${esc(h.side)}</span> — ${esc(h.statement)}<div class="note">Ủng hộ nếu: ${esc(h.evidence_for)} · Bác bỏ nếu: ${esc(h.evidence_against)}</div></div>`).join("");
+  $("fH").innerHTML = '<option value="">Tất cả</option>' + P.hypotheses.map(h => `<option value="${esc(h.id)}">${esc(h.id)}</option>`).join("");
+  const opt = (arr, v) => arr.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("");
+  $("plan").innerHTML = P.strategies.map((s, i) => `<tr data-i="${i}">
+    <td><input type="checkbox" data-k="on" ${s.on ? "checked" : ""} ${s.ran ? "disabled title='đã chạy'" : ""}></td>
+    <td>${esc(s.id)}${s.ran ? " ✓" : ""}</td><td>${esc(s.hypothesis_id)}</td>
+    <td><select data-k="probe">${opt(["confirm","disconfirm"], s.probe || "confirm")}</select></td>
+    <td>${esc(s.side)}</td><td>${esc(s.intent)}</td>
+    <td><select data-k="source">${opt(["google","x","hn","qiita","se","gh"], s.source)}</select></td>
+    <td><select data-k="market">${opt(Object.keys(GLOC), s.market)}</select></td>
+    <td><input type="text" data-k="query" value="${esc(s.query)}"></td><td class="note">${esc(s.rationale)}</td></tr>`).join("");
+  $("plan").querySelectorAll("tr").forEach(tr => tr.querySelectorAll("[data-k]").forEach(el => el.onchange = () => {
+    const s = P.strategies[+tr.dataset.i]; s[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; renderPlanNote(); }));
+  renderPlanNote(); refresh();
+}
+function renderPlanNote(){
+  const n = P.strategies.filter(s => s.on && !s.ran), g = n.filter(s => s.source === "google").length;
+  $("planNote").textContent = `${n.length} dòng sẽ chạy · phản chứng ${n.filter(s => s.probe === "disconfirm").length} · Google ${g} (~$${(g * 0.0025).toFixed(2)}) · X ${n.filter(s => s.source === "x").length}`;
+}
+$("bAdd").onclick = () => { P.strategies.push({id:"S" + (++P.seq), hypothesis_id:P.hypotheses[0]?.id || "H1", probe:"disconfirm", side:"buyer", intent:"comparison", source:"google", market:"global", query:"", rationale:"thêm tay", on:true, round:P.round + 1}); renderPlan(); };
+
+// ---------- 3. Tìm kiếm ----------
+function record(s, items, status){ P.logRows.push({round:P.round + 1, id:s.id, hypothesis:s.hypothesis_id, probe:s.probe, side:s.side, source:s.source, market:s.market, query:s.query, items, status}); refresh(); }
+function addRows(rows){ let n = 0; rows.forEach(r => { const k = normUrl(r.url); if (r.url && !R.seen.has(k)){ R.seen.add(k); r.idx = P.raw.length; r.round = P.round + 1; r.domain = r.domain || domainOf(r); P.raw.push(r); n++; } }); refresh(); return n; }
+const base = s => ({strategy_id:s.id, hypothesis_id:s.hypothesis_id, probe:s.probe, side:s.side, intent:s.intent, market:s.market, query:s.query});
+async function getJSON(url, headers = {}, opts = {}){
+  const res = await fetch(url, {headers, ...opts});
+  if (res.status === 403 || res.status === 429){ const e = new Error(`HTTP ${res.status} (giới hạn/chặn)`); e.blocked = true; throw e; }
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 150)}`);
+  return res.json();
+}
+async function apifyRun(actor, input, cap, maxItems, waitSec){
+  const c = cfg(), H = {"Authorization":"Bearer " + c.apify, "Content-Type":"application/json"};
+  const left = Math.max(0.05, c.budget - R.cost);
+  let run = (await getJSON(`${API}/acts/${actor}/runs?` + new URLSearchParams({maxTotalChargeUsd:Math.min(cap, left).toFixed(2), maxItems, timeout:waitSec}), H, {method:"POST", body:JSON.stringify(input)})).data;
+  for (let i = 0; i < waitSec / 5 + 12; i++){
+    await sleep(5000); run = (await getJSON(`${API}/actor-runs/${run.id}`, H)).data;
+    if (!["READY","RUNNING"].includes(run.status)) break;
+    if (R.stop) await fetch(`${API}/actor-runs/${run.id}/abort`, {method:"POST", headers:H});
+  }
+  let items = await getJSON(`${API}/datasets/${run.defaultDatasetId}/items?clean=true&format=json`, H);
+  if (!Array.isArray(items)) items = items.data || [];
+  R.cost += Number(run.usageTotalUsd || 0); refresh();
+  return {items, status:run.status};
+}
+const gnorm = s => String(s || "").toLowerCase().replace(/["“”'()]/g, " ").replace(/\s+/g, " ").trim();
+const gtok = s => new Set(gnorm(s).split(" ").filter(w => w && w !== "or"));
+function matchJob(term, jobs){
+  const t = gnorm(term); let best = null, sc0 = 0;
+  for (const j of jobs){ if (gnorm(j.query) === t) return j;
+    const a = gtok(j.query), b = gtok(term); let k = 0; a.forEach(w => { if (b.has(w)) k++; });
+    const sc = k / Math.max(1, new Set([...a, ...b]).size); if (sc > sc0){ sc0 = sc; best = j; } }
+  return sc0 >= 0.5 ? best : null;
+}
+function pageTerm(pg){ const q = pg.searchQuery || {}; if (q.term) return q.term; try { if (q.url) return new URL(q.url).searchParams.get("q") || ""; } catch(e){} return ""; }
+const done = s => { s.ran = true; };
+
+async function runGoogle(jobs){
+  const c = cfg(); if (!jobs.length) return;
+  if (!c.apify){ jobs.forEach(s => record(s, 0, "SKIPPED – thiếu Apify token")); return; }
+  for (const m of Object.keys(GLOC)){
+    const js = jobs.filter(s => s.market === m); if (!js.length) continue;
+    if (R.stop || R.blocked.has("google")){ js.forEach(s => record(s, 0, "SKIPPED")); continue; }
+    if (R.cost >= c.budget * 0.95){ js.forEach(s => record(s, 0, "SKIPPED_BUDGET")); continue; }
+    log(`[google] ${m}: ${js.length} truy vấn…`);
+    try {
+      const r = await apifyRun("apify~google-search-scraper", {queries:js.map(s => s.query).join("\n"), maxPagesPerQuery:1, countryCode:GLOC[m][0], languageCode:GLOC[m][1],
+        afterDate:c.since, mobileResults:false, saveHtml:false, saveHtmlToKeyValueStore:false, includeUnfilteredResults:false}, 0.5, js.length, 900);
+      const by = {};
+      r.items.forEach(pg => { const j = matchJob(pageTerm(pg), js); if (!j) return;
+        const rows = (pg.organicResults || []).slice(0, c.perq).map(o => ({source:"google", ...base(j), url:o.url, title:clip(o.title, 300), text:clip(o.description, 800), date:o.date || null}));
+        (pg.peopleAlsoAsk || []).forEach(a => rows.push({source:"google_paa", ...base(j), url:"paa:" + m + ":" + a.question, domain:"google-paa", title:clip(a.question, 300), text:clip(a.answer, 400)}));
+        (by[j.id] = by[j.id] || []).push(...rows); });
+      js.forEach(s => { const n = addRows(by[s.id] || []); record(s, n, r.status === "SUCCEEDED" ? (by[s.id] ? "OK" : "NO_PAGE") : r.status); done(s); });
+      log(`[google] ${m} xong (${r.status}).`);
+    } catch(e){ if (e.blocked) R.blocked.add("google"); js.forEach(s => record(s, 0, (e.blocked ? "BLOCKED – " : "ERROR – ") + e.message)); log(`[google] ${m} lỗi: ${e.message}`); }
+  }
+}
+async function runX(jobs){
+  const c = cfg(); if (!jobs.length) return;
+  if (!c.apify){ jobs.forEach(s => record(s, 0, "SKIPPED – thiếu Apify token")); return; }
+  log(`[x] ${jobs.length} truy vấn gộp…`);
+  try {
+    const maxItems = Math.max(100, jobs.length * c.perq);
+    const r = await apifyRun("altimis~scweet", {scrape:"tweets", search_terms:jobs.map(s => s.query), search_sort:"Latest", since:c.since, max_items:maxItems, per_input_limit:c.perq}, 0.5, maxItems, 1500);
+    const by = {};
+    r.items.forEach(t => { const j = matchJob(t.source_value || "", jobs); if (!j) return; (by[j.id] = by[j.id] || []).push({source:"x", ...base(j), url:t.tweet_url || t.url, domain:"x.com", text:clip(t.text, 1500), date:t.created_at, likes:t.favorite_count}); });
+    jobs.forEach(s => { const n = addRows(by[s.id] || []); record(s, n, r.status); done(s); });
+    log(`[x] xong: ${r.items.length} tweet (${r.status}).`);
+  } catch(e){ if (e.blocked) R.blocked.add("x"); jobs.forEach(s => record(s, 0, "ERROR – " + e.message)); log("[x] lỗi: " + e.message); }
+}
+async function runSimple(name, jobs, fn, gap){
+  for (const s of jobs){
+    if (R.stop || R.blocked.has(name)){ record(s, 0, "SKIPPED"); continue; }
+    try { const n = addRows(await fn(s)); record(s, n, "OK"); done(s); }
+    catch(e){ if (e.blocked) R.blocked.add(name); record(s, 0, (e.blocked ? "BLOCKED – " : "ERROR – ") + e.message); }
+    await sleep(gap);
+  }
+}
+const runHN = jobs => runSimple("hn", jobs, async s => { const c = cfg(), from = Math.floor(new Date(c.since).getTime() / 1000);
+  const d = await getJSON("https://hn.algolia.com/api/v1/search?" + new URLSearchParams({query:s.query, tags:"(story,comment)", numericFilters:`created_at_i>${from}`, hitsPerPage:c.perq}));
+  return (d.hits || []).map(h => ({source:"hn", ...base(s), url:`https://news.ycombinator.com/item?id=${h.objectID}`, domain:"news.ycombinator.com", title:h.title || h.story_title || "", text:clip(h.comment_text || h.story_text || "", 1500), date:h.created_at, points:h.points})); }, 1000);
+const runQiita = jobs => runSimple("qiita", jobs, async s => { const c = cfg();
+  const d = await getJSON("https://qiita.com/api/v2/items?" + new URLSearchParams({query:`${s.query} created:>=${c.since}`, per_page:c.perq, page:1}));
+  return (d || []).map(it => ({source:"qiita", ...base(s), url:it.url, domain:"qiita.com", title:it.title, text:clip(it.body, 1500), date:it.created_at, likes:it.likes_count})); }, 4000);
+const runSE = jobs => runSimple("se", jobs, async s => { const c = cfg(), from = Math.floor(new Date(c.since).getTime() / 1000);
+  const d = await getJSON("https://api.stackexchange.com/2.3/search/excerpts?" + new URLSearchParams({order:"desc", sort:"relevance", q:s.query, site:"softwarerecs", fromdate:from, pagesize:c.perq}));
+  return (d.items || []).map(it => ({source:"se", ...base(s), url:`https://softwarerecs.stackexchange.com/q/${it.question_id}`, domain:"softwarerecs.stackexchange.com", title:clip(it.title, 300), text:clip(it.excerpt, 1200), date:new Date(it.creation_date * 1000).toISOString()})); }, 1500);
+const runGH = jobs => runSimple("gh", jobs, async s => { const c = cfg();
+  const d = await getJSON("https://api.github.com/search/issues?" + new URLSearchParams({q:`${s.query} created:>=${c.since}`, per_page:c.perq, sort:"reactions"}), {"Accept":"application/vnd.github+json"});
+  return (d.items || []).map(it => ({source:"gh", ...base(s), url:it.html_url, domain:"github.com", title:clip(it.title, 300), text:clip(it.body, 1200), date:it.created_at, likes:it.reactions?.total_count})); }, 7000);
+
+// ---------- 4. Chấm tín hiệu ----------
+const CLS_SYS = `Bạn chấm kết quả tìm kiếm thành tín hiệu demand. Với mỗi mục, đánh giá theo giả thuyết được gắn:
+- relevant: true nếu nói đúng nhu cầu/thị trường/phía của giả thuyết.
+- vendor: true nếu là trang vendor tự quảng cáo, người bán tool tự giới thiệu, listicle SEO, affiliate, tin PR. Vendor vẫn có thể relevant (bằng chứng phía cung/giá) nhưng KHÔNG được coi là người mua thật.
+- side: buyer | seller.
+- signal_type: need | complaint | workaround | comparison | price | tender | hiring | switching | objection | monetize | revenue | supply | other.
+- strength: 0 không phải tín hiệu; 1 nhắc chung chung hoặc vendor; 2 người thật mô tả nhu cầu/vướng mắc cụ thể hoặc so sánh có tiêu chí; 3 có tiền (giá, ngân sách, thầu, thuê người, doanh thu) hoặc hành vi đã bỏ công (tự làm, đổi vendor, PoC).
+- stance: for | against | neutral so với giả thuyết. Mục từ truy vấn phản chứng vẫn chấm trung thực.
+- entity: tên tổ chức/sản phẩm/đối thủ được nhắc (không ghi tên cá nhân), hoặc rỗng.
+- pain: tối đa 25 từ tiếng Việt, diễn đạt lại.
+- phrase: cụm từ nguyên văn người mua dùng để gọi vấn đề (≤8 từ, giữ ngôn ngữ gốc) hoặc rỗng.
+- money: none | indirect | explicit; amount: số tiền như văn bản.
+- quote: ≤15 từ nguyên văn, hoặc rỗng. Không ghi tên người, email, số điện thoại.
+Chỉ trả JSON: {"items":[{"i":0,"relevant":true,"vendor":false,"side":"buyer","signal_type":"price","strength":3,"stance":"for","entity":"","pain":"...","phrase":"...","money":"explicit","amount":"$350","quote":"..."}]}`;
+
+async function classifyBatch(batch, hyp){
+  const user = `Câu hỏi: ${P.question}\nGiả thuyết:\n${hyp}\n\nMục cần chấm:\n` + batch.map(r => JSON.stringify({i:r.idx, h:r.hypothesis_id, probe:r.probe, side_hint:r.side, src:r.source, mk:r.market, domain:r.domain || "", title:clip(r.title, 200), text:clip(r.text, 600)})).join("\n");
+  const out = parseJSON(await llm(CLS_SYS, user, 6000));
+  (out.items || []).forEach(o => { const r = P.raw[o.i]; if (r && batch.includes(r)) P.signals[o.i] = {...o, idx:o.i, url:r.url, source:r.source, market:r.market, domain:r.domain, date:r.date || null, round:r.round, probe:r.probe, hypothesis_id:r.hypothesis_id, strategy_id:r.strategy_id, title:r.title}; });
+  batch.forEach(r => { if (!(r.idx in P.signals)) P.signals[r.idx] = {idx:r.idx, relevant:false, strength:0, url:r.url, round:r.round}; });
+}
+async function classify(){
+  const c = cfg();
+  const todo = P.raw.filter(r => !(r.idx in P.signals)).slice(0, Math.max(0, c.maxcls - Object.keys(P.signals).length));
+  if (!todo.length){ log("Không còn mục mới để chấm."); return; }
+  const hyp = P.hypotheses.map(h => `${h.id}: ${h.statement}`).join("\n"), B = 15, batches = [];
+  for (let i = 0; i < todo.length; i += B) batches.push(todo.slice(i, i + B));
+  log(`Chấm ${todo.length} mục (${batches.length} lô, ${c.conc} lô song song)…`);
+  let k = 0, ok = 0;
+  const worker = async () => { while (k < batches.length && !R.stop){ const b = batches[k++];
+    try { await classifyBatch(b, hyp); ok++; } catch(e){ log("  lỗi lô chấm: " + e.message); }
+    log(`  xong ${ok}/${batches.length} lô`); renderSignals(); } };
+  await Promise.all(Array.from({length:c.conc}, worker));
+}
+function renderSignals(){
+  $("sigCard").classList.remove("hidden");
+  const fH = $("fH").value, fS = $("fS").value, fM = +$("fM").value, fV = $("fV").value, fR = $("fR").value;
+  $("fR").innerHTML = '<option value="">Mọi vòng</option>' + [...new Set(sigList().map(s => s.round))].sort().map(r => `<option${String(r) === fR ? " selected" : ""}>${r}</option>`).join("");
+  const L = sigList().filter(s => s.strength >= fM && (!fH || s.hypothesis_id === fH) && (!fS || s.side === fS) && (fV !== "hide" || !s.vendor) && (!fR || String(s.round) === fR)).sort((a, b) => score(b) - score(a));
+  $("sigs").innerHTML = L.slice(0, 500).map(s => `<tr><td class="num">${score(s)}</td><td class="s${s.strength}">${s.strength}${s.vendor ? " <span class='note'>vendor</span>" : ""}</td><td>${esc(s.hypothesis_id)}<div class="note">${esc(s.stance || "")}${s.probe === "disconfirm" ? " · phản chứng" : ""}</div></td><td>${esc(s.side)}</td>
+    <td>${esc(s.signal_type)}${s.entity ? `<div class="note">${esc(s.entity)}</div>` : ""}</td><td>${esc(s.pain)}</td><td>${esc(s.money === "none" ? "" : (s.amount || s.money))}</td><td class="note">${esc(s.quote)}</td>
+    <td><a href="${/^https?:/.test(s.url) ? esc(s.url) : "#"}" target="_blank" rel="noopener">${esc(s.source)}·${esc(s.market)}</a><div class="note">${esc((s.domain || "").slice(0, 28))} · v${s.round ?? "?"}</div></td>
+    <td><select data-o="${s.idx}">${Object.entries(OUT).map(([k, v]) => `<option value="${k}"${(P.outcomes[s.idx] || "") === k ? " selected" : ""}>${v}</option>`).join("")}</select></td></tr>`).join("");
+  $("sigs").querySelectorAll("select[data-o]").forEach(el => el.onchange = () => { P.outcomes[el.dataset.o] = el.value; renderCalib(); refresh(); });
+  renderCalib(); refresh();
+}
+function renderCalib(){
+  const c = calibStats(), ks = Object.keys(c); if (!ks.length) return;
+  $("calib").innerHTML = `<table><thead><tr><th>Loại tín hiệu</th><th class="num">Đã đánh dấu</th><th class="num">Phản hồi</th><th class="num">Deal</th><th class="num">Sai</th><th class="num">Tỷ lệ tốt</th><th class="num">Hệ số dùng khi chấm</th></tr></thead><tbody>` +
+    ks.sort((a, b) => c[b].n - c[a].n).map(k => `<tr><td>${esc(k)}</td><td class="num">${c[k].n}</td><td class="num">${c[k].replied}</td><td class="num">${c[k].deal}</td><td class="num">${c[k].wrong}</td><td class="num">${Math.round(100 * (c[k].replied + c[k].deal) / c[k].n)}%</td><td class="num">${c[k].n >= 3 ? calibW(k).toFixed(2) : "cần ≥3"}</td></tr>`).join("") + "</tbody></table>";
+}
+["fH","fS","fM","fV","fR"].forEach(id => $(id).onchange = renderSignals);
+
+// ---------- 5. Tổng hợp & sổ cái ----------
+const SYN_SYS = `Bạn tổng hợp bằng chứng demand thành kết luận cho người bán nhỏ. Chỉ dựa trên tín hiệu và số đếm được cung cấp, không bịa.
+Số đếm "code_stats" do phần mềm tính (chỉ tín hiệu không vendor, mức ≥2). Dùng chúng làm gốc. Nếu verdict của bạn khác code_stats.verdict, nói rõ vì sao trong "disagree".
+Với mỗi giả thuyết: verdict (supported | weak | contradicted | no_evidence), confidence (low|medium|high), reason ngắn, tối đa 4 evidence (dùng đúng url được cung cấp, ưu tiên tín hiệu có tiền và tín hiệu phản chứng), gaps, và changed: so với vòng trước điều gì đổi (hoặc rỗng).
+Tín hiệu hội thoại (nếu có) là bình luận của người thật đã lọc bot/vendor: dùng làm bằng chứng phía người mua, trích url của chúng như evidence.
+Thêm: buyer_journey (tìm ở đâu, tiêu chí chọn, ai/kênh mua, giá thấy được), seller_side (đang bán gì, ở đâu, giá, vướng gì), market_notes (khác biệt theo thị trường), decision (1–2 câu: nên làm gì tiếp theo với sản phẩm/thị trường này), và next_strategies 5–12 truy vấn mới lấp khoảng trống, ít nhất 1/3 là phản chứng, cùng định dạng (hypothesis_id, probe, side, intent, source, market, query, rationale), không dùng site:reddit.com.
+Trả JSON: {"verdicts":[{"hypothesis_id":"H1","verdict":"supported","confidence":"medium","reason":"...","disagree":"","evidence":[{"url":"...","why":"..."}],"gaps":"...","changed":""}],"buyer_journey":"...","seller_side":"...","market_notes":"...","decision":"...","next_strategies":[...]}`;
+
+async function synthesize(){
+  const sig = sigList().sort((a, b) => score(b) - score(a)).slice(0, 220);
+  if (!sig.length && !convDigest()){ log("Chưa có tín hiệu để tổng hợp."); return; }
+  const stats = Object.fromEntries(P.hypotheses.map(h => [h.id, hypStats(h.id)]));
+  const prev = P.history.at(-1);
+  log(`Tổng hợp từ ${sig.length} tín hiệu…`);
+  const user = `Câu hỏi: ${P.question}\nGiai đoạn: ${MODES[P.mode].t}\nGiả thuyết:\n${P.hypotheses.map(h => `${h.id} (${h.side}): ${h.statement} | ủng hộ nếu: ${h.evidence_for} | bác bỏ nếu: ${h.evidence_against}`).join("\n")}
+code_stats: ${JSON.stringify(stats)}
+Vòng trước: ${prev ? JSON.stringify(prev.verdicts) : "(chưa có)"}
+Thị trường: ${cfg().markets.join(", ")}; nguồn: ${cfg().sources.join(", ")}\n\nTín hiệu (score do code tính):\n` +
+    sig.map(s => JSON.stringify({h:s.hypothesis_id, side:s.side, type:s.signal_type, str:s.strength, score:score(s), stance:s.stance, probe:s.probe, vendor:s.vendor, mk:s.market, src:s.source, entity:s.entity, pain:s.pain, phrase:s.phrase, money:s.amount || s.money, quote:s.quote, url:s.url})).join("\n") + (convDigest() ? "\n\nTín hiệu hội thoại (người thật):\n" + convDigest() : "");
+  try {
+    P.report = parseJSON(await llm(SYN_SYS, user, 8000));
+    P.round++;
+    P.history.push({round:P.round, at:new Date().toISOString(), signals:sigList().length, strong:strongReal().length,
+      verdicts:Object.fromEntries(P.hypotheses.map(h => { const v = (P.report.verdicts || []).find(x => x.hypothesis_id === h.id) || {}; return [h.id, {code:stats[h.id].verdict, ai:v.verdict || "no_evidence", conf:v.confidence || "", w_for:stats[h.id].w_for, w_against:stats[h.id].w_against}]; }))});
+    renderReport(); step(5); log(`Đã ghi vòng ${P.round} vào sổ cái. Nhớ bấm "Lưu dự án".`);
+  } catch(e){ log("Lỗi tổng hợp: " + e.message); }
+}
+function renderReport(){
+  const Rp = P.report; if (!Rp) return;
+  $("reportCard").classList.remove("hidden");
+  const H = Object.fromEntries(P.hypotheses.map(h => [h.id, h]));
+  const pill = v => `<span class="pill v-${esc(v)}">${esc(v)}</span>`;
+  const trail = hid => P.history.map(r => r.verdicts[hid] ? `v${r.round}: ${r.verdicts[hid].code}` : "").filter(Boolean).join(" → ");
+  $("report").innerHTML = (Rp.decision ? `<div class="hyp" style="border-color:var(--ok)"><b>Quyết định gợi ý:</b> ${esc(Rp.decision)}</div>` : "") +
+    (Rp.verdicts || []).map(v => { const st = hypStats(v.hypothesis_id), last = P.history.at(-1)?.verdicts[v.hypothesis_id], before = P.history.at(-2)?.verdicts[v.hypothesis_id];
+      const moved = before && before.code !== last?.code;
+      return `<div class="hyp">Code ${pill(st.verdict)} AI ${pill(v.verdict)}<span class="note">${esc(v.confidence)} · ủng hộ ${st.for_n} (w ${st.w_for}) / bác bỏ ${st.against_n} (w ${st.w_against}) · ${st.domains} domain · ${st.money} tín hiệu có tiền</span>
+      <div><b>${esc(v.hypothesis_id)}</b> — ${esc(H[v.hypothesis_id]?.statement || "")}</div><div>${esc(v.reason)}</div>
+      ${v.disagree ? `<div class="note">AI lệch code vì: ${esc(v.disagree)}</div>` : ""}
+      <ul>${(v.evidence || []).map(e => `<li><a href="${/^https?:/.test(e.url) ? esc(e.url) : "#"}" target="_blank" rel="noopener">${esc(e.url).slice(0, 70)}</a> — ${esc(e.why)}</li>`).join("")}</ul>
+      <div class="note">Khoảng trống: ${esc(v.gaps)}</div>
+      <div class="note${moved ? " chg" : ""}">Lịch sử: ${esc(trail(v.hypothesis_id)) || "vòng đầu"}${v.changed ? " · " + esc(v.changed) : ""}</div></div>`; }).join("") +
+    `<h3>Người mua tìm giải pháp thế nào</h3><p>${esc(Rp.buyer_journey)}</p><h3>Phía người bán / cung</h3><p>${esc(Rp.seller_side)}</p><h3>Khác biệt thị trường</h3><p>${esc(Rp.market_notes)}</p>
+     <h3>Gợi ý vòng tiếp (${(Rp.next_strategies || []).length})</h3><ul>${(Rp.next_strategies || []).map(s => `<li>${esc(s.hypothesis_id)} · ${esc(s.probe || "")} · ${esc(s.source)}/${esc(s.market)} · <code>${esc(s.query)}</code> <span class="note">${esc(s.rationale)}</span></li>`).join("")}</ul>`;
+  // khoảng trống hai phía
+  const mk = [...new Set(strongReal().map(s => s.market))];
+  $("gap").innerHTML = mk.length ? `<table><thead><tr><th>Thị trường</th><th class="num">Cầu</th><th class="num">Cung</th><th class="num">Cầu có tiền</th><th>Đọc</th></tr></thead><tbody>` + mk.map(m => {
+    const L = strongReal().filter(s => s.market === m), b = L.filter(s => s.side === "buyer").length, sl = L.filter(s => s.side === "seller").length, money = L.filter(s => s.side === "buyer" && s.money === "explicit").length;
+    const read = b >= 3 && b >= 2 * Math.max(1, sl) ? "Cầu > cung: đáng thử" : sl > b ? "Cung đông: cần khác biệt" : "Chưa rõ";
+    return `<tr><td>${esc(m)}</td><td class="num">${b}</td><td class="num">${sl}</td><td class="num">${money}</td><td class="note">${read}</td></tr>`; }).join("") + "</tbody></table>" : "<span class='note'>Chưa có tín hiệu mạnh.</span>";
+  // mới từ vòng trước
+  const nw = strongReal().filter(s => s.round === P.round && P.round > 1).sort((a, b) => score(b) - score(a)).slice(0, 10);
+  if (P.round > 1) $("newsig").innerHTML = nw.length ? "<ul>" + nw.map(s => `<li><b>${score(s)}</b> ${esc(s.hypothesis_id)} · ${esc(s.signal_type)} · ${esc(s.pain)} <a href="${/^https?:/.test(s.url) ? esc(s.url) : "#"}" target="_blank" rel="noopener">${esc(s.domain)}</a></li>`).join("") + "</ul>" : "Vòng này không có tín hiệu mạnh mới.";
+  refresh();
+}
+$("bNext").onclick = () => {
+  const c = cfg(), add = (P.report?.next_strategies || []).filter(s => c.sources.includes(s.source) && c.markets.includes(s.market));
+  add.forEach(s => P.strategies.push({...s, id:"S" + (++P.seq), on:true, round:P.round + 1}));
+  renderPlan(); step(2); log(`Đã thêm ${add.length} chiến lược. Bấm "Tìm, chấm & tổng hợp" để chạy vòng ${P.round + 1}.`);
+  $("planCard").scrollIntoView({behavior:"smooth"});
+};
+
+// ---------- 6. Gói hành động ----------
+const ACT_SYS = `Từ tín hiệu demand đã chấm, tạo gói hành động cho người bán nhỏ. Chỉ dùng dữ liệu được cung cấp. Không bịa số liệu.
+Trả JSON: {"buyer_phrases":[{"phrase":"nguyên văn","lang":"ja|vi|en|...","meaning":"tiếng Việt"}],
+"objections":[{"objection":"...","answer_angle":"..."}],
+"price_anchors":[{"amount":"như văn bản","context":"...","url":"..."}],
+"positioning":"1–2 câu, dùng từ của người mua",
+"channels":[{"channel":"...","why":"...","market":"..."}],
+"outreach_opener":{"vi":"...","en":"...","note":"mẫu trả lời công khai/nhắn tin 1–1, nhắc đúng nỗi đau người đó đã nêu, không spam, không gửi hàng loạt"},
+"smoke_test":"1 thí nghiệm 7 ngày, chi phí thấp, tiêu chí đạt/không đạt bằng số",
+"leads":[{"url":"...","why_now":"...","suggested_reply_angle":"..."}]}
+leads: chỉ chọn tín hiệu người mua thật (không vendor), mức ≥2, gần đây, tối đa 10. Không ghi tên người.`;
+async function actions(){
+  const sig = strongReal().sort((a, b) => score(b) - score(a)).slice(0, 150);
+  if (!sig.length){ log("Chưa có tín hiệu mạnh để tạo gói hành động."); return; }
+  $("bAct").disabled = true; log("Đang tạo gói hành động…");
+  try {
+    const user = `Sản phẩm: ${$("offer").value || P.inputs.offer || ""}\nKhách mục tiêu: ${$("target").value || P.inputs.target || ""}\nĐối thủ: ${$("comps").value || P.inputs.comps || ""}\nGiai đoạn: ${MODES[P.mode].t}\nQuyết định vòng gần nhất: ${P.report?.decision || ""}\n\nTín hiệu:\n` +
+      sig.map(s => JSON.stringify({side:s.side, type:s.signal_type, score:score(s), mk:s.market, date:s.date, entity:s.entity, pain:s.pain, phrase:s.phrase, money:s.amount || s.money, quote:s.quote, url:s.url})).join("\n");
+    P.actions = parseJSON(await llm(ACT_SYS, user, 6000)); renderActions(); step(6);
+  } catch(e){ log("Lỗi gói hành động: " + e.message); }
+  $("bAct").disabled = false;
+}
+function renderActions(){
+  const A = P.actions; if (!A) return; $("actCard").classList.remove("hidden");
+  const link = u => /^https?:/.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">link</a>` : "";
+  $("act").innerHTML = `<div class="hyp"><b>Định vị:</b> ${esc(A.positioning)}</div>
+  <div class="grid2"><div><h3>Từ ngữ người mua dùng</h3><ul>${(A.buyer_phrases || []).map(p => `<li><code>${esc(p.phrase)}</code> <span class="note">${esc(p.lang)} · ${esc(p.meaning)}</span></li>`).join("")}</ul>
+  <h3>Mốc giá thấy được</h3><ul>${(A.price_anchors || []).map(p => `<li><b>${esc(p.amount)}</b> — ${esc(p.context)} ${link(p.url)}</li>`).join("") || "<li class='note'>Chưa có</li>"}</ul></div>
+  <div><h3>Phản đối hay gặp</h3><ul>${(A.objections || []).map(o => `<li>${esc(o.objection)} <span class="note">→ ${esc(o.answer_angle)}</span></li>`).join("")}</ul>
+  <h3>Kênh ưu tiên</h3><ul>${(A.channels || []).map(c => `<li><b>${esc(c.channel)}</b> (${esc(c.market)}) — ${esc(c.why)}</li>`).join("")}</ul></div></div>
+  <h3>Mẫu mở đầu (chỉnh tay trước khi gửi, 1–1)</h3><p>${esc(A.outreach_opener?.vi)}</p><p class="note">${esc(A.outreach_opener?.en)}</p><p class="note">${esc(A.outreach_opener?.note)}</p>
+  <h3>Thí nghiệm 7 ngày</h3><p>${esc(A.smoke_test)}</p>
+  <h3>Người mua đáng phản hồi ngay</h3><ul>${(A.leads || []).map(l => `<li>${link(l.url)} — ${esc(l.why_now)} <span class="note">· góc trả lời: ${esc(l.suggested_reply_angle)}</span></li>`).join("") || "<li class='note'>Chưa có</li>"}</ul>`;
+}
+$("bAct").onclick = actions;
+
+// ---------- điều khiển ----------
+$("bDecompose").onclick = decompose;
+$("bStop").onclick = () => { R.stop = true; $("bConv").disabled = false; log("Đang dừng… (giữ lại mọi kết quả đã có)"); };
+$("bRun").onclick = async () => {
+  const jobs = P.strategies.filter(s => s.on && s.query && !s.ran);
+  if (!jobs.length){ alert("Không có dòng mới để chạy."); return; }
+  if (!cfg().akey){ alert("Cần LLM API key cho bước chấm và tổng hợp."); return; }
+  R.stop = false; $("bRun").disabled = true; $("bStop").disabled = false; step(3);
+  const by = k => jobs.filter(s => s.source === k);
+  await Promise.allSettled([runGoogle(by("google")), runX(by("x")), runHN(by("hn")), runQiita(by("qiita")), runSE(by("se")), runGH(by("gh"))]);
+  renderPlan(); log(`Tìm xong: ${P.raw.length} kết quả thô. Bị chặn: ${R.blocked.size ? [...R.blocked].join(", ") : "không có"}.`);
+  if (!R.stop){ step(4); await classify(); }
+  if (!R.stop) await synthesize();
+  $("bRun").disabled = false; $("bStop").disabled = true; refresh();
+};
+
+// ---------- lưu / mở dự án ----------
+function download(name, content, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+const slug = () => (P.name || "du-an").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40);
+$("bSave").onclick = () => {
+  P.name = $("pname").value.trim() || P.name; P.inputs = {offer:$("offer").value, target:$("target").value, comps:$("comps").value, context:$("context").value, question:$("question").value};
+  download(`${slug()}_ledger_v${P.round}.json`, JSON.stringify(P), "application/json"); log("Đã lưu dự án (không chứa API key).");
+};
+$("bLoad").onclick = () => $("fLoad").click();
+$("fLoad").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (![2, 3].includes(d.version)) throw new Error("không phải file dự án v2/v3");
+    P = Object.assign(blank(), d); P.version = 3; C(); R.seen = new Set(P.raw.map(r => normUrl(r.url)));
+    $("pname").value = P.name || ""; ["offer","target","comps","context","question"].forEach(k => $(k).value = P.inputs[k] || "");
+    renderModes(); previewQ(); if (P.hypotheses.length) renderPlan(); if (sigList().length) renderSignals(); if (P.report) renderReport(); if (P.actions) renderActions(); renderConvQueries(); renderConv();
+    step(P.report ? 5 : P.hypotheses.length ? 2 : 1); log(`Đã mở "${P.name}": ${P.history.length} vòng, ${P.raw.length} kết quả, ${sigList().length} tín hiệu.`);
+  } catch(err){ alert("Không mở được: " + err.message); }
+  e.target.value = "";
+};
+
+// ---------- xuất ----------
+const csvCell = v => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+function reportMd(){
+  const Rp = P.report || {}, H = Object.fromEntries(P.hypotheses.map(h => [h.id, h]));
+  let md = `# Sổ cái demand: ${P.name || ""}\n\n**Câu hỏi:** ${P.question}\n\n**Giai đoạn:** ${MODES[P.mode].t} · **Vòng:** ${P.round} · **Dữ liệu:** ${P.raw.length} kết quả thô, ${strongReal().length} tín hiệu mạnh không vendor, ${Object.values(P.outcomes).filter(Boolean).length} kết quả đã ghi.\n\n`;
+  if (Rp.decision) md += `> **Quyết định gợi ý:** ${Rp.decision}\n\n`;
+  md += `## Kết luận theo giả thuyết\n\n| GT | Code | AI | Ủng hộ (w) | Bác bỏ (w) | Lịch sử |\n|---|---|---|---|---|---|\n`;
+  P.hypotheses.forEach(h => { const st = hypStats(h.id), v = (Rp.verdicts || []).find(x => x.hypothesis_id === h.id) || {}; md += `| ${h.id} | ${st.verdict} | ${v.verdict || ""} (${v.confidence || ""}) | ${st.for_n} (${st.w_for}) | ${st.against_n} (${st.w_against}) | ${P.history.map(r => r.verdicts[h.id]?.code).filter(Boolean).join(" → ")} |\n`; });
+  (Rp.verdicts || []).forEach(v => { md += `\n### ${v.hypothesis_id}: ${H[v.hypothesis_id]?.statement || ""}\n\n${v.reason}\n\n` + (v.disagree ? `_AI lệch code vì:_ ${v.disagree}\n\n` : "") + (v.evidence || []).map(e => `- ${e.url}: ${e.why}`).join("\n") + `\n\nKhoảng trống: ${v.gaps}\n`; });
+  md += `\n## Người mua tìm giải pháp thế nào\n\n${Rp.buyer_journey || ""}\n\n## Phía người bán / cung\n\n${Rp.seller_side || ""}\n\n## Khác biệt thị trường\n\n${Rp.market_notes || ""}\n`;
+  const A = P.actions; if (A) md += `\n## Gói hành động\n\n**Định vị:** ${A.positioning}\n\n**Từ ngữ người mua:** ${(A.buyer_phrases || []).map(p => "`" + p.phrase + "`").join(", ")}\n\n**Mốc giá:** ${(A.price_anchors || []).map(p => `${p.amount} (${p.context})`).join("; ")}\n\n**Thí nghiệm 7 ngày:** ${A.smoke_test}\n`;
+  md += `\n## Gợi ý vòng tiếp\n\n` + (Rp.next_strategies || []).map(s => `- ${s.hypothesis_id} · ${s.probe || ""} · ${s.source}/${s.market} · \`${s.query}\``).join("\n") + "\n";
+  return md;
+}
+document.querySelectorAll(".dl").forEach(b => b.onclick = () => {
+  const k = b.dataset.k;
+  if (k === "sigcsv") download(`${slug()}_signals.csv`, "\ufeffround,score,strength,vendor,hypothesis,stance,probe,side,type,entity,pain,phrase,money,amount,quote,source,market,domain,date,url,outcome\n" + sigList().map(s => [s.round, score(s), s.strength, s.vendor, s.hypothesis_id, s.stance, s.probe, s.side, s.signal_type, s.entity, s.pain, s.phrase, s.money, s.amount, s.quote, s.source, s.market, s.domain, s.date, s.url, P.outcomes[s.idx] || ""].map(csvCell).join(",")).join("\n") + "\n", "text/csv");
+  if (k === "report") download(`${slug()}_report.md`, reportMd(), "text/markdown");
+  if (k === "log") download(`${slug()}_run_log.csv`, "\ufeffround,id,hypothesis,probe,side,source,market,query,items,status\n" + P.logRows.map(r => [r.round, r.id, r.hypothesis, r.probe, r.side, r.source, r.market, r.query, r.items, r.status].map(csvCell).join(",")).join("\n") + "\n", "text/csv");
+});
+// ================= v3: LỚP HỘI THOẠI =================
+const YTLOC = {global:["US","en"], jp:["JP","ja"], vn:["VN","vi"], ph:["PH","en"], id:["ID","id"], th:["TH","th"]};
+const PERSONA = {asker:"Người hỏi", complainer:"Người phàn nàn", recommender:"Người giới thiệu", connector:"Người kết nối", practitioner:"Người làm nghề", vendor:"Vendor / quảng cáo", other:"Khác"};
+const POUT = {"":"—", replied_thread:"Đã trả lời trong luồng", dm:"Đã nhắn riêng", answered:"Họ phản hồi", meeting:"Có cuộc gọi", deal:"Có deal", wrong:"Sai người"};
+function C(){ if (!P.conv) P.conv = {queries:[], threads:{}, nodes:{}, removed:[], seq:0}; if (!P.pout) P.pout = {}; P.conv.seq = P.conv.seq || 0; return P.conv; }
+R.ytq = 0;
+const hash = s => { let h = 5381; for (const ch of String(s)) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return "h" + (h >>> 0).toString(36); };
+const pkey = n => n.platform + ":" + n.author;
+
+async function ytGet(url){
+  const res = await fetch(url); const t = await res.text();
+  if (!res.ok){ const reason = (t.match(/"reason":\s*"([^"]+)"/) || [])[1] || ""; const e = new Error(`YouTube ${res.status} ${reason}`); e.reason = reason; if (/quota|rateLimit|keyInvalid|forbidden/i.test(reason) && reason !== "commentsDisabled") e.blocked = true; throw e; }
+  return JSON.parse(t);
+}
+async function hnSeeds(q, n, days){
+  const from = Math.floor(Date.now() / 1000 - days * 86400);
+  const [a, b] = await Promise.all([
+    getJSON("https://hn.algolia.com/api/v1/search?" + new URLSearchParams({query:q.query, tags:"story", numericFilters:`created_at_i>${from},num_comments>=3`, hitsPerPage:n})),
+    getJSON("https://hn.algolia.com/api/v1/search?" + new URLSearchParams({query:q.query, tags:"comment", numericFilters:`created_at_i>${from}`, hitsPerPage:n * 2}))]);
+  const ids = [...new Set([...(a.hits || []).map(h => String(h.objectID)), ...(b.hits || []).map(h => String(h.story_id || "")).filter(Boolean)])];
+  return ids.slice(0, n);
+}
+async function hnThread(id, q, maxC){
+  const cv = C(), tid = "hn:" + id; if (cv.threads[tid]) return 0;
+  const it = await getJSON(`https://hn.algolia.com/api/v1/items/${id}`);
+  const th = {id:tid, platform:"hn", market:q.market, query:q.query, url:`https://news.ycombinator.com/item?id=${id}`, title:clip(it.title || "", 300), created:it.created_at, nodes:[]};
+  let n = 0;
+  const walk = (node, parent, depth) => {
+    if (n >= maxC) return; let me = parent;
+    const txt = depth === 0 ? [node.title, node.text].filter(Boolean).join(" — ") : node.text;
+    if (node.author && txt && !cv.removed.includes(hash("hn:" + node.author))){ const nid = "hn:" + node.id;
+      cv.nodes[nid] = {id:nid, thread:tid, platform:"hn", parent, depth, author:node.author, authorUrl:`https://news.ycombinator.com/user?id=${encodeURIComponent(node.author)}`, text:clip(txt, 1500), created:node.created_at, url:`https://news.ycombinator.com/item?id=${node.id}`};
+      th.nodes.push(nid); n++; me = nid; }
+    (node.children || []).forEach(ch => walk(ch, me, depth + 1));
+  };
+  walk(it, null, 0); cv.threads[tid] = th; return n;
+}
+async function ytSeeds(q, n, days, key){
+  const [rc, lang] = YTLOC[q.market] || YTLOC.global;
+  const d = await ytGet("https://www.googleapis.com/youtube/v3/search?" + new URLSearchParams({part:"snippet", type:"video", q:q.query, maxResults:n, order:"relevance", publishedAfter:new Date(Date.now() - days * 864e5).toISOString(), regionCode:rc, relevanceLanguage:lang, key}));
+  R.ytq += 100;
+  return (d.items || []).filter(i => i.id?.videoId).map(i => ({id:i.id.videoId, title:i.snippet.title, channelId:i.snippet.channelId, channel:i.snippet.channelTitle, published:i.snippet.publishedAt}));
+}
+async function ytThread(v, q, maxC, key){
+  const cv = C(), tid = "yt:" + v.id; if (cv.threads[tid]) return 0;
+  const th = {id:tid, platform:"yt", market:q.market, query:q.query, url:`https://www.youtube.com/watch?v=${v.id}`, title:clip(v.title, 300), channel:v.channel, created:v.published, nodes:[]};
+  let token = "", n = 0;
+  do {
+    const d = await ytGet("https://www.googleapis.com/youtube/v3/commentThreads?" + new URLSearchParams({part:"snippet,replies", videoId:v.id, maxResults:100, order:"relevance", textFormat:"plainText", key, ...(token ? {pageToken:token} : {})}));
+    R.ytq += 1;
+    for (const it of d.items || []){
+      const add = (c, parent, depth) => { const s = c.snippet || {}, nid = "yt:" + c.id; if (cv.removed.includes(hash("yt:" + s.authorDisplayName))) return parent;
+        cv.nodes[nid] = {id:nid, thread:tid, platform:"yt", parent, depth, author:s.authorDisplayName, authorUrl:s.authorChannelUrl || "", owner:!!(s.authorChannelId?.value && s.authorChannelId.value === v.channelId),
+          text:clip(s.textOriginal || s.textDisplay, 1500), created:s.publishedAt, likes:s.likeCount, url:`https://www.youtube.com/watch?v=${v.id}&lc=${c.id}`};
+        th.nodes.push(nid); n++; return nid; };
+      const top = add(it.snippet.topLevelComment, null, 1);
+      (it.replies?.comments || []).forEach(r => add(r, top, 2));
+      if (n >= maxC) break;
+    }
+    token = d.nextPageToken;
+  } while (token && n < maxC && !R.stop);
+  cv.threads[tid] = th; return n;
+}
+
+// ---- truy vấn tìm luồng ----
+const CQ_SYS = `Tạo truy vấn để TÌM LUỒNG THẢO LUẬN nơi người mua thật đang hỏi, so sánh, phàn nàn, chia sẻ cách làm về nhu cầu của sản phẩm. Không tìm trang vendor hay tin tức.
+- hn: 2–5 từ tiếng Anh, chỉ market global. Viết như người làm nghề gõ: vấn đề vận hành, tên đối thủ + alternative, "Ask HN" + chủ đề.
+- yt: truy vấn video mà người làm nghề xem và bình luận (review, so sánh "X vs Y", hướng dẫn triển khai, chia sẻ kinh nghiệm), viết bằng ngôn ngữ của thị trường (jp tiếng Nhật, vn tiếng Việt, th tiếng Thái, id Bahasa, ph tiếng Anh/Taglish, global tiếng Anh). Mỗi thị trường 2–4 truy vấn.
+Có truy vấn chứa tên đối thủ nếu được cho. Trả JSON {"queries":[{"platform":"hn|yt","market":"global|jp|vn|ph|id|th","query":"...","why":"ngắn"}]}`;
+async function makeConvQueries(){
+  const c = cfg(), cv = C(); $("bCQ").disabled = true; log("Đang tạo truy vấn tìm luồng…");
+  try {
+    const user = `Sản phẩm: ${$("offer").value || ""}\nKhách mục tiêu: ${$("target").value || ""}\nĐối thủ: ${$("comps").value || ""}\nGiả thuyết:\n${P.hypotheses.map(h => `${h.id}: ${h.statement}`).join("\n") || "(chưa có)"}\nThị trường: ${c.markets.join(", ")}\nTối đa 16 truy vấn.`;
+    const out = parseJSON(await llm(CQ_SYS, user, 3000));
+    (out.queries || []).filter(q => ["hn","yt"].includes(q.platform) && (q.platform === "hn" || c.markets.includes(q.market))).forEach(q => cv.queries.push({...q, id:"C" + (++cv.seq), on:true}));
+    renderConvQueries(); log(`Đã tạo ${(out.queries || []).length} truy vấn tìm luồng.`);
+  } catch(e){ log("Lỗi tạo truy vấn luồng: " + e.message); }
+  $("bCQ").disabled = false;
+}
+function renderConvQueries(){
+  const cv = C(), opt = (arr, v) => arr.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("");
+  $("cq").innerHTML = cv.queries.map((q, i) => `<tr data-i="${i}"><td><input type="checkbox" data-k="on" ${q.on ? "checked" : ""} ${q.ran ? "disabled title='đã chạy'" : ""}>${q.ran ? " ✓" : ""}</td>
+    <td><select data-k="platform">${opt(["hn","yt"], q.platform)}</select></td><td><select data-k="market">${opt(Object.keys(YTLOC), q.market)}</select></td>
+    <td><input type="text" data-k="query" value="${esc(q.query)}"></td><td class="note">${esc(q.why)}</td></tr>`).join("");
+  $("cq").querySelectorAll("tr").forEach(tr => tr.querySelectorAll("[data-k]").forEach(el => el.onchange = () => { const q = cv.queries[+tr.dataset.i]; q[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; cqNote(); }));
+  cqNote();
+}
+function cqNote(){ const q = C().queries.filter(x => x.on && !x.ran), yt = q.filter(x => x.platform === "yt").length, n = +$("cSeeds").value || 5;
+  $("cqNote").textContent = `${q.length} truy vấn sẽ chạy · YouTube ~${yt * (100 + n * 2)} đơn vị quota`; }
+$("bCQ").onclick = makeConvQueries;
+$("bCQadd").onclick = () => { const cv = C(); cv.queries.push({id:"C" + (++cv.seq), platform:"yt", market:"vn", query:"", why:"thêm tay", on:true}); renderConvQueries(); };
+
+// ---- dán luồng ----
+const PASTE_SYS = `Tách nội dung một luồng thảo luận (copy từ trang mạng xã hội) thành danh sách bình luận. Bỏ phần giao diện (nút Like, Reply, số reaction, quảng cáo, gợi ý). Giữ nguyên văn bình luận.
+author: tên hiển thị như trên trang. parent: chỉ số của bình luận được trả lời, -1 nếu là bài chính hoặc bình luận cấp 1 (bài chính có i=0, parent=-1; bình luận cấp 1 có parent=0). when: thời gian như văn bản (vd "2d", "3 giờ"), hoặc rỗng. role_hint: dòng chức danh/headline ngay dưới tên nếu có (LinkedIn), hoặc rỗng.
+Trả JSON {"title":"tóm tắt bài chính ≤15 từ","nodes":[{"i":0,"author":"...","parent":-1,"when":"","role_hint":"","text":"..."}]}`;
+function whenToISO(w){ if (!w) return null; const m = String(w).match(/(\d+)\s*(m|min|phút|h|giờ|hr|d|ngày|day|w|tuần|wk|mo|tháng|y|năm)/i); if (!m) return null;
+  const k = m[2].toLowerCase(), mult = /^(m|min|phút)$/.test(k) ? 1 / 1440 : /^(h|giờ|hr)$/.test(k) ? 1 / 24 : /^(d|ngày|day)$/.test(k) ? 1 : /^(w|tuần|wk)$/.test(k) ? 7 : /^(mo|tháng)$/.test(k) ? 30 : 365;
+  return new Date(Date.now() - (+m[1]) * mult * 864e5).toISOString(); }
+async function pasteThread(){
+  const txt = $("pxText").value.trim(), url = $("pxUrl").value.trim(), plat = $("pxPlat").value, mk = $("pxMk").value;
+  if (txt.length < 40){ alert("Dán nội dung luồng (đã mở hết bình luận)."); return; }
+  $("bPaste").disabled = true; log(`Đang tách luồng ${plat}…`);
+  try {
+    const out = parseJSON(await llm(PASTE_SYS, txt.slice(0, 40000), 8000)), cv = C(), tid = "px:" + (++cv.seq);
+    const th = {id:tid, platform:plat, market:mk, query:"(dán tay)", url:url || "", title:clip(out.title || "", 300), created:null, nodes:[]};
+    const ids = [];
+    (out.nodes || []).forEach((nd, k) => { if (!nd.author || !nd.text || cv.removed.includes(hash(plat + ":" + nd.author))) { ids[k] = null; return; }
+      const nid = tid + ":" + k, par = nd.parent >= 0 ? ids[nd.parent] || null : null;
+      cv.nodes[nid] = {id:nid, thread:tid, platform:plat, parent:par, depth:nd.parent < 0 ? 0 : (cv.nodes[par]?.depth ?? 0) + 1, author:nd.author, authorUrl:"", roleHint:nd.role_hint || "", text:clip(nd.text, 1500), created:whenToISO(nd.when), url:url || ""};
+      th.nodes.push(nid); ids[k] = nid; });
+    cv.threads[tid] = th; $("pxText").value = ""; log(`Đã tách ${th.nodes.length} bình luận. Đang chấm…`);
+    await classifyNodes(); renderConv();
+  } catch(e){ log("Lỗi tách luồng: " + e.message); }
+  $("bPaste").disabled = false;
+}
+$("bPaste").onclick = pasteThread;
+
+// ---- chấm từng bình luận ----
+const NODE_SYS = `Bạn đọc từng bình luận trong một luồng thảo luận công khai để tìm người mua tiềm năng cho một sản phẩm. Với mỗi node trả về:
+i; human (false nếu bot, spam, trả lời tự động, chỉ khen chung chung kiểu "great video"); promo (true nếu tự quảng cáo, vendor, affiliate, người bán dịch vụ chào hàng); relevant (nói về nhu cầu mà sản phẩm giải quyết);
+persona: asker (đang hỏi/tìm giải pháp) | complainer (bực với cách làm/vendor hiện tại) | recommender (khuyên dùng một giải pháp cụ thể) | connector (tư vấn viên, người có ảnh hưởng, hay giới thiệu người khác) | practitioner (người làm nghề chia sẻ cách làm) | vendor | other;
+role: vai trò người đó TỰ NÊU hoặc thể hiện rõ trong chính văn bản/role_hint (≤8 từ), không đoán; org: tổ chức TỰ NÊU, không đoán; org_type: bank|insurer|bpo|fintech|enterprise|smb|agency|vendor|individual|unknown;
+intent 0–3 (0 không; 1 quan tâm chung; 2 mô tả vấn đề cụ thể hoặc đang so sánh; 3 đang tìm mua, có ngân sách/deadline, đang thay vendor);
+authority 0–3 (0 không rõ; 1 người dùng cuối; 2 trưởng nhóm/người ảnh hưởng; 3 người quyết định/chủ doanh nghiệp);
+pain ≤25 từ tiếng Việt; tool: công cụ/vendor họ đang dùng hoặc nhắc; quote ≤15 từ nguyên văn; angle: góc trả lời giúp họ trước, không chào hàng (≤20 từ tiếng Việt); h: id giả thuyết khớp nhất hoặc "".
+Không suy đoán danh tính thật. Chỉ trả JSON {"items":[...]}`;
+const PROMO_RE = /(check out|sign up|our (product|tool|platform)|dm me|discount|link in bio|book a demo|inbox|ib mình|liên hệ zalo|zalo:|whatsapp|お問い合わせ|無料相談)/i;
+function vendorish(n){ const links = (n.text.match(/https?:\/\//g) || []).length; return !!(n.owner || n.cls?.promo || links >= 2 || PROMO_RE.test(n.text)); }
+async function classifyNodes(){
+  const cv = C(), c = cfg(), cap = +$("cCls").value || 800;
+  let todo = Object.values(cv.nodes).filter(n => !n.cls);
+  todo.filter(n => n.text.length < 12).forEach(n => n.cls = {human:false, relevant:false, intent:0, authority:0, persona:"other"});
+  todo = todo.filter(n => !n.cls).slice(0, Math.max(0, cap - Object.values(cv.nodes).filter(n => n.cls && n.text.length >= 12).length));
+  if (!todo.length){ log("Không còn bình luận mới để chấm."); return; }
+  const byT = {}; todo.forEach(n => (byT[n.thread] = byT[n.thread] || []).push(n));
+  const chunks = []; Object.entries(byT).forEach(([t, L]) => { for (let i = 0; i < L.length; i += 25) chunks.push([t, L.slice(i, i + 25)]); });
+  const hyp = P.hypotheses.map(h => `${h.id}: ${h.statement}`).join("\n") || "(chưa có)";
+  log(`Chấm ${todo.length} bình luận (${chunks.length} lô)…`);
+  let k = 0, ok = 0;
+  const worker = async () => { while (k < chunks.length && !R.stop){ const [tid, L] = chunks[k++], th = cv.threads[tid];
+    const user = `Sản phẩm: ${$("offer").value || ""} | Khách mục tiêu: ${$("target").value || ""} | Đối thủ: ${$("comps").value || ""}\nGiả thuyết:\n${hyp}\nLuồng (${th.platform}, ${th.market}): ${th.title}\n\nBình luận:\n` +
+      L.map((n, i) => JSON.stringify({i, parent:n.parent && cv.nodes[n.parent] ? clip(cv.nodes[n.parent].text, 160) : "", owner:!!n.owner, role_hint:n.roleHint || "", text:clip(n.text, 700)})).join("\n");
+    try { const out = parseJSON(await llm(NODE_SYS, user, 6000)); (out.items || []).forEach(o => { const n = L[o.i]; if (n) n.cls = o; }); ok++; }
+    catch(e){ log("  lỗi lô bình luận: " + e.message); }
+    L.forEach(n => { if (!n.cls) n.cls = {human:false, relevant:false, intent:0, authority:0, persona:"other", failed:true}; });
+    log(`  xong ${ok}/${chunks.length} lô bình luận`); renderConv(); } };
+  await Promise.all(Array.from({length:c.conc}, worker));
+}
+
+// ---- gom người, xếp hạng ----
+function heat(d){ if (!d) return {w:0.9, t:"Không rõ"}; const a = (Date.now() - Date.parse(d)) / 864e5; if (isNaN(a)) return {w:0.9, t:"Không rõ"};
+  return a <= 2 ? {w:1.25, t:"Nóng"} : a <= 14 ? {w:1, t:"Ấm"} : a <= 90 ? {w:0.7, t:"Nguội dần"} : {w:0.4, t:"Cũ"}; }
+function personaStats(){ const o = {}; Object.entries(P.pout || {}).forEach(([k, st]) => { if (!st) return; const p = people(true).find(x => x.hk === k); if (!p) return;
+  const t = p.best?.cls?.persona || "other"; o[t] = o[t] || {n:0, good:0, wrong:0}; o[t].n++; if (["answered","meeting","deal"].includes(st)) o[t].good++; if (st === "wrong") o[t].wrong++; }); return o; }
+function personaW(t, ps){ const s = ps?.[t]; if (!s || s.n < 3) return 1; return Math.max(0.3, 0.7 + 0.9 * s.good / s.n - 0.5 * s.wrong / s.n); }
+function nodeScore(n, ps){ const c = n.cls; if (!c || !c.human || !c.relevant || vendorish(n)) return 0; return c.intent * (1 + (c.authority || 0) / 3) * heat(n.created).w * personaW(c.persona, ps); }
+let _pc = null;
+function people(raw){
+  const cv = C(), ps = raw ? null : personaStats(), map = {};
+  Object.values(cv.nodes).forEach(n => { if (!n.cls) return; const k = pkey(n);
+    const p = map[k] = map[k] || {key:k, hk:hash(k), platform:n.platform, author:n.author, authorUrl:n.authorUrl, nodes:[], orgs:new Set(), roles:new Set(), best:null, score:0, latest:null};
+    p.nodes.push(n); if (n.cls.org) p.orgs.add(n.cls.org); if (n.cls.role) p.roles.add(n.cls.role);
+    const s = nodeScore(n, ps); if (s > p.score){ p.score = s; p.best = n; } if (n.created && (!p.latest || Date.parse(n.created) > Date.parse(p.latest))) p.latest = n.created; });
+  return Object.values(map).map(p => { p.rel = p.nodes.filter(n => n.cls.relevant && n.cls.human && !vendorish(n)).length; p.score = +(p.score * (1 + 0.15 * Math.min(3, Math.max(0, p.rel - 1)))).toFixed(2); return p; })
+    .filter(p => p.score > 0 && p.best).sort((a, b) => b.score - a.score);
+}
+function renderConv(){
+  const cv = C(), nodes = Object.values(cv.nodes), P2 = people();
+  $("cThreads").textContent = Object.keys(cv.threads).length; $("cNodes").textContent = nodes.length;
+  $("cHuman").textContent = nodes.filter(n => n.cls?.human && n.cls?.relevant && !vendorish(n)).length; $("cPeople").textContent = P2.filter(p => p.best.cls.intent >= 2).length; $("cYt").textContent = R.ytq;
+  const fP = $("pfP").value, fPl = $("pfPl").value, fH = $("pfH").value, fI = +$("pfI").value;
+  $("pfP").innerHTML = '<option value="">Tất cả</option>' + Object.entries(PERSONA).map(([k, v]) => `<option value="${k}"${k === fP ? " selected" : ""}>${v}</option>`).join("");
+  $("pfPl").innerHTML = '<option value="">Tất cả</option>' + [...new Set(P2.map(p => p.platform))].map(v => `<option${v === fPl ? " selected" : ""}>${v}</option>`).join("");
+  const L = P2.filter(p => (!fP || p.best.cls.persona === fP) && (!fPl || p.platform === fPl) && (!fH || heat(p.best.created).t === fH) && p.best.cls.intent >= fI);
+  const link = (u, t) => /^https?:/.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : t;
+  $("people").innerHTML = L.slice(0, 300).map(p => { const b = p.best, c = b.cls, h = heat(b.created), roleHint = b.roleHint ? `<div class="note">${esc(clip(b.roleHint, 80))}</div>` : "";
+    return `<tr><td class="num">${p.score}</td><td>${link(p.authorUrl, esc(p.author))}<div class="note">${esc(p.platform)} · ${p.rel} bình luận liên quan</div></td>
+    <td>${esc([...p.roles].join("; ")) || "<span class='note'>chưa nêu</span>"}${p.orgs.size ? `<div><b>${esc([...p.orgs].join("; "))}</b></div>` : ""}${roleHint}<div class="note">${esc(c.org_type || "")}</div></td>
+    <td>${esc(PERSONA[c.persona] || c.persona)}${c.tool ? `<div class="note">dùng: ${esc(c.tool)}</div>` : ""}</td><td class="num">${c.intent}/${c.authority || 0}</td>
+    <td>${esc(c.pain)}<div class="note">"${esc(c.quote)}" · ${link(b.url, "mở bình luận")}</div></td><td>${h.t}<div class="note">${b.created ? esc(b.created.slice(0, 10)) : ""}</div></td>
+    <td class="note">${esc(c.angle)}</td>
+    <td><select data-po="${p.hk}">${Object.entries(POUT).map(([k, v]) => `<option value="${k}"${(P.pout[p.hk] || "") === k ? " selected" : ""}>${v}</option>`).join("")}</select></td>
+    <td><button class="sec" data-draft="${esc(b.id)}" style="padding:4px 8px">Soạn trả lời</button><br><button class="sec" data-rm="${esc(p.key)}" style="padding:4px 8px;margin-top:4px" title="Xoá mọi dữ liệu của người này khỏi dự án">Xoá</button></td></tr>`; }).join("") || `<tr><td colspan="10" class="note">Chưa có người phù hợp bộ lọc.</td></tr>`;
+  $("people").querySelectorAll("select[data-po]").forEach(el => el.onchange = () => { P.pout[el.dataset.po] = el.value; renderPCalib(); });
+  $("people").querySelectorAll("button[data-draft]").forEach(el => el.onclick = () => draftReply(el.dataset.draft));
+  $("people").querySelectorAll("button[data-rm]").forEach(el => el.onclick = () => removePerson(el.dataset.rm));
+  // tổ chức
+  const acc = {}; P2.forEach(p => p.orgs.forEach(o => { const k = o.trim().toLowerCase(); const a = acc[k] = acc[k] || {name:o, type:p.best.cls.org_type, people:[], max:0}; a.people.push(p); a.max = Math.max(a.max, p.best.cls.intent); }));
+  const A = Object.values(acc).sort((a, b) => b.max - a.max || b.people.length - a.people.length);
+  $("convAcc").innerHTML = A.length ? `<table><thead><tr><th>Tổ chức (tự nêu)</th><th>Loại</th><th class="num">Người</th><th class="num">Ý định max</th><th>Ai đang nói</th></tr></thead><tbody>` + A.slice(0, 50).map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.type || "")}</td><td class="num">${a.people.length}</td><td class="num">${a.max}</td><td class="note">${a.people.slice(0, 4).map(p => `${esc([...p.roles][0] || PERSONA[p.best.cls.persona])} (${link(p.best.url, esc(p.platform))})`).join("; ")}</td></tr>`).join("") + "</tbody></table>" : "Chưa có ai tự nêu tổ chức.";
+  // luồng
+  const T = Object.values(cv.threads).map(t => ({t, hum:t.nodes.filter(id => { const n = cv.nodes[id]; return n?.cls?.human && n.cls.relevant && !vendorish(n); }).length})).sort((a, b) => b.hum - a.hum);
+  $("threads").innerHTML = T.length ? T.slice(0, 60).map(({t, hum}) => `<details><summary>${esc(t.platform)}·${esc(t.market)} — ${esc(t.title || "(không tiêu đề)")} · ${t.nodes.length} bình luận, ${hum} người thật liên quan ${/^https?:/.test(t.url) ? `· <a href="${esc(t.url)}" target="_blank" rel="noopener">mở</a>` : ""}</summary>` +
+    t.nodes.slice(0, 150).map(id => { const n = cv.nodes[id]; if (!n) return ""; const c = n.cls || {}, tag = !c.human ? "bot/rỗng" : vendorish(n) ? "vendor" : c.relevant ? `${PERSONA[c.persona] || ""} · ý ${c.intent}` : "không liên quan";
+      return `<div style="padding-left:${Math.min(6, n.depth || 0) * 16}px;margin:3px 0;${c.relevant && c.human && !vendorish(n) ? "" : "opacity:.55"}"><b>${esc(n.author)}</b> <span class="pill ${c.relevant && c.human && !vendorish(n) ? "v-supported" : "v-weak"}">${esc(tag)}</span> ${esc(clip(n.text, 220))}</div>`; }).join("") + `</details>`).join("") : "Chưa có.";
+  renderPCalib(); refresh();
+}
+function renderPCalib(){ const s = personaStats(), ks = Object.keys(s); if (!ks.length) return;
+  $("pCalib").innerHTML = `<table><thead><tr><th>Kiểu người</th><th class="num">Đã ghi</th><th class="num">Phản hồi trở lên</th><th class="num">Sai người</th><th class="num">Hệ số</th></tr></thead><tbody>` +
+    ks.map(k => `<tr><td>${esc(PERSONA[k] || k)}</td><td class="num">${s[k].n}</td><td class="num">${s[k].good}</td><td class="num">${s[k].wrong}</td><td class="num">${s[k].n >= 3 ? personaW(k, s).toFixed(2) : "cần ≥3"}</td></tr>`).join("") + "</tbody></table>"; }
+["pfP","pfPl","pfH","pfI"].forEach(id => $(id).onchange = renderConv);
+function removePerson(key){
+  if (!confirm("Xoá mọi bình luận và dữ liệu của người này khỏi dự án? Công cụ chỉ giữ một mã băm để không thu lại người này.")) return;
+  const cv = C(), hk = hash(key); Object.values(cv.nodes).filter(n => pkey(n) === key).forEach(n => { delete cv.nodes[n.id]; const t = cv.threads[n.thread]; if (t) t.nodes = t.nodes.filter(x => x !== n.id); });
+  delete P.pout[hk]; if (!cv.removed.includes(hk)) cv.removed.push(hk); renderConv(); log("Đã xoá dữ liệu của một người khỏi dự án.");
+}
+
+// ---- soạn trả lời ----
+const REPLY_SYS = `Soạn MỘT câu trả lời công khai trong luồng thảo luận, mục tiêu là giúp người đó trước.
+Quy tắc: viết cùng ngôn ngữ với bình luận gốc; 40–90 từ; trả lời đúng điều họ hỏi hoặc than phiền; đưa ít nhất 1 gợi ý cụ thể có ích kể cả khi họ không dùng sản phẩm của mình; chỉ nhắc sản phẩm ở câu cuối và PHẢI nói rõ mình là người làm sản phẩm đó; không link rút gọn, không số điện thoại, không giả làm khách hàng, không hứa điều dữ liệu không cho thấy.
+Trả JSON {"reply":"...","vi":"bản dịch tiếng Việt nếu ngôn ngữ khác, nếu không thì rỗng","note":"lưu ý quy định cộng đồng/nền tảng nếu có"}`;
+async function draftReply(nid){
+  const cv = C(), n = cv.nodes[nid]; if (!n) return; const th = cv.threads[n.thread], par = n.parent ? cv.nodes[n.parent] : null, box = $("draftBox");
+  box.classList.remove("hidden"); box.innerHTML = "Đang soạn…";
+  try {
+    const out = parseJSON(await llm(REPLY_SYS, `Sản phẩm của tôi: ${$("offer").value || ""}\nNền tảng: ${n.platform}\nLuồng: ${th?.title || ""}\nBình luận cha: ${par ? clip(par.text, 400) : "(không có)"}\nBình luận cần trả lời: ${n.text}\nGóc gợi ý: ${n.cls?.angle || ""}`, 1500));
+    box.innerHTML = `<b>Trả lời cho ${esc(n.author)}</b> · <a href="${/^https?:/.test(n.url) ? esc(n.url) : "#"}" target="_blank" rel="noopener">mở bình luận</a><p style="white-space:pre-wrap">${esc(out.reply)}</p>${out.vi ? `<p class="note">${esc(out.vi)}</p>` : ""}${out.note ? `<p class="note">Lưu ý: ${esc(out.note)}</p>` : ""}<button class="sec" id="bCopyDraft">Copy</button> <span class="note">Đọc và sửa trước khi đăng. Đăng tay, từng người.</span>`;
+    $("bCopyDraft").onclick = () => navigator.clipboard?.writeText(out.reply).then(() => log("Đã copy câu trả lời."));
+  } catch(e){ box.textContent = "Lỗi soạn: " + e.message; }
+}
+
+// ---- chạy ----
+$("bConv").onclick = async () => {
+  const cv = C(), qs = cv.queries.filter(q => q.on && !q.ran && q.query), ykey = $("ytkey").value.trim();
+  if (!qs.length){ alert("Chưa có truy vấn tìm luồng mới. Bấm A hoặc thêm dòng."); return; }
+  if (!cfg().akey){ alert("Cần LLM API key để chấm bình luận."); return; }
+  const n = Math.max(1, Math.min(20, +$("cSeeds").value || 5)), maxC = +$("cMax").value || 200, days = +$("cDays").value || 365;
+  R.stop = false; $("bConv").disabled = true; $("bStop").disabled = false;
+  for (const q of qs){ if (R.stop) break;
+    try {
+      if (q.platform === "hn"){ const ids = await hnSeeds(q, n, days); let tot = 0;
+        for (const id of ids){ if (R.stop) break; try { tot += await hnThread(id, q, maxC); } catch(e){ log(`  [hn] luồng ${id}: ${e.message}`); } await sleep(400); }
+        log(`[hn] "${q.query}": ${ids.length} luồng, ${tot} bình luận`); q.ran = true; }
+      else if (q.platform === "yt"){ if (!ykey){ log("[yt] thiếu YouTube API key, bỏ qua."); continue; }
+        const vs = await ytSeeds(q, n, days, ykey); let tot = 0;
+        for (const v of vs){ if (R.stop) break; try { tot += await ytThread(v, q, maxC, ykey); } catch(e){ log(`  [yt] ${v.id}: ${e.message}`); if (e.blocked) throw e; } }
+        log(`[yt] "${q.query}" (${q.market}): ${vs.length} video, ${tot} bình luận`); q.ran = true; }
+    } catch(e){ log(`Lỗi truy vấn luồng "${q.query}": ${e.message}`); if (e.blocked){ log("Nguồn bị chặn hoặc hết quota, dừng nền tảng này."); qs.filter(x => x.platform === q.platform).forEach(x => x.on = false); } }
+    renderConvQueries(); renderConv();
+  }
+  await classifyNodes(); renderConv();
+  $("bConv").disabled = false; $("bStop").disabled = true; log("Xong lớp hội thoại. Nhớ bấm \"Lưu dự án\".");
+};
+function convDigest(){ const cv = C(); return Object.values(cv.nodes).filter(n => n.cls?.human && n.cls.relevant && !vendorish(n)).sort((a, b) => nodeScore(b) - nodeScore(a)).slice(0, 40)
+  .map(n => JSON.stringify({h:n.cls.h, platform:n.platform, mk:cv.threads[n.thread]?.market, persona:n.cls.persona, intent:n.cls.intent, authority:n.cls.authority, role:n.cls.role, org_type:n.cls.org_type, pain:n.cls.pain, tool:n.cls.tool, quote:n.cls.quote, url:n.url})).join("\n"); }
+document.querySelector('.dl[data-k="people"]').onclick = () => {
+  const L = people(); download(`${slug()}_people.csv`, "\ufeffrank,score,platform,handle,profile_url,role_self_declared,org_self_declared,org_type,persona,intent,authority,heat,pain,quote,comment_url,reply_angle,outcome\n" +
+    L.map((p, i) => { const c = p.best.cls; return [i + 1, p.score, p.platform, p.author, p.authorUrl, [...p.roles].join("; "), [...p.orgs].join("; "), c.org_type, c.persona, c.intent, c.authority, heat(p.best.created).t, c.pain, c.quote, p.best.url, c.angle, P.pout[p.hk] || ""].map(csvCell).join(","); }).join("\n") + "\n", "text/csv"); };
+
+renderModes(); previewQ(); renderConvQueries(); refresh();
+</script>
+</body>
+</html>

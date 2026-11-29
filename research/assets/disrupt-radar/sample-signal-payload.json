@@ -1,0 +1,201 @@
+{
+ "AIBT": {
+  "occurrenceId": "784014117b2b88ec9c7ab844329e26ba2e1b17a472e960673e1535c16bdd8e74",
+  "signalId": "sig_301871f31f8d5f0ac22a6f53f7849130",
+  "eventDayMsk": "2026-08-25",
+  "sortAt": "2026-09-09T12:28:50.581Z",
+  "rankScore": null,
+  "card": {
+   "id": "sig_301871f31f8d5f0ac22a6f53f7849130",
+   "name": "AIBT",
+   "pain": "Пользователь обсуждает с AI наугад вместо осмысленной рефлексии о собственных привычках.",
+   "slug": "sig_301871f31f8d5f0ac22a6f53f7849130",
+   "score": 3,
+   "badges": [],
+   "layer1": "desktop",
+   "layer2": [
+    "keyboard_text"
+   ],
+   "layer3": [
+    "fun",
+    "wellness",
+    "other"
+   ],
+   "stream": "early_projects",
+   "founder": null,
+   "funding": null,
+   "signals": [],
+   "upvotes": 18,
+   "audience": [
+    "consumer"
+   ],
+   "coverage": "provisional",
+   "mentions": null,
+   "monogram": "A",
+   "starsNow": null,
+   "viewedAt": null,
+   "eventDate": "2026-08-25",
+   "followers": null,
+   "jobBadges": null,
+   "topicTags": null,
+   "updatedAt": "2026-11-29T02:11:40.483Z",
+   "githubRepo": null,
+   "sourceUrls": [
+    "https://watcha.cn/products/aibtapp"
+   ],
+   "swGrowth3m": null,
+   "userAction": null,
+   "websiteUrl": "https://aibtapp.com/zh/",
+   "description": "AIBT проводит бесплатный тест поведения: определяет один из 16 типов пользователя AI или 24 типа AI-личности, анализируя 30 ответов либо историю диалогов с Claude, GPT, Gemini, DeepSeek, Kimi и Doubao.",
+   "firstSeenAt": "2026-08-25T02:10:33.674Z",
+   "jobOpenings": null,
+   "fundingRound": null,
+   "newVacancies": null,
+   "sourceLabels": [
+    "signal:watcha"
+   ],
+   "employeeRange": null,
+   "previousLinks": [],
+   "starsGrowth7d": null,
+   "jobsCollection": null,
+   "noDataTraction": false,
+   "russiaAudience": "1 000 000–10 000 000",
+   "starsGrowth30d": null,
+   "swAccelerating": null,
+   "swMonthlyVisits": null,
+   "fundingAmountUsd": null,
+   "updatedAfterView": false,
+   "short_description": "Тестирование AI-привычек для пользователей и AI-моделей",
+   "assistantPotential": {
+    "reason": "Не оценивается",
+    "verdict": "no",
+    "confidence": "low"
+   },
+   "starsGrowthPercent7d": null,
+   "swTrafficUnavailable": false,
+   "fundingTotalRaisedUsd": null,
+   "starsGrowthPercent30d": null,
+   "shortDescription": "Тестирование AI-привычек для пользователей и AI-моделей",
+   "reaction": null,
+   "actedAt": null
+  },
+  "firstViewedAt": null,
+  "lastViewedAt": null,
+  "viewCount": 0,
+  "feedback": null
+ },
+ "openBitFun/OpenBitFun": {
+  "occurrenceId": "pub_ce9785b8581349767335f33f68f1a74d",
+  "signalId": "sig_76e8076c5be4b5b71b9a9a6ed5f4831d",
+  "eventDayMsk": "2026-09-17",
+  "sortAt": "2026-09-17T04:30:26.690Z",
+  "rankScore": 32,
+  "card": {
+   "id": "sig_76e8076c5be4b5b71b9a9a6ed5f4831d",
+   "name": "openBitFun/OpenBitFun",
+   "pain": "Задачи теряются между разными агентами и устройствами вместо единого рабочего пространства.",
+   "slug": "sig_76e8076c5be4b5b71b9a9a6ed5f4831d",
+   "score": 43,
+   "badges": [
+    "+520★ / 7d",
+    "Trendshift #8"
+   ],
+   "layer1": "desktop",
+   "layer2": [
+    "ui_genui"
+   ],
+   "layer3": [
+    "productivity",
+    "other"
+   ],
+   "stream": "opensource",
+   "founder": null,
+   "funding": null,
+   "signals": [],
+   "upvotes": null,
+   "audience": [
+    "developer"
+   ],
+   "coverage": "partial",
+   "mentions": null,
+   "monogram": "O",
+   "starsNow": 4623,
+   "viewedAt": null,
+   "eventDate": "2026-09-17",
+   "followers": null,
+   "jobBadges": null,
+   "topicTags": [
+    "Agent Teams",
+    "Agentic",
+    "Agentic OS",
+    "Agentic Runtime"
+   ],
+   "updatedAt": "2026-11-29T03:18:25.222Z",
+   "githubRepo": "openBitFun/OpenBitFun",
+   "sourceUrls": [
+    "https://github.com/openBitFun/OpenBitFun"
+   ],
+   "swGrowth3m": null,
+   "userAction": null,
+   "websiteUrl": "https://github.com/openBitFun/OpenBitFun",
+   "description": "OpenBitFun объединяет настраиваемое рабочее пространство AI-агентов и настольное приложение для разных задач, включая разработку. Оно поддерживает четыре режима Agent Harness и управление с мобильных устройств и через браузер.",
+   "firstSeenAt": "2026-09-17T02:45:04.511Z",
+   "jobOpenings": null,
+   "fundingRound": null,
+   "newVacancies": null,
+   "sourceLabels": [
+    "signal:trendshift"
+   ],
+   "employeeRange": null,
+   "previousLinks": [
+    {
+     "kind": "github",
+     "toUrl": "https://github.com/openBitFun/OpenBitFun",
+     "fromUrl": "https://github.com/GCWing/OpenBitFun",
+     "evidence": {
+      "hops": [
+       {
+        "status": 301,
+        "toApiUrl": "https://api.github.com/repositories/1147866277",
+        "fromApiUrl": "https://api.github.com/repos/GCWing/OpenBitFun"
+       }
+      ],
+      "toUrl": "https://github.com/openBitFun/OpenBitFun",
+      "fromUrl": "https://github.com/GCWing/OpenBitFun",
+      "toFullName": "openBitFun/OpenBitFun",
+      "fromFullName": "GCWing/OpenBitFun",
+      "repositoryId": 1147866277
+     },
+     "observedAt": "2026-11-10T04:10:53.521Z",
+     "updatesSourceUrl": true
+    }
+   ],
+   "starsGrowth7d": 520,
+   "jobsCollection": null,
+   "noDataTraction": false,
+   "russiaAudience": "100 000–500 000",
+   "starsGrowth30d": null,
+   "swAccelerating": null,
+   "swMonthlyVisits": null,
+   "fundingAmountUsd": null,
+   "updatedAfterView": false,
+   "short_description": "Рабочее пространство AI-агентов для команд и разработчиков",
+   "assistantPotential": {
+    "reason": "Не оценивается",
+    "verdict": "no",
+    "confidence": "low"
+   },
+   "starsGrowthPercent7d": 12.7,
+   "swTrafficUnavailable": false,
+   "fundingTotalRaisedUsd": null,
+   "starsGrowthPercent30d": null,
+   "shortDescription": "Рабочее пространство AI-агентов для команд и разработчиков",
+   "reaction": null,
+   "actedAt": null
+  },
+  "firstViewedAt": null,
+  "lastViewedAt": null,
+  "viewCount": 0,
+  "feedback": null
+ }
+}
