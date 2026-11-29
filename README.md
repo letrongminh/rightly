@@ -74,7 +74,7 @@ Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùn
 | 2 | **Hai hệ ID** — `PRD.md`/`PRD-PIPELINE.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2 | Còn — chờ đợt sau |
 | 3 | Sáu cross-reference gãy trong `KIEN-TRUC-SAN-PHAM.md` | ✅ **Đã sửa Đợt 1** |
 | 4 | 15 tham chiếu `PRD §x` trần trong `KIEN-TRUC-SAN-PHAM.md` | ✅ **Đã sửa Đợt 2** — nay là `PRD-PIPELINE §x`, đã kiểm 13/13 mục tồn tại |
-| 5 | `archive/06-kien-truc-v1.md` còn 3 link gãy (viết theo vị trí cũ ở root) | Nhỏ — sửa khi dọn archive |
+| 5 | `archive/06-kien-truc-v1.md` còn 3 link gãy (viết theo vị trí cũ ở root) | ✅ **Đã sửa** — repo không còn link gãy nào |
 
 ---
 

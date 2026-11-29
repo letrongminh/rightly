@@ -1,7 +1,7 @@
 # Kiến trúc sản phẩm — Demand Signal Agent
 
 **Phiên bản:** 1.0 · **Ngày:** 28/11/2026
-**Liên quan:** [`PRD.md`](PRD.md) (yêu cầu) · Bối cảnh quyết định đã lưu trữ ở [`archive/`](archive/README.md)
+**Liên quan:** [`../PRD.md`](../PRD.md) (yêu cầu) · Bối cảnh quyết định đã lưu trữ ở [`../archive/`](README.md)
 
 ---
 
@@ -562,7 +562,7 @@ Nguyên tắc: **nhàm chán, một ngôn ngữ, ít thành phần.**
 
 **Không dùng ở v1:** Kubernetes, microservices, Kafka, vector DB riêng, Redis cluster. Chưa có lý do.
 
-> Mọi lựa chọn OSS cho từng lớp ở đây — kèm license và độ khớp — cùng toàn bộ nguồn dữ liệu và giá, đã được rà soát riêng: xem [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md). Ba kết luận chính: (1) OpenMagpie (Apache-2.0) gần trùng kiến trúc — dùng làm blueprint cho lớp acquisition; (2) thứ đáng adopt nhất là eval + observability, vì hào là chất lượng phán đoán; (3) không adopt CRM mã nguồn mở, và YouTube phải dùng API chính thức thay vì thuê.
+> Mọi lựa chọn OSS cho từng lớp ở đây — kèm license và độ khớp — cùng toàn bộ nguồn dữ liệu và giá, đã được rà soát riêng: xem [`../NGHIEN-CUU-OSS-VA-DU-LIEU.md`](../NGHIEN-CUU-OSS-VA-DU-LIEU.md). Ba kết luận chính: (1) OpenMagpie (Apache-2.0) gần trùng kiến trúc — dùng làm blueprint cho lớp acquisition; (2) thứ đáng adopt nhất là eval + observability, vì hào là chất lượng phán đoán; (3) không adopt CRM mã nguồn mở, và YouTube phải dùng API chính thức thay vì thuê.
 
 ### 10.1. Tiến trình
 
