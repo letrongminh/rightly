@@ -2,7 +2,7 @@
 
 **Ngày:** 28/11/2026 · **Góc nhìn:** CPO · **Phạm vi:** 3 artifact trong repo (PRD 16 trang, `demand_signal_agent_v3.html`, `conversation-worker` v0.4)
 
-> 📦 **TÀI LIỆU LƯU TRỮ — KHÔNG CÒN HIỆU LỰC.** Bản đánh giá hướng đi ban đầu (28/11/2026). Nội dung còn giá trị đã được rút gọn vào [`../PRD.md`](../PRD.md) (Phụ lục A) và [`../KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md) (§14.0). Bước tiếp theo của chuỗi quyết định: [`02-huong-di-v2.md`](02-huong-di-v2.md) → [`../PRD.md`](../PRD.md) → [`../KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md).
+> 📦 **TÀI LIỆU LƯU TRỮ — KHÔNG CÒN HIỆU LỰC.** Bản đánh giá hướng đi ban đầu (28/11/2026). Nội dung còn giá trị đã được rút gọn vào [`../PRD.md`](../PRD.md) (Phụ lục A) và [`../08-kien-truc-2.2-gop.md`](08-kien-truc-2.2-gop.md) (§14.0). Bước tiếp theo của chuỗi quyết định: [`02-huong-di-v2.md`](02-huong-di-v2.md) → [`../PRD.md`](../PRD.md) → [`../08-kien-truc-2.2-gop.md`](08-kien-truc-2.2-gop.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # Nghiên cứu mã nguồn mở & nguồn dữ liệu
 
-**Ngày:** 28/11/2026 · **Phạm vi:** OSS phù hợp toàn phần/một phần + nhà cung cấp dữ liệu cho [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md)
+**Ngày:** 28/11/2026 · **Phạm vi:** OSS phù hợp toàn phần/một phần + nhà cung cấp dữ liệu cho [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md)
 **Cách đọc:** giá và license đã đối chiếu tại thời điểm ghi. Mục ghi *chưa kiểm chứng* hoặc *cần kiểm lại* thì không dùng làm căn cứ cam kết. **Giá thay đổi nhanh — kiểm lại trước mỗi quyết định mua.**
 
 ---

@@ -340,7 +340,7 @@ Huy hiệu ví dụ: `↑3,1× tuần này · 47 người · 6 nhóm · 40% đan
 | Sự kiện | Blog/changelog/trang tin của ông lớn quốc tế và Việt Nam | RSS/crawl | 1 |
 | Nỗi đau | Nhóm Facebook công khai, YouTube, Voz/Tinhte | Provider (Apify), YouTube API, crawl | 2 |
 
-Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo nguồn) dùng lại [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) §5. Phần riêng của Radar (occurrence, chủ đề, watchlist, digest, trang SEO) nằm ở [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md).
+Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo nguồn) dùng lại [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) §5. Phần riêng của Radar (occurrence, chủ đề, watchlist, digest, trang SEO) nằm ở [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md).
 
 ---
 
@@ -455,7 +455,8 @@ Các sửa về dữ liệu, feed, chống trùng, gộp tài khoản, chủ đ�
 | [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) | Thương hiệu RIGHTLY — nguồn duy nhất |
 | [`PRD-PIPELINE.md`](PRD-PIPELINE.md) | **Spec Pipeline (GĐ3)**: §5 chỉ số, §6 luồng, §7 yêu cầu, §8 chấm điểm, §9 NBA, §10 nguồn & tầng dữ liệu, §11 giá, Phụ lục A đối thủ & truy cập nền tảng |
 | [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) | Kiến trúc Radar (1.1), Giai đoạn 1–2 |
-| [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) | Kiến trúc thu thập dùng chung và Pipeline (2.2), Giai đoạn 3 |
+| [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) | Kiến trúc nền tảng: xương sống, thu thập dùng chung, enrichment, chi phí, triển khai |
+| [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) | Kiến trúc Pipeline (GĐ3): phán đoán, NBA, vòng học |
 | [`research/2026-11-29-disrupt-radar.md`](research/2026-11-29-disrupt-radar.md) · [`evidence`](research/2026-11-29-disrupt-radar-evidence.md) | Nghiên cứu sâu Disrupt Radar: mô hình dữ liệu, UX, one-pager, điểm yếu |
 | [`PHAN-TICH-DOI-THU-DISRUPT-RADAR.md`](PHAN-TICH-DOI-THU-DISRUPT-RADAR.md) | Kết quả chạy thử báo cáo giả thuyết; nhóm đối thủ theo dõi nhóm FB |
 | [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) | Nguồn dữ liệu, OSS (viết trước 3.0) |

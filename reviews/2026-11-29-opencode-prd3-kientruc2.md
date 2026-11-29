@@ -13,7 +13,7 @@ Model: opencode-go/hungerg-free · 29/11/2026 · read-only. Chạy bị timeout 
 
 **Ký hiệu đường dẫn tuyệt đối:**
 - **P** = `/Users/minhlt/Downloads/Projects/LeadGenTools/PRD.md`
-- **A** = `/Users/minhlt/Downloads/Projects/LeadGenTools/KIEN-TRUC-SAN-PHAM.md`
+- **A** = `/Users/minhlt/Downloads/Projects/LeadGenTools/archive/08-kien-truc-2.2-gop.md`
 - **R2** = `/Users/minhlt/Downloads/Projects/LeadGenTools/archive/05-prd-v2.md`
 
 **Tổng cộng: 45 phát hiện — 2 critical, 20 high, 19 medium, 4 low.**
@@ -259,10 +259,10 @@ Model: opencode-go/hungerg-free · 29/11/2026 · read-only. Chạy bị timeout 
 
 <task id="ses_ddab5749cffera95JzPmgxUND4" state="completed">
 <task_result>
-Đã đọc toàn bộ **PRD.md (724 dòng)** và **KIEN-TRUC-SAN-PHAM.md (941 dòng)**. Không chỉnh sửa file hoặc chạy thao tác ghi dữ liệu.
+Đã đọc toàn bộ **PRD.md (724 dòng)** và **archive/08-kien-truc-2.2-gop.md (941 dòng)**. Không chỉnh sửa file hoặc chạy thao tác ghi dữ liệu.
 
 - **PRD** = `/Users/minhlt/Downloads/Projects/LeadGenTools/PRD.md`
-- **KT** = `/Users/minhlt/Downloads/Projects/LeadGenTools/KIEN-TRUC-SAN-PHAM.md`
+- **KT** = `/Users/minhlt/Downloads/Projects/LeadGenTools/archive/08-kien-truc-2.2-gop.md`
 
 **Mức độ:**  
 - **Critical:** công thức/schema không thể triển khai đúng hoặc làm sai số P0.  
@@ -977,7 +977,7 @@ Các phép nhân cơ bản của scoring như `w_cluster ≤ 1,50`, `partyScore 
 **Tài liệu đã đọc toàn văn:**
 
 - `/Users/minhlt/Downloads/Projects/LeadGenTools/PRD.md` — 724 dòng.
-- `/Users/minhlt/Downloads/Projects/LeadGenTools/KIEN-TRUC-SAN-PHAM.md` — 941 dòng.
+- `/Users/minhlt/Downloads/Projects/LeadGenTools/archive/08-kien-truc-2.2-gop.md` — 941 dòng.
 
 Dưới đây, `PRD` và `KT` là viết tắt của hai đường dẫn trên. Audit chỉ đánh giá **thiết kế trên tài liệu**, không khẳng định code đã triển khai hay chưa.
 

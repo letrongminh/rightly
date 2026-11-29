@@ -1,7 +1,7 @@
 # Phân tích sản phẩm tham chiếu — Disrupt Radar
 
 **Ngày:** 29/11/2026 · **Nguồn:** đọc trực tiếp [disrupt-radar.app](https://disrupt-radar.app/) (giao diện + API công khai mà trang tự gọi), cộng 1 lần chạy thử tính năng "Giả thuyết" (đã được duyệt). Ảnh chụp ở `.gstack/browse-reports/2026-11-29-1219/screenshots/`.
-**Liên quan:** [`PRD.md`](PRD.md) 3.2 · [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) 2.2
+**Liên quan:** [`PRD.md`](PRD.md) 3.2 · [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) 3.0
 
 > **Tóm tắt một câu:** Disrupt Radar **không phải đối thủ trực tiếp** (nó là feed tình báo thị trường cho người làm sản phẩm/đầu tư, tiếng Nga), nhưng là **mẫu UX và mô hình dữ liệu rất đáng học** cho hàng đợi, lý do xếp hạng, và lớp Validator. Lần chạy thử còn lộ ra một nhóm **đối thủ trực tiếp** ở mảng nhóm Facebook mà PRD chưa có.
 

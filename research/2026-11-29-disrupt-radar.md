@@ -79,7 +79,7 @@ Tác dụng:
 
 1. Không coi một dự án trending 3 tuần là 3 "startup mới".
 2. Cho phép xếp hạng theo *lần xuất hiện* (mới, đang nóng) mà vẫn gộp lịch sử theo *thực thể*.
-3. Là nền để chống lặp khi soạn lời/gửi tin — đúng thứ PRD ta gọi là "kiểm tra lặp khuôn" ([PRD.md §4](../PRD.md#L127)) và "hạn dùng" ([KIEN-TRUC-SAN-PHAM.md §7.6](../KIEN-TRUC-SAN-PHAM.md#L800)).
+3. Là nền để chống lặp khi soạn lời/gửi tin — đúng thứ PRD ta gọi là "kiểm tra lặp khuôn" ([PRD.md §4](../PRD.md#L127)) và "hạn dùng" ([archive/08-kien-truc-2.2-gop.md §7.6](../archive/08-kien-truc-2.2-gop.md#L800)).
 
 > **Bài học:** nếu Demand Signal Agent chỉ có một bảng `signal`, ta sẽ spam cùng một người mua nhiều lần khi họ xuất hiện lại. **Phải tách thực thể và lần xuất hiện** ngay từ schema.
 
@@ -347,7 +347,7 @@ Chi tiết API map + schema đầy đủ: [evidence](2026-11-29-disrupt-radar-ev
 | Đơn vị trung tâm | **Signal** (dự án/tin) | **Decision** ([PRD §3.2](../PRD.md#L108)) |
 | Nguồn | Global: PH, GitHub, Watcha, Wellfound, TC | Local + xám có kiểm soát: FB, YouTube, TikTok, tuyển dụng, đấu thầu ([PRD §10](../PRD.md#L502)) |
 | Đầu ra | Đọc + báo cáo nghiên cứu | NBA + lời mở + CRM + outcome ([PRD §7-C/D/E](../PRD.md#L296)) |
-| Vòng học | Không | Prior × delta tenant ([KIEN-TRUC §8](../KIEN-TRUC-SAN-PHAM.md#L847)) |
+| Vòng học | Không | Prior × delta tenant ([KIEN-TRUC §8](../archive/08-kien-truc-2.2-gop.md#L847)) |
 | Tài khoản | Cá nhân, 12 từ | Tenant/đội nhóm ([PRD §11](../PRD.md#L555)) |
 | Doanh thu | Không có | Gói giá giả thuyết ([PRD §11](../PRD.md#L555)) |
 
@@ -378,7 +378,7 @@ Chi tiết API map + schema đầy đủ: [evidence](2026-11-29-disrupt-radar-ev
 
 | # | Điều học | Áp dụng vào | Việc cụ thể |
 |---|---|---|---|
-| A1 | `signal` ≠ `occurrence` | Schema ([KIEN-TRUC §2.2](../KIEN-TRUC-SAN-PHAM.md#L62)) | Thêm bảng/khái niệm `occurrence` gắn `signal` + `event_day` + `source`; đếm `re-entry_count`; cap số lần xuất hiện/tuần cho mỗi signal |
+| A1 | `signal` ≠ `occurrence` | Schema ([KIEN-TRUC §2.2](../archive/08-kien-truc-2.2-gop.md#L62)) | Thêm bảng/khái niệm `occurrence` gắn `signal` + `event_day` + `source`; đếm `re-entry_count`; cap số lần xuất hiện/tuần cho mỗi signal |
 | A2 | `coverage` + "không đủ dữ liệu" | [PRD §7.3](../PRD.md#L714) | Enum `provisional/partial/complete`; nếu thiếu dữ liệu hiển thị "chưa đủ dữ liệu" thay vì điểm 0; log lý do |
 | A3 | Thẻ 2 dòng "Суть/Боль" | UI Decision card | Template cứng: `what` (năng lực) + `pain` (nỗi đau người mua, khuôn "X phải … thay vì …") + 2 badge bằng chứng |
 | A4 | One-pager có phản biện | [PRD §7-C](../PRD.md#L296) | Spec `Decision Brief` 8 khối (xem 7.4) — **mobile-first**, đọc được trong 90 giây |

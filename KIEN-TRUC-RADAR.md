@@ -1,7 +1,7 @@
 # Kiến trúc Radar — Giai đoạn 1–2
 
 **Phiên bản:** 1.1 · **Ngày:** 29/11/2026 · **Khớp với:** [`PRD.md`](PRD.md) 4.1 (Giai đoạn 1–2)
-**Liên quan:** [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) 2.2 — lớp thu thập dùng chung (§5) và Pipeline (Giai đoạn 3). Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung.
+**Liên quan:** [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) 3.0 — lớp thu thập dùng chung (§5). Pipeline (GĐ3) ở [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md). Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung.
 **Tham chiếu thiết kế:** [`research/2026-11-29-disrupt-radar.md`](research/2026-11-29-disrupt-radar.md), [`evidence`](research/2026-11-29-disrupt-radar-evidence.md).
 **Review:** [`reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md`](reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md) — các sửa đổi ghi ở §18.
 
@@ -9,7 +9,7 @@
 
 ## 1. Năm nguyên tắc
 
-1. **Dùng lại lớp thu thập, thêm một "read model" cho người đọc.** Adapter, provider, dedupe, chi phí theo nguồn giữ nguyên như Kiến trúc §5. Radar thêm các bảng phục vụ đọc: thực thể, lần xuất hiện, chủ đề, nội dung thẻ. Xương sống 6 đối tượng của Pipeline không đổi.
+1. **Dùng lại lớp thu thập, thêm một "read model" cho người đọc.** Adapter, provider, dedupe, chi phí theo nguồn giữ nguyên như KIEN-TRUC-NEN-TANG §5. Radar thêm các bảng phục vụ đọc: thực thể, lần xuất hiện, chủ đề, nội dung thẻ. Xương sống 6 đối tượng của Pipeline không đổi.
 2. **Thực thể ≠ lần xuất hiện.** Một sản phẩm, công ty hay chủ đề nỗi đau là một `entity`. Mỗi khi có tín hiệu mới đủ mạnh, sinh một `occurrence` gắn ngày. Feed là danh sách occurrence; trang SEO là trang của entity (và của occurrence sự kiện).
 3. **Sinh một lần, phục vụ nhiều lần.** Tóm tắt, điểm, ảnh chia sẻ được tính trong worker và lưu lại. Request của người đọc chỉ đọc DB và cache, không gọi LLM (trừ Hỏi và Giả thuyết).
 4. **LLM gán nhãn và viết, code tính điểm.** Đầu vào của điểm được lưu lại (`score_inputs`) cùng `scoring_version`; đổi model không đổi thang điểm. Thiếu đầu vào bắt buộc thì không có điểm, không quy đổi "chưa rõ" thành số.
@@ -26,7 +26,7 @@
 │ RSS/blog/changelog ông lớn quốc tế + VN                           │
 │ Nhóm FB công khai · YouTube · Voz/Tinhte (GĐ2)                    │
 └──────────────┬────────────────────────────────────────────────────┘
-               │ adapter (Kiến trúc §5.2) → raw_item / signal
+               │ adapter (KIEN-TRUC-NEN-TANG §5.2) → raw_item / signal
                ▼
 ┌──────────────────────────── WORKER (pg-boss) ─────────────────────┐
 │ 1. ingest      : chuẩn hoá, dedupe (content_hash, external_id)    │
@@ -258,7 +258,7 @@ referral(code PRIMARY KEY, profile_id, clicks int, signups int)
 
 ## 4. Thu thập theo làn
 
-| Làn | Adapter (Kiến trúc §5.2) | Nhịp | Ghép entity theo |
+| Làn | Adapter (KIEN-TRUC-NEN-TANG §5.2) | Nhịp | Ghép entity theo |
 |---|---|---|---|
 | Sản phẩm mới | `ph@api`, `trendshift@crawl`, `github@api`, `hn@algolia`, `vn_startup_rss@rss` | 2–6 giờ | domain → github_repo → ph_slug → tên chuẩn hoá |
 | Ai đang đầu tư | `topcv@apify`, `itviec@crawl`, `vietnamworks@crawl`, `funding_rss@rss`, `muasamcong@crawl` (GĐ2) | 12–24 giờ | domain → tên công ty chuẩn hoá (bỏ "Công ty TNHH/CP…") |
@@ -347,7 +347,7 @@ Khi tập so sánh 30 ngày có dưới 20 occurrence (lúc mới chạy), dùng
 
 ### 6.1. Nhãn nhu cầu
 
-Dùng lại corpus `signal` và pass 1 của Kiến trúc §6 (`is_human`, `is_promo`). Thêm một nhãn rẻ:
+Dùng lại corpus `signal` và pass 1 của KIEN-TRUC-NEN-TANG §6 (`is_human`, `is_promo`). Thêm một nhãn rẻ:
 `need` = có/không đang nói về một vấn đề/nhu cầu; `need_type` ∈ {seeking, complaint, pricing, comparison}.
 Chỉ bình luận `is_human && !is_promo && need` đi tiếp. Tên sản phẩm/công ty được nhắc → ghép về `entity` để ghi `topic_mention`.
 
@@ -660,7 +660,7 @@ invite_score = 4·icp_fit + 3·pain_score + 3·urgency_score
 
 - **Design partner:** mời 10–15 người `qualified` có `invite_score` cao nhất làm design partner trước khi xây GĐ3; phỏng vấn, chạy Pipeline bán thủ công, cập nhật `design_partner_status`.
 - **Đo phễu:** waitlist → qualified → design partner active → workspace hoạt động (GĐ3) → trả phí.
-- Khi vào GĐ3: `profile` được nâng thành `tenant` (Kiến trúc §2.2), topic họ đã bấm thành truy vấn ban đầu của `project`.
+- Khi vào GĐ3: `profile` được nâng thành `tenant` (KIEN-TRUC-NEN-TANG §2.2), topic họ đã bấm thành truy vấn ban đầu của `project`.
 
 ---
 

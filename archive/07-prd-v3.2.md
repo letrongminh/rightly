@@ -714,7 +714,7 @@ Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](.
 
 Các mục còn lại (schema, idempotency, công thức độ tin cậy, khoá tính năng, kết nối own-channel) nằm ở Kiến trúc §17.2.
 
-> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md) 2.0 (29/11/2026) đã cập nhật theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](../NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> **Tài liệu kiến trúc đi kèm:** [`08-kien-truc-2.2-gop.md`](08-kien-truc-2.2-gop.md) 2.2 (29/11/2026, nay đã tách thành `KIEN-TRUC-NEN-TANG` + `KIEN-TRUC-PIPELINE` 3.0) đã cập nhật theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](../NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ---
 

@@ -3,7 +3,7 @@
 **Phiên bản:** 3.2, nâng lên tài liệu sống · **Ngày:** 29/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **Giai đoạn 3**
 **Nâng từ:** [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) — Đợt 2, 29/11/2026. Nội dung giữ nguyên; chỉ đổi vị trí, thêm §0 và ghi chú ranh giới sản phẩm.
 **Sản phẩm:** **Pipeline** — tầng **03 — Revenue Activation** của RIGHTLY.
-**Liên quan:** [`PRD.md`](PRD.md) (Radar, GĐ1–2) · [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) (kiến trúc) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) (thương hiệu)
+**Liên quan:** [`PRD.md`](PRD.md) (Radar, GĐ1–2) · [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) + [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) (kiến trúc) · [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) (thương hiệu)
 
 ---
 
@@ -21,9 +21,9 @@ PRD này mô tả **Pipeline** — sản phẩm trả phí ở **Giai đoạn 3*
 **Ranh giới tài liệu:**
 - Thương hiệu, tagline, triết lý 5 pillar: [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md). PRD này **không** định nghĩa lại.
 - Nguyên tắc riêng của Radar: `PRD.md` §4. Nguyên tắc trong §4 dưới đây là **của Pipeline**.
-- Lớp thu thập dùng chung (adapter, provider, dedupe, chi phí theo nguồn): `KIEN-TRUC-SAN-PHAM.md` §5. §10 dưới đây chỉ chốt **nguồn và tầng dữ liệu của Pipeline**.
+- Lớp thu thập dùng chung (adapter, provider, dedupe, chi phí theo nguồn): `KIEN-TRUC-NEN-TANG.md` §5. §10 dưới đây chỉ chốt **nguồn và tầng dữ liệu của Pipeline**.
 
-> **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Khi trích dẫn chéo, ghi rõ tên file — `PRD.md §5` (Radar), `KIEN-TRUC-SAN-PHAM.md §8` (kiến trúc).
+> **Quy ước trích dẫn:** mọi `§x` trong tài liệu này là **tự tham chiếu**. Khi trích dẫn chéo, ghi rõ tên file — `PRD.md §5` (Radar), `KIEN-TRUC-PIPELINE.md` §4 (vòng học).
 
 ---
 
@@ -527,7 +527,7 @@ Mỗi lời đã gửi mang đúng **một** kiểu. Đây là cách trả lời
 
 ## 10. Nguồn dữ liệu
 
-> **Ranh giới:** lớp thu thập dùng chung ở `KIEN-TRUC-SAN-PHAM.md` §5. Mục này chỉ chốt **nguồn và tầng dữ liệu của Pipeline**.
+> **Ranh giới:** lớp thu thập dùng chung ở `KIEN-TRUC-NEN-TANG.md` §5. Mục này chỉ chốt **nguồn và tầng dữ liệu của Pipeline**.
 > **Khác với Radar:** quyết định YouTube dưới đây là của Pipeline (tầng 🟢, đường sống độc lập). Radar GĐ1–2 có thể thuê YouTube cho MVP — xem `PRD.md` R-A7.
 
 ### 10.1. Ba tầng: ranh giới cứng
@@ -742,7 +742,7 @@ Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](r
 
 Các mục còn lại (schema, idempotency, công thức độ tin cậy, khoá tính năng, kết nối own-channel) nằm ở Kiến trúc §17.2.
 
-> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) 2.2 (29/11/2026) đã cập nhật theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-PIPELINE.md`](KIEN-TRUC-PIPELINE.md) và [`KIEN-TRUC-NEN-TANG.md`](KIEN-TRUC-NEN-TANG.md) 3.0 (29/11/2026) — tách từ bản gộp 2.2 theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ---
 

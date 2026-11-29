@@ -3,12 +3,12 @@
 [0m
 [0m✱ [0mGlob "**/PRD.md"[90m 1 match[0m
 [0m✱ [0mGlob "**/KIEN-TRUC-RADAR.md"[90m 1 match[0m
-[0m✱ [0mGlob "**/KIEN-TRUC-SAN-PHAM.md"[90m 1 match[0m
+[0m✱ [0mGlob "**/archive/08-kien-truc-2.2-gop.md"[90m 1 match[0m
 [0m→ [0mRead PRD.md[90m [limit=2000][0m
 [0m→ [0mRead KIEN-TRUC-RADAR.md[90m [limit=2000][0m
-[0m✱ [0mGrep "^#{1,4} .*5|^## 5\.|^### 5\."[90m in KIEN-TRUC-SAN-PHAM.md · 88 matches[0m
-[0m→ [0mRead KIEN-TRUC-SAN-PHAM.md[90m [offset=430, limit=200][0m
-[0m✱ [0mGrep "embedding|centroid|author_handle|CREATE TABLE signal|signal\("[90m in KIEN-TRUC-SAN-PHAM.md · 19 matches[0m
+[0m✱ [0mGrep "^#{1,4} .*5|^## 5\.|^### 5\."[90m in archive/08-kien-truc-2.2-gop.md · 88 matches[0m
+[0m→ [0mRead archive/08-kien-truc-2.2-gop.md[90m [offset=430, limit=200][0m
+[0m✱ [0mGrep "embedding|centroid|author_handle|CREATE TABLE signal|signal\("[90m in archive/08-kien-truc-2.2-gop.md · 19 matches[0m
 ## Phát hiện
 
 **P0 — Cổng GĐ1 không thể đo đúng hạn** (`PRD.md` §5.1–5.2, §12; `KIEN-TRUC-RADAR.md` §16.1). GĐ1 chỉ 2–3 tuần nhưng lại yêu cầu giữ chân tuần 4 ≥25%; cohort đầu tiên chưa thể có dữ liệu tuần 4. **Sửa:** tách cổng “sẵn sàng mở GĐ2” — chất lượng feed, kích hoạt, vận hành digest — và cổng tăng trưởng có W4 trước GĐ3; không kéo dài GĐ1.

@@ -1,6 +1,6 @@
 # Hướng đi v2 — Kiến trúc & lộ trình sau khi chốt lại định vị
 
-> 📦 **TÀI LIỆU LƯU TRỮ — KHÔNG CÒN HIỆU LỰC.** Bản định hướng v2 (28/11/2026). Nội dung còn giá trị đã được rút gọn vào [`../PRD.md`](../PRD.md) (§5, §12, §13.1, §15) và [`../KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md). Bản trước nó: [`01-danh-gia-huong-di.md`](01-danh-gia-huong-di.md).
+> 📦 **TÀI LIỆU LƯU TRỮ — KHÔNG CÒN HIỆU LỰC.** Bản định hướng v2 (28/11/2026). Nội dung còn giá trị đã được rút gọn vào [`../PRD.md`](../PRD.md) (§5, §12, §13.1, §15) và [`../08-kien-truc-2.2-gop.md`](08-kien-truc-2.2-gop.md). Bản trước nó: [`01-danh-gia-huong-di.md`](01-danh-gia-huong-di.md).
 
 **Ngày:** 28/11/2026 · **Thay thế:** phần §6 và §9 của [`01-danh-gia-huong-di.md`](01-danh-gia-huong-di.md)
 

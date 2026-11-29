@@ -2,13 +2,13 @@
 > plan · hungerg-free
 
 → Read PRD.md
-→ Read KIEN-TRUC-SAN-PHAM.md
+→ Read archive/08-kien-truc-2.2-gop.md
 Tôi sẽ đọc trực tiếp hai tài liệu và đối chiếu từng dòng fix log, không chỉnh sửa tệp hay tạo tác vụ con.
 → Read reviews/2026-11-29-opencode-prd3-kientruc2.md
 → Read PRD.md [offset=570, limit=700]
-→ Read KIEN-TRUC-SAN-PHAM.md [offset=780, limit=700]
+→ Read archive/08-kien-truc-2.2-gop.md [offset=780, limit=700]
 → Read reviews/2026-11-29-opencode-prd3-kientruc2.md [offset=740, limit=500]
-P = `PRD.md`; KT = `KIEN-TRUC-SAN-PHAM.md`.
+P = `PRD.md`; KT = `archive/08-kien-truc-2.2-gop.md`.
 
 ## A. Kiểm chứng fix log
 

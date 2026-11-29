@@ -1,9 +1,9 @@
 # Kiến trúc sản phẩm — Demand Signal Agent
 
-**Phiên bản:** 2.2 · **Ngày:** 29/11/2026 · **Khớp với:** [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (Giai đoạn 3) và [`PRD.md`](PRD.md) (Radar, GĐ1–2)
-**Thay thế:** Kiến trúc 1.0 (lưu ở [`archive/06-kien-truc-v1.md`](archive/06-kien-truc-v1.md)). §17 liệt kê thay đổi.
+**Phiên bản:** 2.2 · **Ngày:** 29/11/2026 · **Khớp với:** [`PRD-PIPELINE.md`](../PRD-PIPELINE.md) (Giai đoạn 3) và [`PRD.md`](../PRD.md) (Radar, GĐ1–2)
+**Thay thế:** Kiến trúc 1.0 (lưu ở [`archive/06-kien-truc-v1.md`](06-kien-truc-v1.md)). §17 liệt kê thay đổi.
 
-> ⚠️ **PRD 4.0 (29/11/2026) đổi thứ tự sản phẩm:** Radar miễn phí (giai đoạn 1–2) đi trước Pipeline (giai đoạn 3). Tài liệu này mô tả **Pipeline và lớp thu thập dùng chung**; phần riêng của Radar (occurrence, chủ đề nỗi đau, watchlist, digest, trang SEO, nhật ký đọc) nằm ở [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md).
+> ⚠️ **PRD 4.0 (29/11/2026) đổi thứ tự sản phẩm:** Radar miễn phí (giai đoạn 1–2) đi trước Pipeline (giai đoạn 3). Tài liệu này mô tả **Pipeline và lớp thu thập dùng chung**; phần riêng của Radar (occurrence, chủ đề nỗi đau, watchlist, digest, trang SEO, nhật ký đọc) nằm ở [`KIEN-TRUC-RADAR.md`](../KIEN-TRUC-RADAR.md).
 
 > **Quy ước trích dẫn:** luôn ghi rõ **tên file**, không viết `PRD §x` trần.
 > `PRD-PIPELINE.md §x` → spec **Pipeline (GĐ3)** — tài liệu này mô tả nó.
@@ -11,6 +11,11 @@
 > `KIEN-TRUC-…md §x` → kiến trúc tương ứng.
 
 ---
+
+> 📦 **ĐÃ TÁCH — Đợt 3, 29/11/2026.**
+> Bản gộp 2.2 tách thành [`../KIEN-TRUC-NEN-TANG.md`](../KIEN-TRUC-NEN-TANG.md) (nền tảng, lớp thu thập dùng chung) và [`../KIEN-TRUC-PIPELINE.md`](../KIEN-TRUC-PIPELINE.md) (phán đoán, NBA, vòng học).
+> Giữ lại làm lịch sử: **số mục đã đổi** so với hai tài liệu mới, và các trích dẫn `#Lxxx` bên ngoài trỏ về đây.
+
 
 ## 1. Bốn nguyên tắc kiến trúc
 
@@ -994,7 +999,7 @@ Nguyên tắc: **nhàm chán, một ngôn ngữ, ít thành phần.**
 
 **Không dùng ở v1:** Kubernetes, microservices, Kafka, vector DB riêng, Redis cluster.
 
-> Lựa chọn OSS và nguồn dữ liệu chi tiết: [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md). Lưu ý: tài liệu đó viết trước PRD 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> Lựa chọn OSS và nguồn dữ liệu chi tiết: [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](../NGHIEN-CUU-OSS-VA-DU-LIEU.md). Lưu ý: tài liệu đó viết trước PRD 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ### 10.1. Tiến trình
 
@@ -1221,7 +1226,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 
 ### 17.1. Sửa ở 2.1 theo review độc lập (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở PRD-PIPELINE §16.1.
+Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](../reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở PRD-PIPELINE §16.1.
 
 | Vấn đề | Sửa |
 |---|---|
@@ -1242,7 +1247,7 @@ Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-op
 
 ### 17.2. Sửa ở 2.2 theo review lần hai (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md).
+Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md).
 
 | Vấn đề | Sửa |
 |---|---|
