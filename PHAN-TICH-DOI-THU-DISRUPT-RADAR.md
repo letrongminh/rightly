@@ -107,38 +107,7 @@ Báo cáo nêu **Groups Watcher**; kiểm tra thêm thấy cả một nhóm sả
 
 ---
 
-## 5. Học được gì — áp vào PRD 3.2
-
-| # | Họ làm | Áp vào sản phẩm của mình | Yêu cầu liên quan | Mức |
-|---|---|---|---|---|
-| 1 | Mọi thẻ chuẩn hoá về **"Bản chất / Nỗi đau"**, khuôn câu cố định | Mỗi dòng hàng đợi: **"Họ cần gì"** + **"Đang vướng gì"**, khuôn cố định, cùng ngôn ngữ UI. Đọc 1 dòng là hiểu, giảm TTD | §6 bước 5, C1 | **Nên làm** |
-| 2 | **Huy hiệu bằng chứng** ngắn thay cho đoạn giải thích | `reason` hiển thị thành chip: `Chưa ai trả lời` · `Nóng 2 giờ` · `3 người "me too"` · `Chủ DN tự nêu` · `Tuyển 2 vị trí AI / 10 ngày`. Câu đầy đủ chỉ hiện khi mở dòng | C1, Kiến trúc §7.2 | **Nên làm** |
-| 3 | `signal` ≠ `occurrence`; thẻ **xuất hiện lại khi có lực kéo mới**, có dấu "cập nhật sau khi bạn xem" | Khớp với decision versioning của mình. Thêm dấu **"Có diễn biến mới"** khi thread có trả lời mới sau lần xem trước. **Tránh lỗi của họ:** gộp occurrence khi hiển thị, không lặp cùng một đối tượng | C8, Kiến trúc §7.6 | **Nên làm** |
-| 4 | Ba nút **Lưu / Thú vị / Không thú vị** — phản hồi 1 chạm | Thêm **"Để sau"** (lưu) và **"Không phù hợp"** 1 chạm; lý do bỏ qua thành *tuỳ chọn* thay vì bắt buộc. Tín hiệu học rẻ hơn, nhiều hơn | §6 bước 7, F4 | **Nên làm** |
-| 5 | Feed theo **phiên**, ẩn đã xem, đếm "N mới" | Đã có `decision_event` (K8). Thêm "N mới từ lần trước" và "Ẩn đã xem" — rẻ, tăng cảm giác "xử lý xong" | K8, H2 | Nên làm |
-| 6 | **Báo cáo giả thuyết một trang**, verdict 3 mức, bằng chứng ủng hộ/phản bác, **mọi số ước tính đều gắn nhãn "ước tính LLM"**, có disclaimer | Đây là khuôn mẫu tốt cho **Validator (J4)**. Ngoài ra có thể dùng như **mồi kéo khách miễn phí**: "Kiểm chứng ý tưởng của bạn" → báo cáo → gợi ý "đây là 12 người đang hỏi đúng vấn đề này" → đăng ký | J4, §11 Free | **Cân nhắc** (đưa lên P1 như công cụ marketing) |
-| 7 | **Tin tuyển dụng làm tín hiệu** (Wellfound), hiện chi tiết vị trí, lương, quy mô | Xác nhận hướng A10. Hiển thị chip "tuyển N vị trí liên quan trong X ngày" + quy mô công ty; nguồn VN: TopCV, ITviec, VietnamWorks | A10, §8.2 | Đã có, bổ sung cách hiển thị |
-| 8 | **Nhãn trung thực trên từng con số** ("không phải số người bán", "chưa kiểm chứng") | Áp cho báo cáo hiệu quả chi phí (E7) và kết quả kỳ vọng (C7): mỗi số có chú thích nguồn và giới hạn | E7, C7 | Nên làm |
-| 9 | **Vào dùng không cần email** (hồ sơ khách 30 ngày) | Cho xem **hàng đợi mẫu** của ngách trước khi đăng ký (dữ liệu demo, không lộ dữ liệu thật). Hỗ trợ khoảnh khắc "aha" của G3 | G1, G3 | Cân nhắc |
-| 10 | Tab **Sự kiện thị trường** + nút "Hỏi" | Ưu tiên thấp. Có thể dùng sau: tin đối thủ tăng giá/ngừng dịch vụ → tăng điểm `reply_switch` cho người đang dùng đối thủ đó | §9.1 | Để sau |
-| 11 | Phân loại nhiều lớp (đối tượng, giao diện, kịch bản) để lọc | Lọc hàng đợi theo **ngành, quy mô DN tự nêu, nguồn, làn**. Không cần nhiều lớp như họ | §6 bước 5 | Để sau |
-
-### Không nên học
-
-- **Kết thúc phiên = "đã đọc".** Disrupt Radar là feed thông tin: không có hành động, không có outcome, không có vòng học từ kết quả. Đúng thứ PRD §3.2 định nghĩa là *không* làm.
-- **Lặp thẻ** khi sắp theo điểm (mục 2.5).
-- **Tài khoản bằng cụm 12 từ** hợp với công cụ ẩn danh, không hợp với B2B cần hoá đơn, nhiều người dùng, pipeline chung.
-
----
-
-## 6. Đề xuất cập nhật PRD (chưa áp dụng)
-
-1. **§3.3 + Phụ lục A.1:** thêm nhóm "Theo dõi nhóm Facebook" (Groups Watcher, One Stop Social, Groupboss, Group Leads), giá $19–49, ghi rõ họ dùng truy cập nhóm kín (vùng đỏ với mình) và mình khác ở đâu.
-2. **§13 Rủi ro:** thêm "Bị so giá với công cụ theo dõi nhóm FB $19–49" — mức Trung bình; giảm bằng định vị quyết định + kết quả, không cạnh tranh về độ phủ.
-3. **§6 bước 5 + C1:** dòng hàng đợi = "Họ cần gì / Đang vướng gì" + chip bằng chứng (học #1, #2).
-4. **§6 bước 7 + F4:** thêm "Để sau" / "Không phù hợp" 1 chạm; lý do bỏ qua thành tuỳ chọn (học #4).
-5. **C8:** dấu "Có diễn biến mới" + gộp lần xuất hiện khi hiển thị (học #3).
-6. **J4:** dùng khuôn báo cáo một trang (verdict 3 mức, bằng chứng hai phía, nhãn ước tính LLM); cân nhắc đưa lên P1 như công cụ kéo khách miễn phí (học #6).
+> **Đã lược bỏ (29/11/2026):** hai mục §5 *"Học được gì — áp vào PRD 3.2"* và §6 *"Đề xuất cập nhật PRD (chưa áp dụng)"* đã lỗi thời — chúng trỏ tới số mục và ID của PRD 3.2, không còn tồn tại ở PRD 4.x. Nội dung còn giá trị đã được áp vào [`PRD.md`](PRD.md) 4.1 và [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md). Bản đầy đủ nằm trong git, commit `be9ef83`.
 
 ---
 

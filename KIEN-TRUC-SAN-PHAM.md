@@ -5,6 +5,11 @@
 
 > ⚠️ **PRD 4.0 (29/11/2026) đổi thứ tự sản phẩm:** Radar miễn phí (giai đoạn 1–2) đi trước Pipeline (giai đoạn 3). Tài liệu này mô tả **Pipeline và lớp thu thập dùng chung**; phần riêng của Radar (occurrence, chủ đề nỗi đau, watchlist, digest, trang SEO, nhật ký đọc) nằm ở [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md).
 
+> **Quy ước trích dẫn — luôn ghi rõ phiên bản PRD:**
+> `PRD 3.2 §x` → [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) — spec **Pipeline (GĐ3)**
+> `PRD 4.0 §x` → [`PRD.md`](PRD.md) — spec **Radar (GĐ1–2)**
+> Hai PRD đánh số khác nhau, nên `PRD §x` trần là nguồn lỗi. **Còn 15 tham chiếu trần** trong tài liệu này, chờ rà ở Đợt 2 — xem [`README.md`](README.md) §6.
+
 ---
 
 ## 1. Bốn nguyên tắc kiến trúc
@@ -496,7 +501,7 @@ interface TenantChannelAdapter {
 
 **Vì sao cần `capabilities()`:** để hệ thống không nói dối về độ mới và chi phí. Scheduler đọc `incremental` để chọn nhịp quét lại, đọc `authorMatch` để biết nguồn nào hỗ trợ ghi outcome tự động. Nguồn không hỗ trợ thì UI hiện nút bấm tay thay thế.
 
-Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở PRD §10.2. **Không sửa lõi.**
+Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở PRD 3.2 §10.2. **Không sửa lõi.**
 
 ### 5.3. Chính sách bung cây
 
@@ -541,7 +546,7 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 
 ### 5.6. Nhà cung cấp bên thứ ba
 
-**Quyết định D1 giữ nguyên (PRD §10.2):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
+**Quyết định D1 giữ nguyên (PRD 3.2 §10.2):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
 
 ```
 [Lõi] scheduler → SourceAdapter → { yt@official              🟢
@@ -570,7 +575,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 **Không làm, kể cả khi provider cho phép:** dùng cookie/đăng nhập; xuất bản hàng loạt nội dung thô; export toàn văn; đưa dữ liệu vào corpus mà không có `origin`.
 
-### 5.7. Tầng Xám — cài đặt rào chắn (PRD §10.3)
+### 5.7. Tầng Xám — cài đặt rào chắn (PRD 3.2 §10.3)
 
 | Rào chắn | Cài đặt |
 |---|---|
@@ -688,7 +693,7 @@ orgScore = trigger_strength * fit
 `score = 0` khi: `!is_human || is_promo || relation_to_offer ∈ {competitor, vendor_other} || !relevance || authorIsTenant`.
 **Chủ bài (`is_op`) không bị loại**: ở nhóm FB, người hỏi thường chính là người đăng bài. `authorIsTenant` = tác giả là chính tenant (handle đã khai trong cấu hình own-channel).
 
-**Ngưỡng (`verdictFromScore`, PRD §8.3, có `scoring_version`):**
+**Ngưỡng (`verdictFromScore`, PRD 3.2 §8.3, có `scoring_version`):**
 
 ```ts
 function verdictFromScore(lane, s, confidence): Verdict {
@@ -769,7 +774,7 @@ function chooseNBA(d, ctx): NBA {
 }
 
 function outreachAllowed(d, ctx): boolean {   // PRD §9.1 — rào chắn warm_outreach
-  return d.score >= 4.0                         // ngưỡng PRD §8.3
+  return d.score >= 4.0                         // ngưỡng PRD 3.2 §8.3
       && ctx.org.public_channels.length > 0
       && outreachReservedOrPostedToday(ctx.tenant) < 5   // tính cả reserved
       && !touchedOrgWithin(ctx.tenant, ctx.org, 30 /* ngày */)
@@ -1101,7 +1106,7 @@ GET    /healthz
 
 | Muốn thêm | Phải sửa | Không được sửa |
 |---|---|---|
-| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục PRD §10.2 | Lõi, schema, UI |
+| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục PRD 3.2 §10.2 | Lõi, schema, UI |
 | Một kênh capture mới | 1 handler trong Capture Gateway | Lõi, schema |
 | Một view mới | 1 route đọc + 1 component | Schema |
 | Một loại sự kiện kích hoạt | Giá trị mới cho `signal.kind` / `trigger_type` | Đối tượng dữ liệu |

@@ -67,16 +67,18 @@ Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùn
 
 ## 6. Nợ tài liệu đã biết
 
-Ba điểm đang lệch, cần xử lý theo thứ tự an toàn (chi tiết ở phần tái cấu trúc tài liệu):
-
-1. **Pipeline chưa có PRD sống.** `archive/07-prd-v3.2.md` đang là spec GĐ3.
-2. **Hai hệ ID.** `PRD.md` và `KIEN-TRUC-RADAR.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2.
-3. **Sáu cross-reference gãy** trong `KIEN-TRUC-SAN-PHAM.md` trỏ tới `PRD §8.3`, `§10.2`, `§10.3` — ba mục chỉ tồn tại trong PRD 3.2.
+| # | Nợ | Trạng thái |
+|---|---|---|
+| 1 | **Pipeline chưa có PRD sống** — `archive/07-prd-v3.2.md` đang là spec GĐ3 | Chờ Đợt 2 |
+| 2 | **Hai hệ ID** — `PRD.md` và `KIEN-TRUC-RADAR.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2 | Chờ Đợt 2 |
+| 3 | Sáu cross-reference gãy trong `KIEN-TRUC-SAN-PHAM.md` (`PRD §8.3`, `§10.2`, `§10.3` — mục chỉ tồn tại ở PRD 3.2) | ✅ **Đã sửa Đợt 1** — nay ghi rõ `PRD 3.2 §…` |
+| 4 | Còn **15 tham chiếu `PRD §x` trần** trong `KIEN-TRUC-SAN-PHAM.md`, chưa xác định trỏ PRD 3.2 hay 4.0 | Chờ Đợt 2 |
 
 ---
 
 ## 7. Ghi chú vận hành
 
-- Repo **không có version control**. Trước khi đổi tên, tách hoặc xoá tài liệu: `git init` + commit trước.
+- **Đã có git.** Baseline commit `be9ef83` (29/11/2026) chụp toàn bộ trạng thái trước tái cấu trúc — mọi thay đổi tài liệu đều có đường lùi.
+- `.gitignore` loại trừ `.DS_Store`, `.gstack/`, `node_modules/`, `data/`, `out/`, `config.json`, `.env*`.
 - Tên file dùng tiếng Việt không dấu, chữ hoa; giữ nguyên để không gãy liên kết.
-- Liên kết nội bộ luôn ghi rõ tên file (`PRD.md` §5), không viết trần `PRD §5` — tránh lỗi trích dẫn chéo như mục 6.
+- Liên kết nội bộ ghi rõ **tên file** (`PRD.md` §5) và **phiên bản** khi có hai PRD (`PRD 3.2 §5`, `PRD 4.0 §5`). Viết `PRD §5` trần là nguồn lỗi.

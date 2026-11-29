@@ -1,27 +1,35 @@
 # Archive — tài liệu đã lưu trữ
 
-Thư mục này giữ các tài liệu **đã hết hiệu lực** nhưng còn giá trị lịch sử (dấu vết quyết định, nguồn kiểm chứng, bản gốc).
+Thư mục này giữ các tài liệu **đã hết hiệu lực** nhưng còn giá trị lịch sử: dấu vết quyết định, nguồn kiểm chứng, bản gốc.
 
-**Tài liệu có hiệu lực hiện tại nằm ở thư mục gốc:**
-
-- [`../PRD.md`](../PRD.md) — sản phẩm cần làm gì, cho ai, đo bằng gì
-- [`../KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md) — làm bằng cách nào
-
-> ⚠️ **Không dùng tài liệu trong thư mục này làm căn cứ ra quyết định**, trừ `07-prd-v3.2.md` cho Giai đoạn 3 (Pipeline). Chúng chứa các khẳng định đã được sửa (ví dụ: giá Octolens, phạm vi extension, công thức chấm điểm thứ hai). Chỉ đọc để tra cứu lịch sử.
+> ⚠️ **Không dùng tài liệu trong thư mục này làm căn cứ ra quyết định.**
+> **Một ngoại lệ duy nhất:** [`07-prd-v3.2.md`](07-prd-v3.2.md) vẫn là spec có hiệu lực cho **Pipeline (Giai đoạn 3)** cho tới khi PRD Pipeline được tách riêng. Xem [`../README.md`](../README.md) §6.
 
 ---
 
-## Danh mục
+## Tài liệu có hiệu lực hiện tại
 
-| # | File | Là gì | Vì sao lưu trữ | Đọc thay bằng |
-|---|---|---|---|---|
-| 01 | [`01-danh-gia-huong-di.md`](01-danh-gia-huong-di.md) | Đánh giá hướng đi ban đầu từ góc nhìn CPO: phán quyết, 5 vấn đề cấu trúc, khuyến nghị | Định vị đã thay đổi sau đó (rút lại 3 điểm). Phần phản biện vision không còn cần | `PRD.md` Phụ lục A · `KIEN-TRUC-SAN-PHAM.md` §14.0 |
-| 02 | [`02-huong-di-v2.md`](02-huong-di-v2.md) | Định hướng v2: xương sống 6 đối tượng, lộ trình 3 nấc, 3 quyết định | Nội dung đã được phân bổ vào PRD và Kiến trúc | `PRD.md` §5, §12, §13 · `KIEN-TRUC-SAN-PHAM.md` §2 |
-| 03 | [`03-brief-canh-tranh.md`](03-brief-canh-tranh.md) | Brief cạnh tranh & thực trạng truy cập nền tảng (28/11/2026), có nguồn | Đã rút gọn thành Phụ lục A của PRD | `PRD.md` Phụ lục A |
-| 05 | [`05-prd-v2.md`](05-prd-v2.md) | PRD 2.0 (28/11/2026) | Được thay thế bởi PRD 3.0 sau buổi phân tích lỗ hổng 29/11: đổi ICP, mở nguồn VN, ba tầng dữ liệu, `warm_outreach` | `PRD.md` §16 |
-| 07 | [`07-prd-v3.2.md`](07-prd-v3.2.md) | PRD 3.2 (29/11/2026), sản phẩm Pipeline: hàng đợi + NBA | PRD 4.0 đổi thứ tự: Radar miễn phí trước. **Ngoại lệ: vẫn là spec có hiệu lực cho Giai đoạn 3 (Pipeline)** | `PRD.md` §12, §16 |
-| 06 | [`06-kien-truc-v1.md`](06-kien-truc-v1.md) | Kiến trúc 1.0 (28/11/2026) | Được thay thế bởi Kiến trúc 2.0, khớp PRD 3.0 | `KIEN-TRUC-SAN-PHAM.md` §17 |
-| 04 | [`04-prd-v1-nguyen-ban.pdf`](04-prd-v1-nguyen-ban.pdf) | PRD 1.0 nguyên bản, 16 trang | Được thay thế bởi `PRD.md`. Giữ để đối chiếu những gì đã đổi | `PRD.md` §14 liệt kê mọi thay đổi |
+| Tài liệu | Nội dung |
+|---|---|
+| [`../BRAND-FOUNDATION.md`](../BRAND-FOUNDATION.md) | Thương hiệu RIGHTLY — tên, tagline, vision, mission, 5 pillar, kiến trúc 3 tầng, quy tắc dùng |
+| [`../PRD.md`](../PRD.md) | PRD **Radar** (GĐ1–2), phiên bản 4.1 |
+| [`../KIEN-TRUC-RADAR.md`](../KIEN-TRUC-RADAR.md) | Kiến trúc **Radar** (GĐ1–2), 1.1 |
+| [`../KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md) | Kiến trúc **Pipeline** (GĐ3) + lớp thu thập dùng chung, 2.2 |
+| [`../README.md`](../README.md) | Bản đồ tài liệu toàn repo |
+
+---
+
+## Danh mục lưu trữ
+
+| # | File | Là gì | Ngày | Vì sao lưu trữ | Đọc thay bằng |
+|---|---|---|---|---|---|
+| 01 | [`01-danh-gia-huong-di.md`](01-danh-gia-huong-di.md) | Đánh giá hướng đi ban đầu từ góc nhìn CPO: phán quyết, 5 vấn đề cấu trúc, khuyến nghị | 28/11/2026 | Định vị đã thay đổi sau đó; một số kết luận đã được rút lại | `BRAND-FOUNDATION.md` · `PRD.md` |
+| 02 | [`02-huong-di-v2.md`](02-huong-di-v2.md) | Định hướng v2: xương sống 6 đối tượng, lộ trình 3 nấc, 3 quyết định | 28/11/2026 | Nội dung đã phân bổ vào PRD và kiến trúc | `PRD.md` §5, §12 · `KIEN-TRUC-SAN-PHAM.md` §2 |
+| 03 | [`03-brief-canh-tranh.md`](03-brief-canh-tranh.md) | Brief cạnh tranh & thực trạng truy cập nền tảng, có nguồn | 28/11/2026 | Đã rút gọn vào nghiên cứu nguồn dữ liệu | `NGHIEN-CUU-OSS-VA-DU-LIEU.md` §5 |
+| 04 | [`04-prd-v1-nguyen-ban.pdf`](04-prd-v1-nguyen-ban.pdf) | PRD 1.0 nguyên bản, 16 trang | 28/11/2026 | Bản gốc — bị thay thế bởi PRD 2.0 | `PRD.md` §16 |
+| 05 | [`05-prd-v2.md`](05-prd-v2.md) | PRD 2.0 — tách lớp thu thập, committed pipeline, MVP | 28/11/2026 | Bị thay thế bởi PRD 3.0 (đổi ICP, mở nguồn VN, ba tầng dữ liệu) | `PRD.md` §16 |
+| 06 | [`06-kien-truc-v1.md`](06-kien-truc-v1.md) | Kiến trúc 1.0 — bản đầu tiên của xương sống và lớp thu thập | 28/11/2026 | Bị thay thế bởi Kiến trúc 2.x | `KIEN-TRUC-SAN-PHAM.md` §17 |
+| 07 | [`07-prd-v3.2.md`](07-prd-v3.2.md) | PRD 3.2 — sản phẩm **Pipeline**: hàng đợi + NBA, gói giá, cổng, phụ lục đối thủ | 29/11/2026 | PRD 4.0 đổi thứ tự: Radar trước. **Nhưng vẫn là spec GĐ3 đang hiệu lực** | — (dùng trực tiếp cho GĐ3) |
 
 ---
 
@@ -29,13 +37,30 @@ Thư mục này giữ các tài liệu **đã hết hiệu lực** nhưng còn g
 
 ```
 04 PRD 1.0 (PDF)
-      ↓  đánh giá
-01 Đánh giá hướng đi  ──►  02 Định hướng v2
-      ↓                        ↓  tổng hợp
-      └──────────►  05 PRD 2.0  ──►  07 PRD 3.2  ──►  PRD 4.0 (Radar)  ──►  Kiến trúc sản phẩm
-                                        (gốc)          (gốc, 2.0)
+      │
+      ▼
+01 Đánh giá hướng đi ──► 02 Định hướng v2
+      │                        │
+      └────────► 05 PRD 2.0 ◄──┘
+                       │
+                       ├──► 07 PRD 3.2 ──► PRD 4.1 (Radar)          [gốc]
+                       │        └───────► Pipeline GĐ3              [07 vẫn hiệu lực]
+                       │
+                       └──► 06 Kiến trúc 1.0 ──► KIEN-TRUC-SAN-PHAM 2.2   [gốc]
+                                             └──► KIEN-TRUC-RADAR 1.1     [gốc]
+
+BRAND-FOUNDATION 1.0 (chốt 29/11/2026) ──► áp cho toàn bộ sản phẩm      [gốc]
 ```
+
+---
 
 ## Có được xoá thư mục này không?
 
-Được — nếu team đã quen với `PRD.md` và `KIEN-TRUC-SAN-PHAM.md`. Nhưng lưu ý **repo này không có git**, nên xoá là mất vĩnh viễn, không khôi phục được. Nếu muốn giữ dấu vết quyết định, hãy `git init` trước rồi mới xoá.
+**Được**, vì repo đã có git (baseline commit `be9ef83`, 29/11/2026) — xoá vẫn khôi phục được từ lịch sử.
+
+Nhưng **không nên xoá ngay**, vì hai lý do:
+
+1. `07-prd-v3.2.md` đang là spec GĐ3. Xoá nó chỉ an toàn **sau** khi PRD Pipeline được tách riêng.
+2. `01`–`03` là dấu vết của các quyết định định vị (vì sao đổi ICP, vì sao bỏ extension, vì sao chọn một provider). Khi có người mới hỏi "vì sao lại làm thế", đây là câu trả lời rẻ nhất.
+
+Khi đã tách xong PRD Pipeline và team đã quen bộ tài liệu mới, xoá cả thư mục là hợp lý.
