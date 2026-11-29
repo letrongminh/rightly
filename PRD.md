@@ -1,7 +1,7 @@
 # PRD — Radar nhu cầu (Demand Radar → Pipeline)
 
 **Phiên bản:** 4.1 · **Ngày:** 29/11/2026 · **Trạng thái:** Draft để duyệt
-**Thay thế:** PRD 3.2 (lưu ở [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md)). Spec Pipeline của 3.2 **vẫn có hiệu lực cho Giai đoạn 3** (§12). §16 liệt kê thay đổi.
+**Thay thế:** PRD 3.2. Spec Pipeline của 3.2 đã được nâng lên [`PRD-PIPELINE.md`](PRD-PIPELINE.md) — **đó là tài liệu có hiệu lực cho Giai đoạn 3**. §16 liệt kê thay đổi so với 3.2.
 **Tên sản phẩm:** **Radar** — tầng **01 — Market Intelligence** của RIGHTLY. Thương hiệu và kiến trúc tầng: [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md).
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
@@ -34,7 +34,7 @@ Hai vế dùng **chung một kho dữ liệu**: hội thoại trong nhóm Facebo
 |---|---|---|---|
 | **1. Radar cung** | Feed: Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường | Biết thị trường đang có gì, mỗi ngày 5 phút | Không |
 | **2. Radar cầu** | + Nỗi đau đang lên · Thị trường của tôi · Giả thuyết · danh sách chờ Pipeline | Biết thị trường của **mình** đang cần gì; kiểm chứng ý tưởng | Không — đo ý định trả tiền |
-| **3. Pipeline** | Hàng đợi quyết định + NBA + soạn lời + outcome (spec PRD 3.2) | Biết **ai** đang cần, nói gì, đo hiệu quả | Có |
+| **3. Pipeline** | Hàng đợi quyết định + NBA + soạn lời + outcome (spec `PRD-PIPELINE.md`) | Biết **ai** đang cần, nói gì, đo hiệu quả | Có |
 
 ---
 
@@ -63,7 +63,7 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 ### 2.3. Khách trả tiền (giai đoạn 3)
 
-Giữ ICP của PRD 3.2: **người bán hàng mua-cân-nhắc**, beachhead là **công ty tư vấn/triển khai AI–automation** và **SaaS B2B muốn tăng trưởng đa kênh**. Tệp người đọc Radar là nơi tìm ra họ: người bấm "Xem N người đang hỏi" (R-H1) là khách tiềm năng của Pipeline.
+Giữ ICP của `PRD-PIPELINE.md`: **người bán hàng mua-cân-nhắc**, beachhead là **công ty tư vấn/triển khai AI–automation** và **SaaS B2B muốn tăng trưởng đa kênh**. Tệp người đọc Radar là nơi tìm ra họ: người bấm "Xem N người đang hỏi" (R-H1) là khách tiềm năng của Pipeline.
 
 ### 2.4. Thị trường và góc nhìn
 
@@ -120,7 +120,7 @@ Chi tiết về Disrupt Radar: [`research/2026-11-29-disrupt-radar.md`](research
 |---|---|
 | **1** | **Số người đọc quay lại hằng tuần** (WAU: có ≥ 1 phiên đọc ≥ 3 thẻ hoặc mở digest trong tuần) |
 | **2** | **WAU có watchlist** (người đọc quay lại hằng tuần **và** đang theo dõi ≥ 3 mục) |
-| **3** | Số cuộc hội thoại thật được mở từ NBA đã chấp nhận, mỗi tuần, mỗi workspace (PRD 3.2 §5.1) |
+| **3** | Số cuộc hội thoại thật được mở từ NBA đã chấp nhận, mỗi tuần, mỗi workspace (`PRD-PIPELINE.md` §5.1) |
 
 ### 5.2. Chỉ số theo dõi
 
@@ -257,7 +257,7 @@ Chi tiết về Disrupt Radar: [`research/2026-11-29-disrupt-radar.md`](research
 | R-H1 | Nút **"Xem N người đang hỏi"** trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm theo từng nền tảng) đang tìm giải pháp, hỏi giá hoặc so sánh trong 14 ngày; người chỉ than phiền không tính | GĐ2 |
 | R-H2 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp; lưu ngách và chủ đề đang xem làm ngữ cảnh | GĐ2 |
 | R-H3 | **Chấm đủ chuẩn** mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấm R-H1, watchlist, giả thuyết). Người đủ chuẩn điểm cao nhất được mời làm **10–15 design partner** chạy Pipeline bán thủ công trước khi xây GĐ3; đo phễu danh sách chờ → đủ chuẩn → design partner → trả phí | GĐ2 |
-| R-H4 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec PRD 3.2 §6–§9** | GĐ3 |
+| R-H4 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `PRD-PIPELINE.md` §6–§9** | GĐ3 |
 
 ### I. Đo lường và vận hành
 
@@ -349,7 +349,7 @@ Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo ng
 | Giai đoạn | Mô hình |
 |---|---|
 | 1–2 | **Miễn phí hoàn toàn.** Chỉ giới hạn số báo cáo giả thuyết (R-E5) để kiểm soát chi phí |
-| 3 | **Pipeline** theo gói của PRD 3.2 §11 (giả thuyết: Solo $79 · Growth $199 · Team $399, kèm giá VND) |
+| 3 | **Pipeline** theo gói của `PRD-PIPELINE.md` §11 (giả thuyết: Solo $79 · Growth $199 · Team $399, kèm giá VND) |
 | Sau | Có thể thêm **Radar Pro**: không giới hạn giả thuyết, watchlist lớn, xuất dữ liệu, báo cáo theo ngành |
 
 Người đầu tiên được mời vào Pipeline là người có điểm ý định trả tiền cao nhất (R-H3).
@@ -364,7 +364,7 @@ Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đ
 |---|---|---|
 | **1. Radar cung** | R-A1–A3, A5–A7 · R-B · R-C1–C3, C5–C8 · R-D1 (thực thể, ngách), D3 · R-E1 · R-F1, F2, F4 · R-G1–G4 (Google) · R-I | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · mở digest ≥ 40% · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
 | **2. Radar cầu** | R-A2 (thầu), A4 · R-C4 · R-D1 (từ khoá, chủ đề), D2, D4, D5 · R-E2–E5 · R-F3, F5 · R-G2 (Zalo) · R-H1–H3 | **Mở GĐ3:** giữ chân tuần 4 ≥ 25% (cohort đầu tiên đủ 4 tuần) · ≥ 40% người đăng ký có watchlist · ≥ 10% bấm "Xem người đang hỏi" · danh sách chờ ≥ 200, trong đó ≥ 30 đủ chuẩn · 10–15 design partner đã chạy Pipeline bán thủ công |
-| **3. Pipeline** | R-H4 = spec PRD 3.2 (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của PRD 3.2 §12 |
+| **3. Pipeline** | R-H4 = spec `PRD-PIPELINE.md` (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của `PRD-PIPELINE.md` §12 |
 
 Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
 
@@ -374,9 +374,9 @@ Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng
 
 ### 13.1. Xem lại trước khi bán gói trả phí (không chặn GĐ1–2)
 
-Theo quyết định ưu tiên tốc độ, các mục sau của PRD 3.2 **tạm không áp dụng** cho Radar, nhưng phải xem lại trước Giai đoạn 3:
+Theo quyết định ưu tiên tốc độ, các mục sau của `PRD-PIPELINE.md` **tạm không áp dụng** cho Radar, nhưng phải xem lại trước Giai đoạn 3:
 
-| Mục PRD 3.2 | Nội dung | Vì sao phải xem lại |
+| Mục `PRD-PIPELINE.md` | Nội dung | Vì sao phải xem lại |
 |---|---|---|
 | K9, §10.3 | Go/no-go pháp lý, sổ đăng ký pháp lý từng nguồn | Pipeline hiển thị từng người cụ thể |
 | §10.1 | Ba tầng dữ liệu Xanh/Xám/Đỏ, kill switch, phụ thuộc nguồn xám | Bán gói trả phí phụ thuộc nguồn dễ bị cắt |
@@ -452,7 +452,8 @@ Các sửa về dữ liệu, feed, chống trùng, gộp tài khoản, chủ đ�
 
 | Tài liệu | Dùng cho |
 |---|---|
-| [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) | **Spec Pipeline (GĐ3)**: §5 chỉ số, §6 luồng, §7 yêu cầu, §8 chấm điểm, §9 NBA, §10 nguồn & tầng dữ liệu, §11 giá, Phụ lục A đối thủ & truy cập nền tảng |
+| [`BRAND-FOUNDATION.md`](BRAND-FOUNDATION.md) | Thương hiệu RIGHTLY — nguồn duy nhất |
+| [`PRD-PIPELINE.md`](PRD-PIPELINE.md) | **Spec Pipeline (GĐ3)**: §5 chỉ số, §6 luồng, §7 yêu cầu, §8 chấm điểm, §9 NBA, §10 nguồn & tầng dữ liệu, §11 giá, Phụ lục A đối thủ & truy cập nền tảng |
 | [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) | Kiến trúc Radar (1.1), Giai đoạn 1–2 |
 | [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) | Kiến trúc thu thập dùng chung và Pipeline (2.2), Giai đoạn 3 |
 | [`research/2026-11-29-disrupt-radar.md`](research/2026-11-29-disrupt-radar.md) · [`evidence`](research/2026-11-29-disrupt-radar-evidence.md) | Nghiên cứu sâu Disrupt Radar: mô hình dữ liệu, UX, one-pager, điểm yếu |

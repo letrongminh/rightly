@@ -126,8 +126,8 @@ Bảng này dùng để deck và roadmap không nói ngược nhau. **Không đ�
 | Tầng thương hiệu | Sản phẩm | Giai đoạn | Tài liệu |
 |---|---|---|---|
 | 01 — Market Intelligence | **Radar** | GĐ1–2 | `PRD.md`, `KIEN-TRUC-RADAR.md` |
-| 02 — Customer Intelligence | *chưa đặt tên* | GĐ3 | `PRD-PIPELINE.md` (khi tạo) |
-| 03 — Revenue Activation | **Pipeline** | GĐ3 | `KIEN-TRUC-SAN-PHAM.md` → `KIEN-TRUC-PIPELINE.md` |
+| 02 — Customer Intelligence | *chưa đặt tên* | GĐ3 | `PRD-PIPELINE.md` |
+| 03 — Revenue Activation | **Pipeline** | GĐ3 | `PRD-PIPELINE.md`, `KIEN-TRUC-SAN-PHAM.md` |
 
 ### Cách kể ba tầng với nhà đầu tư
 
@@ -244,6 +244,7 @@ Các câu này không được dùng trong sales, website hay deck — vì sản
 | Tài liệu | Quan hệ |
 |---|---|
 | `PRD.md` | Yêu cầu sản phẩm Radar (GĐ1–2). Trích §1 của tài liệu này một dòng, không định nghĩa lại thương hiệu |
+| `PRD-PIPELINE.md` | Yêu cầu sản phẩm Pipeline (GĐ3) |
 | `KIEN-TRUC-RADAR.md` | Kiến trúc Radar |
 | `KIEN-TRUC-SAN-PHAM.md` → `KIEN-TRUC-PIPELINE.md` | Kiến trúc Pipeline (GĐ3) + lớp thu thập dùng chung |
 | `README.md` | Bản đồ tài liệu; trỏ về đây cho mọi nội dung thương hiệu |

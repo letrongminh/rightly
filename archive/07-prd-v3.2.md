@@ -1,7 +1,10 @@
 # PRD — Demand Signal Agent
 
 **Phiên bản:** 3.2 · **Ngày:** 29/11/2026 · **Trạng thái:** Draft để duyệt (đã sửa theo 2 vòng review độc lập, xem §16.1–16.2)
-**Thay thế:** PRD 2.0 (lưu ở [`archive/05-prd-v2.md`](archive/05-prd-v2.md)). §16 liệt kê mọi thay đổi.
+**Thay thế:** PRD 2.0 (lưu ở [`archive/05-prd-v2.md`](05-prd-v2.md)). §16 liệt kê mọi thay đổi.
+
+> 📦 **ĐÃ NÂNG LÊN TÀI LIỆU SỐNG — Đợt 2, 29/11/2026.**
+> Bản đang có hiệu lực là [`../PRD-PIPELINE.md`](../PRD-PIPELINE.md). File này giữ làm lịch sử: đối chiếu những gì đã đổi, và tra cứu hai vòng review 3.1/3.2 (§16.1–16.2). **Không trích dẫn file này làm căn cứ.**
 
 > **Đọc nhanh — 5 điều đổi so với 2.0**
 > 1. **ICP** chuyển từ "B2B có ACV ≥ $2k" sang **người bán hàng mua-cân-nhắc**. Thị trường đầu tiên (beachhead) là **công ty tư vấn/triển khai AI–automation** và **công ty SaaS B2B muốn tăng trưởng đa kênh** ở Việt Nam.
@@ -665,7 +668,7 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 
 ### 16.1. Sửa ở 3.1 theo review độc lập (29/11/2026)
 
-Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Các điểm đã kiểm chứng và sửa:
+Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](../reviews/2026-11-29-opencode-prd3-kientruc2.md). Các điểm đã kiểm chứng và sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|
@@ -692,7 +695,7 @@ Review bằng opencode (`hungerg-free`), output thô ở [`reviews/2026-11-29-op
 
 ### 16.2. Sửa ở 3.2 theo review lần hai (29/11/2026)
 
-Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
+Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|
@@ -711,7 +714,7 @@ Review lần hai ([`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](r
 
 Các mục còn lại (schema, idempotency, công thức độ tin cậy, khoá tính năng, kết nối own-channel) nằm ở Kiến trúc §17.2.
 
-> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) 2.0 (29/11/2026) đã cập nhật theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
+> **Tài liệu kiến trúc đi kèm:** [`KIEN-TRUC-SAN-PHAM.md`](../KIEN-TRUC-SAN-PHAM.md) 2.0 (29/11/2026) đã cập nhật theo PRD 3.0. Tài liệu [`NGHIEN-CUU-OSS-VA-DU-LIEU.md`](../NGHIEN-CUU-OSS-VA-DU-LIEU.md) viết trước 3.0, chưa có nguồn FB/TikTok/tuyển dụng/thầu.
 
 ---
 

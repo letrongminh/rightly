@@ -21,6 +21,7 @@ Mọi nội dung thương hiệu — website, pitch deck, investor presentation,
 | Tài liệu | Sản phẩm | Nội dung | Phiên bản |
 |---|---|---|---|
 | [`PRD.md`](PRD.md) | **Radar** — tầng 01, GĐ1–2 | Yêu cầu sản phẩm: vấn đề, người dùng, chỉ số, luồng, yêu cầu `R-*`, chấm điểm, nguồn, cổng phát hành | 4.1 |
+| [`PRD-PIPELINE.md`](PRD-PIPELINE.md) | **Pipeline** — tầng 03, GĐ3 | Yêu cầu sản phẩm Pipeline: hàng đợi + NBA, chấm điểm, ba tầng dữ liệu, gói giá, cổng, đối thủ & truy cập nền tảng | 3.2 |
 | [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md) | **Radar** — GĐ1–2 | Kiến trúc: mô hình dữ liệu (`entity`/`occurrence`/`card`), thu thập theo làn, feed, digest, SEO, API | 1.1 |
 | [`KIEN-TRUC-SAN-PHAM.md`](KIEN-TRUC-SAN-PHAM.md) | **Pipeline** — tầng 03, GĐ3 | Kiến trúc: xương sống 6 đối tượng, schema, lớp thu thập dùng chung, phán đoán, NBA, outcome, học, chi phí | 2.2 |
 
@@ -29,9 +30,9 @@ Mọi nội dung thương hiệu — website, pitch deck, investor presentation,
 | Vai | Thứ tự |
 |---|---|
 | Product / CPO | `BRAND-FOUNDATION` → `PRD` → `KIEN-TRUC-RADAR` |
-| Kỹ thuật / thiết kế | `PRD` → `KIEN-TRUC-RADAR` → `KIEN-TRUC-SAN-PHAM` (khi làm GĐ3) |
+| Kỹ thuật / thiết kế | `PRD` → `KIEN-TRUC-RADAR` (GĐ1–2) · `PRD-PIPELINE` → `KIEN-TRUC-SAN-PHAM` (GĐ3) |
 | Sales / founder bán hàng | `BRAND-FOUNDATION` §1, §5, §6.3 → `PRD` §1–5 |
-| Investor | `BRAND-FOUNDATION` → `PRD` §1–5, §12 |
+| Investor | `BRAND-FOUNDATION` → `PRD` §1–5, §12 → `PRD-PIPELINE` §11 |
 
 ---
 
@@ -50,7 +51,7 @@ Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùn
 
 ## 4. Lịch sử
 
-[`archive/`](archive/README.md) — các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. **Không trích dẫn archive làm căn cứ**, trừ một ngoại lệ đang tồn tại: `archive/07-prd-v3.2.md` vẫn là spec của Pipeline (GĐ3) cho tới khi tách thành PRD riêng.
+[`archive/`](archive/README.md) — các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. **Không trích dẫn archive làm căn cứ** — từ Đợt 2, trong archive không còn tài liệu nào có hiệu lực.
 
 ---
 
@@ -69,10 +70,11 @@ Các tài liệu này cung cấp bằng chứng và phân tích, **không** dùn
 
 | # | Nợ | Trạng thái |
 |---|---|---|
-| 1 | **Pipeline chưa có PRD sống** — `archive/07-prd-v3.2.md` đang là spec GĐ3 | Chờ Đợt 2 |
-| 2 | **Hai hệ ID** — `PRD.md` và `KIEN-TRUC-RADAR.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2 | Chờ Đợt 2 |
-| 3 | Sáu cross-reference gãy trong `KIEN-TRUC-SAN-PHAM.md` (`PRD §8.3`, `§10.2`, `§10.3` — mục chỉ tồn tại ở PRD 3.2) | ✅ **Đã sửa Đợt 1** — nay ghi rõ `PRD 3.2 §…` |
-| 4 | Còn **15 tham chiếu `PRD §x` trần** trong `KIEN-TRUC-SAN-PHAM.md`, chưa xác định trỏ PRD 3.2 hay 4.0 | Chờ Đợt 2 |
+| 1 | ~~Pipeline chưa có PRD sống~~ | ✅ **Đã sửa Đợt 2** — nâng thành `PRD-PIPELINE.md` |
+| 2 | **Hai hệ ID** — `PRD.md`/`PRD-PIPELINE.md` dùng `R-*`; `KIEN-TRUC-SAN-PHAM.md` dùng ID của PRD 3.2 | Còn — chờ đợt sau |
+| 3 | Sáu cross-reference gãy trong `KIEN-TRUC-SAN-PHAM.md` | ✅ **Đã sửa Đợt 1** |
+| 4 | 15 tham chiếu `PRD §x` trần trong `KIEN-TRUC-SAN-PHAM.md` | ✅ **Đã sửa Đợt 2** — nay là `PRD-PIPELINE §x`, đã kiểm 13/13 mục tồn tại |
+| 5 | `archive/06-kien-truc-v1.md` còn 3 link gãy (viết theo vị trí cũ ở root) | Nhỏ — sửa khi dọn archive |
 
 ---
 

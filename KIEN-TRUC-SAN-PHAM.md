@@ -1,14 +1,14 @@
 # Kiến trúc sản phẩm — Demand Signal Agent
 
-**Phiên bản:** 2.2 · **Ngày:** 29/11/2026 · **Khớp với:** Pipeline của PRD 3.2 ([`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md)), là Giai đoạn 3 của [`PRD.md`](PRD.md) 4.0
+**Phiên bản:** 2.2 · **Ngày:** 29/11/2026 · **Khớp với:** [`PRD-PIPELINE.md`](PRD-PIPELINE.md) (Giai đoạn 3) và [`PRD.md`](PRD.md) (Radar, GĐ1–2)
 **Thay thế:** Kiến trúc 1.0 (lưu ở [`archive/06-kien-truc-v1.md`](archive/06-kien-truc-v1.md)). §17 liệt kê thay đổi.
 
 > ⚠️ **PRD 4.0 (29/11/2026) đổi thứ tự sản phẩm:** Radar miễn phí (giai đoạn 1–2) đi trước Pipeline (giai đoạn 3). Tài liệu này mô tả **Pipeline và lớp thu thập dùng chung**; phần riêng của Radar (occurrence, chủ đề nỗi đau, watchlist, digest, trang SEO, nhật ký đọc) nằm ở [`KIEN-TRUC-RADAR.md`](KIEN-TRUC-RADAR.md).
 
-> **Quy ước trích dẫn — luôn ghi rõ phiên bản PRD:**
-> `PRD 3.2 §x` → [`archive/07-prd-v3.2.md`](archive/07-prd-v3.2.md) — spec **Pipeline (GĐ3)**
-> `PRD 4.0 §x` → [`PRD.md`](PRD.md) — spec **Radar (GĐ1–2)**
-> Hai PRD đánh số khác nhau, nên `PRD §x` trần là nguồn lỗi. **Còn 15 tham chiếu trần** trong tài liệu này, chờ rà ở Đợt 2 — xem [`README.md`](README.md) §6.
+> **Quy ước trích dẫn:** luôn ghi rõ **tên file**, không viết `PRD §x` trần.
+> `PRD-PIPELINE.md §x` → spec **Pipeline (GĐ3)** — tài liệu này mô tả nó.
+> `PRD.md §x` → spec **Radar (GĐ1–2)**.
+> `KIEN-TRUC-…md §x` → kiến trúc tương ứng.
 
 ---
 
@@ -45,7 +45,7 @@ SIGNAL ──► PARTY ──► DECISION ──► ACTION ──► OUTCOME ─
 
 **Thay đổi ở 2.0:** `PERSON` đổi thành **`PARTY`** (`kind = person | organization`). Sự kiện kích hoạt (tuyển dụng, thầu, doanh nghiệp mới) là một loại **`SIGNAL`** có `subject` là một `PARTY` tổ chức. Nhờ vậy PRD 3.0 thêm được tổ chức và `warm_outreach` **mà không cần đối tượng thứ bảy**.
 
-**Phân biệt hai loại bảng** để câu kiểm tra ở PRD §15 không bị hở:
+**Phân biệt hai loại bảng** để câu kiểm tra ở PRD-PIPELINE §15 không bị hở:
 
 - **6 đối tượng xương sống:** là thứ *chảy qua vòng lặp*. Mọi tính năng mới phải là view của chúng.
 - **Bảng phụ trợ:** `thread`, `enrichment`, `pipeline`, `weight`, `tenant`, `project`, `query`, `source_config`, `tenant_channel`, `tenant_identity`, `expertise_item`, `capture`, `tracked_link`, `thread_claim`, `outreach_ledger`, `limit_config`, `rate_limit_counter`, `decision_event`, `safety_incident`, `feature_suspension`, `notification`, `subscription`, `cost_event`, `cost_allocation`, `deletion_request`, `tombstone`. Đây là hạ tầng để xương sống chạy. Chúng **không phải** đối tượng nghiệp vụ mới.
@@ -137,7 +137,7 @@ enrichment(
   authority int,                -- 0..3, chỉ từ vai trò tự nêu
   org_type,
   trigger_type NULL,            -- hiring_ai | hiring_digital | tender_software | new_company | funding | ...
-  trigger_strength int NULL,    -- 0..3 (PRD §8.2)
+  trigger_strength int NULL,    -- 0..3 (PRD-PIPELINE §8.2)
   topics text[],
   pii_found bool,
   model_version, prompt_version, computed_at
@@ -501,7 +501,7 @@ interface TenantChannelAdapter {
 
 **Vì sao cần `capabilities()`:** để hệ thống không nói dối về độ mới và chi phí. Scheduler đọc `incremental` để chọn nhịp quét lại, đọc `authorMatch` để biết nguồn nào hỗ trợ ghi outcome tự động. Nguồn không hỗ trợ thì UI hiện nút bấm tay thay thế.
 
-Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở PRD 3.2 §10.2. **Không sửa lõi.**
+Thêm nguồn hoặc đổi provider = thêm một file adapter + một dòng `source_config` + một mục ở PRD-PIPELINE §10.2. **Không sửa lõi.**
 
 ### 5.3. Chính sách bung cây
 
@@ -546,7 +546,7 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 
 ### 5.6. Nhà cung cấp bên thứ ba
 
-**Quyết định D1 giữ nguyên (PRD 3.2 §10.2):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
+**Quyết định D1 giữ nguyên (PRD-PIPELINE §10.2):** MVP dùng **một provider (Apify)** cho mọi nguồn cần nhiều bước. Provider nằm *sau* adapter, không bao giờ *trong* lõi.
 
 ```
 [Lõi] scheduler → SourceAdapter → { yt@official              🟢
@@ -575,7 +575,7 @@ nếu ước tính > min(trần tenant còn lại, trần nguồn còn lại) �
 
 **Không làm, kể cả khi provider cho phép:** dùng cookie/đăng nhập; xuất bản hàng loạt nội dung thô; export toàn văn; đưa dữ liệu vào corpus mà không có `origin`.
 
-### 5.7. Tầng Xám — cài đặt rào chắn (PRD 3.2 §10.3)
+### 5.7. Tầng Xám — cài đặt rào chắn (PRD-PIPELINE §10.3)
 
 | Rào chắn | Cài đặt |
 |---|---|
@@ -653,7 +653,7 @@ LLM **không bao giờ** nhận PII chưa che.
 3. `intent_prior > 0` theo tín hiệu code (có `?`, "tìm", "ai biết", "thay thế cho", me-too)
 4. Signal có `owner_tenant_id` chỉ đi vào fan-out của đúng tenant đó
 
-Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở PRD §5.2).
+Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số recall ở PRD-PIPELINE §5.2).
 
 **Me-too (code, trước scoring):** `is_metoo` do code đặt (cụm "same here", "+1", "mình cũng vậy"… ngắn, là con trực tiếp). Node me-too **không** gọi pass 2 để lấy intent; `intent = max(0, parent.intent − 1)`, các nhãn khác kế thừa từ cha.
 
@@ -672,7 +672,7 @@ Prefilter **phải version hoá** vì nó ảnh hưởng recall (chỉ số reca
 ### 7.1. Chấm điểm — hai làn
 
 ```ts
-// Làn hội thoại (PRD §8.1)
+// Làn hội thoại (PRD-PIPELINE §8.1)
 score = intent
       * (1 + authority / 3)
       * heatWeight(branch_latest_at)          // 1.25 / 1.10 / 0.85 / 0.60 / 0.35 / 0.80
@@ -683,7 +683,7 @@ score = intent
 
 partyScore = max(score) * (1 + 0.15 * Math.min(3, relatedCount - 1))
 
-// Làn sự kiện (PRD §8.2)
+// Làn sự kiện (PRD-PIPELINE §8.2)
 orgScore = trigger_strength * fit
          * recencyWeight(created_at)          // ≤7d 1.2 · ≤30d 1.0 · ≤60d 0.6 · cũ hơn: loại
          * Math.min(1.45, 1 + 0.15 * otherEventsIn60d)   // sự kiện KHÁC, dedupe theo signal.event_key
@@ -693,7 +693,7 @@ orgScore = trigger_strength * fit
 `score = 0` khi: `!is_human || is_promo || relation_to_offer ∈ {competitor, vendor_other} || !relevance || authorIsTenant`.
 **Chủ bài (`is_op`) không bị loại**: ở nhóm FB, người hỏi thường chính là người đăng bài. `authorIsTenant` = tác giả là chính tenant (handle đã khai trong cấu hình own-channel).
 
-**Ngưỡng (`verdictFromScore`, PRD 3.2 §8.3, có `scoring_version`):**
+**Ngưỡng (`verdictFromScore`, PRD-PIPELINE §8.3, có `scoring_version`):**
 
 ```ts
 function verdictFromScore(lane, s, confidence): Verdict {
@@ -751,7 +751,7 @@ verdict    = verdictFromScore(lane, score, confidence)               // §7.1
 
 ### 7.4. Chọn NBA và rào chắn
 
-NBA là **hàm tất định**, theo taxonomy đóng ở PRD §9.1. LLM chỉ viết nội dung, không chọn loại.
+NBA là **hàm tất định**, theo taxonomy đóng ở PRD-PIPELINE §9.1. LLM chỉ viết nội dung, không chọn loại.
 
 ```ts
 function chooseNBA(d, ctx): NBA {
@@ -773,8 +773,8 @@ function chooseNBA(d, ctx): NBA {
   return "wait"                               // mặc định an toàn, KHÔNG phải reply_now
 }
 
-function outreachAllowed(d, ctx): boolean {   // PRD §9.1 — rào chắn warm_outreach
-  return d.score >= 4.0                         // ngưỡng PRD 3.2 §8.3
+function outreachAllowed(d, ctx): boolean {   // PRD-PIPELINE §9.1 — rào chắn warm_outreach
+  return d.score >= 4.0                         // ngưỡng PRD-PIPELINE §8.3
       && ctx.org.public_channels.length > 0
       && outreachReservedOrPostedToday(ctx.tenant) < 5   // tính cả reserved
       && !touchedOrgWithin(ctx.tenant, ctx.org, 30 /* ngày */)
@@ -806,7 +806,7 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
 
 ### 7.6. Hạn dùng và xếp hạng lại
 
-- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` PRD §8.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
+- `decision.expires_at` theo dải heat của `branch_latest_at` (cùng bảng `w_heat` PRD-PIPELINE §8.1): **nóng** ≤ 2 ngày → 72 giờ; **ấm** ≤ 7 ngày → 7 ngày; cũ hơn → `verdict = wait` (không vào hàng đợi); làn sự kiện → 30 ngày.
 - Queue là **view tính lại mỗi lần đọc**, không phải bảng materialized.
 - Party đã được tiếp cận (có action `posted`) thì **tạm** không vào hàng đợi **30 ngày**, trừ NBA `dm_after_reply`. Sau 30 ngày, party quay lại nếu có tín hiệu mới hoặc sự kiện kích hoạt mới (đúng với cửa sổ 30 ngày của `warm_outreach`).
 - Thread có trả lời mới → tính lại score của các decision trong thread, tạo **bản ghi version mới** (`version + 1`, `is_current = true`), bản cũ chuyển `superseded`; đặt lại `expires_at`. Decision đã `accepted` không bị tính lại.
@@ -937,10 +937,10 @@ Phần dùng chung của một lần chạy được **phân bổ trước** the
 | 20 | 0,07–0,27 | **0,17–0,47** | 6–18% |
 
 **Kết luận:**
-- Trần $0,50/ngày (PRD §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
+- Trần $0,50/ngày (PRD-PIPELINE §5.2) chỉ đạt khi **N ≥ 10** với giá grey thấp, hoặc **N ≥ 20** với giá grey cao. PRD đã đặt trần beta là **$1,00**.
 - Beachhead **một ngách** là điều kiện kinh tế, không chỉ là lựa chọn chiến lược: N tăng nhanh nhất khi mọi workspace dùng chung một bộ truy vấn.
 - Ở giai đoạn N nhỏ (Cổng 1–2), phải **giới hạn khối lượng grey theo ngách** (ví dụ 1.500 node/ngày) thay vì 5.000, và ưu tiên nguồn green.
-- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (PRD §11).
+- Cổng 0 cho giá FB > $1/1.000 thì cân nhắc giữ Solo ở $99 hoặc giới hạn nguồn grey ở Solo (PRD-PIPELINE §11).
 
 ### 9.4. Ngân sách thu thập theo ngách — cách **bảo đảm** trần beta
 
@@ -966,7 +966,7 @@ cost_project_month = subscription.price × (1 / số project của tenant)      
                    + Σ cost_allocation.usd (project, tháng)                     -- dữ liệu + LLM phần của project
                    + giờ_làm × tenant.hourly_cost
 giờ_làm            = Σ (accepted_at − opened_at) từ decision_event + 3 phút × số action posted (ước lượng thời gian đăng)
-CPConv             = cost_project_month / số cuộc hội thoại thật (PRD §5 "Đơn vị đo")
+CPConv             = cost_project_month / số cuộc hội thoại thật (PRD-PIPELINE §5 "Đơn vị đo")
 ```
 
 So với `project.channel_benchmarks` **cùng đơn vị** (chi phí mỗi cuộc hội thoại hoặc mỗi lead). Nếu khách chỉ nhập CAC thì hiển thị riêng, không đặt cạnh nhau. ROI chỉ tính khi có `deal_value` + biên lợi nhuận khách khai.
@@ -1106,12 +1106,12 @@ GET    /healthz
 
 | Muốn thêm | Phải sửa | Không được sửa |
 |---|---|---|
-| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục PRD 3.2 §10.2 | Lõi, schema, UI |
+| Một nguồn mới | 1 file adapter + 1 dòng `source_config` (**khai `tier`**) + mục PRD-PIPELINE §10.2 | Lõi, schema, UI |
 | Một kênh capture mới | 1 handler trong Capture Gateway | Lõi, schema |
 | Một view mới | 1 route đọc + 1 component | Schema |
 | Một loại sự kiện kích hoạt | Giá trị mới cho `signal.kind` / `trigger_type` | Đối tượng dữ liệu |
-| Một loại NBA mới | PRD §9 + `chooseNBA` | Đối tượng dữ liệu |
-| Một kiểu mở lời mới | PRD §9.2 + enum `opener_style` | Đối tượng dữ liệu |
+| Một loại NBA mới | PRD-PIPELINE §9 + `chooseNBA` | Đối tượng dữ liệu |
+| Một kiểu mở lời mới | PRD-PIPELINE §9.2 + enum `opener_style` | Đối tượng dữ liệu |
 | Một tầng học mới | `weight.scope` | Đối tượng dữ liệu |
 
 **Nếu phải thêm đối tượng thứ bảy → đó là sản phẩm khác, không làm.**
@@ -1221,7 +1221,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 
 ### 17.1. Sửa ở 2.1 theo review độc lập (29/11/2026)
 
-Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở PRD §16.1.
+Nguồn: [`reviews/2026-11-29-opencode-prd3-kientruc2.md`](reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở PRD-PIPELINE §16.1.
 
 | Vấn đề | Sửa |
 |---|---|
@@ -1263,5 +1263,5 @@ Nguồn: [`reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](reviews/20
 | Trần $1 không bảo đảm khi N nhỏ; thiếu chi phí vận hành | Ngân sách grey theo ngách (§9.4); thêm recheck/retry, embedding, hosting (§9.2) |
 | YouTube giữ quote; xoá không lan ra ngoài; PII chỉ regex | §5.5: xoá quote YouTube, `provider_cleanup`, LLM không lưu, backup ≤ 35 ngày; §6.0: NER + bộ kiểm |
 | Phiên đầu ≥ 10 dòng không bảo đảm | PRD G3: mục tiêu + trạng thái rỗng có hướng dẫn |
-| Reply survival là KPI beta nhưng D10 ở P1 | PRD §5.2: chuyển sang Cổng 3 |
+| Reply survival là KPI beta nhưng D10 ở P1 | PRD-PIPELINE §5.2: chuyển sang Cổng 3 |
 
