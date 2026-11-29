@@ -44,5 +44,6 @@ Tìm bản đầy đủ: `git log --all -- research/` và commit ngay trước c
 
 1. **Một câu hỏi — một tài liệu.** Thêm bằng chứng mới thì sửa tài liệu hiện có, không tạo file mới, trừ khi là một câu hỏi mới.
 2. **Ghi ngày truy cập** cho mọi giá và điều khoản.
-3. **Giữ nhãn tin cậy**: `[CT]` chính thức · `[FP]` nguồn thứ ba có ngày · `[CK]` chưa kiểm chứng.
+3. **Giữ nhãn tin cậy** (thống nhất toàn bộ research):
+   `[CT]` = đọc trực tiếp trang/tài liệu chính thức · `[FP]` = **báo cáo first-party của chính nhà cung cấp**, có ngày công bố (phải đọc như marketing có số) · `[B3]`/`[TT-3]` = nguồn thứ ba có ngày · `[CK]` = chưa kiểm chứng.
 4. **Không xoá phát hiện bất lợi.** Bằng chứng phản bác giả thuyết của RIGHTLY phải được giữ — đó là lý do tồn tại của research.

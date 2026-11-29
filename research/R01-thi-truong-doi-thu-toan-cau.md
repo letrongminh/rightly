@@ -4,7 +4,7 @@
 
 **Ngày truy cập toàn bộ nguồn:** 29/11/2026 (Asia/Saigon). **Thị trường tham chiếu:** Mỹ/EU, giá USD; Việt Nam chỉ là mốc so sánh. **Phạm vi:** 65 lượt khảo sát trong 5 nhóm (10 + 12 + 13 + 12 + 18; có sản phẩm xuất hiện ở cả nhóm 3 và nhóm 5).
 
-**Quy ước bằng chứng:** `[CT]` đọc trực tiếp trang/tài liệu chính thức · `[FP]` báo cáo first-party của nhà cung cấp · `[B3]`/`[TT-3]` nguồn thứ ba có ngày · `[CK]`/`⚠️` chưa kiểm chứng · `◐` một phần · `○` không có · ✅ còn sống · ❌ đã đóng. Giá ghi theo **giá niêm yết**, tách khỏi khuyến mãi Black Friday đang chạy cùng thời điểm.
+**Quy ước bằng chứng:** `[CT]` đọc trực tiếp trang/tài liệu chính thức · `[FP]` báo cáo first-party của nhà cung cấp, có ngày công bố (quy ước của file nguồn 05; **nguồn thứ ba** trong tài liệu này ghi `[B3]`/`[TT-3]`) · `[CK]`/`⚠️` chưa kiểm chứng · `◐` một phần · `○` không có · ✅ còn sống · ❌ đã đóng. Giá ghi theo **giá niêm yết**, tách khỏi khuyến mãi Black Friday đang chạy cùng thời điểm.
 
 > **Kết luận một dòng:** cả 5 nhóm đã bán xong "thu thập" và "gửi"; thứ còn trống là **quyết định có lý do, có độ tin cậy, có hạn dùng, có người bấm gửi, và có vòng học từ outcome** — cộng với **tiếng Việt + nguồn Việt Nam**. Không ai bán đủ bộ đó; chỉ vài nơi bán được một nửa, và nửa nào cũng bắt đầu từ CRM.
 
@@ -206,6 +206,8 @@ Ba kết luận thực thi: (1) **"vì sao" là vấn đề hợp đồng dữ l
 ## 5. Nhóm outreach & AI SDR
 
 ### 5.1. Bảng sản phẩm — giá niêm yết, truy cập 29/11/2026
+
+Cả 12 sản phẩm đều **còn sống** tại 29/11/2026 (không sản phẩm nào đã đóng trong nhóm này); cột cuối là ghi chú vận hành.
 
 | # | Sản phẩm | Kênh | Giá niêm yết | Phán đoán "ai đáng" | Ghi chú |
 |---|---|---|---|---|---|
