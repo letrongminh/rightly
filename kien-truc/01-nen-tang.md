@@ -179,6 +179,8 @@ source_config(                   -- kill switch + tầng (nguyên tắc 4)
   actors jsonb,                 -- [primary, fallback, ...] — grey phải có ≥ 2
   recheck_hours int[], retention_days int,
   cost_cap_usd_day numeric,
+  source_family NULL,           -- Radar: event | launch | conversation | search | adoption | commercial (02-radar.md §5.4)
+  credibility numeric NULL,     -- Radar: 0..1, độ tin của nguồn khi tính evidence_score
   updated_at, updated_by
 )
 

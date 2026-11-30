@@ -9,7 +9,7 @@
 
 1. Đọc tài liệu này để hiểu **sản phẩm là gì và vì sao nó là một sản phẩm** (không phải ba tool ghép).
 2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md).
-3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 129 yêu cầu.
+3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 136 yêu cầu.
 4. Muốn biết **cài thế nào**: [`KIEN-TRUC.md`](KIEN-TRUC.md).
 
 ---
@@ -89,11 +89,11 @@ Chỉ số chi tiết theo tầng: [`prd/01-radar.md`](prd/01-radar.md) §5 · [
 
 ---
 
-## 5. Yêu cầu — 129 mục, bốn bộ ID
+## 5. Yêu cầu — 136 mục, bốn bộ ID
 
 | Tầng / lớp | Prefix | Số yêu cầu | Tài liệu sở hữu | Mục yêu cầu |
 |---|---|---|---|---|
-| Radar | `RAD` | 49 | [`prd/01-radar.md`](prd/01-radar.md) | §7 |
+| Radar | `RAD` | 56 | [`prd/01-radar.md`](prd/01-radar.md) | §7 |
 | Lens | `LEN` | 19 | [`prd/02-lens.md`](prd/02-lens.md) | §6 |
 | Pipeline | `PIP` | 36 | [`prd/03-pipeline.md`](prd/03-pipeline.md) | §7 |
 | Nền tảng | `PLT` | 25 | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | §7 |

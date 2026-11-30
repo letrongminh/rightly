@@ -1,8 +1,8 @@
 # Kiến trúc 02 — Radar (tầng 01)
 
-**Phiên bản:** 1.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 1.3 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
-**Khớp với:** [`../prd/01-radar.md`](../prd/01-radar.md) 4.2. Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung ([`./01-nen-tang.md`](./01-nen-tang.md) §5).
+**Khớp với:** [`../prd/01-radar.md`](../prd/01-radar.md) 4.4. Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung ([`./01-nen-tang.md`](./01-nen-tang.md) §5).
 **Tham chiếu thiết kế:** [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`evidence`](../research/R06-disrupt-radar.md).
 **Review:** các sửa đổi theo review ghi ở §18.
 
@@ -104,6 +104,7 @@ card(                            -- nội dung hiển thị của entity (có ve
   pain_vi NULL,                 -- "Nỗi đau": chỉ cho product/topic; NULL nếu nguồn không cho thấy nỗi đau rõ
   vn_fit,                       -- yes | maybe | unknown
   vn_fit_reason NULL,
+  next_vi NULL,                 -- RAD-050: "Tiếp theo là gì", NULL nếu nguồn không có căn cứ
   relevance int,                -- 0..3 với "AI & công nghệ cho doanh nghiệp"
   tags text[],
   model_version, prompt_version, created_at,
@@ -134,6 +135,10 @@ occurrence(
   score int NULL,               -- 0..100; NULL = chưa đủ dữ liệu
   badges text[],
   coverage,                     -- provisional | partial | complete
+  evidence_families text[],     -- RAD-051/052: nhóm nguồn độc lập trong 30 ngày (§5.4)
+  lifecycle,                    -- detected | emerging | validated | established (§5.4)
+  evidence_confidence,          -- low | medium | high (§5.4); evidence_score numeric lưu kèm để chỉnh ngưỡng
+  evidence_score numeric,
   scoring_version, created_at, updated_at
 )
 
@@ -141,6 +146,27 @@ occurrence_source(               -- nguồn của occurrence (lọc theo nguồn
   occurrence_id, source_id, origin, url,
   external_id NULL, signal_id NULL, raw_item_id NULL, published_at NULL,
   PRIMARY KEY (occurrence_id, url)
+)
+
+-- source_config (dùng chung, ../kien-truc/01-nen-tang.md) thêm hai cột cho Radar:
+--   source_family  -- event | launch | conversation | search | adoption | commercial (§5.4)
+--   credibility    -- 0..1, giá trị khởi đầu theo nguồn, chỉnh bằng bộ mẫu RAD-056
+
+card_eval(                       -- RAD-056: bộ mẫu chấm chất lượng thẻ
+  id, entity_id, card_version, prompt_version, model_version,
+  factual bool, why_ok bool, vn_fit_ok bool,     -- 3 tiêu chí chấm tay
+  passed bool GENERATED ALWAYS AS (factual AND why_ok AND vn_fit_ok) STORED,
+  rater, note NULL, created_at,
+  UNIQUE (entity_id, card_version, prompt_version, rater)
+)
+
+entity_claim(                    -- RAD-055: doanh nghiệp nhận trang (GĐ2)
+  id, entity_id, profile_id,
+  verify_email, verify_domain,  -- email phải thuộc entity.domain
+  status,                       -- pending | verified | rejected | revoked
+  official_desc NULL, official_links text[],      -- chủ trang chỉ sửa được hai trường này
+  verified_at NULL, created_at,
+  UNIQUE (entity_id) WHERE status = 'verified'   -- mỗi trang một chủ đã xác minh
 )
 
 editorial_pick(                  -- mục "Nỗi đau tuần này" biên tập tay trong digest (RAD-025, GĐ1; §8.2)
@@ -269,10 +295,11 @@ referral(code PRIMARY KEY, profile_id, clicks int, signups int)
 
 | Làn | Adapter (KIEN-TRUC-NEN-TANG §5.2) | Nhịp | Ghép entity theo |
 |---|---|---|---|
-| Sản phẩm mới | `ph@api`, `trendshift@crawl`, `github@api`, `hn@algolia`, `vn_startup_rss@rss` | 2–6 giờ | domain → github_repo → ph_slug → tên chuẩn hoá |
+| Sản phẩm mới | `ph@api`, `trendshift@crawl`, `github@api`, `hn@algolia`, `vn_startup_rss@rss`, `hf@api` (RAD-053) | 2–6 giờ | domain → github_repo → hf_repo → ph_slug → tên chuẩn hoá |
 | Ai đang đầu tư | `topcv@apify`, `itviec@crawl`, `vietnamworks@crawl`, `funding_rss@rss`, `muasamcong@crawl` (GĐ2) | 12–24 giờ | domain → tên công ty chuẩn hoá (bỏ "Công ty TNHH/CP…") |
 | Sự kiện | `vendor_rss@rss` (danh sách cấu hình: OpenAI, Anthropic, Google, Microsoft, Meta, FPT, Viettel, VNG, MoMo, Zalo…) | 1–3 giờ | công ty phát hành |
 | Nỗi đau (GĐ2) | `fb_group@apify`, `yt@official`, `voz@crawlee` — **cùng corpus `signal` với Pipeline** | 24 giờ | — (gom chủ đề ở §6) |
+| Kiểm chứng (GĐ2) | `gtrends@official` (RAD-054, API alpha) — **không tạo entity hay occurrence mới**, chỉ ghi `occurrence_source` nhóm `search` cho entity/chủ đề đã có | 24 giờ | tên entity / tên chủ đề (truy vấn tiếng Việt, geo = VN) |
 
 - Mọi occurrence ghi một hoặc nhiều dòng `occurrence_source` (RAD-006). Cùng một sự kiện từ nhiều nguồn gộp vào một occurrence, mỗi nguồn một dòng.
 - Bật/tắt nguồn qua `source_config.enabled` (RAD-049).
@@ -349,6 +376,33 @@ coverage = complete    nếu đủ đầu vào bắt buộc + dòng thứ hai c�
 Khi tập so sánh 30 ngày có dưới 20 occurrence (lúc mới chạy), dùng toàn bộ lịch sử của làn.
 
 **Huy hiệu** sinh từ `metric_snapshot` và `topic_week`: `+520★/7 ngày`, `#8 trending hôm nay`, `Tuyển 3 vị trí AI`, `Gọi vốn Series A`, `↑3,1× tuần này · 47 người`. Chỉ hiện huy hiệu tính được từ dữ liệu đã lưu; tối đa 3, ưu tiên cái lớn nhất so với trung vị của làn.
+
+### 5.4. Nhóm nguồn, vòng đời và độ tin cậy bằng chứng (RAD-050–RAD-052, PRD §8.3)
+
+Job `evidence_rollup` chạy mỗi đêm sau `metrics_rollup`, idempotent theo `(occurrence_id, ngày)`:
+
+```ts
+// nhóm nguồn độc lập của entity trong 30 ngày, lấy từ occurrence_source ⨝ source_config
+families = distinct(source_config.source_family)
+           where occurrence.entity_id = E and occurrence_source.published_at >= now() - 30d
+momentum = (entity là topic) ? growth (§6.3) : traction_jump gần nhất / trung vị 4 tuần
+
+lifecycle =
+  families.length >= 3 && families.includes('commercial')                          ? 'established'
+: families.length >= 3 && (families.includes('conversation') || families.includes('search')) ? 'validated'
+: families.length >= 2 || momentum >= 1.5                                           ? 'emerging'
+:                                                                                     'detected'
+
+evidence_score = 0.5 * min(1, families.length / 3)
+               + 0.3 * avg(source_config.credibility của các nguồn góp mặt)
+               + 0.2 * {complete: 1, partial: 0.5, provisional: 0}[coverage]
+evidence_confidence = evidence_score >= 0.7 ? 'high' : evidence_score >= 0.4 ? 'medium' : 'low'
+```
+
+- Ghi kết quả vào occurrence mới nhất của entity; đổi nấc vòng đời sinh `change_event(kind = 'lifecycle_up')` với strength 2 (lên `validated`) hoặc 3 (lên `established`).
+- "Nổi bật hôm nay" (top 5 trang chủ) loại occurrence có `evidence_confidence = 'low'` (RAD-052). Feed đầy đủ vẫn hiện, kèm nhãn.
+- Nhóm `search` vắng mặt (chưa có quyền API, hoặc D10 trả lời "không") thì điều kiện `validated` chỉ còn dựa vào `conversation`.
+- Thẻ (RAD-050): dòng bằng chứng = `"{families.length} nhóm nguồn · tin cậy {Thấp|Vừa|Cao} · {nấc vòng đời}"`; mục "Tiếp theo là gì" lấy từ `card.next_vi` (LLM viết lúc enrich, chỉ khi nguồn có căn cứ; không có thì NULL và ẩn mục).
 
 ---
 
@@ -672,6 +726,8 @@ invite_score = 4·icp_fit + 3·pain_score + 3·urgency_score
 - **Đo phễu:** waitlist → qualified → design partner active → workspace hoạt động (GĐ3) → trả phí.
 - Khi vào GĐ3: `profile` được nâng thành `tenant` (KIEN-TRUC-NEN-TANG §2.2), topic họ đã bấm thành truy vấn ban đầu của `project`.
 
+**Cầu nối thứ hai — doanh nghiệp nhận trang (RAD-055):** nút "Đây là sản phẩm của tôi" → `entity_claim(status = pending)` → gửi mã xác minh tới email có tên miền khớp `entity.domain` → `verified`, trang hiện huy hiệu "Đã xác minh". Chủ trang thấy các `topic_mention` nhắc tới entity của mình và của đối thủ cùng ngách, kèm lời mời vào danh sách chờ (cùng form và cùng cách chấm ở trên; `waitlist.source = 'claim'` để đo riêng phễu này). Chủ trang không sửa được điểm, nhãn hay câu trích.
+
 ---
 
 ## 13. Chỉ số sản phẩm (RAD-046, RAD-047)
@@ -791,7 +847,7 @@ Thứ tự theo phụ thuộc kỹ thuật, không gắn thời hạn. Chuyển 
 | Khối | Việc | Yêu cầu PRD |
 |---|---|---|
 | **1. Hợp đồng dữ liệu** | Schema §3.2 (gồm `score_inputs`, `occurrence_source`, slug occurrence, `metric_snapshot` theo ngày, mọi khoá UNIQUE/idempotency) · kiểm thử §15.2 nhóm "chạy lại" và "thiếu dữ liệu" | RAD-006 · RAD-008, RAD-012 |
-| **2. Nội dung** | Adapter PH, Trendshift/GitHub, HN, RSS sự kiện, RSS startup VN · enrich + kiểm tra · score + coverage · quy tắc occurrence · adapter tuyển dụng + gọi vốn | RAD-001–RAD-003, RAD-005, RAD-007 · RAD-009–RAD-011, RAD-014 |
+| **2. Nội dung** | Adapter PH, Trendshift/GitHub, HN, Hugging Face, RSS sự kiện, RSS startup VN · enrich + kiểm tra · score + coverage · `evidence_rollup` (§5.4) · quy tắc occurrence · adapter tuyển dụng + gọi vốn · bộ mẫu `card_eval` | RAD-001–RAD-003, RAD-005, RAD-007 · RAD-009–RAD-011, RAD-014 · RAD-050–RAD-053 · RAD-056 |
 | **3. Đọc** | Feed "Nổi bật"/"Mới nhất" + bộ lọc · trang entity/sự kiện SSR + sitemap + OG · chi tiết thẻ · `event_log` + impression/đọc 1,5 giây · reaction | RAD-015–RAD-017, RAD-019–RAD-022 · RAD-013 · RAD-033, RAD-034 · RAD-046 |
 | **4. Giữ chân** | Guest + Google + gộp tài khoản · watchlist (entity, ngách) + gợi ý + change_event · digest email (double opt-in) · Hỏi · onboarding · referral · dashboard admin | RAD-038–RAD-041 · RAD-023, RAD-025 · RAD-028 · RAD-036 · RAD-047–RAD-049 |
 
@@ -799,10 +855,11 @@ Thứ tự theo phụ thuộc kỹ thuật, không gắn thời hạn. Chuyển 
 
 | Khối | Việc | Yêu cầu PRD |
 |---|---|---|
-| **1. Corpus cầu** | Adapter nhóm FB/YouTube/Voz vào `signal` · nhãn nhu cầu · chọn model embedding | RAD-004 |
+| **1. Corpus cầu** | Adapter nhóm FB/YouTube/Voz vào `signal` · nhãn nhu cầu · chọn model embedding · `gtrends@official` nếu D10 = có | RAD-004 · RAD-054 |
 | **2. Chủ đề** | Gom chủ đề + lịch sử gán + `topic_week` + `topic_mention` · điểm topic · câu trích · trang `/noi-dau` · làn Nỗi đau | RAD-018 |
 | **3. Thị trường của tôi** | Watchlist từ khoá + chủ đề · tab Thị trường của tôi · cảnh báo tức thì · digest Zalo · đăng nhập Zalo | RAD-023, RAD-024, RAD-026, RAD-027 · RAD-039 |
 | **4. Đào sâu và cầu nối** | Giả thuyết (8 bước, báo cáo, quota, feedback, chia sẻ, xuất file, chế độ chụp) · "Xem N người đang hỏi" + danh sách chờ + chấm đủ chuẩn · design partner · trang tổng hợp tuần · gói thầu | RAD-029–RAD-032 · RAD-042–RAD-044 · RAD-035, RAD-037 · RAD-002 |
+| **5. Vòng đời chủ đề và nhận trang** | `evidence_rollup` cho entity topic · `entity_claim` + xác minh email tên miền + phễu `source = 'claim'` | RAD-051 (chủ đề) · RAD-055 |
 
 ---
 
@@ -810,7 +867,7 @@ Thứ tự theo phụ thuộc kỹ thuật, không gắn thời hạn. Chuyển 
 
 | # | Câu hỏi | Cách chốt | Chốt trước khi |
 |---|---|---|---|
-| 1 | Nguồn RSS startup/công nghệ Việt Nam cụ thể | Lập danh sách 10–20 nguồn, đo chất lượng | Viết adapter RSS VN (khối 2 GĐ1) |
+| 1 | Nguồn RSS startup/công nghệ Việt Nam cụ thể | Lập danh sách 10–20 nguồn, đo chất lượng; **thử thêm GDELT** (kiểm xem có bài tiếng Việt và có dịch không) | Viết adapter RSS VN (khối 2 GĐ1) |
 | 2 | Lấy tin tuyển dụng: provider hay tự crawl | Theo giá và độ ổn định của actor | Viết adapter tuyển dụng (khối 2 GĐ1) |
 | 3 | Model embedding tiếng Việt | Đo trên 200 câu gán nhãn | Khối 2 GĐ2 |
 | 4 | Ngưỡng gom chủ đề (0,80 / 0,75) | Giá trị khởi đầu, chỉnh bằng kiểm tra tay 50 topic | Mở làn Nỗi đau cho người đọc |
@@ -818,10 +875,16 @@ Thứ tự theo phụ thuộc kỹ thuật, không gắn thời hạn. Chuyển 
 | 6 | Search API cho Giả thuyết | Chọn theo chất lượng kết quả tiếng Việt + giá | Khối 4 GĐ2 |
 | 7 | Đường dẫn tiếng Việt có dấu hay không dấu | Mặc định không dấu (`/noi-dau/`) | Khối 3 GĐ1 |
 | 8 | Nguồn đo lượt truy cập web (SimilarWeb hoặc tương đương) hay bỏ chỉ số này | Theo giá và độ phủ với sản phẩm nhỏ | Đưa traffic vào điểm/huy hiệu |
+| 9 | Google Trends API alpha: được cấp quyền chưa, lượng tìm VN có đủ không (ROADMAP D10) | Nộp đơn ngay; thử 30 tên chủ đề/thực thể | Khối 1 GĐ2 |
+| 10 | Giá trị khởi đầu của `source_config.credibility` và trọng số `evidence_score` | Đặt theo nguồn, chỉnh bằng `card_eval` | Khối 2 GĐ1 |
 
 ---
 
 ## 18. Nhật ký sửa đổi
+
+### 1.3 (30/11/2026) — bằng chứng, vòng đời, nguồn bổ sung
+
+Khớp PRD 4.4 nhóm J (RAD-050–RAD-056): `occurrence` thêm `evidence_families`, `lifecycle`, `evidence_confidence`, `evidence_score`; `card.next_vi`; `source_config.source_family`, `credibility`; bảng `card_eval`, `entity_claim`; §5.4 mới; adapter `hf@api`, `gtrends@official`; cầu nối thứ hai ở §12; khối 5 GĐ2 ở §16.2; §17 #1 thêm GDELT, thêm #9, #10. Không đổi số mục cũ.
 
 ### 1.1 (29/11/2026) — theo review opencode và chỉ đạo bỏ thời hạn
 

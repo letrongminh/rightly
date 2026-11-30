@@ -28,8 +28,8 @@ Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đ
 
 | Giai đoạn | Nội dung | Cổng ra |
 |---|---|---|
-| **1. Radar cung** | RAD-001–RAD-003, RAD-005–RAD-007 · RAD-008–RAD-014 · RAD-015–RAD-017, RAD-019–RAD-022 · RAD-023 (thực thể, ngách), RAD-025 · RAD-028 · RAD-033, RAD-034, RAD-036 · RAD-038–RAD-041 (Google) · RAD-046–RAD-049 | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · tỷ lệ bấm digest ≥ 10% (tỷ lệ mở chỉ theo dõi, vì bị Apple Mail Privacy Protection thổi phồng) · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
-| **2. Radar cầu** | RAD-002 (thầu), RAD-004 · RAD-018 · RAD-023 (từ khoá, chủ đề), RAD-024, RAD-026, RAD-027 · RAD-029–RAD-032 · RAD-035, RAD-037 · RAD-039 (Zalo) · RAD-042–RAD-044 | **Mở GĐ3:** giữ chân tuần 4 ≥ 25% (cohort đầu tiên đủ 4 tuần) · ≥ 40% người đăng ký có watchlist · ≥ 10% bấm "Xem người đang hỏi" · danh sách chờ ≥ 200, trong đó ≥ 30 đủ chuẩn · 10–15 design partner đủ chuẩn **đã đồng ý** chạy Pipeline bán thủ công (việc chạy diễn ra ở Cổng 1, §3) |
+| **1. Radar cung** | RAD-001–RAD-003, RAD-005–RAD-007 · RAD-008–RAD-014 · RAD-015–RAD-017, RAD-019–RAD-022 · RAD-023 (thực thể, ngách), RAD-025 · RAD-028 · RAD-033, RAD-034, RAD-036 · RAD-038–RAD-041 (Google) · RAD-046–RAD-049 · RAD-050, RAD-051 (thực thể), RAD-052, RAD-053, RAD-056 | **Mở GĐ2:** 500 người đăng ký digest đã xác nhận · tỷ lệ bấm digest ≥ 10% (tỷ lệ mở chỉ theo dõi, vì bị Apple Mail Privacy Protection thổi phồng) · thẻ có điểm ≥ 60% · ≥ 20 occurrence mới/ngày · độ sâu phiên ≥ 5 |
+| **2. Radar cầu** | RAD-002 (thầu), RAD-004 · RAD-018 · RAD-023 (từ khoá, chủ đề), RAD-024, RAD-026, RAD-027 · RAD-029–RAD-032 · RAD-035, RAD-037 · RAD-039 (Zalo) · RAD-042–RAD-044 · RAD-051 (chủ đề nỗi đau), RAD-054, RAD-055 | **Mở GĐ3:** giữ chân tuần 4 ≥ 25% (cohort đầu tiên đủ 4 tuần) · ≥ 40% người đăng ký có watchlist · ≥ 10% bấm "Xem người đang hỏi" · danh sách chờ ≥ 200, trong đó ≥ 30 đủ chuẩn · 10–15 design partner đủ chuẩn **đã đồng ý** chạy Pipeline bán thủ công (việc chạy diễn ra ở Cổng 1, §3) |
 | **3. Lens + Pipeline** | RAD-045 = spec `prd/02-lens.md` (hiểu ai) + `prd/03-pipeline.md` (hàng đợi, NBA, soạn lời, outcome, pipeline), bán cho design partner và danh sách chờ đủ chuẩn | Người trả tiền đầu tiên từ danh sách chờ; sau đó dùng cổng của `prd/03-pipeline.md` §10 |
 
 Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
@@ -63,11 +63,11 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 <!-- docs-sync:summary:start -->
 | Tầng / lớp | Prefix | Tài liệu | Yêu cầu | chưa có | một phần | đã có | đã kiểm | hoãn | bỏ |
 |---|---|---|---|---|---|---|---|---|---|
-| Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 49 | 45 | 4 | 0 | 0 | 0 | 0 |
+| Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 56 | 52 | 4 | 0 | 0 | 0 | 0 |
 | Lens | `LEN` | [`prd/02-lens.md`](prd/02-lens.md) | 19 | 8 | 10 | 1 | 0 | 0 | 0 |
 | Pipeline | `PIP` | [`prd/03-pipeline.md`](prd/03-pipeline.md) | 36 | 29 | 6 | 1 | 0 | 0 | 0 |
 | Nền tảng | `PLT` | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | 25 | 15 | 7 | 3 | 0 | 0 | 0 |
-| **Tổng** | — | — | **129** | **97** | **27** | **5** | **0** | **0** | **0** |
+| **Tổng** | — | — | **136** | **104** | **27** | **5** | **0** | **0** | **0** |
 <!-- docs-sync:summary:end -->
 
 Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa tay.
@@ -136,6 +136,13 @@ Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa ta
 | RAD-047 | Dashboard nội bộ: các chỉ số §5.2, tín hiệu mới/ngày theo nguồn, chi phí theo nguồn | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
 | RAD-048 | Đo độ trễ giao diện cho hành động > 250 ms | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
 | RAD-049 | Bật/tắt từng nguồn bằng cấu hình | prd/01-radar.md | I | GĐ1 | chưa có | — | — |
+| RAD-050 | Khuôn thẻ có "Vì sao đáng chú ý", dòng bằng chứng và mục "Tiếp theo là gì" | prd/01-radar.md | J | GĐ1 | chưa có | — | — |
+| RAD-051 | Vòng đời tín hiệu 4 nấc theo số nhóm nguồn độc lập | prd/01-radar.md | J | GĐ1 (thực thể) · GĐ2 (chủ đề nỗi đau) | chưa có | — | — |
+| RAD-052 | Độ tin cậy bằng chứng tách khỏi điểm làn | prd/01-radar.md | J | GĐ1 | chưa có | — | — |
+| RAD-053 | Nguồn Hugging Face cho làn Sản phẩm mới | prd/01-radar.md | J | GĐ1 | chưa có | — | — |
+| RAD-054 | Google Trends Việt Nam làm nguồn kiểm chứng | prd/01-radar.md | J | GĐ2 | chưa có | — | — |
+| RAD-055 | Doanh nghiệp nhận trang sản phẩm/công ty — cầu nối thứ hai sang Pipeline | prd/01-radar.md | J | GĐ2 | chưa có | — | — |
+| RAD-056 | Bộ mẫu chấm chất lượng ~100 thẻ, ≥ 80% đạt mới mở feed công khai | prd/01-radar.md | J | GĐ1 | chưa có | — | — |
 | LEN-001 | Gộp bình luận theo người trong cùng nền tảng | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
 | LEN-002 | Vai trò và tổ chức chỉ khi người đó tự nêu | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
 | LEN-003 | Tổ chức là một loại đối tượng (cùng bảng với người, kind = person \| organization): tên, website,… | prd/02-lens.md | A | **P0** | chưa có | — | Chưa có |
@@ -228,8 +235,8 @@ Làm **đủ phạm vi GĐ1** ở §2, không cắt lát phát hành (quyết đ
 | Khối | Việc | Yêu cầu | Phải chốt trước khi bắt đầu |
 |---|---|---|---|
 | **1. Hợp đồng dữ liệu** | Schema Radar (`entity`, `occurrence`, `card`, `metric_snapshot`, khoá idempotency) · kiểm thử "chạy lại" và "thiếu dữ liệu" | RAD-006 · RAD-008, RAD-012 | — |
-| **2. Nội dung** | Adapter HN, GitHub/Trendshift, RSS sự kiện, RSS startup VN, Product Hunt (theo D4) · enrich + score + coverage · occurrence · adapter tuyển dụng + gọi vốn | RAD-001–RAD-003, RAD-005, RAD-007 · RAD-009–RAD-011, RAD-014 | D4 (Product Hunt) · `kien-truc/02-radar.md` §17 #1 (danh sách RSS VN), #2 (tuyển dụng: provider hay crawl) |
-| **3. Đọc** | Feed "Nổi bật"/"Mới nhất" + bộ lọc · trang SSR + sitemap + OG · chi tiết thẻ · nhật ký sự kiện · reaction | RAD-015–RAD-017, RAD-019–RAD-022 · RAD-013 · RAD-033, RAD-034 · RAD-046 | §17 #7 (slug) · D7 (tên miền) trước khi bật sitemap/OG ở production |
+| **2. Nội dung** | Adapter HN, GitHub/Trendshift, Hugging Face, RSS sự kiện, RSS startup VN, Product Hunt (theo D4) · enrich + score + coverage · nhóm nguồn, vòng đời, độ tin cậy bằng chứng · occurrence · adapter tuyển dụng + gọi vốn · bộ mẫu chấm chất lượng | RAD-001–RAD-003, RAD-005, RAD-007 · RAD-009–RAD-011, RAD-014 · RAD-050–RAD-053 · RAD-056 | D4 (Product Hunt) · `kien-truc/02-radar.md` §17 #1 (danh sách RSS VN), #2 (tuyển dụng: provider hay crawl) |
+| **3. Đọc** | Feed "Nổi bật"/"Mới nhất" + bộ lọc · trang SSR + sitemap + OG · chi tiết thẻ · nhật ký sự kiện · reaction | RAD-015–RAD-017, RAD-019–RAD-022 · RAD-013 · RAD-033, RAD-034 · RAD-046 | §17 #7 (slug) · D7 (tên miền) trước khi bật sitemap/OG ở production · **RAD-056 đạt ≥ 80% trước khi mở feed công khai** |
 | **4. Giữ chân** | Guest + Google + gộp tài khoản · watchlist (thực thể, ngách) · digest email kèm mục "Nỗi đau tuần này" · Hỏi · onboarding · chia sẻ + mã giới thiệu · dashboard nội bộ · bật/tắt nguồn | RAD-038–RAD-041 · RAD-023, RAD-025 · RAD-028 · RAD-036 · RAD-047–RAD-049 | D7 (tên miền) trước khi gửi email thật (SPF/DKIM) |
 
 **Phân phối GĐ1** — người phụ trách: **CPO**. Mục tiêu là cổng mở GĐ2 (500 người đăng ký digest đã xác nhận). Đo số người đọc mới mỗi tuần theo kênh (mã giới thiệu RAD-036 + UTM) trên dashboard nội bộ (RAD-047). SEO là kênh chậm, không được tính là kế hoạch phân phối chính.
@@ -261,8 +268,9 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | D5 | Định giá VND cuối cùng (990k / 2.490k / 5.900k là đề xuất) | Sau 10 design partner |
 | D6 | Có mở phía buyer (scouting) không, và khi nào | Sau khi corpus đủ mật độ |
 | D7 | Tên miền (và subdomain cho Radar) — **pending** (CPO, 30/11/2026) | Trước khi bật sitemap/OG ở production và gửi digest thật (§5.1 khối 3–4); dev/staging không bị chặn |
-| D8 | Thêm bộ mẫu chấm tay ~100 thẻ (đúng sự thật · nỗi đau hợp lý · "Hợp với VN?" hợp lý), chạy lại mỗi lần đổi prompt/model — tương tự PIP-011 cho Pipeline | Trước khi mở feed công khai (khối 3) |
+| ~~D8~~ | ~~Thêm bộ mẫu chấm tay ~100 thẻ~~ — **đã chốt 30/11/2026, thành RAD-056** | Xong |
 | D9 | Đổi chỉ số vận hành "≥ 20 occurrence mới/ngày" thành "thẻ có điểm mỗi làn mỗi ngày" (kiến trúc ước tính ~300 entity mới/ngày, nên 20 gần như luôn đạt) | Trước khi đo cổng mở GĐ2 |
+| D10 | Google Trends API (alpha): có được cấp quyền không, và lượng tìm ở Việt Nam cho từ khoá B2B ngách có đủ để kiểm chứng không. Nộp đơn ngay; nếu không được cấp hoặc dữ liệu bằng 0 thì RAD-054 chuyển `hoãn` và bỏ nhóm `search` khỏi điều kiện vòng đời | Trước khối "Corpus cầu" của GĐ2 |
 
 ### 6.2. Tiêu chí dừng (kill criteria)
 
@@ -287,3 +295,4 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
 | 29/11/2026 | Tách tầng: đặt tên tầng 02 là **Lens**; bốn bộ ID `RAD`/`LEN`/`PIP`/`PLT` |
 | 30/11/2026 | Tái cấu trúc tài liệu: root còn ba tài liệu chính (PRD / Roadmap / Kiến trúc); sổ trạng thái hợp nhất vào tài liệu này |
 | 30/11/2026 | Review CPO trước implement. Quyết định: làm đủ GĐ1, không cắt lát · digest có mục "Nỗi đau tuần này" biên tập tay · cổng digest đo tỷ lệ bấm · prototype first, được viết lại toàn bộ · CPO phụ trách phân phối · tên miền pending (D7). Thêm §5.1, D7–D9; §4.1 do script sinh; sửa RAD-001, PLT-013 và ID cũ trong sổ; cổng GĐ3 và Cổng 1 không còn đếm trùng design partner |
+| 30/11/2026 | Brainstorm discovery × intelligence (CPO duyệt): thêm RAD-050–RAD-056 (khuôn thẻ có bằng chứng, vòng đời tín hiệu theo nhóm nguồn độc lập, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng). D8 đóng thành RAD-056; thêm D10. Không đổi ID và số mục cũ |

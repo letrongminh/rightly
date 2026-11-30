@@ -11,7 +11,7 @@
 | Tài liệu | Trả lời câu hỏi | Chứa gì |
 |---|---|---|
 | **[`PRD.md`](PRD.md)** | Sản phẩm là gì, vì sao là **một** sản phẩm? | Brand tóm tắt, định vị, ba tầng + nền tảng, hợp đồng bàn giao giữa tầng, chỉ số, luật ID, dẫn nguồn |
-| **[`ROADMAP.md`](ROADMAP.md)** | Đang ở đâu, khi nào mở giai đoạn tiếp? | Giai đoạn và cổng chỉ số, cổng nội bộ Pipeline, **sổ trạng thái 129 yêu cầu**, quyết định chờ, kill criteria |
+| **[`ROADMAP.md`](ROADMAP.md)** | Đang ở đâu, khi nào mở giai đoạn tiếp? | Giai đoạn và cổng chỉ số, cổng nội bộ Pipeline, **sổ trạng thái 136 yêu cầu**, quyết định chờ, kill criteria |
 | **[`KIEN-TRUC.md`](KIEN-TRUC.md)** | Xây thế nào? | Kiến trúc 4 lớp, xương sống dữ liệu, luật chung, luồng chính, chi phí, nợ kiến trúc |
 
 ## Phần chi tiết (thuộc ba tài liệu trên)
@@ -19,7 +19,7 @@
 | Thư mục | Nội dung | Thuộc |
 |---|---|---|
 | [`prd/00-brand.md`](prd/00-brand.md) | Brand & Product Foundation — tên, tagline, vision, mission, 5 pillar, 3 tầng (đã khoá) | PRD |
-| [`prd/01-radar.md`](prd/01-radar.md) | Radar — tầng 01, 49 yêu cầu `RAD` | PRD |
+| [`prd/01-radar.md`](prd/01-radar.md) | Radar — tầng 01, 56 yêu cầu `RAD` | PRD |
 | [`prd/02-lens.md`](prd/02-lens.md) | Lens — tầng 02, 19 yêu cầu `LEN` | PRD |
 | [`prd/03-pipeline.md`](prd/03-pipeline.md) | Pipeline — tầng 03, 36 yêu cầu `PIP` | PRD |
 | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | Nền tảng dùng chung, 25 yêu cầu `PLT` | PRD |
@@ -79,7 +79,7 @@ Các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. 
 | Đường dẫn | Là gì |
 |---|---|
 | `conversation-worker/` | Worker Node v0.4: HN/YouTube/Reddit/X, chấm bình luận, hàng đợi. Test 5/5 pass nhưng **chạy trên API giả lập**, chưa từng gọi API thật |
-| `prototype/radar-gd1.html` | Prototype tương tác Radar GĐ1 (một file, dữ liệu minh hoạ, lưu trạng thái bằng localStorage): feed 3 làn, chi tiết + Hỏi, trang thực thể, theo dõi, digest kèm "Nỗi đau tuần này", đăng nhập đúng lúc, chia sẻ, quản trị cổng GĐ2 + kill switch nguồn |
+| `prototype/radar.html` | Prototype tương tác Radar GĐ1–2 (một file, dữ liệu minh hoạ, lưu trạng thái bằng localStorage): feed 3 làn, chi tiết + Hỏi, trang thực thể, theo dõi, digest kèm "Nỗi đau tuần này", đăng nhập đúng lúc, chia sẻ, quản trị cổng GĐ2 + kill switch nguồn |
 | `demand_signal_agent_v3.html` | Prototype UI một file, gọi API thật trong trình duyệt, **không lưu trữ bền** |
 
 Đây là prototype tham chiếu — **không phải kiến trúc đích**. Prototype first, được viết lại toàn bộ khi cần (ROADMAP §1). Hiện trạng kỹ thuật: [`KIEN-TRUC.md`](KIEN-TRUC.md) §5.

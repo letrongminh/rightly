@@ -1,9 +1,9 @@
 # PRD 01 — Radar (tầng 01, GĐ1–2)
 
-**Phiên bản:** 4.3 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.4 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
-**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13.
+**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ.
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
 > 1. **Thứ tự mới:** xây **Radar miễn phí** (feed tình báo thị trường) làm phễu trước; **Pipeline trả phí** (hàng đợi + NBA của 3.2) làm sau, bán cho tệp người đọc trung thành.
@@ -275,6 +275,18 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 | RAD-048 | Đo độ trễ giao diện cho hành động > 250 ms | GĐ1 | chưa có |
 | RAD-049 | Bật/tắt từng nguồn bằng cấu hình | GĐ1 | chưa có |
 
+### J. Bằng chứng, vòng đời và nguồn bổ sung (thêm 30/11/2026)
+
+| ID | Yêu cầu | Ưu tiên | Trạng thái |
+|---|---|---|---|
+| RAD-050 | **Khuôn thẻ có "Vì sao đáng chú ý" và bằng chứng** (bổ sung RAD-009, RAD-013): dòng thứ hai của thẻ mang nhãn chung **"Vì sao đáng chú ý"** (nội dung vẫn là nỗi đau với sản phẩm/chủ đề, hệ quả với sự kiện/đầu tư); thẻ có thêm **dòng bằng chứng**: số nhóm nguồn độc lập + mức tin cậy (RAD-052) + nấc vòng đời (RAD-051). Chi tiết thẻ có mục **"Tiếp theo là gì"** hiện sẵn (không chỉ nằm trong Hỏi); không có căn cứ thì bỏ mục | GĐ1 | chưa có |
+| RAD-051 | **Vòng đời tín hiệu 4 nấc**, tính bằng code từ số nhóm nguồn độc lập và đà tăng (§8.3): *Mới phát hiện · Đang nổi · Đã xác nhận chéo · Đã thành thị trường*; hiện trên thẻ, trang thực thể, trang chủ đề; lọc được theo nấc | GĐ1 (thực thể) · GĐ2 (chủ đề nỗi đau) | chưa có |
+| RAD-052 | **Độ tin cậy bằng chứng** tách khỏi điểm làn: *Thấp / Vừa / Cao* theo số nhóm nguồn độc lập, độ tin của nguồn và coverage (§8.3). Thẻ điểm cao nhưng tin cậy thấp không vào top 5 "Nổi bật hôm nay" | GĐ1 | chưa có |
+| RAD-053 | **Nguồn Hugging Face** cho làn Sản phẩm mới: mô hình, dataset, Space đang lên (`trendingScore`, downloads, likes) qua API công khai | GĐ1 | chưa có |
+| RAD-054 | **Google Trends Việt Nam làm nguồn kiểm chứng, không làm đầu vào**: tra tên chủ đề nỗi đau và thực thể đã phát hiện; kết quả là một nhóm nguồn trong RAD-051. Dùng API chính thức (đang alpha, phải xin quyền); lượng tìm quá thấp thì ghi "chưa đủ dữ liệu tìm kiếm", không suy diễn | GĐ2 | chưa có |
+| RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | chưa có |
+| RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với VN?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
+
 ---
 
 ## 8. Chấm điểm
@@ -302,6 +314,42 @@ suy_giảm: ≤ 1 ngày ×1,0 · ≤ 3 ngày ×0,85 · ≤ 7 ngày ×0,6 · cũ 
 ```
 
 Thẻ không có điểm vẫn hiện ở "Mới nhất", nhưng không lên "Nổi bật" trừ khi thuộc watchlist.
+
+### 8.3. Nhóm nguồn, vòng đời và độ tin cậy bằng chứng (RAD-051, RAD-052)
+
+Điểm làn (§8.1) đo **mức đáng chú ý**. Hai nhãn dưới đây đo **mức được xác nhận**, để một sản phẩm đang viral không bị đọc nhầm thành cơ hội thị trường. Cả hai do code tính, LLM không chấm (nguyên tắc 9).
+
+**Nhóm nguồn.** Mỗi nguồn thuộc đúng một nhóm. Các nguồn cùng nhóm đo cùng một loại hành vi, nên không tính là xác nhận độc lập.
+
+| Nhóm | Trả lời câu hỏi | Nguồn |
+|---|---|---|
+| `event` | Chuyện gì vừa xảy ra? | blog/changelog các hãng, RSS tin, GDELT (thử) |
+| `launch` | Sản phẩm gì mới ra? | Product Hunt (theo D4), RSS startup VN, Show HN |
+| `conversation` | Người ta đang bàn gì? | nhóm Facebook, YouTube, Voz/Tinhte, HN |
+| `search` | Người ta đang tìm gì? | Google Trends Việt Nam (RAD-054) |
+| `adoption` | Người ta đang dùng gì? | GitHub, Hugging Face |
+| `commercial` | Ai đang bỏ tiền? | tuyển dụng, gọi vốn, gói thầu |
+
+**Vòng đời** (tính lại mỗi đêm, cửa sổ 30 ngày):
+
+| Nấc | Điều kiện |
+|---|---|
+| Mới phát hiện | 1 nhóm nguồn |
+| Đang nổi | ≥ 2 nhóm nguồn, hoặc 1 nhóm với đà tăng ≥ 1,5× so với trung bình 4 tuần trước |
+| Đã xác nhận chéo | ≥ 3 nhóm nguồn, trong đó có `conversation` hoặc `search` |
+| Đã thành thị trường | ≥ 3 nhóm nguồn và có `commercial` (gọi vốn, gói thầu, hoặc ≥ 3 công ty tuyển vị trí liên quan) |
+
+**Độ tin cậy bằng chứng:**
+
+```
+families = số nhóm nguồn độc lập trong 30 ngày
+evidence = 0,5 × min(1, families / 3)
+         + 0,3 × độ tin trung bình của các nguồn (source_config.credibility, 0–1)
+         + 0,2 × (coverage: complete 1 · partial 0,5 · provisional 0)
+Cao ≥ 0,7 · Vừa ≥ 0,4 · Thấp: còn lại
+```
+
+Trọng số là giá trị khởi đầu, chỉnh lại bằng bộ mẫu RAD-056.
 
 ---
 
@@ -346,6 +394,9 @@ Huy hiệu ví dụ: `↑3,1× tuần này · 47 người · 6 nhóm · 40% đan
 | | muasamcong | Dữ liệu công bố | 2 |
 | Sự kiện | Blog/changelog/trang tin của ông lớn quốc tế và Việt Nam | RSS/crawl | 1 |
 | Nỗi đau | Nhóm Facebook công khai, YouTube, Voz/Tinhte | Provider (Apify), YouTube API, crawl | 2 |
+| Sản phẩm mới | Hugging Face (RAD-053) | API công khai | 1 |
+| Kiểm chứng, mọi làn | Google Trends Việt Nam (RAD-054) | API chính thức, đang alpha — nộp đơn xin quyền ngay | 2 |
+| Sự kiện | GDELT | API công khai — thử khi chốt danh sách RSS (`kien-truc/02-radar.md` §17 #1) | 1 (thử) |
 
 Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo nguồn) dùng lại [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5. Phần riêng của Radar (occurrence, chủ đề, watchlist, digest, trang SEO) nằm ở [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
 
