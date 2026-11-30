@@ -228,6 +228,37 @@ Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa ta
 
 ## 5. Thứ tự thi công trong mỗi giai đoạn
 
+### 5.0. Alpha nội bộ — CPO dùng hằng ngày (trước beta)
+
+**Trạng thái: chưa triển khai** (chỉ đạo CPO 30/11/2026). Làm **prototype app hoàn chỉnh có thể tương tác trước**; lát A0–A4 chỉ bắt đầu khi CPO duyệt prototype. Prototype đã mô phỏng trải nghiệm alpha (lô 1, 30/11/2026): 2 dự án, ngày mô phỏng, vòng Zalo "Trả lời ngay", dán link / forward bot, dashboard 6 tiêu chí bên dưới ở tab Hiệu quả.
+
+**Mục tiêu:** một ứng dụng RIGHTLY chạy **dữ liệu thật** trên stack đích, CPO là người dùng duy nhất. Nếu sau 2 tuần CPO vẫn dùng hằng ngày thì mới mời beta. Đây là bản dựng đầu tiên trên stack đích (prototype first, C4); code `conversation-worker/` chỉ dùng làm tham chiếu.
+
+**Đã chốt (CPO, 30/11/2026):** hai dự án trong một workspace — (1) bán RIGHTLY, (2) sản phẩm AI ở công việc chính · deploy cloud + PWA trên điện thoại · nguồn xanh + dán link + crawl nhóm Facebook công khai qua provider (tầng Xám, giữ rào chắn ở `prd/04-nen-tang.md`) · LLM: FPT AI DeepSeek-V4.1-Flash.
+
+**Tiêu chí "xứng đáng mời beta"** (CPO tự đo trên dashboard alpha):
+
+| Chỉ số | Ngưỡng trong 2 tuần liên tiếp |
+|---|---|
+| Ngày mở app | ≥ 5/7 ngày mỗi tuần |
+| Radar: thẻ CPO thấy "đáng đọc" (bấm Thú vị, hoặc chấm trên trang công ty) | ≥ 50% số thẻ đã chấm |
+| Pipeline: việc mỗi dự án | ≥ 10/tuần |
+| NBA được chấp nhận | ≥ 40% |
+| Hội thoại thật (cả hai dự án) | ≥ 2/tuần |
+| Chi phí vận hành | ≤ $5/ngày (LLM + provider + hosting) |
+
+**Lát thi công** (mỗi lát ra bản chạy được, kiểm bằng ảnh chụp 390 px và 1440 px):
+
+| Lát | Việc | Cần từ CPO |
+|---|---|---|
+| **A0. Nền móng** | `app/`: Next.js + TypeScript, Postgres 16 + pgvector (Docker khi dev), pg-boss worker, schema lõi, đăng nhập một người, khung PWA theo D11 (Trang chủ · Tìm · Việc · Thị trường · Digest), giao diện theo token của `prototype/rightly.html` | — |
+| **A1. Radar thật** | Adapter HN, GitHub, Hugging Face, RSS tin VN · enrich thẻ bằng LLM · điểm "Nổi bật", nhóm nguồn, vòng đời · feed, chi tiết, theo dõi · nút "Thú vị" trên thẻ làm tín hiệu "đáng đọc" | `FPT_API_KEY` |
+| **A2. Pipeline thật** | Thiết lập 2 dự án · thu hội thoại YouTube + HN + **dán link/văn bản** · Lens chấm bằng code + nhãn LLM · NBA, 2–3 lời soạn, kiểm tra nói rõ danh tính và lặp khuôn · hàng đợi, kết quả, pipeline | Khoá YouTube Data API · mô tả offer dự án 2 |
+| **A3. Facebook + chủ đề nỗi đau** | Crawl nhóm công khai qua provider, trần ngân sách/ngày, kill switch · gom chủ đề nỗi đau theo tuần · sự kiện tuyển dụng | Tài khoản provider + danh sách nhóm |
+| **A4. Lên mây** | VPS Singapore, Docker Compose (web + worker + DB), sao lưu · cài PWA + Web Push cho "Trả lời ngay" · dashboard chi phí và chỉ số alpha | Tài khoản VPS · đồng ý chi phí |
+
+Zalo OA, digest email, đăng nhập Google và nhiều người dùng **để sau alpha**.
+
 ### 5.1. Giai đoạn 1 — Radar cung (đang làm)
 
 Làm **đủ phạm vi GĐ1** ở §2, không cắt lát phát hành (quyết định 30/11/2026). Thứ tự dưới đây theo phụ thuộc kỹ thuật ([`kien-truc/02-radar.md`](kien-truc/02-radar.md) §16.1); khối sau bắt đầu khi khối trước chạy được, không chờ hoàn thiện. Prototype first: mỗi khối ra bản chạy được trước, làm chắc sau.
@@ -298,3 +329,5 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
 | 30/11/2026 | Review CPO trước implement. Quyết định: làm đủ GĐ1, không cắt lát · digest có mục "Nỗi đau tuần này" biên tập tay · cổng digest đo tỷ lệ bấm · prototype first, được viết lại toàn bộ · CPO phụ trách phân phối · tên miền pending (D7). Thêm §5.1, D7–D9; §4.1 do script sinh; sửa RAD-001, PLT-013 và ID cũ trong sổ; cổng GĐ3 và Cổng 1 không còn đếm trùng design partner |
 | 30/11/2026 | Brainstorm discovery × intelligence (CPO duyệt): thêm RAD-050–RAD-056 (khuôn thẻ có bằng chứng, vòng đời tín hiệu theo nhóm nguồn độc lập, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng). D8 đóng thành RAD-056; thêm D10. Không đổi ID và số mục cũ |
 | 30/11/2026 | Chốt D11 — một ứng dụng: Pipeline là lớp hành động gắn vào thẻ Radar, không phải app riêng (research R08). Gộp hai prototype thành `prototype/rightly.html` |
+| 30/11/2026 | Thêm §5.0 Alpha nội bộ: CPO dùng hằng ngày trên dữ liệu thật trước khi mời beta; 5 lát A0–A4, tiêu chí "xứng đáng mời beta". Cùng ngày: hoãn triển khai, làm prototype app hoàn chỉnh trước |
+| 30/11/2026 | Prototype `rightly.html`: lô 1 mô phỏng alpha (2 dự án, ngày mô phỏng, vòng Zalo "Trả lời ngay", dán link / forward bot, PIP-011, PIP-022, LEN-001, PLT-018, PLT-021, dashboard 6 tiêu chí); lô 2 Radar GĐ2: báo cáo giả thuyết RAD-029–032 + mẫu và chế độ chụp RAD-037, trang tổng hợp chia sẻ được RAD-035. Trạng thái các ID giữ "chưa có" vì đây là prototype, chưa phải bản dựng |
