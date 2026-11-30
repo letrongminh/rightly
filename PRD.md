@@ -53,6 +53,17 @@ Bán lẻ từng tầng thì mỗi tầng đều có đối thủ mạnh hơn: R
 2. **Bằng chứng truy ngược** — từ "có cuộc hẹn" về "câu trích nào, vì sao chọn, lời nào" trong một đường.
 3. **Tài sản dữ liệu độc quyền** — cặp (tín hiệu → kết quả) không mua được trên thị trường.
 
+### Một ứng dụng: tín hiệu chính là việc (D11)
+
+Người dùng chỉ tải **một** ứng dụng RIGHTLY. Ba tầng là kiến trúc bên trong, không phải ba sản phẩm trên màn hình:
+
+- **Radar** là phần khám phá ai cũng dùng (feed, chủ đề nỗi đau, trang thực thể, thị trường của tôi, digest).
+- Khi có gói trả phí, **chính thẻ Radar trở thành việc**: chủ đề hiện "N việc cho bạn", trang chủ đề hiện người khớp offer kèm lời soạn sẵn và nút **Theo đuổi**; thực thể hiện sự kiện kích hoạt liên quan.
+- Mục **Việc của tôi** gom các việc đó (hàng đợi · pipeline · hiệu quả · thiết lập). Nó là bộ lọc của chính Radar, không phải app thứ hai.
+- Người dùng miễn phí chỉ thấy **số người**, không thấy danh tính (`prd/01-radar.md` §4).
+
+Bằng chứng và các mô hình đã cân nhắc: [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md). Quyết định: `ROADMAP.md` §6.1 D11.
+
 ### Hợp đồng bàn giao giữa các tầng
 
 | Từ → Đến | Bàn giao gì | Nếu thiếu |

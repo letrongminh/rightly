@@ -19,6 +19,8 @@ Pipeline **không tự làm hai đầu**. Nó nhận tín hiệu đã thu thập
 | Pipeline cho lại | — | outcome dùng làm prior học | doanh thu |
 | Giá | — | không bán riêng | thu phí (§9) |
 
+**Không phải ứng dụng riêng (D11).** Pipeline là lớp hành động trong cùng ứng dụng RIGHTLY: việc gắn vào thẻ chủ đề và thực thể của Radar, gom ở mục "Việc của tôi". Mọi luồng ở §6 bắt đầu từ Radar hoặc từ mục đó, không có màn đăng nhập hay điều hướng riêng (`../PRD.md` §3).
+
 **Ranh giới tài liệu:**
 - Thương hiệu, tagline, triết lý 5 pillar: [`00-brand.md`](00-brand.md). PRD này **không** định nghĩa lại.
 - Nguyên tắc riêng của Radar: [`01-radar.md`](01-radar.md) §4. Nguyên tắc phán đoán: [`02-lens.md`](02-lens.md) §3. Nguyên tắc thu thập: [`04-nen-tang.md`](04-nen-tang.md) §2. Nguyên tắc trong §4 dưới đây là **của Pipeline**.

@@ -18,6 +18,7 @@ Khi PRD và research xung đột: **PRD thắng**, và research phải được 
 | Nên đi hướng nào? SWOT, PESTEL, kill criteria? | [`R05`](R05-chien-luoc-swot-pestel.md) | 30/11/2026 | Phân tích (không phải bằng chứng) | `ROADMAP.md` §6 |
 | Disrupt Radar — benchmark tầng 01 | [`R06`](R06-disrupt-radar.md) | 29/11/2026 | Cao (đọc app + API + Wayback) | `prd/01-radar.md` |
 | Mã nguồn mở và nhà cung cấp dữ liệu theo lớp kiến trúc | [`R07`](R07-oss-va-du-lieu.md) | 29/11/2026 | Trung bình (giá/tính năng của OSS thay đổi) | `kien-truc/01-nen-tang.md` |
+| Đối thủ tổ chức khám phá và hành động trong một hay nhiều ứng dụng? | [`R08`](R08-kien-truc-ung-dung-doi-thu.md) | 30/11/2026 | Cao cho ảnh trang chính thức/App Store; chưa xem giao diện sau đăng nhập | `PRD.md` §3, `ROADMAP.md` D11 |
 
 ---
 

@@ -79,7 +79,7 @@ Các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. 
 | Đường dẫn | Là gì |
 |---|---|
 | `conversation-worker/` | Worker Node v0.4: HN/YouTube/Reddit/X, chấm bình luận, hàng đợi. Test 5/5 pass nhưng **chạy trên API giả lập**, chưa từng gọi API thật |
-| `prototype/radar.html` | Prototype tương tác Radar GĐ1–2 (một file, dữ liệu minh hoạ, lưu trạng thái bằng localStorage): feed 3 làn, chi tiết + Hỏi, trang thực thể, theo dõi, digest kèm "Nỗi đau tuần này", đăng nhập đúng lúc, chia sẻ, quản trị cổng GĐ2 + kill switch nguồn |
+| `prototype/rightly.html` | Prototype tương tác **một ứng dụng** RIGHTLY (D11, một file, dữ liệu minh hoạ, localStorage). Radar GĐ1–2: feed 3 làn, làn Nỗi đau, chủ đề, thực thể, thị trường của tôi, digest, danh sách chờ, quản trị. Gói Solo (bật ở Quản trị hoặc lời mời từ danh sách chờ) biến thẻ chủ đề/thực thể thành việc và thêm mục "Việc của tôi": hàng đợi 7:3 với điểm Lens, NBA + lời soạn sẵn, kiểm tra nói rõ danh tính và lặp khuôn, kết quả 1 chạm, pipeline, hiệu quả chi phí, thông báo nóng |
 | `demand_signal_agent_v3.html` | Prototype UI một file, gọi API thật trong trình duyệt, **không lưu trữ bền** |
 
 Đây là prototype tham chiếu — **không phải kiến trúc đích**. Prototype first, được viết lại toàn bộ khi cần (ROADMAP §1). Hiện trạng kỹ thuật: [`KIEN-TRUC.md`](KIEN-TRUC.md) §5.

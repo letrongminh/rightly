@@ -271,6 +271,7 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | ~~D8~~ | ~~Thêm bộ mẫu chấm tay ~100 thẻ~~ — **đã chốt 30/11/2026, thành RAD-056** | Xong |
 | D9 | Đổi chỉ số vận hành "≥ 20 occurrence mới/ngày" thành "thẻ có điểm mỗi làn mỗi ngày" (kiến trúc ước tính ~300 entity mới/ngày, nên 20 gần như luôn đạt) | Trước khi đo cổng mở GĐ2 |
 | D10 | Google Trends API (alpha): có được cấp quyền không, và lượng tìm ở Việt Nam cho từ khoá B2B ngách có đủ để kiểm chứng không. Nộp đơn ngay; nếu không được cấp hoặc dữ liệu bằng 0 thì RAD-054 chuyển `hoãn` và bỏ nhóm `search` khỏi điều kiện vòng đời | Trước khối "Corpus cầu" của GĐ2 |
+| ~~D11~~ | ~~Radar và Pipeline là một ứng dụng hay hai?~~ — **đã chốt 30/11/2026 (CPO): một ứng dụng, "tín hiệu chính là việc"** (theo mô hình Reddit Pro, bằng chứng [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md)). Không có sản phẩm hay app Pipeline riêng: gói trả phí biến chủ đề/thực thể trên Radar thành việc (người khớp offer, lời soạn sẵn, nút "Theo đuổi") và thêm mục "Việc của tôi" (hàng đợi · pipeline · hiệu quả · thiết lập). Người dùng miễn phí chỉ thấy số người, không thấy danh tính. Việc "Trả lời ngay" đẩy qua Zalo. Khung điều hướng GĐ1 phải chừa chỗ cho mục này để GĐ3 không phải chuyển đổi | Xong |
 
 ### 6.2. Tiêu chí dừng (kill criteria)
 
@@ -296,3 +297,4 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
 | 30/11/2026 | Tái cấu trúc tài liệu: root còn ba tài liệu chính (PRD / Roadmap / Kiến trúc); sổ trạng thái hợp nhất vào tài liệu này |
 | 30/11/2026 | Review CPO trước implement. Quyết định: làm đủ GĐ1, không cắt lát · digest có mục "Nỗi đau tuần này" biên tập tay · cổng digest đo tỷ lệ bấm · prototype first, được viết lại toàn bộ · CPO phụ trách phân phối · tên miền pending (D7). Thêm §5.1, D7–D9; §4.1 do script sinh; sửa RAD-001, PLT-013 và ID cũ trong sổ; cổng GĐ3 và Cổng 1 không còn đếm trùng design partner |
 | 30/11/2026 | Brainstorm discovery × intelligence (CPO duyệt): thêm RAD-050–RAD-056 (khuôn thẻ có bằng chứng, vòng đời tín hiệu theo nhóm nguồn độc lập, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng). D8 đóng thành RAD-056; thêm D10. Không đổi ID và số mục cũ |
+| 30/11/2026 | Chốt D11 — một ứng dụng: Pipeline là lớp hành động gắn vào thẻ Radar, không phải app riêng (research R08). Gộp hai prototype thành `prototype/rightly.html` |
