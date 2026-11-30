@@ -166,6 +166,8 @@ Giữ nguyên bảng đã kiểm chứng ngày 28/11/2026 (Phụ lục A.1). **K
 
 ### 5.1. North Star
 
+> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng. Xem [`prd/05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md).
+
 > **Số cuộc hội thoại thật được mở từ NBA đã chấp nhận, mỗi tuần, trên mỗi workspace.**
 
 "Cuộc hội thoại thật" gồm: người đó trả lời công khai, nhắn lại, đặt lịch, hoặc phản hồi `warm_outreach`. Ưu tiên ghi tự động (§7.E).

@@ -82,6 +82,8 @@ Chi tiết đầy đủ của hợp đồng Lens → Pipeline: [`prd/02-lens.md`
 
 ### 4.1. North Star theo giai đoạn
 
+> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng. Xem [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md).
+
 | Giai đoạn | North Star |
 |---|---|
 | **GĐ1** | Số người đọc quay lại hằng tuần (WAU có ≥ 1 phiên đọc ≥ 3 thẻ hoặc mở digest) |

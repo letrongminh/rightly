@@ -1047,7 +1047,240 @@ body.shot-mode .gt-paper{border-width:2px;box-shadow:0 20px 60px rgba(0,0,0,.08)
   .gt-entry-row{grid-template-columns:1fr 1fr}
 }
 @media print{header.top,.notice,.bnav,#sidebar,.gt-noshot,.gt-actions,.crumbs,#toast-root{display:none!important}.gt-paper{border:0;padding:0}}
+.pl .pl-banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.pl .pl-banner.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.pl .pl-banner.accent{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.pl .pl-banner .grow{flex:1;min-width:200px}
+.pl .pl-banner-act{display:flex;gap:6px;flex-wrap:wrap}
+.pl .pl-empty{padding:22px 18px;border:1px dashed var(--line);border-radius:16px;display:grid;gap:10px;background:var(--surface)}
+.pl .pl-empty.done{border-style:solid;border-color:color-mix(in srgb,var(--good) 40%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--surface))}
+.pl .pl-empty h3{font-size:16px}
+.pl .pl-empty p{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.pl .pl-empty-act{display:flex;gap:8px;flex-wrap:wrap}
+.pl .pl-closing{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
+.pl .pl-ios{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pl .pl-ios li{display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.45}
+.pl .pl-ios-ico,.pl .pl-appicon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--surface-2);border:1px solid var(--line);font-weight:700}
+.pl .pl-ios-ico svg{width:18px;height:18px}
+.pl .pl-appicon{background:var(--accent);color:var(--on-accent);border:0;font-size:17px}
+.pl .pl-osdlg{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);display:grid;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.pl .pl-osdlg-sys{width:min(340px,calc(100vw - 32px));margin:auto}
+.pl .pl-osdlg-app{display:flex;gap:12px;align-items:center}
+.pl .pl-osdlg-app > span:last-child{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.pl .pl-osdlg-app b{color:var(--ink);font-size:15px}
+.pl .pl-osdlg-act{display:flex;gap:8px;justify-content:flex-end}
+.pl .pl-perm{margin:0 0 10px;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.45}
+.j-inbox .label{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.j-mails{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.j-mail{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13.5px}
+.j-mail:last-child{border-bottom:0}
+.j-mail b{font-weight:500}
+.j-mail.unread{background:var(--accent-soft);cursor:pointer}
+.j-mail.unread b,.j-mail.unread .j-from{font-weight:700}
+.j-from{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.j-time{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-weight:400}
+.j-mail .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.j-mailview{max-width:520px;margin:0 auto}
+.j-zlines{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.j-inbox .j-zalo .j-zlines .linkbtn{display:block!important;min-height:0;background:none;border:0;padding:0;color:var(--accent);font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
+.j-zlines li{padding:3px 0}
+.j-sim{margin-top:16px}
+.proto-btn{border:1px dashed var(--faint);background:none;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:600;font-family:var(--f-mono);min-height:34px;white-space:nowrap;cursor:pointer;margin-left:auto}
+.proto-btn + .account{margin-left:8px}
+.proto-grp{display:grid;gap:8px;margin-top:14px}
+.proto-row{display:flex;flex-wrap:wrap;gap:8px}
+.proto-chk{display:flex;gap:10px;align-items:center;font-size:13.5px;min-height:36px}
+.proto-chk input{width:18px;height:18px}
+.console-banner{margin:0 0 16px;padding:11px 13px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600}
+#notice{display:none!important}
 .plan-pill{font-family:var(--f-mono);font-size:10px;padding:2px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+/* ===== IA 4 tab ===== */
+.bnav{grid-template-columns:repeat(4,1fr)!important}
+.desktop-nav a{position:relative}
+.desktop-nav .nav-count:empty,.bnav .nav-count:empty{display:none}
+.u-rel{margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 14px 8px}
+.u-rel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.u-rel-head h2{font-size:15px}
+.u-rel-anchor{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.u-rel-set{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;min-height:32px}
+.u-me-btns{display:flex;gap:8px;flex-wrap:wrap}
+[data-close]+h2{padding-right:44px}
+.u-rel-list{list-style:none;margin:8px 0 0;padding:0}
+.u-rel-list li+li{border-top:1px solid var(--line)}
+.u-rel-line{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"tag day" "text text";gap:4px 8px;width:100%;text-align:left;padding:10px 2px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.u-rel-line:hover .u-rel-text{color:var(--accent)}
+.u-tag{grid-area:tag;justify-self:start;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.u-tag.rival{background:var(--bad-soft);color:var(--bad)}
+.u-tag.buyer{background:var(--good-soft);color:var(--good)}
+.u-tag.cost{background:var(--warn-soft);color:var(--warn)}
+.u-rel-text{grid-area:text;font-size:14px;line-height:1.45;font-weight:500}
+.u-rel-day{grid-area:day;justify-self:end;font-size:11.5px;color:var(--muted)}
+.u-rel-more{display:block;width:100%;margin:0;padding:0 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;text-align:left;min-height:44px;cursor:pointer}
+.u-work{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink)}
+.u-work>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.u-work b{font-size:14px}.u-work span span{font-size:12.5px;color:var(--muted)}
+.u-work-n{display:grid;place-items:center;min-width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700}
+.u-work .ico{color:var(--accent);flex:none}
+.u-watch-top{display:grid;gap:12px;margin-bottom:18px}
+@media(min-width:900px){.u-watch-top{grid-template-columns:2fr 1fr;align-items:start}}
+.u-me-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.u-me-kv{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;margin:10px 0 0;font-size:13.5px}
+.u-me-kv dt{color:var(--muted)}.u-me-kv dd{margin:0}
+.u-me-note{font-size:12px;margin-top:10px}
+.u-brief{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink)}
+.u-brief>span{display:flex;flex-direction:column;gap:3px}.u-brief .muted{font-size:12.5px}
+.u-crumb{display:inline-flex;align-items:center;min-height:36px;font-size:13px;color:var(--muted);margin-bottom:4px}
+.u-who{display:flex;flex-direction:column;gap:2px;padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.u-who span{font-size:12px;color:var(--muted)}
+.profile-modal a.profile-item{color:var(--ink);text-decoration:none}
+/* Việc một danh sách */
+.u-viec{max-width:760px;margin:0 auto}
+#main.pl>.pl-back,#main.pl>.pl-projbar{display:flex;max-width:760px;margin-left:auto;margin-right:auto}
+#main.pl>.p-head,#main.pl>.steps,#main.pl>.box{max-width:760px;margin-left:auto;margin-right:auto}
+.u-effect{font-size:13.5px;color:var(--muted);margin:-4px 0 12px}.u-effect b{color:var(--accent);font-size:15px}
+.u-seg{margin:6px 0 14px;display:flex;width:100%}
+.u-seg button{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px;font-size:13px}
+.u-viec .pl-projbar{margin:0 0 10px}
+.u-capture{margin-top:12px}
+.u-explore{margin:12px 0 4px;padding-left:0!important;padding-right:0!important}
+.search-page .gt-entry{margin-top:18px}
+.u-pipe .pill.ok{background:var(--good-soft);color:var(--good)}
+@media(max-width:899px){#mobile-search{display:none!important}}
+.u-n{display:inline-block;margin-left:6px;font-size:11.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.u-sub{font-size:13.5px;margin:18px 0 8px;color:var(--muted)}
+.u-hint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.pl-back{display:inline-flex;align-items:center;min-height:36px;font-size:13px;color:var(--muted)}
+/* ===== Thẻ gọn ===== */
+.u-card{grid-template-columns:36px minmax(0,1fr)!important;gap:6px 10px!important;padding:12px 12px 12px 12px!important}
+.u-card .card-logo{width:36px!important;height:36px!important;border-radius:10px!important;font-size:11px!important}
+.u-card .card-titleline{min-height:24px;flex-wrap:nowrap;padding-right:30px}
+.u-card .row-menu{position:absolute;top:8px;right:6px}
+.u-card .card-titleline .u-tag,.u-card .card-titleline .mini-badge{flex:none}
+.u-card .u-spark{width:36px;height:36px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--lane-demand-soft)}
+.u-card .u-spark svg{width:32px;height:20px}
+.u-card.topic-card .card-titleline .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.3}
+.u-kind .u-tag{margin-left:4px;font-size:10.5px;padding:1px 7px}
+.u-kind{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:1px}
+.u-kind .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.u-what{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.u-trust{font-size:11.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-follow{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.u-follow[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.u-card .card-titleline .u-tag{font-size:10.5px;padding:1px 7px}
+@media(min-width:1024px){.u-card .quick-actions{right:120px;bottom:10px}}
+/* ===== Sheet: khối "Cách RIGHTLY chọn" ===== */
+details.u-how{border-top:1px solid var(--line);padding-top:12px}
+details.u-how>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--muted);min-height:40px;display:flex;align-items:center}
+details.u-how[open]>summary{color:var(--ink)}
+details.u-how>summary::-webkit-details-marker{display:none}
+details.u-how>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 10px 0 2px;transition:transform .15s}
+details.u-how[open]>summary::before{transform:rotate(45deg)}
+.u-how-p{font-size:12.5px;margin:6px 0 10px}
+.u-how-in{border:0!important;padding:8px 0 0!important;margin:0!important}
+.u-relsec p+p{margin-top:6px}
+.proto-inline{border-style:dashed!important;font-family:var(--f-mono);font-size:11.5px!important}
+.u-qs{display:flex;flex-direction:column;gap:12px;max-width:620px}
+.u-qs .p-field .muted{font-weight:400}
+.u-qs-note{font-size:12.5px}
+.u-qs-go{align-self:flex-start}
+details.u-adv>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
+details.u-adv h3{font-size:13.5px;margin:12px 0 6px}
+.u-browse h2{display:flex;align-items:baseline;gap:6px}
+.search-page .search-result-main b{white-space:normal!important;overflow:visible!important;line-height:1.3}
+.search-page .gt-entry[hidden]{display:none!important}
+.u-topic-logo{background:var(--lane-demand-soft)!important;display:grid;place-items:center}
+.u-topic-logo svg{width:30px;height:18px}
+.u-az{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:700px){.u-az{grid-template-columns:repeat(3,1fr)}}
+.u-az-item{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);min-width:0}
+.u-az-item .card-logo{width:32px;height:32px;border-radius:9px;font-size:10.5px;flex:none}
+.u-az-item>span:last-child{display:flex;flex-direction:column;min-width:0}
+.u-az-item b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-az-item b+span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-page .gt-entry{margin:14px 0 4px}
+.u-watch-main{display:block;margin-bottom:12px}
+.layout.u-narrow #main{max-width:820px;margin-left:auto;margin-right:auto;width:100%}
+.u-watch-main + details.u-more{margin-top:0}
+.u-wl-head{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.u-wl-head .muted{font-size:12.5px}
+.u-wl-title{font-size:17px}
+.u-wl-sub{font-size:13.5px!important;color:var(--muted);margin-top:16px!important}
+.u-suggest{margin-top:4px}
+details.u-more{margin-bottom:18px}
+details.u-more>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
+details.u-more>summary~*:first-of-type{margin-top:10px}
+/* ===== Cơ hội ===== */
+.u-opp .row-who{display:flex;flex-direction:column;min-width:0}
+.u-opp-now{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.u-learn{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px}
+.u-learn h2{font-size:15px}.u-learn>p{font-size:12.5px;margin-top:2px}
+.u-learn ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.u-learn li{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;align-items:center;gap:10px;font-size:13px}
+.u-learn li em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.u-learn li.thin{opacity:.7}
+.u-learn-bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.u-learn-bar i{display:block;height:100%;background:var(--accent)}
+.u-learn b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.u-taken{margin-top:14px}
+.u-hists{display:grid;gap:6px;margin-top:8px}
+.u-hist{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.u-hist .p-av{width:32px;height:32px;font-size:11px}
+.u-hist-main{display:flex;flex-direction:column;min-width:0}.u-hist-main b{font-size:13.5px}.u-hist-main span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-hist-st{font-size:12px;color:var(--muted);text-align:right;max-width:130px}.u-hist-st.good{color:var(--good);font-weight:600}
+.u-five dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;margin:0}
+.u-five dt{font-size:12px;color:var(--muted);font-weight:600;padding-top:2px}
+.u-five dd{margin:0;font-size:14px;line-height:1.45}
+.u-why{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.u-hist-now{font-weight:600;font-size:14px}.u-hist-q{font-size:12.5px;margin:6px 0}
+/* ===== Hỏi RIGHTLY ===== */
+.a-box{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 12px 8px;box-shadow:var(--shadow-small)}
+.a-box textarea{width:100%;border:0;background:none;resize:vertical;font:inherit;font-size:15px;color:var(--ink);min-height:52px;outline:none}
+.a-box-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.a-box-foot .muted{font-size:12px}
+.a-tpls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.a-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:12.5px}
+.a-list,.a-empty{margin-top:22px}.a-list h2,.a-empty h2{font-size:15px;margin-bottom:8px}.a-empty p{font-size:13px}
+.a-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin-bottom:8px}
+.a-item-main{display:flex;flex-direction:column;gap:2px;min-width:0}.a-item-main b{font-size:14px;line-height:1.35}.a-item-main span{font-size:12px;color:var(--muted)}
+.a-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:aspin 0.8s linear infinite;flex:none}
+@keyframes aspin{to{transform:rotate(360deg)}}
+.a-browse{margin-top:22px}.a-browse>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+.a-plan-q{font-weight:600;font-size:15px;margin-top:6px}
+.a-steps{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
+.a-steps li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13.5px}
+.a-steps label{display:flex;gap:8px;align-items:flex-start}
+.a-k{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;white-space:nowrap;margin-right:4px}
+.a-k.own{background:var(--accent-soft);color:var(--accent)}.a-k.web{background:var(--warn-soft);color:var(--warn)}
+.a-report h1{font-size:22px;line-height:1.3;margin:4px 0 12px}
+.a-verdict{border-radius:14px;padding:14px;border:1px solid var(--line);background:var(--surface);display:grid;gap:6px}
+.a-verdict p{font-size:15px;line-height:1.5}.a-verdict .muted{font-size:12px}
+.a-verdict.good{border-color:var(--good)}.a-verdict.bad{border-color:var(--bad)}
+.a-verdict .pill{justify-self:start}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+:is(.a-report,.a-item,.a-watched) .pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+:is(.a-report,.a-item,.a-watched) .pill.good{background:var(--good-soft);color:var(--good)}
+:is(.a-report,.a-item,.a-watched) .pill.bad{background:var(--bad-soft);color:var(--bad)}
+:is(.a-report,.a-item,.a-watched) .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.a-ratio{margin:12px 0 4px;display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.a-ratio-bar{height:8px;border-radius:99px;background:var(--warn-soft);overflow:hidden}.a-ratio-bar i{display:block;height:100%;background:var(--accent)}
+.a-sec{margin-top:20px}.a-sec h2{font-size:15px;margin-bottom:8px}
+.a-finds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.a-finds li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.a-finds li.web{border-style:dashed}
+.a-finds p{font-size:14px;line-height:1.45}.a-src{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.a-plain{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}
+.a-acts{display:grid;gap:10px}.a-acts .btn{justify-self:start}
+.a-watch{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);align-items:flex-start}
+.a-watch>span:first-child{display:flex;flex-direction:column;gap:3px}.a-watch .muted{font-size:12px;font-weight:400}
+.a-last{font-size:12.5px}
+.a-run{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.a-run li{font-size:14px;color:var(--muted);padding-left:24px;position:relative}
+.a-run li::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.a-run li.done{color:var(--ink)}.a-run li.done::before{background:var(--good);border-color:var(--good)}
+.a-run li.on{color:var(--ink);font-weight:600}.a-run li.on::before{border-top-color:var(--accent);animation:aspin .8s linear infinite}
+.a-watched{margin-bottom:18px}.a-watched .a-item{margin:8px 0 0}
+.a-deep{margin-top:12px}
+.a-none{font-size:13px;background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:8px 10px;margin-top:4px}
+.bnav a{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1512,7 +1745,7 @@ function renderFeed(){
     </section>
     <div class="lane-scroll" aria-label="Chọn làn tín hiệu">
       ${laneChip("all","Tất cả")}${laneChip("product",LANES.product.label,LANES.product.color)}${laneChip("invest",LANES.invest.label,LANES.invest.color)}${laneChip("event",LANES.event.label,LANES.event.color)}
-      <button class="lane-chip" disabled title="Mở ở GĐ2">${I.lock} Nỗi đau đang lên · GĐ2</button>
+      
     </div>
     <section class="section">
       ${sectionHead("Nổi bật hôm nay","all","hot")}
@@ -1540,12 +1773,12 @@ function renderFeed(){
 }
 function homeDigestHTML(){
   if(S.digest.on) return `<div class="signup-card"><h2>Digest đang bật</h2><p>Bạn sẽ nhận tối đa 5 dòng khi thị trường của bạn thay đổi thật.</p><div class="signup-active"><span>${S.digest.confirmed?"Email đã xác nhận":"Đang chờ xác nhận email"}</span><a href="#digest">Xem bản sáng mai ${I.arrow}</a></div></div>`;
-  return `<div class="signup-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chọn đúng thị trường của bạn. Không độn tin, không gửi quảng cáo.</p><form class="signup-form digest-signup"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận digest"><button class="btn primary" type="submit">Nhận digest</button></form></div>`;
+  return `<div class="signup-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chọn đúng thị trường của bạn. Không độn tin, không gửi quảng cáo.</p><form class="signup-form digest-signup"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận digest"><button class="btn primary" type="submit">Nhận bản tin sáng</button></form></div>`;
 }
 
 /* ===================== DANH SÁCH THEO LÀN ===================== */
 function renderLane(){
-  const items=visibleItems(), title=UI.lane==="all"?"Tất cả tín hiệu":LANES[UI.lane].label;
+  const items=visibleItems(), title=UI.lane==="all"?"Tất cả tin":LANES[UI.lane].label;
   const active=activeFilterCount(), n=freshCount(UI.lane==="all"?"":UI.lane);
   const hidden=latestEnabled().filter(i=>(UI.lane==="all"||i.lane===UI.lane)&&i.score==null&&!isWatched(i)).length;
   $("#main").innerHTML=`
@@ -1718,7 +1951,6 @@ function openAuth(reason,cb){
     <p>Đăng nhập để giữ danh sách theo dõi và nhận tin mỗi sáng. Hồ sơ khách sẽ mất sau 30 ngày; lịch sử hiện có (${guestItems} mục) được chuyển sang tài khoản.</p>
     <div class="stack">
       <button class="btn primary" id="g-login">Tiếp tục với Google</button>
-      <button class="btn" disabled>Zalo · mở ở GĐ2</button>
       <form id="magic-form" class="stack"><label class="field">Hoặc nhận link đăng nhập qua email<input id="magic-email" type="email" required placeholder="ban@congty.vn"></label><button class="btn" type="submit">Gửi link đăng nhập</button></form>
     </div>`,sc=>{
     const done=(name,email)=>{ S.user={name,email}; save(); log("login",email); closeModal(); toast(`Đã đăng nhập. Đã chuyển ${guestItems} mục từ hồ sơ khách.`); renderWho(); cb&&cb(); rerender(); };
@@ -1846,8 +2078,8 @@ function renderWatch(){
   $("#main").innerHTML=`<div class="page-head"><h1>Đang theo dõi</h1><p>Thực thể và ngách bạn chọn được ưu tiên trong Nổi bật (+30% điểm) và là nguồn của digest. Theo dõi từ khoá và chủ đề cầu mở ở GĐ2.</p></div>
     ${!S.user?`<div class="guest-banner"><p>Bạn đang dùng hồ sơ khách. Danh sách sẽ mất sau 30 ngày nếu chưa đăng nhập.</p><button class="btn primary" id="w-login">Đăng nhập để giữ</button></div>`:""}
     <div class="grid2">
-      <section class="box"><h2>Thực thể <span class="mono muted">${ents.length}</span></h2>${ents.length?`<div class="list" style="margin-top:8px">${ents.map(e=>`<div class="list-row"><div class="card-logo" style="background:${e.color};width:38px;height:38px;border-radius:10px;font-size:11px">${esc(initials(e.name))}</div><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><button class="btn sm" data-unwatch="${e.entity}">Bỏ theo dõi</button></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px;font-size:12px">Chưa có. Bấm <b>Theo dõi</b> trên thẻ bất kỳ.</p>`}</section>
-      <section class="box"><h2>Ngách</h2><div class="chips" id="watch-niches" style="margin-top:10px">${Object.entries(NICHE_LABEL).map(([k,v])=>`<button class="chip" data-niche="${k}" aria-pressed="${S.watch.niches.includes(k)}">${v}</button>`).join("")}</div><h2 style="margin-top:20px">Gợi ý từ lịch sử đọc</h2>${suggestions.length?`<div class="list" style="margin-top:6px">${suggestions.map(e=>`<div class="list-row"><div class="grow"><b>${esc(e.name)}</b><div class="label">${LANES[e.lane].label}</div></div><button class="btn sm" data-sugg="${e.id}">Theo dõi</button></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px;font-size:12px">Đọc thêm vài thẻ, Radar sẽ gợi ý ở đây.</p>`}</section>
+      <section class="box"><h2>Công ty & sản phẩm <span class="mono muted">${ents.length}</span></h2>${ents.length?`<div class="list" style="margin-top:8px">${ents.map(e=>`<div class="list-row"><div class="card-logo" style="background:${e.color};width:38px;height:38px;border-radius:10px;font-size:11px">${esc(initials(e.name))}</div><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><button class="btn sm" data-unwatch="${e.entity}">Bỏ theo dõi</button></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px;font-size:12px">Chưa có. Bấm <b>Theo dõi</b> trên thẻ bất kỳ.</p>`}</section>
+      <section class="box"><h2>Lĩnh vực</h2><div class="chips" id="watch-niches" style="margin-top:10px">${Object.entries(NICHE_LABEL).map(([k,v])=>`<button class="chip" data-niche="${k}" aria-pressed="${S.watch.niches.includes(k)}">${v}</button>`).join("")}</div><h2 style="margin-top:20px">Gợi ý từ lịch sử đọc</h2>${suggestions.length?`<div class="list" style="margin-top:6px">${suggestions.map(e=>`<div class="list-row"><div class="grow"><b>${esc(e.name)}</b><div class="label">${LANES[e.lane].label}</div></div><button class="btn sm" data-sugg="${e.id}">Theo dõi</button></div>`).join("")}</div>`:`<p class="muted" style="margin-top:8px;font-size:12px">Đọc thêm vài thẻ, Radar sẽ gợi ý ở đây.</p>`}</section>
     </div>`;
 }
 
@@ -1875,7 +2107,7 @@ function renderDigest(){
       ${willSend?`<div class="mail-wrap"><article class="mail"><header class="mail-head"><div>Từ: <b>RIGHTLY Radar</b></div><div>Tiêu đề: <b>${items.length?`${items.length} thay đổi trong thị trường của bạn`:"Nỗi đau tuần này"}</b></div></header><div class="mail-body"><div class="mail-brand"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><path d="M14 14 23 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>RIGHTLY Radar</div><h2>Thị trường của bạn hôm nay</h2>
         ${items.length?`<ol class="mail-lines">${items.map(it=>`<li><button class="mail-line" data-dclick="${it.id}">${esc(digestLine(it))}</button></li>`).join("")}</ol>`:'<p class="muted" style="font-size:12px">Không có thay đổi đủ mạnh trong các mục bạn theo dõi. Số này chỉ gồm mục biên tập.</p>'}
         ${picks.length?`<div class="editorial"><div class="label">Nỗi đau tuần này · biên tập</div>${picks.map((p,i)=>`<div class="editorial-item"><button data-pclick="${i}">${esc(p.title)}</button><blockquote>“${esc(p.quote)}”</blockquote><div class="label" style="margin-top:5px;text-transform:none;letter-spacing:0">${esc(p.source)} · trích ẩn danh</div></div>`).join("")}</div>`:""}
-        <p class="mail-foot">Bạn nhận email này vì đã bật digest. Đổi tần suất hoặc huỷ trong trang Digest.</p>
+        <p class="mail-foot">Bạn nhận email này vì đã bật digest. Đổi giờ gửi hoặc huỷ trong RIGHTLY › Theo dõi › Bản tin sáng.</p>
       </div></article></div>`:'<div class="empty">Sáng mai không gửi: không có thay đổi thật và không có mục biên tập. Đây là hành vi đúng.</div>'}
     </section>`;
 }
@@ -1933,7 +2165,6 @@ function renderEntity(slug){
   const it=occ[0], path={product:"san-pham",invest:"cong-ty",event:"su-kien"}[it.lane];
   log("entity_page",slug);
   $("#main").innerHTML=`<div class="crumbs"><a href="#feed">Radar</a><span>/</span><span>${LANES[it.lane].label}</span><span>/</span><span>${esc(it.name)}</span></div>
-    <div class="urlbar">https://radar.‹tên-miền›/${path}/${it.entity} · trang công khai, có trong sitemap</div>
     <div class="feed-list">${cardHTML(it)}</div>
     <section class="box" style="margin-top:16px"><h2>Bằng chứng</h2>${evidenceBodyHTML(it)}</section>
     ${it.next?`<section class="box" style="margin-top:16px"><h2>Tiếp theo là gì</h2><p style="margin-top:8px;font-size:13px">${esc(it.next)}</p></section>`:""}
@@ -1972,7 +2203,7 @@ function renderSidebar(){
   const side=$("#sidebar");
   if(side.hidden){ side.innerHTML=""; return; }
   const ents=S.watch.entities.map(latestOf).filter(Boolean), picks=S.picks.filter(p=>p.title.trim()).slice(0,2);
-  side.innerHTML=`<section class="side-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chỉ gửi khi thị trường của bạn có thay đổi thật.</p>${S.digest.on?`<a class="btn primary sm" href="#digest" style="width:100%;margin-top:12px">Xem digest ${I.arrow}</a>`:`<form class="signup-form digest-signup" style="margin-top:12px"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận digest"><button class="btn primary">Nhận digest</button></form>`}</section>
+  side.innerHTML=`<section class="side-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chỉ gửi khi thị trường của bạn có thay đổi thật.</p>${S.digest.on?`<a class="btn primary sm" href="#digest" style="width:100%;margin-top:12px">Xem digest ${I.arrow}</a>`:`<form class="signup-form digest-signup" style="margin-top:12px"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận bản tin sáng"><button class="btn primary">Nhận bản tin sáng</button></form>`}</section>
     <section class="side-card"><h2>Thị trường của bạn</h2>${ents.length||S.watch.niches.length?`<div class="list" style="margin-top:8px">${ents.slice(0,5).map(e=>`<div class="list-row"><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><span class="mono muted" style="font-size:10px">${FOLLOWERS[e.entity]||12}</span></div>`).join("")}</div>${S.watch.niches.length?`<div class="chips" style="margin-top:10px">${S.watch.niches.map(n=>`<span class="chip">${NICHE_LABEL[n]}</span>`).join("")}</div>`:""}`:`<p>Chưa theo dõi gì. Bấm Theo dõi trên thẻ để Radar ưu tiên công ty, sản phẩm và ngách của bạn.</p><a class="btn sm" href="#watch" style="margin-top:10px">Chọn thị trường</a>`}</section>
     <section class="side-card"><h2>Nỗi đau tuần này</h2>${picks.length?`<div class="side-picks">${picks.map(p=>`<div class="side-pick"><b>${esc(p.title)}</b><span>“${esc(p.quote)}”</span></div>`).join("")}</div><a href="#digest" style="display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:11px;font-weight:600">Xem tất cả ${I.arrow}</a>`:'<p>Chưa có mục biên tập.</p>'}</section>
     <section class="side-card"><h2>Phiên này</h2><p class="session-stats">${UI.sessionReads} đã đọc · ${shown.size} đã hiển thị</p></section>`;
@@ -1995,12 +2226,10 @@ function openProfile(){
   const right=12, top=Math.max(12,$("#account-button").getBoundingClientRect().bottom+6);
   modal(`<button class="profile-item" data-profile="login">${I.user} ${S.user?esc(S.user.name):"Đăng nhập"}</button>
     ${S.user?`<button class="profile-item danger" data-profile="logout">${I.logout} Đăng xuất</button>`:""}
-    <a class="profile-item" href="#admin" data-close>${I.admin} Quản trị</a>
     <button class="profile-item" data-profile="theme">${themeIcon()} Giao diện: ${themeLabel()}</button>`,sc=>{
     sc.querySelector("[data-profile=login]").onclick=()=>{ closeModal(); if(S.user)toast("Bạn đang đăng nhập bằng "+S.user.email); else openAuth("giữ danh sách theo dõi và nhận digest",null); };
     const lo=sc.querySelector("[data-profile=logout]"); if(lo)lo.onclick=()=>{ S.user=null; save(); log("logout"); closeModal(); renderWho(); rerender(); };
     sc.querySelector("[data-profile=theme]").onclick=cycleTheme;
-    sc.querySelector("[data-close]").onclick=closeModal;
   },{className:"profile-modal",style:`right:${right}px;top:${top}px;`});
 }
 function renderNotice(){
@@ -2034,7 +2263,7 @@ function route(keep=false){
   else renderAdmin();
   if(withSidebar)renderSidebar(); else $("#sidebar").innerHTML="";
   if(UI.open&&["feed","lane","entity"].includes(view))renderDetail(); else if(UI.open)closeDetail();
-  document.title=`${view==="feed"?"RIGHTLY Radar":view==="lane"?(UI.lane==="all"?"Tất cả tín hiệu":LANES[UI.lane].label):view==="watch"?"Theo dõi":view==="digest"?"Digest":view==="admin"?"Quản trị":view==="search"?"Tìm kiếm":"Trang thực thể"} · RIGHTLY Radar`;
+  document.title=`${view==="feed"?"RIGHTLY Radar":view==="lane"?(UI.lane==="all"?"Tất cả tin":LANES[UI.lane].label):view==="watch"?"Theo dõi":view==="digest"?"Digest":view==="admin"?"Quản trị":view==="search"?"Tìm kiếm":"Trang thực thể"} · RIGHTLY Radar`;
 }
 
 /* ===================== UỶ QUYỀN SỰ KIỆN ===================== */
@@ -2314,7 +2543,7 @@ const PLATFORM_LABEL = {facebook:"Facebook",youtube:"YouTube",voz:"Voz"};
 const NEED_ORDER = ["seeking","pricing","comparison","complaint"];
 const NEED_LABEL = {seeking:"Đang tìm giải pháp",complaint:"Than phiền",pricing:"Hỏi giá",comparison:"So sánh"};
 const SENTIMENT_LABEL = {"than phiền":"Than phiền", "hỏi":"Hỏi", "khen":"Khen"};
-const TOPIC_KIND_LABEL = {new_occurrence:"Lượt ghi nhận mới",price_change:"Thay đổi giá",big_launch:"Ra mắt lớn",complaint_spike:"Than phiền tăng",topic_growth:"Chủ đề tăng",keyword_match:"Khớp từ khoá"};
+const TOPIC_KIND_LABEL = {new_occurrence:"Tin mới",price_change:"Thay đổi giá",big_launch:"Ra mắt lớn",complaint_spike:"Than phiền tăng",topic_growth:"Chủ đề tăng",keyword_match:"Khớp từ khoá"};
 const PLATFORM_CRED = {facebook:0.6, youtube:0.6, voz:0.7};
 function topicFamilies(t){
   const rows=[];
@@ -2551,9 +2780,9 @@ function topicBodyHTML(t,inDrawer=false){
     <section class="detail-section"><h2>Bằng chứng</h2>${topicEvidenceBodyHTML(t)}</section>
     <section class="detail-section"><h2>Câu chuyện từ cộng đồng</h2><p class="muted" style="font-size:11px">Trích ẩn danh, đã bỏ chi tiết định danh. Radar không hiện ai đã viết.</p>${topicQuotesHTML(t)}</section>
     ${topicFactsHTML(t)}
-    <section class="detail-section"><h2>Thực thể được nhắc đến</h2>${topicMentionsHTML(t)}</section>
+    <section class="detail-section"><h2>Công ty, sản phẩm được nhắc đến</h2>${topicMentionsHTML(t)}</section>
     <section class="detail-section"><h2>Chủ đề xuất hiện ở đâu</h2><p class="muted" style="font-size:11px">${t.communities} nhóm/kênh · ${Object.values(t.platforms).reduce((a,b)=>a+b,0)} tài khoản minh hoạ.</p><div class="where-grid">${Object.entries(t.platforms).map(([k,v])=>`<div class="where-cell"><b>${v}</b><span>${PLATFORM_LABEL[k]}</span></div>`).join("")}</div></section>
-    <section class="bridge-card"><h2>Pipeline đang mở dần</h2><button class="btn primary" data-topic-act="bridge" data-id="${t.slug}">${I.lock} Xem ${bridgeAsking(t)} người đang hỏi</button><p>Đếm theo tài khoản trên từng nền tảng, trong 14 ngày, chỉ người đang tìm giải pháp, hỏi giá hoặc so sánh. Người chỉ than phiền không tính.</p></section>
+    <section class="bridge-card"><h2>Ai đang hỏi về chuyện này</h2><button class="btn primary" data-topic-act="bridge" data-id="${t.slug}">${I.lock} Xem ${bridgeAsking(t)} người đang hỏi</button><p>Đếm theo tài khoản trên từng nền tảng, trong 14 ngày, chỉ người đang tìm giải pháp, hỏi giá hoặc so sánh. Người chỉ than phiền không tính.</p></section>
     <div class="topic-actions"><button class="btn ${watched?"primary":""}" data-topic-act="watch" data-id="${t.slug}" aria-pressed="${watched}">${I.eye} ${watched?"Đang theo dõi":"Theo dõi chủ đề"}</button><button class="btn" data-topic-act="share" data-id="${t.slug}">${I.share} Chia sẻ</button></div>
     <section class="detail-section"><h2>Đào sâu</h2><button class="btn" data-gt-new="topic:${t.slug}" style="white-space:normal;height:auto;min-height:44px;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;text-align:left">Báo cáo giả thuyết một trang <span class="muted" style="font-size:11px;font-weight:400">${GT.quotaLabel()}</span></button></section>
     ${inDrawer?`<section class="detail-section"><a class="btn" href="#t-${t.slug}" data-topic-close>Mở trang riêng ${I.arrow}</a></section>`:""}`;
@@ -2595,7 +2824,6 @@ function renderTopicPage(slug){
   if(!t||!t.visible){$("#main").innerHTML='<div class="empty">Không tìm thấy chủ đề hoặc chủ đề chưa đạt ngưỡng hiển thị.</div>';return;}
   log("topic_page",slug);markTopicRead(topicId(slug));
   $("#main").innerHTML=`<div class="crumbs"><a href="#feed">Radar</a><span>/</span><a href="#lane-demand">Nỗi đau đang lên</a><span>/</span><span>${esc(t.name)}</span></div>
-    <div class="urlbar">https://radar.‹tên-miền›/noi-dau/${t.slug} · trang công khai, có trong sitemap</div>
     <article class="box">${topicBodyHTML(t,false)}</article>`;
 }
 function openTopicActions(t,anchor){
@@ -2686,7 +2914,7 @@ function waitlistStepHTML(step){
   const p=UI.pipeline||{};
   if(step===1){
     const t=topicBySlug(p.topicId)||TOPICS[0];
-    return `${tabs}<h2>Pipeline đang mở dần</h2><p>Để lại thông tin, bạn sẽ là người dùng đầu tiên thấy ai đang cần và nên nói gì.</p>
+    return `${tabs}<h2>Xem ai đang hỏi và nên nói gì</h2><p>Phần này đang mở cho nhóm người dùng đầu tiên. Để lại thông tin, bạn sẽ được mời sớm.</p>
       <div class="locked-preview"><div class="locked-rows">${[1,2,3].map(()=>'<div class="locked-row"><span class="locked-avatar"></span><span class="locked-copy"><span class="locked-person">Người dùng Facebook · nhóm SME logistics</span><span class="locked-quote">“Có ai… chứng từ…?”</span></span><span class="locked-pill">Đang tìm giải pháp</span></div>').join("")}</div><div class="locked-label">${I.lock}<span>Xem được sau khi vào danh sách chờ</span></div></div>
       <form id="pipeline-step1" class="stack" novalidate>
         <label class="field">Bạn bán gì?<textarea class="textarea-short" name="sell" required minlength="8" placeholder="Ví dụ: phần mềm quản lý chứng từ cho SME">${esc(p.sell||"")}</textarea><span class="field-error" data-error="sell"></span></label>
@@ -2783,7 +3011,7 @@ function marketEvents(){
     const matches=keywordMatches(it.what+" "+(it.pain||""));
     if(!exact&&!niche&&!matches.length)return;
     const kind=!exact&&!niche?"keyword_match":marketItemKind(it);
-    add({id:"item-"+it.id,days:it.days,kind,strength:kind==="price_change"||it.strong?3:2,title:it.name,text:it.what,href:`#e-${it.entity}`,reasons:[exact?"theo dõi thực thể": "",niche?"theo dõi ngách":"",matches.length?`khớp ${matches.length} từ khoá`:""].filter(Boolean),matchCount:matches.length,keywords:matches});
+    add({id:"item-"+it.id,days:it.days,kind,strength:kind==="price_change"||it.strong?3:2,title:it.name,text:it.what,href:`#e-${it.entity}`,reasons:[exact?"bạn theo dõi công ty này": "",niche?"theo dõi ngách":"",matches.length?`khớp ${matches.length} từ khoá`:""].filter(Boolean),matchCount:matches.length,keywords:matches});
   });
   S.watch.topics.map(topicBySlug).filter(Boolean).forEach(t=>{
     const fact=COMPLAINT_FACTS.find(f=>t.mentions.some(m=>m.entity===f.entity));
@@ -2791,7 +3019,7 @@ function marketEvents(){
   });
   COMPLAINT_FACTS.forEach(f=>{
     if(!S.watch.entities.includes(f.entity))return;
-    add({id:f.id,days:f.days,kind:"complaint_spike",strength:3,title:f.name,text:f.text,href:`#e-${f.entity}`,reasons:["theo dõi thực thể"],matchCount:0});
+    add({id:f.id,days:f.days,kind:"complaint_spike",strength:3,title:f.name,text:f.text,href:`#e-${f.entity}`,reasons:["bạn theo dõi công ty này"],matchCount:0});
   });
   TOPICS.filter(t=>t.visible).forEach(t=>{
     const matches=keywordMatches(t.name);
@@ -2814,16 +3042,16 @@ renderWatch=function(){
   $("#main").innerHTML=`<div class="page-head"><h1>Thị trường của tôi</h1><p>Mọi thay đổi từ thực thể, ngách, từ khoá và chủ đề bạn theo dõi. Được gộp theo ngày, không giới hạn ở feed.</p></div>
     ${!S.user?`<div class="guest-banner"><p>Bạn đang dùng hồ sơ khách. Danh sách sẽ mất sau 30 ngày nếu chưa đăng nhập.</p><button class="btn primary" id="w-login">Đăng nhập để giữ</button></div>`:""}
     <div class="grid2">
-      <section class="box"><h2>Thực thể <span class="mono muted">${ents.length}</span></h2>${ents.length?`<div class="list" style="margin-top:8px">${ents.map(e=>`<div class="list-row"><div class="card-logo" style="background:${e.color};width:38px;height:38px;border-radius:10px;font-size:11px">${esc(initials(e.name))}</div><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><button class="btn sm" data-unwatch="${e.entity}">Bỏ</button></div>`).join("")}</div>`:'<p class="muted" style="margin-top:8px;font-size:12px">Chưa có. Bấm <b>Theo dõi</b> trên thẻ bất kỳ.</p>'}
+      <section class="box"><h2>Công ty & sản phẩm <span class="mono muted">${ents.length}</span></h2>${ents.length?`<div class="list" style="margin-top:8px">${ents.map(e=>`<div class="list-row"><div class="card-logo" style="background:${e.color};width:38px;height:38px;border-radius:10px;font-size:11px">${esc(initials(e.name))}</div><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><button class="btn sm" data-unwatch="${e.entity}">Bỏ</button></div>`).join("")}</div>`:'<p class="muted" style="margin-top:8px;font-size:12px">Chưa có. Bấm <b>Theo dõi</b> trên thẻ bất kỳ.</p>'}
         <h2 style="margin-top:20px">Chủ đề <span class="mono muted">${topics.length}</span></h2>${topics.length?`<div class="list" style="margin-top:8px">${topics.map(t=>`<div class="list-row"><div class="grow"><a href="#t-${t.slug}" style="color:var(--ink);font-weight:600">${esc(t.name)}</a><div class="label">${t.thisWeek} người tuần này · ${t.communities} nhóm</div></div><button class="btn sm" data-unwatch-topic="${t.slug}">Bỏ</button></div>`).join("")}</div>`:'<p class="muted" style="margin-top:8px;font-size:12px">Theo dõi chủ đề để thấy tăng trưởng và than phiền.</p>'}</section>
-      <section class="box"><h2>Ngách</h2><div class="chips" id="watch-niches" style="margin-top:10px">${Object.entries(NICHE_LABEL).map(([k,v])=>`<button class="chip" data-niche="${k}" aria-pressed="${S.watch.niches.includes(k)}">${v}</button>`).join("")}</div>
+      <section class="box"><h2>Lĩnh vực</h2><div class="chips" id="watch-niches" style="margin-top:10px">${Object.entries(NICHE_LABEL).map(([k,v])=>`<button class="chip" data-niche="${k}" aria-pressed="${S.watch.niches.includes(k)}">${v}</button>`).join("")}</div>
         <h2 style="margin-top:20px">Từ khoá</h2><form class="keyword-form" id="watch-keyword-form"><input id="watch-keyword-input" required maxlength="40" placeholder="Ví dụ: chứng từ, Zalo…" aria-label="Thêm từ khoá"><button class="btn primary" type="submit">Thêm</button></form>
         <div class="chips" style="margin-top:10px">${S.watch.keywords.length?S.watch.keywords.map(k=>`<span class="keyword-chip">${esc(k)}<span class="kw-count" aria-hidden="true">${kwCounts[k]||0}</span><button data-unwatch-keyword="${esc(k)}" aria-label="Bỏ từ khoá ${esc(k)} · ${kwCounts[k]||0} kết quả khớp">${I.x}</button></span>`).join(""):'<span class="muted" style="font-size:11px">Chưa có từ khoá.</span>'}</div>
         <h2 style="margin-top:20px">Gợi ý từ lịch sử đọc</h2>${suggestions.entities.length||suggestions.topics.length?`<div class="list" style="margin-top:6px">${suggestions.entities.map(e=>`<div class="list-row"><div class="grow"><b>${esc(e.name)}</b><div class="label">${LANES[e.lane].label}</div></div><button class="btn sm" data-sugg="${e.id}">Theo dõi</button></div>`).join("")}${suggestions.topics.map(t=>`<div class="list-row"><div class="grow"><b>${esc(t.name)}</b><div class="label">Chủ đề đã đọc</div></div><button class="btn sm" data-sugg-topic="${t.slug}">Theo dõi</button></div>`).join("")}</div>`:'<p class="muted" style="margin-top:8px;font-size:12px">Đọc thêm vài thẻ, Radar sẽ gợi ý ở đây.</p>'}</section>
     </div>
     <section class="section"><div class="section-head"><h2>Dòng thời gian thay đổi</h2><span class="label">${events.length} sự kiện</span></div>
-      ${events.length?`<div class="timeline" style="margin-top:14px">${(()=>{let html="",last=null;events.forEach(e=>{if(e.days!==last){html+=`<div class="day-head"><span>${fmtDay(e.days)}</span></div>`;last=e.days;}html+=`<article class="timeline-event market-event strength${e.strength}"><div class="label">${TOPIC_KIND_LABEL[e.kind]}${e.strength===3?' · <span style="color:var(--bad)">Cảnh báo</span>':""}</div><h3><a href="${e.href}" style="color:var(--ink)">${esc(e.title)}</a></h3><p>${esc(e.text)}</p><div class="badges">${e.reasons.map(r=>`<span class="evidence">${esc(r)}</span>`).join("")}${e.matchCount?`<span class="evidence up">${e.matchCount} khớp</span>`:""}</div></article>`;});return html;})()}</div>`:`<div class="empty">${hasWatches?"Chưa có thay đổi nào khớp các mục bạn theo dõi.":"Chưa theo dõi mục nào. Chọn thực thể, chủ đề, ngách hoặc thêm từ khoá để bắt đầu."}</div>`}
-      <p class="alert-note">Cảnh báo tức thời tối đa 2/ngày. Dòng thời gian vẫn lưu mọi thay đổi để bạn không bỏ sót.</p>
+      ${events.length?`<div class="timeline" style="margin-top:14px">${(()=>{let html="",last=null;events.forEach(e=>{if(e.days!==last){html+=`<div class="day-head"><span>${fmtDay(e.days)}</span></div>`;last=e.days;}html+=`<article class="timeline-event market-event strength${e.strength}"><div class="label">${TOPIC_KIND_LABEL[e.kind]}${e.strength===3?' · <span style="color:var(--bad)">Đáng chú ý</span>':""}</div><h3><a href="${e.href}" style="color:var(--ink)">${esc(e.title)}</a></h3><p>${esc(e.text)}</p><div class="badges">${e.reasons.map(r=>`<span class="evidence">${esc(r)}</span>`).join("")}${e.matchCount?`<span class="evidence up">${e.matchCount} khớp</span>`:""}</div></article>`;});return html;})()}</div>`:`<div class="empty">${hasWatches?"Chưa có thay đổi nào khớp các mục bạn theo dõi.":"Chưa theo dõi mục nào. Chọn công ty, chủ đề, lĩnh vực hoặc thêm từ khoá để bắt đầu."}</div>`}
+      <p class="alert-note">RIGHTLY chỉ báo ngay tối đa 2 lần mỗi ngày. Mọi thay đổi khác vẫn nằm ở đây.</p>
     </section>`;
 };
 
@@ -2856,7 +3084,7 @@ renderDigest=function(){
       ${willSend?`<div class="mail-wrap"><article class="mail"><header class="mail-head"><div>Từ: <b>RIGHTLY Radar</b></div><div>Tiêu đề: <b>${rows.length?`${rows.length} thay đổi trong thị trường của bạn`:"Nỗi đau tuần này"}</b></div></header><div class="mail-body"><div class="mail-brand"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><path d="M14 14 23 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>RIGHTLY Radar</div><h2>Thị trường của bạn hôm nay</h2>
         ${rows.length?`<ol class="mail-lines">${rows.map(r=>`<li><button class="mail-line" ${r.kind==="topic"?`data-tdclick="${r.t.slug}"`:`data-dclick="${r.it.id}"`}>${esc(r.text)}</button></li>`).join("")}</ol>`:'<p class="muted" style="font-size:12px">Không có thay đổi đủ mạnh trong các mục bạn theo dõi. Số này chỉ gồm mục biên tập.</p>'}
         ${picks.length?`<div class="editorial"><div class="label">Nỗi đau tuần này · biên tập</div>${picks.map((p,i)=>`<div class="editorial-item"><button data-pclick="${i}">${esc(p.title)}</button><blockquote>“${esc(p.quote)}”</blockquote><div class="label" style="margin-top:5px;text-transform:none;letter-spacing:0">${esc(p.source)} · trích ẩn danh</div></div>`).join("")}</div>`:""}
-        <p class="mail-foot">Bạn nhận bản này vì đã bật digest${d.zalo?" qua Email và Zalo OA":""}. Đổi tần suất hoặc huỷ trong trang Digest.</p>
+        <p class="mail-foot">Bạn nhận bản này vì đã bật digest${d.zalo?" qua Email và Zalo OA":""}. Đổi giờ gửi hoặc huỷ trong RIGHTLY › Theo dõi › Bản tin sáng.</p>
       </div></article></div>`:'<div class="empty">Sáng mai không gửi: không có thay đổi thật và không có mục biên tập. Đây là hành vi đúng.</div>'}
     </section>`;
 };
@@ -3009,7 +3237,7 @@ route=function(keep=false){
   if(UI.open&&["feed","lane","entity"].includes(view))renderDetail();else if(UI.open)closeDetail();
   if(UI.topicOpen&&["feed","lane","topic"].includes(view))renderTopicDetail();else if(UI.topicOpen)closeTopicDetail();
   const topic=view==="topic"?topicBySlug(slug):null,publicTopic=topic?.visible?topic:null;updateRouteMeta(publicTopic);
-  document.title=`${view==="feed"?"RIGHTLY Radar":view==="lane"?(UI.lane==="demand"?"Nỗi đau đang lên":UI.lane==="all"?"Tất cả tín hiệu":LANES[UI.lane].label):view==="topic"?(publicTopic?.name||"Chủ đề"):view==="watch"?(S.phase==="gd2"?"Thị trường của tôi":"Theo dõi"):view==="digest"?"Digest":view==="admin"?"Quản trị":view==="search"?"Tìm kiếm":"Trang thực thể"} · RIGHTLY Radar`;
+  document.title=`${view==="feed"?"RIGHTLY Radar":view==="lane"?(UI.lane==="demand"?"Nỗi đau đang lên":UI.lane==="all"?"Tất cả tin":LANES[UI.lane].label):view==="topic"?(publicTopic?.name||"Chủ đề"):view==="watch"?(S.phase==="gd2"?"Thị trường của tôi":"Theo dõi"):view==="digest"?"Digest":view==="admin"?"Quản trị":view==="search"?"Tìm kiếm":"Trang thực thể"} · RIGHTLY Radar`;
 };
 
 /* ===================== GĐ2 · UỶ QUYỀN SỰ KIỆN ===================== */
@@ -3082,7 +3310,7 @@ const PROJECT_DEFS = {
       {id:"k3", kind:"Khung giá", title:"Solo 1.490.000đ/tháng · Growth 3.990.000đ/tháng (giả thuyết)", src:"Tài liệu nội bộ"},
       {id:"k4", kind:"FAQ", title:"RIGHTLY không tự đăng, không tự nhắn, không mua bán data cá nhân", src:"rightly.example/faq"}],
     community:[
-      {id:"g1", name:"Cộng đồng Founder Việt", kind:"Nhóm Facebook công khai · qua provider", tier:"grey", on:true},
+      {id:"g1", name:"Cộng đồng Founder Việt", kind:"Nhóm Facebook công khai", tier:"grey", on:true},
       {id:"g2", name:"Marketing B2B Việt Nam", kind:"Nhóm Facebook công khai · cấm quảng cáo", tier:"grey", on:true},
       {id:"g3", name:"Fanpage RIGHTLY", kind:"Kênh của bạn (Graph API)", tier:"green", on:true},
       {id:"g4", name:"YouTube: tìm khách B2B, sales, growth", kind:"YouTube API · 9 truy vấn", tier:"green", on:true},
@@ -3109,9 +3337,9 @@ const PROJECT_DEFS = {
       {id:"k3", kind:"Khung giá", title:"Từ 2.500.000đ/tháng cho 3.000 cuộc hội thoại", src:"Tài liệu nội bộ"},
       {id:"k4", kind:"FAQ", title:"Giọng 3 miền, nối Zalo OA, Facebook và tổng đài 1900", src:"tongdaimay.example/faq"}],
     community:[
-      {id:"g1", name:"Hội chủ shop online", kind:"Nhóm Facebook công khai · qua provider", tier:"grey", on:true},
+      {id:"g1", name:"Hội chủ shop online", kind:"Nhóm Facebook công khai", tier:"grey", on:true},
       {id:"g2", name:"Bán hàng online cho người mới", kind:"Nhóm Facebook công khai · cấm quảng cáo", tier:"grey", on:true},
-      {id:"g3", name:"Cộng đồng CSKH Việt Nam", kind:"Nhóm Facebook công khai · qua provider", tier:"grey", on:true},
+      {id:"g3", name:"Cộng đồng CSKH Việt Nam", kind:"Nhóm Facebook công khai", tier:"grey", on:true},
       {id:"g4", name:"Fanpage Tổng Đài Mây", kind:"Kênh của bạn (Graph API)", tier:"green", on:true},
       {id:"g5", name:"YouTube: chatbot, Zalo OA, tổng đài", kind:"YouTube API · 11 truy vấn", tier:"green", on:true},
       {id:"g6", name:"Tin tuyển dụng nhân viên tổng đài, CSKH, lễ tân", kind:"TopCV · sự kiện kích hoạt", tier:"green", on:true},
@@ -3144,7 +3372,7 @@ function useProject(id, productName){
 useProject("rightly");
 
 const NBA_LABEL = {reply_now:"Trả lời ngay", reply_help_only:"Chỉ giúp, không nhắc sản phẩm", reply_to_parent:"Trả lời bình luận gốc", reply_switch:"Trả lời người muốn đổi công cụ", reply_own_channel:"Trả lời trên kênh của bạn", warm_outreach:"Tiếp cận có lý do", dm_after_reply:"Nhắn riêng (họ đã phản hồi)", wait:"Chờ", skip:"Bỏ qua"};
-const NBA_WHY = {reply_now:"Câu hỏi chưa ai trả lời và nhánh còn nóng (trả lời mới nhất ≤ 48 giờ).", reply_help_only:"Cộng đồng cấm quảng cáo, hoặc kho chuyên môn chưa có nội dung phù hợp: chỉ giúp, không nhắc sản phẩm.", reply_to_parent:"Nhiều người “me too” dưới một bình luận: trả lời bình luận gốc để giúp cả nhóm.", reply_switch:"Người này đang than phiền về cách làm hoặc công cụ họ dùng: trả lời đúng vấn đề đó.", reply_own_channel:"Bình luận trên fanpage của chính bạn: trả lời công khai, mời nhắn riêng nếu họ hỏi giá.", warm_outreach:"Tổ chức có sự kiện kích hoạt và org_score ≥ 4,0: gửi 1 tin qua kênh công khai của họ, nêu đúng sự kiện, đưa giá trị trước.", dm_after_reply:"Người này đã phản hồi lời của bạn: giờ mới được mở nhắn riêng (PIP-005).", wait:"Chưa đủ tín hiệu để hành động. Hệ thống sẽ quét lại.", skip:"Không phải khách: vendor, đối thủ, sai người hoặc sai thị trường."};
+const NBA_WHY = {reply_now:"Chưa ai trả lời và cuộc trò chuyện còn mới (trong 48 giờ). Trả lời sớm thì người hỏi còn đọc.", reply_help_only:"Nhóm này cấm quảng cáo: chỉ giúp, không nhắc sản phẩm.", reply_to_parent:"Nhiều người “me too” dưới một bình luận: trả lời bình luận gốc để giúp cả nhóm.", reply_switch:"Người này đang than phiền về cách làm hoặc công cụ họ dùng: trả lời đúng vấn đề đó.", reply_own_channel:"Bình luận trên fanpage của chính bạn: trả lời công khai, mời nhắn riêng nếu họ hỏi giá.", warm_outreach:"Công ty này vừa có chuyện đáng để bạn liên hệ. Đưa giá trị trước, đừng chào hàng.", dm_after_reply:"Người này đã phản hồi lời của bạn: giờ mới được nhắn riêng.", wait:"Chưa đủ chắc để làm gì. RIGHTLY sẽ xem lại sau.", skip:"Không phải khách: vendor, đối thủ, sai người hoặc sai thị trường."};
 const STYLE_LABEL = {help_answer:"Trả lời thẳng", resource_share:"Chia sẻ tài liệu", case_story:"Kể case thật", clarify_question:"Hỏi lại cho rõ", honest_pitch:"Nói thẳng mình làm gì"};
 const PLATFORM = {fb_group:"Nhóm Facebook", youtube:"YouTube", voz:"Voz", fb_own:"Fanpage của bạn", job:"Tin tuyển dụng", tender:"Gói thầu", news:"Tin doanh nghiệp", other:"Nguồn khác"};
 const SKIP_REASONS = ["Sai người","Đối thủ / vendor","Không hợp offer","Đã có người trả lời tốt","Rủi ro cộng đồng","Khác"];
@@ -3304,7 +3532,7 @@ function nbaFor(r, s){
   return base;
 }
 function reasonText(r, s, nba){
-  if(r.lane==="event") return `<b>${PLATFORM[r.platform]}</b> · ${r.eventDays} ngày trước · khớp ICP ${r.fit.toFixed(1)}/3${r.otherEvents?` · thêm ${r.otherEvents} sự kiện cùng tổ chức`:""}`;
+  if(r.lane==="event") return `<b>${PLATFORM[r.platform]}</b> · ${r.eventDays} ngày trước · đúng kiểu khách bạn nhắm${r.otherEvents?` · thêm ${r.otherEvents} sự kiện cùng tổ chức`:""}`;
   if(s.score===0) return `<b>Vendor/không phải khách</b> → điểm 0`;
   const bits = [];
   bits.push(r.intent===3 ? "<b>đang tìm mua</b>" : r.intent===2 ? "<b>mô tả vấn đề cụ thể</b>" : "quan tâm chung");
@@ -3340,7 +3568,7 @@ function projectBlank(id){
 const blank = () => Object.assign({active:"rightly", bags:{}, decisions:{}, ops:false, opsApproved:{}, opsHidden:{}, events:[], served:{}, opened:{},
   notify:{zalo:true, telegram:false, email:true, maxPerDay:3, quiet:"22:00–07:00"},
   cost:{hoursWeek:3, hourRate:200000, otherChannel:"Quảng cáo Facebook (B2B)", otherCost:1200000},
-  day:0, openLog:[1,1,0,1,1,0,1], captures:[], answerQuality:{}, deletions:[], redacted:[]}, projectBlank("rightly"));
+  day:0, openLog:[1,1,0,1,1,0,1], captures:[], answerQuality:{}, deletions:[], redacted:[], pwa:{installed:false, perm:"default", banner:true, os:null}, capHitDay:null, simEmpty:null, lastJump:null}, projectBlank("rightly"));
 let P = blank();
 try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && typeof o==="object") P = Object.assign(blank(), o); } }catch(e){}
 PROJECT_IDS.forEach(id=>{ if(id!==P.active && !P.bags[id]) P.bags[id] = projectBlank(id); });
@@ -3379,7 +3607,8 @@ const PI = {
 /* ===================== HÀNG ĐỢI ===================== */
 // Trộn 2 làn theo tỷ lệ 7:3 bằng phương pháp phần dư lớn nhất; làn thiếu thì nhường (02-lens.md §5.2)
 function queueRows(){
-  const visible = d => inScope(d) && d.verdict==="act" && st(d.id).state==="new" && exp(d)>0 && (!P.ops || P.opsApproved[d.id]) && !P.opsHidden[d.id];
+  if(simEmpty()) return [];
+  const visible = d => inScope(d) && d.verdict==="act" && st(d.id).state==="new" && exp(d)>0 && (!P.ops || P.opsApproved[d.id]) && !P.opsHidden[d.id] && !(capHit() && d.tier==="grey" && (d.day||0)===P.day && !P.opened[d.id]);
   const conv = DECISIONS.filter(d=>d.lane==="conv" && visible(d)).sort((a,b)=>b.score-a.score);
   const ev = DECISIONS.filter(d=>d.lane==="event" && visible(d)).sort((a,b)=>b.score-a.score);
   const total = 10, sum = P.lane.conv + P.lane.event;
@@ -3401,36 +3630,76 @@ function rowHTML(d, opt={}){
     <span class="row-main">
       <span class="row-top">
         <span class="row-who"><b>${esc(d.who)}</b><span>${d.lane==="event" ? esc(d.role) : esc(PLATFORM[d.platform])+" · "+esc(d.community)}</span></span>
-        <span class="row-score"><b>${scoreTxt}</b><span>tin cậy ${Math.round(d.confidence*100)}%</span></span>
       </span>
       ${d.lane==="event" ? `<span class="quote" style="quotes:none">${esc(d.eventText)}</span>` : `<span class="quote">${esc(d.quote)}</span>`}
       <span class="row-tags">
-        <span class="nba ${nbaCls}">${d.nba==="reply_now"?PI.bolt:""}${NBA_LABEL[d.nba]}</span>
-        ${d.needsReview?'<span class="pill warn">Cần xem xét</span>':""}
-        <span class="pill ${d.risk==="Thấp"?"good":d.risk==="Vừa"?"warn":"neutral"}">Rủi ro ${esc(d.risk.toLowerCase())}</span>
-        <span class="tier ${d.tier}">${tierLbl}</span>
-        ${d.verdict==="act"?`<span class="tag">${PI.clock.replace('class="ico"','class="ico" style="display:inline;vertical-align:-2px;width:12px;height:12px"')} còn ${hrs(exp(d))}</span>`:""}
-        ${s.state==="accepted"?'<span class="pill accent">Đã chấp nhận · chờ đăng</span>':s.state==="posted"?'<span class="pill good">Đã đăng</span>':s.state==="skipped"?'<span class="pill neutral">Đã bỏ qua</span>':""}
+        ${s.state==="new"?`<span class="nba ${nbaCls}">${d.nba==="reply_now"?PI.bolt:""}${NBA_LABEL[d.nba]}</span>`:""}
+        ${s.state==="new" && d.needsReview?'<span class="pill warn">Cần xem kỹ</span>':""}
+        ${d.verdict==="act" && s.state==="new" && exp(d)<=0?'<span class="pill neutral">Đã hết hạn</span>':""}${d.verdict==="act" && s.state==="new" && exp(d)>0?`<span class="tag">${PI.clock.replace('class="ico"','class="ico" style="display:inline;vertical-align:-2px;width:12px;height:12px"')} còn ${hrs(exp(d))}</span>`:""}
+        ${s.state==="accepted"?'<span class="pill accent">Đã nhận lời · chờ bạn đăng</span>':s.state==="posted"?(s.outcomes.some(o=>o[0]==="noreply")?`<span class="pill neutral">Không phản hồi sau ${NOREPLY_DAYS} ngày · đã đóng</span>`:(pp=>`<span class="pill ${pp&&["talking","call","deal"].includes(pp.stage)?"good":"neutral"}">${({reached:"Đã đăng · chờ họ phản hồi",talking:"Họ đã phản hồi",call:"Có cuộc gọi",deal:"Có deal",lost:"Mất",closed:"Đã đóng"})[pp?.stage]||"Đã đăng"}</span>`)(P.pipe.find(p=>p.decision===d.id))):s.state==="skipped"?'<span class="pill neutral">Đã bỏ qua</span>':""}
       </span>
-      <span class="reason">Lý do: ${d.reason}</span>
+      ${s.state==="new"?`<span class="reason">Vì sao: ${d.reason}</span>`:""}
     </span>
   </button>`;
+}
+/* ---------- CƠ HỘI: RIGHTLY chỉ ra đúng người, đúng lúc, đúng cách; người dùng mang đi làm ở nơi của họ ---------- */
+const offerOf = d => d.nba==="reply_help_only" ? {help:true, text:"Chỉ giúp, chưa nhắc sản phẩm (nhóm này cấm quảng cáo)"}
+  : d.nba==="dm_after_reply" ? {help:false, text:`${PNAME()}: họ đã hỏi tiếp, giờ có thể giới thiệu`}
+  : {help:false, text:`${PNAME()}${d.drafts[0]?`, mở đầu bằng ${STYLE_LABEL[d.drafts[0].style].toLowerCase()}`:""}${(k=>k?` (dẫn chứng: ${k.title})`:"")(d.drafts[0]?.k && EXPERTISE.find(e=>e.id===d.drafts[0].k))}`};
+const nowOf = d => { if(d.lane==="event") return `${d.eventText} (${d.eventDays} ngày trước)`;
+  const t = d.reason.replace(/<[^>]+>/g,"").split(" · ").filter(x=>/nóng|chưa ai trả lời|giờ|me too|phản hồi/.test(x)).join(" · ") || "Câu hỏi còn mới";
+  return t.charAt(0).toUpperCase() + t.slice(1); };
+function historyLine(d){
+  const s = st(d.id), pp = P.pipe.find(p=>p.decision===d.id), has = o => s.outcomes.some(x=>x[0]===o);
+  if(s.state==="skipped") return "Bạn đã bỏ qua";
+  if(s.state==="accepted") return "Bạn đã mang đi · chưa thấy bài đăng";
+  if(has("noreply")) return `Đã đăng · không ai trả lời sau ${NOREPLY_DAYS} ngày`;
+  return ({reached:"Đã đăng · chờ họ trả lời", talking:"Họ đã trả lời", call:"Đã có cuộc gọi", deal:"Đã thành deal", lost:"Không thành", closed:"Đã đóng"})[pp?.stage] || "Đã đăng";
+}
+function histRowHTML(x){
+  const d = x.decision && byId(x.decision);
+  const who = d ? d.who : x.who, line = d ? historyLine(d) : ({reached:"Đã đăng · chờ họ trả lời", talking:"Họ đã trả lời", call:"Đã có cuộc gọi", deal:"Đã thành deal", lost:"Không thành", closed:"Đã đóng"})[x.stage];
+  const good = d ? /^Họ đã trả lời|cuộc gọi|deal/.test(line) : ["talking","call","deal"].includes(x.stage);
+  return `<button class="u-hist" ${d?`data-popen="${d.id}"`:`data-ppipe="${x.id}"`}><span class="p-av" style="background:${d?d.color:"#8A8F98"}" aria-hidden="true">${esc(initials(who))}</span><span class="u-hist-main"><b>${esc(who)}</b><span>${esc(x.via||"")}</span></span><span class="u-hist-st ${good?"good":""}">${esc(line)}</span></button>`;
+}
+function learnedHTML(){
+  const rows = Object.keys(STYLE_LABEL).map(k=>{ const [n0,r0] = STYLE_HIST[k];
+    const ln = mine().filter(d=>st(d.id).style===k && st(d.id).outcomes.some(o=>o[0]==="posted")).length;
+    const lr = mine().filter(d=>st(d.id).style===k && st(d.id).outcomes.some(o=>["replied","call","deal"].includes(o[0]))).length;
+    return {k, n:n0+ln, r:r0+lr}; }).filter(x=>x.n>0).sort((a,b)=>((b.n>=5)-(a.n>=5))||(b.r/b.n-a.r/a.n));
+  return `<section class="u-learn"><h2>RIGHTLY đã học được</h2><p class="muted">Cách mở lời nào được trả lời, với khách của “${esc(CUR.name)}”.</p>
+    <ul>${rows.map(x=>`<li class="${x.n<5?"thin":""}"><span>${STYLE_LABEL[x.k]}${x.n<5?'<em>chưa đủ lần thử</em>':""}</span><span class="u-learn-bar"><i style="width:${Math.round(x.r/x.n*100)}%"></i></span><b>${x.r}/${x.n} lần được trả lời</b></li>`).join("")}</ul></section>`;
+}
+function oppRowHTML(d){
+  const o = offerOf(d);
+  return `<button class="row u-opp" data-popen="${d.id}" aria-label="Mở ${esc(d.who)}">
+    <span class="p-av ${d.org?"org":""}" style="background:${d.color}" aria-hidden="true">${esc(initials(d.who))}</span>
+    <span class="row-main">
+      <span class="row-who"><b>${esc(d.who)}</b><span>${d.lane==="event" ? esc(d.role) : esc(PLATFORM[d.platform])+" · "+esc(d.community)}</span></span>
+      ${d.lane==="event" ? `<span class="quote" style="quotes:none">${esc(d.eventText)}</span>` : `<span class="quote">${esc(d.quote)}</span>`}
+      <span class="u-opp-now">${PI.clock.replace('class="ico"','class="ico" style="width:13px;height:13px"')} ${exp(d)>0?"Còn "+hrs(exp(d)):"Đã quá hạn"} · ${d.lane==="event"?`${d.eventDays} ngày trước`:esc(nowOf(d))}</span>
+      <span class="row-tags"><span class="nba ${d.nba==="reply_now"||d.nba==="dm_after_reply"?"hot":""}">${d.nba==="reply_now"?PI.bolt:""}${NBA_LABEL[d.nba]}</span>${d.needsReview?'<span class="pill warn">Cần xem kỹ</span>':""}</span>
+    </span></button>`;
 }
 function renderQueue(){
   const rows = queueRows();
   rows.forEach(d=>{ if(!P.served[d.id]){ P.served[d.id]=Date.now(); plog("served", d.id, {rank:rows.indexOf(d)+1, lane:d.lane}); } });
   const handled = mine().filter(d=>visibleDay(d) && ["accepted","posted","skipped"].includes(st(d.id).state));
   const waitList = DECISIONS.filter(d=>d.verdict!=="act" && inScope(d));
-  const pendingOps = P.ops ? mine().filter(d=>visibleDay(d)).filter(d=>d.verdict==="act" && !P.opsApproved[d.id] && !P.opsHidden[d.id] && st(d.id).state==="new").length : 0;
-  $("#main").innerHTML = `<div class="two"><section>
-    <div class="p-head"><h1>Hàng đợi hôm nay</h1><p>Mỗi dòng có điểm, lý do, độ tin cậy, rủi ro và hạn dùng. Bạn quyết, bạn tự đăng.</p></div>
-    <div class="today"><span><b>${rows.length}</b> dòng chờ quyết</span><span><b>${handled.length}</b> đã xử lý</span><span>Làn hội thoại : sự kiện = <b>${P.lane.conv}:${P.lane.event}</b></span><span><b>${P.warmToday}</b>/5 lượt tiếp cận có lý do hôm nay</span></div>
-    ${P.ops?`<div class="review" style="margin-top:12px"><span>Chế độ design partner đang bật: người vận hành duyệt trước khi khách thấy. ${pendingOps?`<b>${pendingOps} dòng chờ duyệt.</b> <a href="#viec-duyet">Mở hàng duyệt</a>`:"Không còn dòng chờ duyệt."}</span></div>`:""}
-    <div class="p-sec"><h2>Cần quyết</h2><button class="btn sm" data-pact="push">Mô phỏng thông báo nóng</button></div>
-    <div class="queue">${rows.length ? rows.map(d=>rowHTML(d)).join("") : `<div class="empty">Hết hàng đợi hôm nay. Hệ thống quét lại sau 6 giờ; tín hiệu “Trả lời ngay” sẽ được đẩy thông báo.</div>`}</div>
-    ${handled.length?`<details class="collapse"><summary>Đã xử lý (${handled.length})</summary><div class="queue">${handled.map(d=>rowHTML(d)).join("")}</div></details>`:""}
-    <details class="collapse"><summary>Chờ và bỏ qua (${waitList.length}) — không có nút chấp nhận</summary><div class="queue">${waitList.map(d=>rowHTML(d)).join("")}</div></details>
-  </section>${sideHTML()}</div>`;
+  const taken = P.pipe.filter(p=>p.stage!=="new" || (p.decision && st(p.decision).state==="accepted"));
+  const expired = simEmpty() ? [] : expiredRows();
+  const people = rows.filter(d=>d.lane!=="event"), orgs = rows.filter(d=>d.lane==="event");
+  const list = (title, sub, arr) => arr.length ? `<h2 class="u-sub">${title} <span class="mono muted">${arr.length}</span></h2><p class="u-hint">${sub}</p><div class="queue">${arr.map(oppRowHTML).join("")}</div>` : "";
+  $("#main").innerHTML = `<section class="u-viec">
+    <div class="p-head"><h1>Cơ hội</h1><p>Ai đang cần đúng thứ bạn bán, vì sao là bây giờ, và nên tiếp cận thế nào. Bạn mang đi làm ở nơi của bạn.</p></div>
+    ${bannersHTML()}
+    ${rows.length ? list("Người đang hỏi", "Đang hỏi công khai về đúng vấn đề bạn giải.", people) + list("Công ty vừa có chuyện", "Có sự kiện cho bạn lý do để liên hệ.", orgs)
+      : `<div class="queue">${emptyHTML(handled.filter(d=>(st(d.id).decidedDay??P.day)===P.day).length, waitList.length)}</div>`}
+    <button class="btn sm u-capture" data-pact="capture">${PI.plus} Thấy ai đang hỏi? Dán link bài đó</button>
+    ${learnedHTML()}
+    ${taken.length?`<details class="collapse u-taken"><summary>Bạn đã mang đi (${taken.length})</summary><div class="u-hists">${taken.map(histRowHTML).join("")}</div></details>`:""}
+    ${expired.length?`<details class="collapse"><summary>Đã quá hạn (${expired.length})</summary><div class="queue">${expired.map(oppRowHTML).join("")}</div></details>`:""}
+  </section>`;
   updateBadge();
 }
 function sideHTML(){
@@ -3469,9 +3738,9 @@ function checks(text, nba){
   return out;
 }
 function draftText(d,i){ return PU.edits[d.id+":"+i] ?? d.drafts[i].text; }
-function renderDetail(){
+function renderDetailBase(){
   const d = byId(PU.open); if(!d){ $("#pl-overlay").innerHTML=""; document.body.classList.remove("locked"); return; }
-  const s = st(d.id), sel = PU.sel[d.id] ?? 0, canAct = d.verdict==="act" && s.state==="new";
+  const s = st(d.id), sel = PU.sel[d.id] ?? 0, canAct = d.verdict==="act" && s.state==="new" && exp(d)>0;
   const blocked = canAct && d.drafts.length ? checks(draftText(d,sel), d.nba).some(c=>c[0]==="bad") : false;
   const reviewOk = !d.needsReview || PU.reviewed[d.id];
   const warmCap = d.nba==="warm_outreach" && P.warmToday>=5;
@@ -3488,9 +3757,9 @@ function renderDetail(){
     <section class="dsec"><h3>Hành động tiếp theo</h3>
       <p><span class="nba ${d.nba==="reply_now"||d.nba==="dm_after_reply"?"hot":d.verdict!=="act"?"muted":""}">${NBA_LABEL[d.nba]}</span></p>
       <p style="font-size:14px;margin-top:6px">${NBA_WHY[d.nba]}</p>
-      ${d.nba==="warm_outreach"?`<p class="muted" style="font-size:12.5px;margin-top:6px">Rào chắn: dẫn đúng 1 sự kiện · chỉ kênh công khai của tổ chức · tối đa 5 lượt/ngày (đã dùng ${P.warmToday}) · 1 lần/tổ chức/30 ngày · không follow-up tự động.</p>`:""}
+      ${d.nba==="warm_outreach"?`<p class="muted" style="font-size:12.5px;margin-top:6px">Một tin, qua kênh công khai của công ty, nhắc đúng chuyện vừa xảy ra. Không nhắn lại nếu họ không trả lời.</p>`:""}
     </section>
-    ${s.state==="accepted"||s.state==="posted" ? `<section class="dsec"><h3>Lời đã chấp nhận · ${STYLE_LABEL[s.style]}${s.edited?" · đã sửa":""}</h3><div class="thread"><div class="cmt">${esc(s.text)}</div></div><button class="btn sm" data-pact="recopy" style="margin-top:8px">${PI.copy} Sao chép lại</button></section>` : ""}
+    ${s.state==="accepted"||s.state==="posted" ? `<section class="dsec"><h3>Lời bạn đã mang đi · ${STYLE_LABEL[s.style]}${s.edited?" · đã sửa":""}</h3><div class="thread"><div class="cmt">${esc(s.text)}</div></div><button class="btn sm" data-pact="recopy" style="margin-top:8px">${PI.copy} Sao chép lại</button></section>` : ""}
     ${d.drafts.length && canAct ? `<section class="dsec"><h3>Phương án lời (${d.drafts.length}) · chọn 1, sửa nếu cần</h3>
       <div style="display:flex;flex-direction:column;gap:10px">${d.drafts.map((dr,i)=>{ const t = draftText(d,i), k = dr.k && EXPERTISE.find(e=>e.id===dr.k); const cks = i===sel ? checks(t, d.nba) : [];
         return `<div class="draft ${i===sel?"sel":""}"><div class="draft-head"><label><input type="radio" name="draft-${d.id}" data-psel="${i}" ${i===sel?"checked":""} ${canAct?"":"disabled"}> Phương án ${i+1}</label><span class="pill accent">${STYLE_LABEL[dr.style]}</span></div>
@@ -3509,36 +3778,69 @@ function renderDetail(){
       <dt>Rủi ro</dt><dd>${esc(d.risk)} · ${esc(d.riskNote)}</dd>
       <dt>Hạn dùng</dt><dd>${d.verdict==="act"?"còn "+hrs(exp(d)):"—"}</dd>
       <dt>Tầng nguồn</dt><dd>${{green:"Xanh (API chính thức / kênh của bạn)",grey:"Xám (provider, không đăng nhập)",capture:"Chụp thủ công"}[d.tier]}</dd>
-      ${d.lane==="conv"?`<dt>Workspace khác</dt><dd>${d.overlap}/2 đang thấy thread này (trần 2, PIP-008)</dd>`:`<dt>Kênh</dt><dd>${esc(d.channel)}</dd>`}</dl>
+      ${d.lane==="conv"?"":`<dt>Kênh</dt><dd>${esc(d.channel)}</dd>`}</dl>
     </section>
     ${PU.skipOpen && canAct ? `<section class="dsec"><h3>Lý do bỏ qua (1 chạm, dùng để học)</h3><div class="chips">${SKIP_REASONS.map(r=>`<button class="chip" data-pskip="${esc(r)}">${esc(r)}</button>`).join("")}</div></section>` : ""}
     ${d.person ? `<section class="dsec pl-delreq"><p class="muted" style="font-size:12px">Người này nhắn bạn yêu cầu xoá dữ liệu về họ? <button class="linkbtn" data-pact="del-req">Ghi yêu cầu xoá</button> · xử lý trong 72 giờ ở Quản trị.</p></section>` : ""}`;
   const foot = canAct ? `
       <button class="btn" data-pact="skip-open">Bỏ qua</button>
-      <button class="btn primary" data-pact="accept" ${(!reviewOk||blocked||warmCap||!d.drafts.length)?"disabled":""}>${PI.copy} ${PU.edits[d.id+":"+sel]!==undefined && draftText(d,sel)!==d.drafts[sel].text?"Sửa rồi chấp nhận":"Chấp nhận, sao chép"}</button>`
+      <button class="btn primary" data-pact="takeaway" ${(!reviewOk||blocked||warmCap||!d.drafts.length)?"disabled":""}>${PI.ext} Mang đi</button>`
     : d.verdict!=="act" ? `<button class="btn" data-pact="close">Đóng</button><span class="muted" style="font-size:12.5px;align-self:center">${d.verdict==="wait"?"“Chờ”":"“Bỏ qua”"} không có nút chấp nhận.</span>`
+    : d.verdict==="act" && s.state==="new" && exp(d)<=0 ? `<button class="btn" data-pact="close">Đóng</button><span class="muted" style="font-size:12.5px;align-self:center">Đã hết hạn: không còn nút chấp nhận.</span>`
     : s.state==="accepted" ? `<button class="btn" data-pact="source">${PI.ext} Mở ${d.lane==="event"?"nguồn":"bài gốc"}</button><button class="btn primary" data-poutcome="posted">Tôi đã đăng</button>`
-    : s.state==="posted" && !s.outcomes.some(o=>o[0]!=="posted") ? `<button class="btn" data-pact="close">Đóng</button><button class="btn primary" data-poutcome="replied">Họ đã phản hồi</button>`
+    : s.state==="posted" && !s.outcomes.some(o=>o[0]!=="posted") ? `<button class="btn" data-pact="close">Đóng</button>`
     : `<button class="btn" data-pact="close">Đóng</button>`;
   $("#pl-overlay").innerHTML = `<div class="overlay ${wide?"p-drawer":""}" data-pclose><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(d.who)}"><span class="handle"></span>
-    <div class="sheet-head"><span class="p-av ${d.org?"org":""}" style="background:${d.color};width:36px;height:36px;font-size:12px">${esc(initials(d.who))}</span><h2>${esc(d.who)}<span class="muted" style="display:block;font-size:12px;font-weight:500">${d.lane==="event"?"Làn sự kiện":"Làn hội thoại"} · ${d.lane==="event"?"org_score "+d.score.toFixed(1):"điểm "+d.score.toFixed(2)}</span></h2><button class="icon-btn" data-pact="close" aria-label="Đóng">${PI.x}</button></div>
+    <div class="sheet-head"><span class="p-av ${d.org?"org":""}" style="background:${d.color};width:36px;height:36px;font-size:12px">${esc(initials(d.who))}</span><h2>${esc(d.who)}<span class="muted" style="display:block;font-size:12px;font-weight:500">${d.lane==="event" ? esc(d.role) : esc(PLATFORM[d.platform])+" · "+esc(d.community)}</span></h2><button class="icon-btn" data-pact="close" aria-label="Đóng">${PI.x}</button></div>
     <div class="sheet-body">${body}</div>
     <div class="sheet-foot">${foot}${warmCap&&canAct?'<span class="muted" style="font-size:12.5px;width:100%">Đã dùng hết 5 lượt tiếp cận có lý do hôm nay.</span>':""}${blocked?'<span class="muted" style="font-size:12.5px;width:100%;color:var(--bad)">Sửa lời theo cảnh báo đỏ để chấp nhận.</span>':""}</div></div></div>`;
   document.body.classList.add("locked");
 }
+function renderDetail(){
+  renderDetailBase();
+  const body = $("#pl-overlay .sheet-body"); if(!body) return;
+  const secs = [...body.querySelectorAll(":scope > .dsec")];
+  const h = el => el.querySelector("h3")?.textContent || "";
+  const how = secs.filter(el=>/^Người này|^Vì sao dòng này|^Độ tin cậy, rủi ro/.test(h(el)) || el.classList.contains("pl-delreq"));
+  secs.forEach(el=>{ const t = el.querySelector("h3"); if(!t) return;
+    if(t.textContent==="Ngữ cảnh hội thoại") t.textContent = "Họ đang hỏi gì";
+    else if(t.textContent==="Sự kiện kích hoạt") t.textContent = "Chuyện gì vừa xảy ra";
+    else if(t.textContent==="Hành động tiếp theo") t.textContent = "Nên làm gì";
+    else if(t.textContent.startsWith("Phương án lời")) t.textContent = "Lời trả lời soạn sẵn · chọn 1, sửa nếu cần"; });
+  const d = byId(PU.open);
+  if(d){
+    const o = offerOf(d), nba = secs.find(el=>h(el)==="Hành động tiếp theo"||h(el)==="Nên làm gì");
+    const ctx = secs.find(el=>/^(Ngữ cảnh hội thoại|Sự kiện kích hoạt|Họ đang hỏi gì|Chuyện gì vừa xảy ra)$/.test(h(el)));
+    const five = document.createElement("section"); five.className = "dsec u-five";
+    five.innerHTML = `<dl>
+      <dt>Ai</dt><dd><b>${esc(d.who)}</b> · ${esc(d.role||"")}<span class="u-why">Hợp với bạn: ${d.reason.replace(/<[^>]+>/g,"").split(" · ").slice(0,2).map(esc).join(" · ")}</span></dd>
+      <dt>Vì sao bây giờ</dt><dd>${esc(nowOf(d))}<span class="u-why">${d.verdict==="act"&&exp(d)>0?"Còn "+hrs(exp(d))+" trước khi quá muộn":"Đã quá hạn"}</span></dd>
+      <dt>Đưa gì</dt><dd>${esc(o.text)}</dd>
+      <dt>Ở đâu</dt><dd>${d.lane==="event"?esc(d.channel||"Kênh công khai của công ty"):esc(PLATFORM[d.platform])+" · "+esc(d.community)}</dd>
+      <dt>Cách tiếp cận</dt><dd><span class="nba ${d.nba==="reply_now"||d.nba==="dm_after_reply"?"hot":""}">${NBA_LABEL[d.nba]}</span><span class="u-why">${esc(NBA_WHY[d.nba]||"")}</span></dd></dl>`;
+    body.prepend(five);
+    const tp = d.topic && typeof topicBySlug==="function" && topicBySlug(d.topic);
+    if(tp) five.insertAdjacentHTML("beforeend", `<button class="btn sm a-deep" data-ask="Phân khúc “${esc(tp.name)}” có đáng để tôi tập trung không?">Đào sâu: nhóm khách này có đáng tập trung? ${PI.ext}</button>`);
+    if(nba) nba.remove();
+    if(ctx){ const t = ctx.querySelector("h3"); if(t) t.textContent = d.lane==="event" ? "Bằng chứng: chuyện vừa xảy ra" : "Bằng chứng: họ nói gì"; }
+    const dr = secs.find(el=>h(el).startsWith("Lời trả lời soạn sẵn")); if(dr) dr.querySelector("h3").textContent = "Lời soạn sẵn · chọn một, sửa nếu cần";
+  }
+  if(how.length){
+    const det = document.createElement("details"); det.className = "dsec u-how";
+    det.innerHTML = `<summary>Cách RIGHTLY chọn người này</summary>`;
+    how.forEach(el=>{ el.classList.add("u-how-in"); det.appendChild(el); });
+    body.appendChild(det);
+  }
+}
 function outcomeHTML(d){
-  const s = st(d.id);
-  const auto = d.tier!=="capture";
-  const has = o => s.outcomes.some(x=>x[0]===o);
-  const btn = (o,label) => `<button class="btn ${has(o)?"on":""}" data-poutcome="${o}" ${has(o)?"disabled":""}>${label}</button>`;
-  return `<section class="dsec"><h3>Kết quả (ghi tự động khi nguồn cho phép)</h3>
-    ${s.state==="skipped" ? `<p class="muted">Đã bỏ qua · lý do: ${esc(s.skipReason||"")}</p>` : `
-    <p class="muted" style="font-size:12.5px;margin-bottom:8px">${auto?"Nguồn này hỗ trợ tự phát hiện “Đã đăng” và “Họ phản hồi” ở lần quét lại. Bạn vẫn có thể bấm tay.":"Nguồn này không tự phát hiện được: bấm tay sau khi đăng."}</p>
-    <div class="outcomes">${btn("posted","Đã đăng")}${btn("replied","Họ phản hồi")}${btn("call","Có cuộc gọi")}${btn("deal","Có deal")}${btn("lost","Mất")}${btn("wrong","Sai người")}</div>
-    ${auto && s.state==="accepted"?`<button class="btn sm" data-pact="rescan" style="margin-top:8px">Mô phỏng lần quét lại</button>`:""}
-    ${has("replied") && d.nba!=="dm_after_reply" ? `<div class="check ok" style="margin-top:8px">Người này đã phản hồi. Giờ được mở nhắn riêng (PIP-005); dòng “Nhắn riêng” sẽ vào hàng đợi lần sau.</div>`:""}
-    <div class="p-tl" style="margin-top:10px">${s.outcomes.map(o=>`<div><span class="t">${new Date(o[1]).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}</span><span>${({posted:"Đã đăng",replied:"Họ phản hồi",call:"Có cuộc gọi",deal:"Có deal",lost:"Mất",wrong:"Sai người"})[o[0]]}${o[2]?'<span class="auto">tự ghi</span>':""}</span></div>`).join("")}</div>`}
-  </section>`;
+  const s = st(d.id), has = o => s.outcomes.some(x=>x[0]===o), auto = d.tier!=="capture";
+  if(s.state==="skipped") return `<section class="dsec"><h3>Lịch sử</h3><p class="muted">Bạn đã bỏ qua · ${esc(s.skipReason||"")}</p></section>`;
+  const ask = s.state==="accepted" ? `<p class="muted u-hist-q">${auto?"RIGHTLY sẽ tự thấy khi bài của bạn lên.":"Đăng xong thì bấm “Tôi đã đăng” bên dưới."}</p>`
+    : !has("replied") && !has("noreply") && !has("wrong") ? `<p class="muted u-hist-q">${auto?"RIGHTLY tự ghi khi họ trả lời công khai. ":""}Họ trả lời riêng bạn?</p><div class="outcomes"><button class="btn" data-poutcome="replied">Họ đã trả lời</button><button class="btn" data-poutcome="wrong">Không phải người cần</button></div>`
+    : has("replied") && !has("call") ? `<div class="outcomes"><button class="btn" data-poutcome="call">Đã có cuộc gọi</button></div>` : "";
+  return `<section class="dsec u-histsec"><h3>Lịch sử với người này</h3><p class="u-hist-now">${esc(historyLine(d))}</p>${ask}
+    ${auto && s.state==="accepted"?`<button class="btn sm proto-inline" data-pact="rescan" style="margin-top:8px">Prototype · giả lập RIGHTLY thấy bài đã đăng</button>`:""}
+    ${has("replied") && d.nba!=="dm_after_reply" ? `<div class="check ok" style="margin-top:8px">Họ đã trả lời. Giờ bạn có thể nhắn riêng; RIGHTLY sẽ gợi ý lúc phù hợp.</div>`:""}</section>`;
 }
 function openItem(id){
   const d0 = byId(id); if(d0 && d0.project!==P.active){ switchProject(d0.project); toast(`Đã chuyển sang dự án “${CUR.name}”`); if(location.hash.startsWith("#viec")) route(true); }
@@ -3555,7 +3857,7 @@ function closeDetail(){
 function accept(d, quiet){
   const sel = PU.sel[d.id] ?? 0, text = draftText(d, sel), edited = text!==d.drafts[sel].text;
   const s = st(d.id);
-  s.state = "accepted"; s.draft = sel; s.style = d.drafts[sel].style; s.text = text; s.edited = edited; s.acceptedAt = Date.now();
+  s.state = "accepted"; s.decidedDay = P.day; s.draft = sel; s.style = d.drafts[sel].style; s.text = text; s.edited = edited; s.acceptedAt = Date.now();
   s.ttd = Math.round((Date.now() - (PU.openedAt[d.id]||Date.now()))/1000);
   if(d.nba==="warm_outreach") P.warmToday++;
   P.sent.unshift({to:d.who, days:0, text});
@@ -3572,11 +3874,12 @@ function addOutcome(d, o, autoFlag){
   if(s.outcomes.some(x=>x[0]===o)) return;
   if(o!=="posted" && !s.outcomes.some(x=>x[0]==="posted")) s.outcomes.push(["posted", Date.now(), !!autoFlag]);
   s.outcomes.push([o, Date.now(), !!autoFlag]);
+  if(s.postedDay==null) s.postedDay = P.day;
   if(s.state==="accepted") s.state = "posted";
   const p = bag(d.project).pipe.find(p=>p.decision===d.id);
-  const flow = {posted:"reached", replied:"talking", call:"call", deal:"deal", lost:"lost", wrong:"closed"};
+  const flow = {posted:"reached", replied:"talking", call:"call", deal:"deal", lost:"lost", wrong:"closed", noreply:"closed"};
   const order = ["new","reached","talking","call","deal"];
-  if(p){ p.events.push([({posted:"Đã đăng",replied:"Họ phản hồi",call:"Có cuộc gọi",deal:"Có deal",lost:"Mất",wrong:"Sai người"})[o], 0, !!autoFlag]);
+  if(p){ p.events.push([({posted:"Đã đăng",replied:"Họ phản hồi",call:"Có cuộc gọi",deal:"Có deal",lost:"Mất",wrong:"Sai người",noreply:`Không phản hồi sau ${NOREPLY_DAYS} ngày`})[o], 0, !!autoFlag]);
     const next = flow[o];
     if(["lost","closed","deal"].includes(next) || order.indexOf(next) > order.indexOf(p.stage)) p.stage = next; // không lùi trạng thái
     if(o==="deal") p.value = 30000000; }
@@ -3589,7 +3892,7 @@ function renderPipeline(){
   const COLS = [[["new"],"Mới"],[["reached"],"Đã tiếp cận"],[["talking"],"Đang trao đổi"],[["call"],"Cuộc gọi"],[["deal"],"Deal"],[["lost","closed"],"Mất / Đóng"]];
   const cols = COLS.map(([ks,l])=>{ const items = P.pipe.filter(p=>ks.includes(p.stage));
     return `<div class="col"><h3>${l}<span>${items.length}</span></h3>${items.length?items.map(p=>`<button class="deal" data-ppipe="${p.id}"><b>${esc(p.who)}</b><span class="muted">${esc(p.org!=="—"?p.org+" · ":"")}${esc(p.via)}</span><br><span class="tag" style="margin-top:6px;display:inline-block">${STYLE_LABEL[p.style]||"—"}</span>${p.value?` <span class="pill good">${vnd(p.value)}</span>`:""}${p.stage==="lost"?' <span class="pill bad">Mất</span>':p.stage==="closed"?` <span class="pill neutral">${esc((p.events[p.events.length-1]||["Đóng"])[0])}</span>`:""}</button>`).join(""):'<p class="muted" style="font-size:12.5px;padding:4px">Trống</p>'}</div>`; }).join("");
-  $("#main").innerHTML = `<div class="p-head"><h1>Pipeline</h1><p>Trạng thái tự chảy từ kết quả bạn ghi ở hàng đợi, không lùi. “Sai người” và “Không phản hồi” đóng mà không tính là Mất. Không phải CRM.</p></div>
+  $("#main").innerHTML = `<div class="p-head"><h1>Pipeline</h1><p>Trạng thái tự chảy từ kết quả bạn ghi ở hàng đợi, không lùi. “Sai người” và “Không phản hồi” đóng mà không tính là Mất. Không phải CRM.</p><div class="pl-empty-act" style="margin-top:10px"><button class="btn sm" data-pact="jump-7">Tua nhanh 7 ngày</button><span class="muted" style="font-size:12px;align-self:center">Lời đã đăng không ai trả lời sẽ tự đóng sau ${NOREPLY_DAYS} ngày.</span></div></div>
     <div class="board">${cols}</div>`;
 }
 function openPipe(id){
@@ -3684,37 +3987,29 @@ function renderSetup(){
   } else if(step===3){
     inner = `<div class="box"><h2>Bản đồ cộng đồng</h2><p class="muted" style="font-size:13px;margin-bottom:6px">Danh sách soạn sẵn cho dự án này. Bật nơi khách của bạn hay hỏi. Nhãn Xanh/Xám cho biết rủi ro nguồn.</p>
       ${COMMUNITY_MAP.map(c=>`<div class="src-row"><span class="p-sw"><input type="checkbox" id="cm-${c.id}" data-pcm="${c.id}" ${P.community[c.id]?"checked":""} aria-label="Bật ${esc(c.name)}"><i></i></span><span class="grow"><b>${esc(c.name)}</b><span>${esc(c.kind)}</span></span><span class="tier ${c.tier}">${c.tier==="green"?"Xanh":"Xám"}</span></div>`).join("")}
-      <label class="p-field" style="margin-top:12px">Trần chi phí provider cho nhóm Facebook (USD/ngày)<input id="p-budget" type="number" min="0" step="0.1" value="${P.providerBudget}"></label>
-      <p class="muted" style="font-size:12.5px;margin-top:6px">Nguồn Xám chạy qua provider, không đăng nhập. Chạm trần thì dừng đến ngày mai. Tắt một nguồn ở trên là kill switch cho nguồn đó.</p>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">RIGHTLY chỉ đọc nơi công khai, không đăng nhập thay bạn, không tự đăng. Tắt một nơi bất cứ lúc nào.</p>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-pact="setup-back">Quay lại</button><button class="btn primary" data-pact="setup-next">Lấy dữ liệu 30 ngày</button></div></div>`;
   } else {
-    inner = `<div class="box"><h2>Đang lấy bù 30 ngày gần nhất</h2><p class="muted" style="font-size:13px">Tìm điểm vào, lọc nhanh, bung cây bình luận, chấm điểm. Bạn không cần làm gì.</p>
-      <div class="progress" style="margin-top:14px"><i id="bf" style="width:0%"></i></div><p id="bf-t" class="muted" style="font-size:13px;margin-top:8px">Đang quét ${Object.values(P.community).filter(Boolean).length} nguồn…</p>
-      <div id="bf-done" hidden style="margin-top:14px"><p style="font-size:15px">${(n=>`<b>${n} dòng sẵn sàng trong hàng đợi.</b> ${n>=10?"Đủ cho phiên đầu.":"Phiên đầu nên có ≥ 10 dòng: theo đuổi thêm chủ đề trên Radar hoặc dán link để có thêm."}`)(queueRows().length || DECISIONS.filter(d=>d.verdict==="act").length)}</p><button class="btn primary" data-pact="setup-finish" style="margin-top:10px">Mở hàng đợi</button></div></div>`;
+    inner = `<div class="box"><h2>Đang đọc ${Object.values(P.community).filter(Boolean).length} nơi khách của bạn hay hỏi</h2>
+      <div class="progress" style="margin-top:14px"><i id="bf" style="width:0%"></i></div><p id="bf-t" class="muted" style="font-size:13px;margin-top:8px">Đang bắt đầu…</p>
+      <div id="bf-done" hidden style="margin-top:14px"><p style="font-size:15px">${(n=>`<b>Tìm thấy ${n} người đang cần đúng thứ bạn bán.</b> Mỗi người có sẵn lời trả lời để bạn chọn.`)(queueRows().length || DECISIONS.filter(d=>d.verdict==="act").length)}</p><button class="btn primary" data-pact="setup-finish" style="margin-top:10px">Xem những người này</button></div></div>`;
   }
   $("#main").innerHTML = `<div class="p-head"><h1>Thiết lập</h1><p>Mục tiêu dưới 10 phút. ${P.setupDone && !P.setupEnd ? "" : `<span class="timer">${P.setupDone?"Xong trong":"Đã dùng"} ${Math.floor(elapsed/60)} phút ${elapsed%60} giây</span>`}</p></div>${P.setupDone?"":stepsBar}${inner}`;
   if(step===4) runBackfill();
 }
 function runBackfill(){
   let p = 0; const bar = $("#bf"), t = $("#bf-t");
-  const labels = ["Tìm điểm vào trong bài và bình luận…","Lọc nhanh bằng LLM…","Bung cây bình luận…","Chấm điểm và xếp hàng đợi…"];
+  const labels = ["Đọc bài và bình luận 30 ngày gần nhất…","Tìm người đang hỏi đúng thứ bạn bán…","Bỏ người bán hàng, đối thủ, người đã có câu trả lời…","Soạn sẵn lời trả lời…"];
   const tick = () => { if(!bar.isConnected) return; p += 7; bar.style.width = Math.min(100,p)+"%"; t.textContent = labels[Math.min(3, Math.floor(p/26))];
     if(p<100) setTimeout(tick, 120); else { t.textContent = "Xong."; $("#bf-done").hidden = false; } };
   tick();
 }
 function settingsHTML(){
-  return `<div class="p-sec"><h2>Thông báo nóng (PIP-030)</h2></div>
+  return `${appHTML()}<div class="p-sec"><h2>Thông báo</h2></div>
     <div class="box">${[["zalo","Zalo"],["telegram","Telegram"],["email","Email"]].map(([k,l])=>`<div class="src-row"><span class="p-sw"><input type="checkbox" id="nt-${k}" data-pnt="${k}" ${P.notify[k]?"checked":""} aria-label="Thông báo qua ${l}"><i></i></span><span class="grow"><b>${l}</b><span>Chỉ cho dòng “Trả lời ngay”</span></span></div>`).join("")}
       <div class="grid-f" style="margin-top:10px"><label class="p-field">Tối đa mỗi ngày<select id="nt-max">${[1,2,3,5].map(n=>`<option ${P.notify.maxPerDay===n?"selected":""}>${n}</option>`).join("")}</select></label><label class="p-field">Giờ im lặng<input id="nt-quiet" value="${esc(P.notify.quiet)}"></label></div></div>
-    <div class="p-sec"><h2>Tỷ lệ hai làn</h2></div>
-    <div class="box"><p class="muted" style="font-size:13px;margin-bottom:8px">Hàng đợi 10 dòng chia theo tỷ lệ hội thoại : sự kiện. Hai thang điểm đo hai thứ khác nhau nên không trộn điểm.</p>
-      <div class="p-seg" role="group" aria-label="Tỷ lệ làn">${[[7,3],[5,5],[10,0]].map(([a,b])=>`<button data-plane-ratio="${a}:${b}" aria-pressed="${P.lane.conv===a&&P.lane.event===b}">${a}:${b}</button>`).join("")}</div></div>
-    <div class="p-sec"><h2>Chế độ design partner (Cổng 1)</h2></div>
-    <div class="box"><div class="src-row"><span class="p-sw"><input type="checkbox" id="ops-on" data-pops ${P.ops?"checked":""} aria-label="Bật chế độ design partner"><i></i></span><span class="grow"><b>Người vận hành duyệt hàng đợi trước</b><span>Chạy bán thủ công: chỉ dòng đã duyệt mới hiện cho khách. Dùng cho tenant 0 và design partner.</span></span></div>
-      ${P.ops?`<a class="btn sm" href="#viec-duyet" style="margin-top:8px">Mở hàng duyệt</a>`:""}</div>
     <div class="p-sec"><h2>Gói</h2></div>
-    <div class="box"><p style="font-size:14px"><b>Solo</b> · 1.490.000đ/tháng (giả thuyết) · 1 dự án · 30 quyết định/ngày · 3 phương án lời · kiểm tra lặp khuôn · pipeline · thông báo đẩy · báo cáo hiệu quả chi phí.</p><p class="muted" style="font-size:12.5px;margin-top:6px">“Tiếp cận có lý do” thuộc gói Growth; prototype bật sẵn để thử.</p>
-      <button class="btn sm danger" data-pact="reset" style="margin-top:10px">Đặt lại prototype</button></div>`;
+    <div class="box"><p style="font-size:14px"><b>Solo</b> · 1.490.000đ/tháng · người đang cần bạn mỗi ngày, lời soạn sẵn, báo ngay khi có người cần trả lời.</p></div>`;
 }
 
 /* ===================== HÀNG DUYỆT (chế độ design partner) ===================== */
@@ -3731,11 +4026,11 @@ function showPush(kind, dd){
   kind = kind || "now";
   const d = dd || mine().find(x=>x.nba==="reply_now" && inScope(x) && st(x.id).state==="new");
   if(!d){ toast("Không còn dòng “Trả lời ngay” nào."); return; }
-  const ch = P.notify.zalo ? "Zalo" : P.notify.telegram ? "Telegram" : P.notify.email ? "Email" : null;
+  const ch = P.pwa.perm==="granted" ? "App" : P.notify.zalo ? "Zalo" : P.notify.telegram ? "Telegram" : P.notify.email ? "Email" : null;
   if(!ch){ toast("Chưa bật kênh thông báo nào trong Thiết lập."); return; }
   const title = kind==="reply" ? `RIGHTLY · ${d.who} đã phản hồi bạn` : "RIGHTLY · Trả lời ngay";
   const body = kind==="reply" ? `Giờ được mở nhắn riêng · dự án ${PROJECT_DEFS[d.project].name}` : `${d.who}: “${d.quote.slice(0,70)}…” · còn ${hrs(exp(d))}`;
-  $("#pl-push").innerHTML = `<button class="push" data-ppush="${d.id}" data-pkind="${kind}"><span class="app" style="${ch!=="Zalo"?"background:var(--accent)":""}">${ch==="Zalo"?"Zalo":ch==="Telegram"?"TG":"@"}</span><span style="min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></span></button>`;
+  $("#pl-push").innerHTML = `<button class="push" data-ppush="${d.id}" data-pkind="${kind}"><span class="app" style="${ch!=="Zalo"?"background:var(--accent)":""}">${ch==="Zalo"?"Zalo":ch==="Telegram"?"TG":ch==="App"?"R":"@"}</span><span style="min-width:0"><b>${esc(title)}</b><span>${esc(body)}</span></span></button>`;
   plog("push_sent", d.id, {channel:ch, kind});
   setTimeout(()=>{ const p=$("#pl-push .push"); if(p) p.remove(); }, 8000);
 }
@@ -3748,17 +4043,23 @@ document.addEventListener("click", e=>{
   const op = t.closest("[data-popen]"); if(op){ e.preventDefault(); openItem(op.dataset.popen); return; }
   const pp = t.closest("[data-ppipe]"); if(pp){ openPipe(pp.dataset.ppipe); return; }
   if(t.matches("[data-pclose]")){ PU.open ? closeDetail() : ($("#pl-overlay").innerHTML="", document.body.classList.remove("locked")); return; }
-  const sk = t.closest("[data-pskip]"); if(sk){ const d=byId(PU.open); const s=st(d.id); s.state="skipped"; s.skipReason=sk.dataset.pskip; plog("skipped", d.id, {reason:sk.dataset.pskip}); save(); toast("Đã bỏ qua · lý do được dùng để học"); closeDetail(); return; }
+  const sk = t.closest("[data-pskip]"); if(sk){ const d=byId(PU.open); const s=st(d.id); s.state="skipped"; s.decidedDay = P.day; s.skipReason=sk.dataset.pskip; plog("skipped", d.id, {reason:sk.dataset.pskip}); save(); toast("Đã bỏ qua · lý do được dùng để học"); closeDetail(); return; }
   const oc = t.closest("[data-poutcome]"); if(oc){ const d=byId(PU.open); addOutcome(d, oc.dataset.poutcome, false); renderDetail(); return; }
   const ok = t.closest("[data-pops-ok]"); if(ok){ P.opsApproved[ok.dataset.popsOk]=true; plog("ops_approve", ok.dataset.popsOk); save(); renderOps(); return; }
   const hd = t.closest("[data-pops-hide]"); if(hd){ P.opsHidden[hd.dataset.popsHide]=true; plog("ops_hide", hd.dataset.popsHide); save(); renderOps(); return; }
   const lr = t.closest("[data-plane-ratio]"); if(lr){ const [a,b]=lr.dataset.planeRatio.split(":").map(Number); P.lane={conv:a,event:b}; save(); render("setup"); toast(`Tỷ lệ làn: ${a}:${b}`); return; }
   const pj = t.closest("[data-pproject]"); if(pj){ if(switchProject(pj.dataset.pproject)){ toast(`Dự án: ${CUR.name}`); } route(true); return; }
   const ct = t.closest("[data-pcaptab]"); if(ct){ openCapture(ct.dataset.pcaptab); return; }
+  const po = t.closest("[data-ppwa-os]"); if(po){ openInstall(po.dataset.ppwaOs); return; }
   const dn = t.closest("[data-pdel-next]"); if(dn){ const r = P.deletions[+dn.dataset.pdelNext]; if(r && r.step<3){ r.step++; if(r.step===2){ r.who = "Chủ thể mã "+r.decision.toUpperCase()+" · tên đã xoá"; if(!P.redacted.includes(r.decision)){ redact(r.decision); P.redacted.push(r.decision); } } plog("deletion_step", r.decision, {step:r.step}); save(); route(true); } return; }
   const a = t.closest("[data-pact]"); if(!a) return;
   const act = a.dataset.pact;
   if(act==="next-day"){ nextDay(); return; }
+  if(act==="jump-7"){ runDays(7); return; }
+  if(act==="jump-14"){ runDays(14); return; }
+  if(act==="jump-ok"){ P.lastJump = null; save(); route(true); return; }
+  if(act==="sim-empty"){ P.simEmpty = null; save(); route(true); return; }
+  if(pwaAction(act)) return;
   if(act==="capture"){ PU.botReply=null; openCapture("paste"); return; }
   if(act==="bot-forward"){ const d = addCapture(analyzeCapture(CAPTURE_SAMPLE[P.active], "https://facebook.com/groups/mau/posts/1", "fb_group", P.active)); PU.botReply=d; openCapture("bot"); updateBadge(); return; }
   if(act==="quick-go"){ const d=byId(a.dataset.pid); accept(d, true); PU.extPosted=false; PU.extFrom=d.id; openExternal(d); return; }
@@ -3773,6 +4074,7 @@ document.addEventListener("click", e=>{
   if(act==="close-plain"){ $("#pl-overlay").innerHTML=""; document.body.classList.remove("locked"); return; }
   if(act==="source"){ e.preventDefault(); const d=byId(PU.open); PU.extPosted=false; PU.extFrom=d.id; openExternal(d); return; }
   if(act==="accept"){ accept(byId(PU.open)); return; }
+  if(act==="takeaway"){ const d = byId(PU.open); if(!d) return; accept(d, true); plog("takeaway", d.id); PU.extPosted=false; PU.extFrom=d.id; openExternal(d); return; }
   if(act==="recopy"){ const tx=st(PU.open).text; const dn=()=>toast("Đã sao chép lại."); try{ navigator.clipboard.writeText(tx).then(dn,dn); }catch(e){ dn(); } return; }
   if(act==="skip-open"){ PU.skipOpen=true; renderDetail(); const b=$(".sheet-body"); if(b) b.scrollTop=b.scrollHeight; return; }
   if(act==="rescan"){ const d=byId(PU.open); addOutcome(d,"posted",true); if(d.willReply) addOutcome(d,"replied",true); toast("Lần quét lại đã tự ghi kết quả."); renderDetail(); return; }
@@ -3790,6 +4092,7 @@ document.addEventListener("change", e=>{
   if(t.matches("[data-pkb]")){ const id=t.dataset.pkb; P.kb = t.checked ? [...new Set([...P.kb,id])] : P.kb.filter(x=>x!==id); save(); return; }
   if(t.matches("[data-pcm]")){ P.community[t.dataset.pcm]=t.checked; save(); return; }
   if(t.matches("[data-pnt]")){ P.notify[t.dataset.pnt]=t.checked; save(); return; }
+  if(t.matches("[data-psim]")){ const k = t.dataset.psim; if(k==="empty") P.simEmpty = t.checked ? P.active : null; if(k==="cap") P.capHitDay = t.checked ? P.day : null; plog("sim_"+k, t.checked?"on":"off"); save(); toast(k==="empty"?(t.checked?"Hàng đợi dự án này đang mô phỏng rỗng":"Đã tắt mô phỏng rỗng"):(t.checked?"Mô phỏng: đã chạm trần chi phí hôm nay":"Đã bỏ mô phỏng chạm trần")); updateBadge(); return; }
   if(t.id==="nt-max"){ P.notify.maxPerDay=Number(t.value); save(); return; }
   if(t.id==="nt-quiet"){ P.notify.quiet=t.value; save(); return; }
   if(t.id==="p-budget"){ P.providerBudget=Math.max(0, Number(t.value)||0); save(); return; }
@@ -3871,25 +4174,12 @@ function setupTopicsHTML(){
 }
 
 /* ---------- Hai dự án + mô phỏng ngày ---------- */
-function projectCount(id){ const B = bag(id); return DECISIONS.filter(d=>d.project===id && visibleDay(d) && d.verdict==="act" && st(d.id).state==="new" && (d.lane==="event"||d.ownChannel||d.repliedBefore||d.captured||!d.topic||B.pursued.includes(d.topic))).length; }
+function projectCount(id){ if(id===P.active) return queueRows().length; if(P.simEmpty===id) return 0; const B = bag(id); return DECISIONS.filter(d=>d.project===id && visibleDay(d) && d.verdict==="act" && st(d.id).state==="new" && exp(d)>0 && (d.lane==="event"||d.ownChannel||d.repliedBefore||d.captured||!d.topic||B.pursued.includes(d.topic))).length; }
 function projectBarHTML(minimal){
   return `<div class="pl-projbar"><div class="p-seg pl-projseg" role="group" aria-label="Dự án">${PROJECT_IDS.map(id=>{ const n = projectCount(id); return `<button data-pproject="${id}" aria-pressed="${id===P.active}">${esc(PROJECT_DEFS[id].short)}${n?` <span class="pl-cnt">${n}</span>`:""}</button>`; }).join("")}</div>
-    ${minimal?"":`<div class="pl-projact"><span class="pill neutral">Ngày ${P.day+1} của alpha</span><button class="btn sm" data-pact="next-day">Sang ngày mới</button><button class="btn sm primary" data-pact="capture">${PI.plus} Dán link</button></div>`}</div>`;
+    </div>`;
 }
-function nextDay(){
-  P.day++; P.openLog.push(1);
-  P.warmToday = 0; PROJECT_IDS.forEach(id=>{ if(id!==P.active) bag(id).warmToday = 0; });
-  const replies = [], posted = [];
-  DECISIONS.forEach(d=>{ const s = st(d.id); if(d.tier==="capture") return;
-    if(s.state==="accepted"){ addOutcome(d,"posted",true); posted.push(d); }
-    else if(s.state==="posted" && d.willReply && !s.outcomes.some(o=>o[0]==="replied")){ addOutcome(d,"replied",true); replies.push(d); } });
-  const fresh = DECISIONS.filter(d=>d.day===P.day);
-  plog("next_day", "Ngày "+(P.day+1), {fresh:fresh.length, replies:replies.length});
-  save();
-  toast(`Ngày ${P.day+1}: ${fresh.length} việc mới · ${posted.length} lời tự xác nhận đã đăng · ${replies.length} người phản hồi`);
-  route(true);
-  setTimeout(()=>{ if(replies.length) showPush("reply", replies[0]); else { const d = DECISIONS.find(x=>x.day===P.day && x.nba==="reply_now"); if(d) showPush("now", d); } }, 700);
-}
+function nextDay(){ runDays(1); }
 
 /* ---------- Vòng Zalo "Trả lời ngay": việc gọn → trang gốc → quay lại ghi kết quả ---------- */
 function bestDraft(d){ const i = d.drafts.findIndex(dr=>!checks(dr.text, d.nba).some(c=>c[0]!=="ok")); return i>=0 ? i : 0; }
@@ -3926,7 +4216,7 @@ function openExternal(d){
 function openReturnPrompt(d, didPost){
   $("#pl-overlay").innerHTML = `<div class="overlay center" data-pclose><div class="sheet" role="dialog" aria-modal="true" aria-label="Bạn đã đăng chưa"><span class="handle"></span>
     <div class="sheet-head"><h2>Bạn đã đăng trả lời cho ${esc(d.who)} chưa?</h2><button class="icon-btn" data-pact="close-plain" aria-label="Đóng">${PI.x}</button></div>
-    <div class="sheet-body"><p style="font-size:14px">${didPost?"Có vẻ bạn vừa bấm đăng trên trang gốc.":"Bạn vừa quay lại từ trang gốc."} Ghi 1 chạm để pipeline cập nhật. ${d.tier!=="capture"?"Lần quét sau cũng tự xác nhận và tự phát hiện khi họ phản hồi.":"Nguồn này do bạn dán vào nên không tự phát hiện được."}</p></div>
+    <div class="sheet-body"><p style="font-size:14px">${didPost?"Có vẻ bạn vừa bấm đăng trên trang gốc.":"Bạn vừa quay lại từ trang gốc."} Một chạm để RIGHTLY học cách tiếp cận nào hiệu quả. ${d.tier!=="capture"?"Lần quét sau RIGHTLY cũng tự thấy bài của bạn và khi họ trả lời.":"Nguồn này do bạn dán vào nên RIGHTLY không tự thấy được."}</p></div>
     <div class="sheet-foot"><button class="btn" data-pact="ret-later" data-pid="${d.id}">Chưa, để sau</button><button class="btn primary" data-pact="ret-posted" data-pid="${d.id}">Đã đăng</button></div></div></div>`;
   document.body.classList.add("locked");
 }
@@ -3973,7 +4263,7 @@ function openCapture(tab){
           ${PU.botReply ? `<div class="msg bot">Đã nhận. Điểm ${PU.botReply.score.toFixed(2)} · ${esc(NBA_LABEL[PU.botReply.nba])} · dự án “${esc(PROJECT_DEFS[PU.botReply.project].name)}”. Lời đã soạn sẵn.<br><button class="btn sm primary" data-popen="${PU.botReply.id}" style="margin-top:8px">Mở trong RIGHTLY</button></div>` : `<div class="msg bot">Gửi cho mình link hoặc đoạn bài bạn thấy. Mình chấm điểm và soạn lời, bạn mở RIGHTLY để quyết.</div>`}
         </div>
         ${PU.botReply ? "" : `<button class="btn primary" data-pact="bot-forward" style="margin-top:12px">Mô phỏng: forward bài này cho bot</button>`}
-        <p class="muted" style="font-size:12.5px;margin-top:10px">Bot Zalo/Telegram vừa nhận forward vừa gửi thông báo “Trả lời ngay” (PIP-032, PIP-030).</p>`}
+        <p class="muted" style="font-size:12.5px;margin-top:10px">Bot Zalo/Telegram vừa nhận forward vừa gửi thông báo “Trả lời ngay” .</p>`}
     </div></div></div>`;
   document.body.classList.add("locked");
 }
@@ -4017,6 +4307,7 @@ function costToday(pid){
   const provider = Math.min(B.providerBudget, greyOn*0.12);
   const opened = DECISIONS.filter(d=>d.project===pid && P.opened[d.id]).length;
   const llm = 0.11 + 0.004*opened + 0.002*DECISIONS.filter(d=>d.project===pid && visibleDay(d)).length;
+  if(P.capHitDay===P.day && pid===P.active) return {provider:B.providerBudget, llm, total:B.providerBudget+llm, cap:0.71, greyOn, hit:true};
   return {provider, llm, total:provider+llm, cap:0.71, greyOn};
 }
 function weekStats(pid){
@@ -4054,9 +4345,9 @@ function segmentHTML(){
 function costHTML(){
   const c = costToday(P.active), w = Math.min(100, Math.round(c.total/c.cap*100));
   return `<div class="p-sec"><h2>Chi phí vận hành hôm nay (PLT-018)</h2></div>
-    <div class="box"><div class="frow"><span>Dự án này</span><span class="ftrack"><i style="width:${w}%;${c.total>c.cap?"background:var(--bad)":""}"></i></span><span class="n">$${c.total.toFixed(2)} / $${c.cap.toFixed(2)}</span></div>
+    <div class="box"><div class="frow"><span>Dự án này</span><span class="ftrack"><i style="width:${w}%;${c.total>c.cap||c.hit?"background:var(--bad)":""}"></i></span><span class="n">$${c.total.toFixed(2)} / $${c.cap.toFixed(2)}</span></div>
       <dl class="kv" style="margin-top:10px"><dt>LLM (lọc, chấm, soạn lời)</dt><dd>$${c.llm.toFixed(2)}</dd><dt>Provider nhóm Facebook</dt><dd>$${c.provider.toFixed(2)} · ${c.greyOn} nguồn Xám đang bật · trần $${P.providerBudget.toFixed(2)}/ngày</dd></dl>
-      <p class="muted" style="font-size:12.5px;margin-top:8px">Trần mỗi tenant $0,71/ngày. Khi chạm trần: dừng crawl nguồn Xám đến ngày mai, vẫn giữ nguồn Xanh và bài bạn dán.</p></div>`;
+      ${c.hit?`<div class="check warn" style="margin-top:8px">Provider nhóm Facebook đã chạm trần $${P.providerBudget.toFixed(2)} hôm nay: crawl nguồn Xám dừng đến 00:00. LLM vẫn chạy cho nguồn Xanh và bài bạn dán.</div>`:""}<p class="muted" style="font-size:12.5px;margin-top:8px">Trần mỗi tenant $0,71/ngày. Khi chạm trần: dừng crawl nguồn Xám đến ngày mai, vẫn giữ nguồn Xanh và bài bạn dán.</p></div>`;
 }
 
 function tabsHTML(view){
@@ -4065,9 +4356,11 @@ function tabsHTML(view){
 }
 function render(view){
   if(!P.setupDone && view!=="setup") view = "setup";
+  if(view==="pipeline") view = "queue";
   PU.view = view;
   ({queue:renderQueue, pipeline:renderPipeline, report:renderReport, setup:renderSetup, ops:renderOps})[view]();
-  $("#main").insertAdjacentHTML("afterbegin", P.setupDone ? tabsHTML(view) + projectBarHTML() : projectBarHTML(true));
+  if(P.setupDone && view==="queue"){ const ph = $("#main .p-head"); if(ph) ph.insertAdjacentHTML("afterend", projectBarHTML()); }
+  else $("#main").insertAdjacentHTML("afterbegin", !P.setupDone ? projectBarHTML(true) : `<a class="pl-back" href="#viec">← Cơ hội</a>`);
   updateBadge();
 }
 function closeOverlay(){ if($("#pl-overlay").innerHTML){ PU.open = null; $("#pl-overlay").innerHTML = ""; document.body.classList.remove("locked"); } }
@@ -4085,11 +4378,165 @@ document.addEventListener("click", e=>{
   if(tp){ e.preventDefault(); const topic = topicBySlug(tp.dataset.ptopic); if(topic) openTopicPeople(topic); return; }
 });
 const _setupHTML = renderSetup;
-renderSetup = function(){ _setupHTML(); const anchor = $('#main [data-pact="setup-next"]'); if(!P.setupDone && P.setupStep===1 && anchor) anchor.parentElement.insertAdjacentHTML("beforebegin", setupTopicsHTML()); };
+// Thiết lập gọn: một màn 3 câu → RIGHTLY tự tìm; nơi tìm và tài liệu soạn lời nằm trong Cài đặt (đổi khi cần)
+function quickSetupHTML(){
+  return `<section class="u-viec"><div class="p-head"><h1>Bắt đầu với Cơ hội</h1><p>Ba câu, chưa tới một phút. RIGHTLY lo phần còn lại.</p></div>
+    <div class="box u-qs"><label class="p-field">Bạn bán gì<textarea id="p-sell" rows="2">${esc(P.project.sell)}</textarea></label>
+      <label class="p-field">Bán cho ai<textarea id="p-buyer" rows="2">${esc(P.project.buyer)}</textarea></label>
+      <label class="p-field">Khách của bạn đang dùng gì thay thế? <span class="muted">(đối thủ, cách làm cũ)</span><input id="p-rivals" value="${esc(P.project.rivals)}"></label>
+      <p class="muted u-qs-note">RIGHTLY sẽ tìm ở ${Object.values(P.community).filter(Boolean).length} nơi công khai hợp với khách của bạn và dùng ${P.kb.length} tài liệu mẫu để soạn lời. Đổi bất cứ lúc nào trong Cài đặt.</p>
+      <button class="btn primary u-qs-go" data-ux-start>Bắt đầu tìm người</button></div></section>`;
+}
+function settingsPageHTML(){
+  const on = Object.values(P.community).filter(Boolean).length;
+  return `<section class="u-viec"><div class="p-head"><h1>Cài đặt</h1><p>Sản phẩm “${esc(CUR.name)}”, ứng dụng, thông báo và gói.</p></div>
+    <div class="box"><div class="u-me-head"><h2>Bạn bán gì, cho ai</h2><button class="btn sm" data-pact="setup-restart">Sửa</button></div>
+      <dl class="u-me-kv"><dt>Bạn bán</dt><dd>${esc(P.project.sell)}</dd><dt>Cho ai</dt><dd>${esc(P.project.buyer)}</dd></dl></div>
+    ${settingsHTML()}
+    <details class="box u-adv"><summary>Nâng cao: nơi RIGHTLY tìm người (${on}) và tài liệu để soạn lời (${P.kb.length})</summary>
+      <h3>Nơi RIGHTLY tìm người</h3>${COMMUNITY_MAP.map(c=>`<div class="src-row"><span class="p-sw"><input type="checkbox" id="cm-${c.id}" data-pcm="${c.id}" ${P.community[c.id]?"checked":""} aria-label="Bật ${esc(c.name)}"><i></i></span><span class="grow"><b>${esc(c.name)}</b><span>${esc(c.kind.replace(/ · .*$/,"").replace(/\s*\(Graph API\)/,"").replace(/ API$/,""))}</span></span></div>`).join("")}
+      <p class="muted" style="font-size:12.5px;margin-top:8px">RIGHTLY chỉ đọc nơi công khai, không đăng nhập thay bạn, không tự đăng.</p>
+      <h3 style="margin-top:16px">Tài liệu để soạn lời</h3>${EXPERTISE.map(e=>`<div class="kb"><span class="p-sw"><input type="checkbox" id="kb-${e.id}" data-pkb="${e.id}" ${P.kb.includes(e.id)?"checked":""} aria-label="Dùng ${esc(e.title)}"><i></i></span><span class="grow"><b style="font-size:14px">${esc(e.title)}</b><span>${esc(e.kind)}</span></span></div>`).join("")}
+      <p class="muted" style="font-size:12.5px;margin-top:8px">Lời kể case hoặc nói về sản phẩm luôn dựa trên một tài liệu ở đây, để không bịa.</p></details></section>`;
+}
+renderSetup = function(){
+  if(P.setupDone){ $("#main").innerHTML = settingsPageHTML(); return; }
+  if(P.setupStep<4){ if(!P.setupStart){ P.setupStart = Date.now(); save(); } $("#main").innerHTML = quickSetupHTML(); return; }
+  _setupHTML();
+  const h = $("#main .p-head"); if(h) h.innerHTML = `<h1>Đang tìm người cho bạn</h1><p>Xem lại 30 ngày gần nhất ở các nơi công khai. Bạn không cần làm gì.</p>`;
+  $$("#main .steps").forEach(x=>x.remove());
+};
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-ux-start]"); if(!b) return;
+  P.project.sell = $("#p-sell").value.trim() || P.project.sell; P.project.buyer = $("#p-buyer").value.trim() || P.project.buyer; P.project.rivals = $("#p-rivals").value.trim() || P.project.rivals;
+  P.setupStep = 4; plog("setup_quick", ""); save(); render("setup");
+});
 const _updateBadge = updateBadge;
 updateBadge = function(){ const n = badgeCount(); $$(".nav-count[data-viec-count]").forEach(b=>b.textContent = n ? String(n) : ""); };
+
+/* ---------- Lô hành trình: tự đóng 14 ngày, hết hạn, trần chi phí, hàng đợi rỗng, cài app + thông báo ---------- */
+const NOREPLY_DAYS = 14;
+const capHit = () => P.capHitDay===P.day;
+const simEmpty = () => P.simEmpty===P.active;
+function expiredRows(){ return mine().filter(d=>inScope(d) && d.verdict==="act" && st(d.id).state==="new" && exp(d)<=0); }
+function heldGrey(){ return capHit() ? mine().filter(d=>inScope(d) && d.verdict==="act" && d.tier==="grey" && (d.day||0)===P.day && !P.opened[d.id] && st(d.id).state==="new" && exp(d)>0) : []; }
+function closeLeft(d){ const s = st(d.id); return s.postedDay==null ? null : NOREPLY_DAYS - (P.day - s.postedDay); }
+function advanceDay(){
+  const before = new Set(mine().filter(d=>inScope(d) && d.verdict==="act" && st(d.id).state==="new" && exp(d)>0).map(d=>d.id));
+  P.day++; P.openLog.push(1);
+  P.warmToday = 0; PROJECT_IDS.forEach(id=>{ if(id!==P.active) bag(id).warmToday = 0; });
+  const r = {replies:[], posted:[], closed:[], expired:[], fresh:DECISIONS.filter(d=>d.day===P.day)};
+  DECISIONS.forEach(d=>{ const s = st(d.id); if(d.tier==="capture") return;
+    if(s.state==="accepted"){ addOutcome(d,"posted",true); r.posted.push(d); }
+    else if(s.state==="posted" && !s.outcomes.some(o=>o[0]!=="posted")){
+      if(d.willReply){ addOutcome(d,"replied",true); r.replies.push(d); }
+      else if(s.postedDay!=null && P.day - s.postedDay >= NOREPLY_DAYS){ addOutcome(d,"noreply",true); r.closed.push(d); }
+    } });
+  before.forEach(id=>{ const d = byId(id); if(d && exp(d)<=0 && st(id).state==="new"){ r.expired.push(d); plog("expired", id); } });
+  plog("next_day", "Ngày "+(P.day+1), {fresh:r.fresh.length, replies:r.replies.length, closed:r.closed.length, expired:r.expired.length});
+  return r;
+}
+function runDays(n){
+  const sum = {replies:[], posted:[], closed:[], expired:[], fresh:[]};
+  for(let i=0;i<n;i++){ const r = advanceDay(); Object.keys(sum).forEach(k=>sum[k].push(...r[k])); }
+  const prev = P.lastJump || {expired:0, closed:0};
+  P.lastJump = {day:P.day, n, expired:prev.expired+sum.expired.length, closed:prev.closed+sum.closed.length};
+  save();
+  const parts = [`${sum.fresh.length} việc mới`, `${sum.posted.length} lời tự xác nhận đã đăng`, `${sum.replies.length} người phản hồi`];
+  if(sum.closed.length) parts.push(`${sum.closed.length} tự đóng “Không phản hồi”`);
+  if(sum.expired.length) parts.push(`${sum.expired.length} dòng hết hạn`);
+  toast(`${n>1?`Tua ${n} ngày → `:""}Ngày ${P.day+1}: ${parts.join(" · ")}`);
+  route(true);
+  setTimeout(()=>{ if(sum.replies.length) showPush("reply", sum.replies[0]); else { const d = DECISIONS.find(x=>x.day===P.day && x.nba==="reply_now" && x.project===P.active); if(d) showPush("now", d); } }, 700);
+}
+
+function bannersHTML(){
+  const out = [];
+  if(P.lastJump && (P.lastJump.expired || P.lastJump.closed))
+    out.push(`<div class="pl-banner"><span class="grow">${P.lastJump.expired?`<b>${P.lastJump.expired} dòng đã hết hạn</b> trong lúc bạn vắng: người hỏi đã có câu trả lời hoặc nhánh đã nguội, nên không còn nút chấp nhận. `:""}${P.lastJump.closed?`<b>${P.lastJump.closed} lời tự đóng “Không phản hồi”</b> sau ${NOREPLY_DAYS} ngày, không tính là Mất. `:""}${P.lastJump.expired?`Xem ở mục “Hết hạn” cuối hàng đợi.`:""}</span><span class="pl-banner-act"><button class="btn sm ghost" data-pact="jump-ok">Đã hiểu</button></span></div>`);
+  if(capHit()){ const n = heldGrey().length;
+    out.push(`<div class="pl-banner warn"><span class="grow"><b>Một số nhóm Facebook tạm ngừng cập nhật đến sáng mai.</b>${n?` ${n} người ở các nhóm này sẽ hiện lại vào sáng mai.`:""} Các nơi khác và bài bạn dán vẫn cập nhật bình thường.</span></div>`); }
+  if(P.setupDone && !P.pwa.installed && P.pwa.banner)
+    out.push(`<div class="pl-banner accent"><span class="grow"><b>Cài RIGHTLY lên điện thoại</b> để “Trả lời ngay” hiện trên màn hình khoá, không phụ thuộc Zalo.</span><span class="pl-banner-act"><button class="btn sm primary" data-pact="pwa-install">Cài app</button><button class="btn sm ghost" data-pact="pwa-later">Để sau</button></span></div>`);
+  else if(P.pwa.installed && P.pwa.perm==="default" && P.pwa.banner)
+    out.push(`<div class="pl-banner accent"><span class="grow"><b>Bật thông báo</b> để biết ngay khi có người cần trả lời hoặc phản hồi bạn.</span><span class="pl-banner-act"><button class="btn sm primary" data-pact="pwa-perm">Bật thông báo</button><button class="btn sm ghost" data-pact="pwa-later">Để sau</button></span></div>`);
+  return out.join("");
+}
+function emptyHTML(handledToday, waitN){
+  if(simEmpty()) return `<div class="pl-empty"><h3>Chưa có dòng nào đủ ngưỡng</h3><p>Ngách này còn hẹp: ${Object.values(P.community).filter(Boolean).length} nguồn đang quét, ${waitN} tín hiệu thấy được nhưng dưới ngưỡng hành động (điểm &lt; 2,0). RIGHTLY không độn hàng đợi bằng dòng yếu.</p>
+    <div class="pl-empty-act"><a class="btn primary" href="#lane-demand">Theo đuổi thêm chủ đề</a><button class="btn" data-pact="capture">${PI.plus} Dán link bài bạn thấy</button></div>
+    <p class="muted" style="font-size:12px">Bản thật quét lại mỗi 6 giờ; có dòng “Trả lời ngay” sẽ báo bạn ngay.</p></div>`;
+  if(handledToday) return `<div class="pl-empty done"><h3>Xong hàng đợi hôm nay</h3><p>Bạn đã quyết ${handledToday} dòng. Việc mới đến sau lần quét kế tiếp; dòng “Trả lời ngay” sẽ được báo qua ${P.pwa.perm==="granted"?"thông báo app":"Zalo/email"}.</p>
+    </div>`;
+  return `<div class="pl-empty"><h3>Chưa có việc</h3><p>Chưa có tín hiệu nào trong các chủ đề bạn theo đuổi. Theo đuổi thêm chủ đề trên Radar, hoặc dán link bài bạn gặp.</p>
+    <div class="pl-empty-act"><a class="btn primary" href="#lane-demand">Theo đuổi thêm chủ đề</a><button class="btn" data-pact="capture">${PI.plus} Dán link</button></div></div>`;
+}
+function simHTML(){
+  return `<div class="p-sec"><h2>Thử tình huống (mô phỏng)</h2></div>
+    <div class="box"><p class="muted" style="font-size:12.5px;margin-bottom:8px">Để duyệt các màn ít gặp mà không phải chờ dữ liệu thật.</p>
+      <div class="src-row"><span class="p-sw"><input type="checkbox" data-psim="empty" ${simEmpty()?"checked":""} aria-label="Hàng đợi rỗng"><i></i></span><span class="grow"><b>Hàng đợi rỗng</b><span>Ngách hẹp, chưa có tín hiệu đủ ngưỡng (dự án đang chọn)</span></span></div>
+      <div class="src-row"><span class="p-sw"><input type="checkbox" data-psim="cap" ${capHit()?"checked":""} aria-label="Chạm trần chi phí"><i></i></span><span class="grow"><b>Chạm trần chi phí hôm nay</b><span>Nguồn Xám dừng đến mai; tự hết khi sang ngày mới</span></span></div>
+      <div class="pl-empty-act" style="margin-top:10px"><button class="btn sm" data-pact="next-day">Sang ngày mới</button><button class="btn sm" data-pact="jump-7">Tua nhanh 7 ngày</button><button class="btn sm" data-pact="jump-14">Tua nhanh 14 ngày</button></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">Tua nhanh để thấy dòng hết hạn và lời đã đăng tự đóng “Không phản hồi” sau ${NOREPLY_DAYS} ngày.</p></div>`;
+}
+function appHTML(){
+  const w = P.pwa, status = !w.installed ? "Chưa cài" : w.perm==="granted" ? "Đã cài · thông báo đang bật" : w.perm==="denied" ? "Đã cài · thông báo bị chặn" : "Đã cài · chưa bật thông báo";
+  return `<div class="p-sec"><h2>Ứng dụng trên điện thoại</h2><span class="pill ${w.perm==="granted"?"good":w.perm==="denied"?"bad":"neutral"}">${status}</span></div>
+    <div class="box"><p class="muted" style="font-size:13px">RIGHTLY là ứng dụng cài thẳng từ trình duyệt: không cần kho ứng dụng. Thông báo app là kênh nhanh nhất cho “Trả lời ngay”; Zalo và email là kênh dự phòng.</p>
+      ${w.perm==="denied"?`<div class="check warn" style="margin-top:8px">Thông báo app đang bị chặn. “Trả lời ngay” vẫn đến qua ${[P.notify.zalo&&"Zalo",P.notify.email&&"email"].filter(Boolean).join(" và ")||"(chưa bật kênh dự phòng)"}. Bật lại: Cài đặt điện thoại → RIGHTLY → Thông báo.</div>`:""}
+      <div class="pl-empty-act" style="margin-top:10px">${!w.installed?`<button class="btn sm primary" data-pact="pwa-install">Cài app</button>`:w.perm==="default"?`<button class="btn sm primary" data-pact="pwa-perm">Bật thông báo</button>`:w.perm==="denied"?`<button class="btn sm" data-pact="pwa-unblock">Mô phỏng: đã bật lại trong Cài đặt</button>`:`<button class="btn sm" data-pact="push">Gửi thử một thông báo</button>`}${w.installed?`<button class="btn sm ghost" data-pact="pwa-reset">Mô phỏng: gỡ app</button>`:""}</div></div>`;
+}
+function openInstall(os){
+  os = os || P.pwa.os || "android"; P.pwa.os = os; save(); plog("pwa_install_open", os);
+  const body = os==="ios" ? `<ol class="pl-ios">
+      <li><span class="pl-ios-ico" aria-hidden="true">${PI.ext}</span><span>Mở RIGHTLY bằng <b>Safari</b>, bấm nút <b>Chia sẻ</b> ở thanh dưới.</span></li>
+      <li><span class="pl-ios-ico" aria-hidden="true">${PI.plus}</span><span>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</span></li>
+      <li><span class="pl-ios-ico" aria-hidden="true">R</span><span>Bấm <b>Thêm</b>. Biểu tượng RIGHTLY xuất hiện trên màn hình chính.</span></li></ol>
+      <p class="muted" style="font-size:12px">iPhone chỉ nhận thông báo đẩy khi mở RIGHTLY từ biểu tượng trên màn hình chính (iOS 16.4 trở lên).</p>
+      <div class="sheet-foot" style="padding:0;border:0;margin-top:12px"><button class="btn primary" data-pact="pwa-installed">Mô phỏng: đã thêm vào màn hình chính</button></div>`
+    : `<div class="pl-osdlg" role="group" aria-label="Hộp thoại hệ thống (mô phỏng)"><div class="pl-osdlg-app"><span class="pl-appicon">R</span><span><b>Cài đặt ứng dụng?</b><span>RIGHTLY · radar.‹tên-miền›</span></span></div>
+      <div class="pl-osdlg-act"><button class="btn ghost" data-pact="close-plain">Huỷ</button><button class="btn primary" data-pact="pwa-installed">Cài đặt</button></div></div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Hộp thoại do Chrome hiện. Cài xong, RIGHTLY mở toàn màn hình như app và nhận được thông báo đẩy.</p>`;
+  $("#pl-overlay").innerHTML = `<div class="overlay ${matchMedia("(min-width:900px)").matches?"center":""}" data-pclose><div class="sheet" role="dialog" aria-modal="true" aria-label="Cài RIGHTLY"><span class="handle"></span>
+    <div class="sheet-head"><h2>Cài RIGHTLY lên điện thoại<span class="muted" style="display:block;font-size:12px;font-weight:500">Không qua kho ứng dụng, không tốn dung lượng đáng kể</span></h2><button class="icon-btn" data-pact="close-plain" aria-label="Đóng">${PI.x}</button></div>
+    <div class="sheet-body"><div class="p-seg" role="group" aria-label="Điện thoại" style="margin-bottom:14px"><button data-ppwa-os="android" aria-pressed="${os==="android"}">Android</button><button data-ppwa-os="ios" aria-pressed="${os==="ios"}">iPhone</button></div>${body}</div></div></div>`;
+  document.body.classList.add("locked");
+}
+function openPermPre(){
+  plog("pwa_perm_pre", "");
+  $("#pl-overlay").innerHTML = `<div class="overlay ${matchMedia("(min-width:900px)").matches?"center":""}" data-pclose><div class="sheet" role="dialog" aria-modal="true" aria-label="Bật thông báo"><span class="handle"></span>
+    <div class="sheet-head"><h2>Cho phép RIGHTLY gửi thông báo?</h2><button class="icon-btn" data-pact="close-plain" aria-label="Đóng">${PI.x}</button></div>
+    <div class="sheet-body"><ul class="pl-perm">
+      <li><b>Chỉ khi đáng:</b> dòng “Trả lời ngay” (câu hỏi đang nóng) và khi có người phản hồi bạn.</li>
+      <li><b>Tối đa ${P.notify.maxPerDay} lần/ngày</b>, im lặng ${esc(P.notify.quiet)}.</li>
+      <li>Bấm thông báo là mở thẳng việc, lời đã soạn sẵn.</li></ul>
+      <p class="muted" style="font-size:12px">Bước tiếp theo điện thoại sẽ hỏi lại. Nếu từ chối, bạn vẫn nhận qua Zalo/email.</p></div>
+    <div class="sheet-foot"><button class="btn" data-pact="pwa-later-perm">Để sau</button><button class="btn primary" data-pact="pwa-ask">Tiếp tục</button></div></div></div>`;
+  document.body.classList.add("locked");
+}
+function openPermOS(){
+  $("#pl-overlay").innerHTML = `<div class="overlay center"><div class="pl-osdlg pl-osdlg-sys" role="alertdialog" aria-modal="true" aria-label="Hộp thoại hệ thống (mô phỏng)">
+    <div class="pl-osdlg-app"><span class="pl-appicon">R</span><span><b>“RIGHTLY” muốn gửi thông báo cho bạn</b><span>Thông báo có thể gồm cảnh báo, âm thanh và biểu tượng.</span></span></div>
+    <div class="pl-osdlg-act"><button class="btn ghost" data-pact="pwa-deny">Không cho phép</button><button class="btn primary" data-pact="pwa-allow">Cho phép</button></div></div></div>`;
+  document.body.classList.add("locked");
+}
+function pwaAction(act){
+  const w = P.pwa;
+  if(act==="pwa-install"){ openInstall(); return true; }
+  if(act==="pwa-later"){ w.banner = false; save(); plog("pwa_banner_later",""); toast("Đã ẩn. Cài lại bất cứ lúc nào ở Thiết lập → Ứng dụng trên điện thoại."); route(true); return true; }
+  if(act==="pwa-installed"){ w.installed = true; w.banner = true; save(); plog("pwa_installed", w.os||""); toast("Đã cài RIGHTLY. Lần sau mở từ biểu tượng trên màn hình chính."); setTimeout(openPermPre, 350); route(true); return true; }
+  if(act==="pwa-perm"){ openPermPre(); return true; }
+  if(act==="pwa-later-perm"){ closeOverlay(); w.banner = false; save(); plog("pwa_perm_later",""); toast("Chưa bật. “Trả lời ngay” vẫn đến qua Zalo/email."); route(true); return true; }
+  if(act==="pwa-ask"){ openPermOS(); return true; }
+  if(act==="pwa-allow"){ w.perm = "granted"; w.banner = false; save(); closeOverlay(); plog("pwa_perm_granted",""); toast("Đã bật thông báo app. Gửi thử một thông báo…"); route(true); setTimeout(()=>showPush("now"), 900); return true; }
+  if(act==="pwa-deny"){ w.perm = "denied"; w.banner = false; save(); closeOverlay(); plog("pwa_perm_denied",""); toast("Đã chặn thông báo app. “Trả lời ngay” vẫn đến qua Zalo/email."); route(true); return true; }
+  if(act==="pwa-unblock"){ w.perm = "granted"; save(); plog("pwa_perm_granted","settings"); toast("Đã bật lại thông báo app."); route(true); return true; }
+  if(act==="pwa-reset"){ P.pwa = {installed:false, perm:"default", banner:true, os:w.os}; save(); toast("Đã gỡ app (mô phỏng)."); route(true); return true; }
+  return false;
+}
+
 if(hasPlan()) activate();
-return {hasPlan, activate, render, closeOverlay, openItem, openQuick, openCapture, nextDay, showPush:(k,id)=>showPush(k, id&&byId(id)), adminHTML:()=>answerQualityHTML()+deletionHTML(), alphaHTML, openTopicPeople, topicBridgeHTML, entityWorkHTML, rowsForTopic, openWork, pursue, switchProject, updateBadge:()=>updateBadge(), state:()=>P};
+return {hasPlan, runDays, openInstall, activate, render, closeOverlay, openItem, openQuick, openCapture, nextDay, showPush:(k,id)=>showPush(k, id&&byId(id)), adminHTML:()=>answerQualityHTML()+deletionHTML(), alphaHTML, openTopicPeople, topicBridgeHTML, entityWorkHTML, rowsForTopic, openWork, pursue, switchProject, updateBadge:()=>updateBadge(), count:()=>badgeCount(), state:()=>P};
 
 })();
 
@@ -4114,7 +4561,7 @@ function setPlan(plan){
   S.plan = plan==="solo" ? "solo" : "free"; save(); log("plan_change", S.plan);
   if(S.plan==="solo") PL.activate();
   PL.closeOverlay(); syncPlanUI(); renderNotice(); rerender();
-  toast(S.plan==="solo" ? "Pipeline đã mở. Mục “Việc của tôi” xuất hiện trên thanh điều hướng." : "Đã về gói miễn phí. Người đang hỏi lại được ẩn.");
+  toast(S.plan==="solo" ? "Đã mở Solo. Cơ hội của bạn nằm ở tab Cơ hội." : "Đã về gói miễn phí.");
 }
 
 // Route: thêm mục "Việc của tôi"; còn lại giữ nguyên Radar
@@ -4128,9 +4575,9 @@ route = function(keep=false){
     $("#layout").classList.add("single","wide"); $("#sidebar").hidden = true; $("#sidebar").innerHTML = "";
     $("#main").classList.add("pl");
     if(PL.hasPlan()) PL.render(VIEC_ROUTES[h]);
-    else $("#main").innerHTML = `<section class="box pl-upsell"><h1 style="font-size:20px">Việc của tôi mở khi Pipeline mở cho bạn</h1>
-      <p class="muted" style="margin-top:8px">Trên Radar bạn thấy chủ đề nỗi đau và số người đang hỏi. Khi Pipeline mở, chính các chủ đề đó trở thành việc: ai nên trả lời, nói gì, khi nào.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn primary" href="#lane-demand">Xem nỗi đau đang lên</a></div></section>`;
+    else $("#main").innerHTML = `<section class="box pl-upsell"><h1 style="font-size:20px">Cơ hội: ai đang cần đúng thứ bạn bán</h1>
+      <p class="muted" style="margin-top:8px">Mỗi ngày RIGHTLY chỉ ra vài người và công ty đang cần đúng thứ bạn bán: vì sao là bây giờ, nên đưa gì, tiếp cận thế nào, kèm lời soạn sẵn. Bạn mang đi làm ở nơi của bạn.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn primary" data-plan="solo">Dùng thử Solo</button><a class="btn" href="#lane-demand">Xem ai đang hỏi gì</a></div></section>`;
     document.title = "Việc của tôi · RIGHTLY";
     return;
   }
@@ -4195,8 +4642,8 @@ renderAdmin = function(){
 function usefulHTML(slug){
   if(!PL.hasPlan()) return "";
   const v = (S.useful||{})[slug];
-  return `<section class="detail-section useful-box box" style="margin-top:16px"><h2>Thẻ này đáng đọc không?</h2><p class="muted" style="font-size:11px;margin-top:4px">Chấm cho dashboard alpha. Chỉ bạn thấy.</p>
-    <div class="useful-btns"><button class="btn ${v===true?"primary":""}" data-useful="${slug}:1" aria-pressed="${v===true}">Đáng đọc</button><button class="btn ${v===false?"primary":""}" data-useful="${slug}:0" aria-pressed="${v===false}">Không đáng</button></div></section>`;
+  return `<section class="detail-section useful-box box" style="margin-top:16px"><h2>Tin này có ích với bạn không?</h2><p class="muted" style="font-size:12px;margin-top:4px">RIGHTLY dùng câu trả lời để chọn tin cho bạn tốt hơn.</p>
+    <div class="useful-btns"><button class="btn ${v===true?"primary":""}" data-useful="${slug}:1" aria-pressed="${v===true}">Có ích</button><button class="btn ${v===false?"primary":""}" data-useful="${slug}:0" aria-pressed="${v===false}">Không</button></div></section>`;
 }
 const radarNotice = renderNotice;
 renderNotice = function(){
@@ -4538,6 +4985,665 @@ renderDigest = function(){
   radarDigestPage();
   if(S.phase==="gd2") $("#main .page-head").insertAdjacentHTML("afterend", `<div class="gt-entry-row"><a class="box gt-entry" href="#tong-hop-noi-dau"><b>Top 5 nỗi đau tuần này</b><span class="muted">Trang công khai, chia sẻ được</span>${I.arrow}</a><a class="box gt-entry" href="#tong-hop-san-pham"><b>Sản phẩm AI đang lên</b><span class="muted">Trang công khai, chia sẻ được</span>${I.arrow}</a></div>`);
 };
+
+
+/* ===================== VÒNG DIGEST BUỔI SÁNG (mô phỏng hộp thư / Zalo OA) ===================== */
+const DG = (()=>{
+  const lineAttr = r => r.kind==="topic" ? `data-tdclick="${r.t.slug}"` : `data-dclick="${r.it.id}"`;
+  const rows = () => S.phase==="gd1" ? digestItems().map(it=>({kind:"item", it, text:digestLine(it)})) : digestPayload();
+  const picks = () => S.picks.filter(p=>p.title.trim());
+  const ready = () => S.digest.on && S.digest.confirmed;
+  function subject(rs){ return rs.length ? `${rs.length} thay đổi trong thị trường của bạn` : "Nỗi đau tuần này"; }
+  function close(){ const el = $("#j-inbox"); if(el) el.remove(); document.body.classList.remove("locked"); }
+  function shell(title, inner){
+    close();
+    document.body.insertAdjacentHTML("beforeend", `<div id="j-inbox" class="pl-ext j-inbox" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="pl-ext-bar"><span>${esc(title)} (mô phỏng, ngoài RIGHTLY)</span><button class="btn sm" data-jclose>Quay lại RIGHTLY</button></div>
+      <div class="pl-ext-body">${inner}</div></div>`);
+    document.body.classList.add("locked");
+  }
+  function inbox(){
+    const rs = rows();
+    log("digest_inbox_open", S.digest.hour);
+    shell("Hộp thư email", `<p class="label">Hộp thư đến · ${esc(S.digest.email||S.user?.email||"")}</p>
+      <div class="j-mails">
+        <button class="j-mail unread" data-jmail><span class="j-from">RIGHTLY Radar <span class="j-time">${esc(S.digest.hour)}</span></span><b>${esc(subject(rs))}</b><span class="muted">${esc((rs[0]?.text)||(picks()[0]?.title)||"")}</span></button>
+        <div class="j-mail"><span class="j-from">Ngân hàng <span class="j-time">06:12</span></span><b>Sao kê tài khoản tháng 11</b><span class="muted">Quý khách vui lòng xem sao kê đính kèm…</span></div>
+        <div class="j-mail"><span class="j-from">Sàn TMĐT <span class="j-time">Hôm qua</span></span><b>Đơn hàng đã giao thành công</b><span class="muted">Cảm ơn bạn đã mua sắm…</span></div>
+      </div>`);
+  }
+  function mail(){
+    const rs = rows(), ps = picks();
+    log("digest_open", "email");
+    shell("Email", `<article class="mail j-mailview"><header class="mail-head"><div>Từ: <b>RIGHTLY Radar</b></div><div>Tiêu đề: <b>${esc(subject(rs))}</b></div><div class="muted">Hôm nay ${esc(S.digest.hour)}</div></header>
+      <div class="mail-body"><h2>Thị trường của bạn hôm nay</h2>
+        ${rs.length?`<ol class="mail-lines">${rs.map(r=>`<li><button class="mail-line" ${lineAttr(r)}>${esc(r.text)}</button></li>`).join("")}</ol>`:'<p class="muted" style="font-size:12px">Không có thay đổi đủ mạnh trong các mục bạn theo dõi. Số này chỉ gồm mục biên tập.</p>'}
+        ${ps.length?`<div class="editorial"><div class="label">Nỗi đau tuần này · biên tập</div>${ps.map((p,i)=>`<div class="editorial-item"><button data-pclick="${i}">${esc(p.title)}</button><blockquote>“${esc(p.quote)}”</blockquote></div>`).join("")}</div>`:""}
+        <p class="mail-foot">Bấm một dòng để mở đúng thẻ trong RIGHTLY. Đổi giờ gửi hoặc huỷ trong RIGHTLY › Theo dõi › Bản tin sáng.</p></div></article>`);
+  }
+  function zalo(){
+    const rs = rows().slice(0,3);
+    log("digest_open", "zalo");
+    shell("Zalo", `<p class="label">Zalo · Official Account</p>
+      <div class="pl-chat j-zalo"><div class="msg bot"><b>RIGHTLY Radar</b><br>Sáng nay thị trường của bạn có ${rows().length||"0"} thay đổi:
+        <ol class="j-zlines">${rs.map(r=>`<li><button class="linkbtn" ${lineAttr(r)}>${esc(r.text)}</button></li>`).join("")||"<li>Chỉ có mục “Nỗi đau tuần này”.</li>"}</ol>
+        ${rs[0]?`<button class="btn sm primary" ${lineAttr(rs[0])} style="margin-top:6px">Xem trong RIGHTLY</button>`:""}</div></div>
+      <p class="muted" style="font-size:12px">Tin Zalo OA chỉ gửi theo mẫu ZNS đã duyệt, tối đa 3 dòng.</p>`);
+  }
+  function push(kind){
+    if(!ready()){ toast(!S.digest.on ? "Bật digest trước đã." : "Xác nhận email trước: digest chỉ gửi sau khi bạn bấm link xác nhận."); return; }
+    const rs = rows();
+    if(!rs.length && !picks().length){ toast("Sáng mai không có thay đổi thật nên không gửi gì. Đây là hành vi đúng."); log("digest_skip_empty",""); return; }
+    const z = kind==="zalo";
+    $("#pl-push").innerHTML = `<button class="push" data-jpush="${z?"zalo":"email"}"><span class="app" style="${z?"":"background:#EA4335"}">${z?"Zalo":"@"}</span><span style="min-width:0"><b>${z?"RIGHTLY Radar · Zalo OA":"Email · RIGHTLY Radar"}</b><span>${esc(subject(rs))}${rs[0]?" · "+esc(rs[0].text.slice(0,60))+"…":""}</span></span></button>`;
+    log("digest_sent", z?"zalo":"email");
+    setTimeout(()=>{ const p = $("#pl-push [data-jpush]"); if(p) p.remove(); }, 9000);
+  }
+  // Bấm dòng trong hộp thư: đóng hộp thư, để trình xử lý digest có sẵn mở đúng thẻ / chủ đề
+  document.addEventListener("click", e=>{
+    const t = e.target; if(!t.closest) return;
+    const jp = t.closest("[data-jpush]"); if(jp){ const k = jp.dataset.jpush; jp.remove(); log("digest_push_open", k); k==="zalo" ? zalo() : inbox(); return; }
+    if(!t.closest("#j-inbox")) return;
+    if(t.closest("[data-jclose]")){ close(); return; }
+    if(t.closest("[data-jmail]")){ mail(); return; }
+    if(t.closest("[data-dclick],[data-tdclick],[data-pclick]")){ close(); setTimeout(()=>toast("Mở từ digest sáng nay · đã ghi lượt bấm"), 300); }
+  }, true);
+  function simBox(){
+    const d = S.digest, ok = ready();
+    return `<section class="box j-sim"><h2>Thử vòng buổi sáng (mô phỏng)</h2>
+      <p class="muted" style="font-size:12.5px;margin-top:4px">${ok?`Giả lập ${esc(d.hour)} sáng mai: thông báo đến, mở email${d.zalo?" hoặc Zalo":""}, bấm một dòng để vào đúng thẻ.`:!d.on?"Bật digest ở trên trước, rồi quay lại đây.":"Bấm “Mô phỏng: bấm link xác nhận” ở trên trước: digest chỉ gửi tới email đã xác nhận."}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ${ok?"primary":""}" data-jsim="email" ${ok?"":"disabled"}>Sáng mai: email đến</button>${d.zalo?`<button class="btn sm" data-jsim="zalo" ${ok?"":"disabled"}>Sáng mai: tin Zalo đến</button>`:""}</div></section>`;
+  }
+  document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-jsim]"); if(b){ push(b.dataset.jsim); } });
+  return {simBox, push, close};
+})();
+const gtDigestPage = renderDigest;
+renderDigest = function(){
+  gtDigestPage();
+  const sec = $("#main section.section"); if(sec) sec.insertAdjacentHTML("beforebegin", DG.simBox());
+};
+
+
+/* ===================== APP KHÁCH ≠ CONSOLE NỘI BỘ ≠ CÔNG CỤ PROTOTYPE ===================== */
+(()=>{
+  // Không hiện dải thông báo tiến độ prototype trong app khách
+  const baseNotice = renderNotice;
+  renderNotice = function(){ baseNotice(); $("#notice").hidden = true; document.body.classList.add("notice-off"); };
+  // Nút "Prototype" trên thanh đầu: gom mọi công cụ mô phỏng vào một chỗ
+  $("#account").insertAdjacentHTML("beforebegin", `<button class="proto-btn" id="proto-btn" type="button" aria-label="Mở bảng điều khiển prototype">Prototype</button>`);
+  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1"];
+  function openProto(){
+    const solo = PL.hasPlan(), st = PL.state();
+    modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Bảng điều khiển prototype</h2>
+      <p>Các nút này chỉ dùng để thử prototype, không có trong sản phẩm thật.</p>
+      <div class="proto-grp"><span class="label">Người xem</span><div class="seg" role="group" aria-label="Gói"><button data-plan="free" data-proto-first aria-pressed="${!solo}">Miễn phí</button><button data-plan="solo" data-proto-first aria-pressed="${solo}">Solo (trả phí)</button></div></div>
+      <div class="proto-grp"><span class="label">Bản tin sáng</span><div class="proto-row"><button class="btn sm" data-jsim="email" data-proto-close>Email sáng mai đến</button><button class="btn sm" data-jsim="zalo" data-proto-close>Tin Zalo sáng mai đến</button></div></div>
+      ${solo?`<div class="proto-grp"><span class="label">Thời gian</span><div class="proto-row"><button class="btn sm" data-pact="next-day" data-proto-close>Sang ngày mới</button><button class="btn sm" data-pact="jump-7" data-proto-close>Tua 7 ngày</button><button class="btn sm" data-pact="jump-14" data-proto-close>Tua 14 ngày</button></div></div>
+      <div class="proto-grp"><span class="label">Thông báo</span><div class="proto-row"><button class="btn sm" data-pact="push" data-proto-close>Có người cần trả lời ngay</button></div></div>
+      <div class="proto-grp"><span class="label">Tình huống ít gặp</span>
+        <label class="proto-chk"><input type="checkbox" data-psim="empty" ${st.simEmpty===st.active?"checked":""}> Hàng việc rỗng (ngách hẹp)</label>
+        <label class="proto-chk"><input type="checkbox" data-psim="cap" ${st.capHitDay===st.day?"checked":""}> Nhóm Facebook tạm ngừng cập nhật hôm nay</label></div>`:""}
+      <div class="proto-grp"><span class="label">Nội bộ</span><div class="proto-row"><a class="btn sm" href="#admin" data-proto-close>Mở console nội bộ</a><button class="btn sm danger" data-proto-reset>Đặt lại toàn bộ</button></div></div>`, sc=>{
+        sc.querySelector("[data-close]").onclick = closeModal;
+        sc.querySelectorAll("[data-proto-close]").forEach(b=>b.addEventListener("click", ()=>setTimeout(closeModal, 0)));
+        const r = sc.querySelector("[data-proto-reset]");
+        r.onclick = () => { if(!r.dataset.armed){ r.dataset.armed = "1"; r.textContent = "Bấm lần nữa để xoá hết"; return; } KEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); location.hash = "feed"; location.reload(); };
+      });
+  }
+  document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#proto-btn")) openProto(); });
+  document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-proto-first]")) closeModal(); }, true);
+  // Console nội bộ: đổi tên, thêm chế độ design partner (không còn ở app khách)
+  const baseAdmin = renderAdmin;
+  renderAdmin = function(){
+    baseAdmin();
+    const h1 = $("#main .page-head h1"); if(h1) h1.textContent = "Console nội bộ";
+    const ph = $("#main .page-head"); if(!ph) return;
+    const st = PL.state();
+    ph.insertAdjacentHTML("afterend", `<div class="console-banner">Màn này chỉ dành cho đội RIGHTLY: giai đoạn, cổng, nguồn, chất lượng, danh sách chờ, nhật ký. Khách không thấy màn này.</div>
+      <section class="box" style="margin-bottom:16px"><div class="admin-section-head"><h2>Chế độ design partner</h2><span class="status ${st.ops?"ok":"no"}">${st.ops?"Đang bật":"Đang tắt"}</span></div>
+        <p class="muted" style="font-size:12px;margin:6px 0 10px">Người vận hành duyệt hàng việc trước khi khách thấy. Khách không được biết có bước duyệt này.</p>
+        <label class="toggle-row"><span>Bật duyệt trước</span><span class="switch"><input type="checkbox" data-ux-ops ${st.ops?"checked":""}><i></i></span></label>
+        <a class="btn sm" href="#viec-duyet" style="margin-top:8px">Mở hàng duyệt</a></section>`);
+  };
+  document.addEventListener("change", e=>{ if(e.target.matches && e.target.matches("[data-ux-ops]")){ const st = PL.state(); st.ops = e.target.checked; try{ localStorage.setItem("rightly-pipeline-proto-v3", JSON.stringify(st)); }catch(err){} toast(st.ops?"Đã bật duyệt trước":"Đã tắt duyệt trước"); renderAdmin(); } });
+})();
+
+
+/* ===================== IA 4 TAB: HÔM NAY · KHÁM PHÁ · VIỆC · THEO DÕI ===================== */
+(()=>{
+  const ICO = {
+    feed:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    search:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5v.01M12 11v4"/></svg>',
+    viec:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+    watch:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
+  const TABS = [["feed","Hôm nay"],["search","Hỏi RIGHTLY"],["viec","Cơ hội"],["watch","Theo dõi"]];
+  const cnt = k => k==="viec" ? '<span class="nav-count" data-viec-count></span>' : "";
+  $(".desktop-nav").innerHTML = TABS.map(([k,l])=>`<a href="#${k}" data-nav="${k}">${l}${cnt(k)}</a>`).join("");
+  $(".bnav").innerHTML = TABS.map(([k,l])=>`<a href="#${k}" data-nav="${k}">${ICO[k]}${l}${cnt(k)}</a>`).join("");
+  syncPlanUI = function(){ $$('[data-nav="viec"]').forEach(a=>a.hidden = false); $(".bnav").classList.remove("five"); PL.updateBadge(); };
+
+  // Sản phẩm của bạn: neo để viết câu "liên quan tới bạn"
+  const ME_DEFAULT = {sell:"Dịch vụ tự động hoá chứng từ và quy trình bằng AI", buyer:"Doanh nghiệp vừa ngành logistics, bán lẻ, tài chính", rivals:["docflow-ai","orbit-office","la-ocr"], set:false};
+  if(!S.me || typeof S.me!=="object") S.me = Object.assign({}, ME_DEFAULT);
+  const RIVAL_CHOICES = ["docflow-ai","orbit-office","la-ocr","kestrel-ocr","agentdesk","sheetbrain","voicely"];
+  // Mỗi dòng nói thẳng chuyện gì xảy ra và nó chạm vào bạn thế nào
+  const REL = [
+    {id:"o1", kind:"rival", text:"Docflow AI ra mắt bản đọc hoá đơn tiếng Việt, cạnh tranh trực tiếp với dịch vụ số hoá chứng từ của bạn"},
+    {id:"o12", kind:"rival", text:"Orbit Office gắn trợ lý AI và tăng giá gói doanh nghiệp 15%: khách của họ có lý do tìm phương án khác"},
+    {id:"o5b", kind:"rival", text:"Lá OCR mở mã nguồn bộ đọc hoá đơn tiếng Việt: phần đọc chứng từ giờ có bản miễn phí"},
+    {id:"o6", kind:"buyer", text:"Logistics Sao Việt tuyển 3 vị trí AI và tự động hoá quy trình: đúng kiểu khách bạn đang bán"},
+    {id:"o8", kind:"buyer", text:"Chuỗi bán lẻ An Phú tuyển Head of Data để xây nền dữ liệu khách hàng: có thể cần người làm cùng"},
+    {id:"o9", kind:"cost", text:"Nova AI giảm 50% giá API mô hình nhỏ: chi phí chạy dự án tự động hoá của bạn giảm theo"},
+    {id:"o10", kind:"buyer", text:"Ví Sen mở API xuất hoá đơn điện tử cho merchant: merchant sẽ cần người nối vào hệ thống kế toán"}];
+  const KIND = {rival:["Đối thủ","rival"], buyer:["Khách tiềm năng","buyer"], cost:["Chi phí của bạn","cost"], watch:["Bạn theo dõi","watch"], pain:["Than phiền","rival"]};
+  const ITEM = id => ITEMS.find(i=>i.id===id);
+  function relLines(){
+    const out = [];
+    REL.forEach(r=>{ const it = ITEM(r.id); if(!it || !enabled(it)) return;
+      if(r.kind==="rival" && !S.me.rivals.includes(it.entity)) return;
+      out.push({id:r.id, kind:r.kind, text:r.text, days:it.days}); });
+    COMPLAINT_FACTS.filter(f=>S.me.rivals.includes(f.entity)||S.watch.entities.includes(f.entity)).forEach(f=>{ const it = latestOf(f.entity); if(it) out.push({id:it.id, kind:"pain", text:`Khách than phiền về ${f.name} tăng ${f.factor.toFixed(1).replace(".",",")}× tuần này: người dùng của họ đang tìm lựa chọn khác`, days:f.days}); });
+    S.watch.entities.forEach(e=>{ const it = latestOf(e); if(it && it.days<=3 && !out.some(o=>o.id===it.id)) out.push({id:it.id, kind:"watch", text:`${it.name}: ${it.what.replace(/\.$/,"")}`, days:it.days}); });
+    return out.sort((a,b)=>a.days-b.days);
+  }
+  window.uxRel = id => { const l = relLines().find(x=>x.id===id); return l ? {label:KIND[l.kind][0], cls:KIND[l.kind][1], text:l.text} : null; };
+  const dayTxt = d => d===0 ? "Hôm nay" : d===1 ? "Hôm qua" : d+" ngày trước";
+  let relMore = false;
+  function relHTML(){
+    const ls = relLines(); if(!ls.length) return "";
+    const shown = relMore ? ls : ls.slice(0,3);
+    return `<section class="u-rel" aria-label="Liên quan tới bạn"><div class="u-rel-head"><h2>Liên quan tới bạn</h2>${S.me.set?`<a href="#watch" class="u-rel-anchor">Theo: ${esc(S.me.sell.length>38?S.me.sell.slice(0,38)+"…":S.me.sell)}</a>`:`<button class="u-rel-anchor u-rel-set" data-me-edit>Ví dụ · cho RIGHTLY biết bạn bán gì</button>`}</div>
+      <ul class="u-rel-list">${shown.map(l=>`<li><button class="u-rel-line" data-rel="${l.id}"><span class="u-tag ${KIND[l.kind][1]}">${KIND[l.kind][0]}</span><span class="u-rel-text">${esc(l.text)}</span><span class="u-rel-day">${dayTxt(l.days)}</span></button></li>`).join("")}</ul>
+      ${ls.length>3?`<button class="u-rel-more" data-rel-more>${relMore?"Thu gọn":`Xem thêm ${ls.length-3} tin liên quan`}</button>`:""}</section>`;
+  }
+  function workStrip(){
+    if(!PL.hasPlan()) return "";
+    const n = PL.count();
+    return n ? `<a class="u-work" href="#viec"><span class="u-work-n">${n}</span><span><b>${n} cơ hội mới cho bạn</b><span>Người và công ty đang cần đúng thứ bạn bán.</span></span>${I.arrow}</a>` : "";
+  }
+  const gd2Feed = renderFeed;
+  renderFeed = function(){
+    gd2Feed();
+    if(S.phase==="gd1") return;
+    const g = $("#main .greeting");
+    if(g){ const p = g.querySelector("p"); if(p) p.textContent = `${todayCount()} tin mới hôm nay`; g.insertAdjacentHTML("afterend", workStrip() + relHTML()); }
+    const foot = $("#main .feed-foot"); if(foot) foot.remove();
+  };
+  document.addEventListener("click", e=>{
+    const t = e.target; if(!t.closest) return;
+    const r = t.closest("[data-rel]"); if(r){ log("rel_click", r.dataset.rel); openItem(r.dataset.rel); return; }
+    if(t.closest("[data-rel-more]")){ relMore = !relMore; rerender(); return; }
+  });
+
+  // Theo dõi: thêm "Sản phẩm của bạn" + "Bản tin sáng" lên đầu
+  function meHTML(){
+    const rn = S.me.rivals.map(e=>latestOf(e)?.name).filter(Boolean);
+    return `<section class="box u-me"><div class="u-me-head"><h2>Sản phẩm của bạn</h2><button class="btn sm" data-me-edit>Sửa</button></div>
+      <dl class="u-me-kv"><dt>Bạn bán</dt><dd>${esc(S.me.sell)}</dd><dt>Cho ai</dt><dd>${esc(S.me.buyer)}</dd><dt>Đối thủ</dt><dd>${rn.length?esc(rn.join(", ")):"Chưa chọn"}</dd></dl>
+      <p class="muted u-me-note">RIGHTLY dùng ba dòng này để chọn tin “Liên quan tới bạn” trên Hôm nay${PL.hasPlan()?" và tìm Cơ hội cho bạn":""}.</p></section>`;
+  }
+  function briefCard(){
+    const d = S.digest;
+    const st = !d.on ? "Chưa bật" : d.confirmed ? `Mỗi ${d.freq==="weekly"?"tuần":"sáng"} lúc ${d.hour} · ${d.zalo?"email và Zalo":"email"}` : "Chờ bạn xác nhận email";
+    return `<a class="box u-brief" href="#digest"><span><b>Bản tin sáng</b><span class="muted">${esc(st)}</span></span>${I.arrow}</a>`;
+  }
+  const gd2Watch = renderWatch;
+  renderWatch = function(){
+    gd2Watch();
+    if(S.phase==="gd1") return;
+    const h = $("#main .page-head"); if(!h) return;
+    h.querySelector("h1").textContent = "Theo dõi";
+    const p = h.querySelector("p"); if(p) p.textContent = "Sản phẩm của bạn, đối thủ và những gì bạn muốn để mắt tới. Mọi thay đổi gom về đây và vào bản tin sáng.";
+    h.insertAdjacentHTML("afterend", `<div class="u-watch-top">${meHTML()}${briefCard()}</div>`);
+    const grid = $("#main .grid2"); if(!grid) return;
+    const [main, extra] = grid.querySelectorAll(":scope > .box");
+    grid.classList.remove("grid2"); grid.classList.add("u-watch-main");
+    if(main){ main.insertAdjacentHTML("afterbegin", `<div class="u-wl-head"><h2 class="u-wl-title">Đang theo dõi</h2><span class="muted">Bấm Theo dõi trên bất kỳ thẻ nào để thêm vào đây</span></div>`);
+      main.querySelectorAll("h2:not(.u-wl-title)").forEach(x=>x.classList.add("u-wl-sub")); }
+    if(extra){
+      const nn = S.watch.niches.length, nk = S.watch.keywords.length;
+      const det = document.createElement("details"); det.className = "box u-more";
+      if(nn||nk) det.open = false;
+      det.innerHTML = `<summary>Thêm cách theo dõi: lĩnh vực${nn?` (${nn})`:""}, từ khoá${nk?` (${nk})`:""}</summary>`;
+      [...extra.childNodes].forEach(n=>det.appendChild(n)); extra.replaceWith(det);
+      const sg = [...det.querySelectorAll("h2")].find(x=>x.textContent.startsWith("Gợi ý từ lịch sử đọc"));
+      if(sg){ let el = sg; const nodes = [el]; while((el = el.nextElementSibling) && el.tagName!=="H2") nodes.push(el); const wrap = document.createElement("div"); wrap.className = "u-suggest"; nodes.forEach(n=>wrap.appendChild(n)); main.appendChild(wrap); sg.textContent = "Có thể bạn muốn theo dõi"; sg.classList.add("u-wl-sub"); }
+    }
+    // Mục rỗng thì không liệt kê tiêu đề "0"; gộp thành một lời mời
+    const subs = [...main.querySelectorAll("h2.u-wl-sub")];
+    const empt = subs.filter(x=>/ 0$/.test(x.textContent.trim()));
+    if(empt.length===2){ empt.forEach(x=>{ const n = x.nextElementSibling; if(n && !n.querySelector("button,a")) n.remove(); x.remove(); });
+      main.querySelector(".u-wl-head .muted").textContent = "Chưa theo dõi gì. Bấm Theo dõi trên bất kỳ thẻ tin hoặc chủ đề nào, nó sẽ hiện ở đây."; }
+    else empt.forEach(x=>{ const n = x.nextElementSibling; if(n && !n.querySelector("button,a")) n.remove(); x.remove(); });
+    const sug = main.querySelector(".u-suggest"); if(sug && !sug.querySelector("button")) sug.remove();
+    const tl = [...$$("#main .section-head h2")].find(x=>x.textContent==="Dòng thời gian thay đổi"); if(tl) tl.textContent = "RIGHTLY đã ghi nhận";
+    if(tl && !$("#main .timeline")) tl.closest("section")?.remove();
+  };
+  function openMe(intro){
+    modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>${intro?"RIGHTLY nên để mắt tới gì cho bạn?":"Sản phẩm của bạn"}</h2>
+      <p>${intro?"Ba câu, chưa tới 30 giây. Hôm nay sẽ hiện tin về đối thủ và khách tiềm năng của bạn lên đầu.":"Ba câu ngắn để RIGHTLY biết tin nào chạm tới bạn."}</p>
+      <div class="stack" style="margin-top:12px"><label class="field">Bạn bán gì<input id="me-sell" maxlength="90" value="${esc(S.me.sell)}"></label>
+      <label class="field">Bán cho ai<input id="me-buyer" maxlength="90" value="${esc(S.me.buyer)}"></label>
+      <div class="field">Đối thủ<div class="chips" style="margin-top:6px">${RIVAL_CHOICES.map(e=>{ const it = latestOf(e); return it?`<button class="chip" data-me-rival="${e}" aria-pressed="${S.me.rivals.includes(e)}">${esc(it.name)}</button>`:""; }).join("")}</div></div>
+      <div class="u-me-btns"><button class="btn primary" data-me-save>${intro?"Xong":"Lưu"}</button>${intro?'<button class="btn ghost" data-me-skip>Để sau</button>':""}</div></div>`, sc=>{
+        sc.querySelector("[data-close]").onclick = closeModal;
+        const sk = sc.querySelector("[data-me-skip]"); if(sk) sk.onclick = ()=>{ log("onboarding_skip",""); closeModal(); };
+        sc.querySelectorAll("[data-me-rival]").forEach(b=>b.onclick = ()=>b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"));
+        sc.querySelector("[data-me-save]").onclick = ()=>{
+          S.me.sell = ($("#me-sell").value||"").trim() || ME_DEFAULT.sell; S.me.buyer = ($("#me-buyer").value||"").trim() || ME_DEFAULT.buyer;
+          S.me.rivals = [...sc.querySelectorAll('[data-me-rival][aria-pressed="true"]')].map(b=>b.dataset.meRival); S.me.set = true;
+          save(); log("me_update", S.me.rivals.join(",")); closeModal(); rerender(); toast("Đã lưu. Tin “Liên quan tới bạn” cập nhật theo.");
+        };
+      });
+  }
+  document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-me-edit]")) openMe(); });
+  // Lời mời đầu tiên (sau khi đã đọc vài thẻ) hỏi đúng 3 câu này, thay cho chọn ngách
+  openOnboarding = function(){
+    if(document.querySelector("#drawer-root:not(:empty), #pl-overlay:not(:empty)")){ UI.onboardShown = false; return; }
+    S.onboarded = true; save(); log("onboarding_open",""); openMe(true);
+  };
+
+  // Bản tin sáng = trang con của Theo dõi
+  const dgPage = renderDigest;
+  renderDigest = function(){
+    dgPage();
+    if(S.phase==="gd1") return;
+    $$("#main .gt-entry-row").forEach(x=>x.remove());
+    const h = $("#main .page-head"); if(!h) return;
+    h.querySelector("h1").textContent = "Bản tin sáng";
+    const p = h.querySelector("p"); if(p) p.textContent = "Tối đa 5 dòng về sản phẩm, đối thủ và chủ đề bạn theo dõi. Chỉ gửi khi có thay đổi thật.";
+    h.insertAdjacentHTML("afterbegin", `<a class="u-crumb" href="#watch">← Theo dõi</a>`);
+    const s1 = $("#main .box h2"); if(s1 && s1.textContent==="Cài đặt") s1.textContent = "Gửi cho bạn";
+  };
+
+  // Khám phá: tìm trước, rồi lối vào theo loại tin, cuối cùng là kiểm chứng ý tưởng
+  const srPage = renderSearchPage;
+  renderSearchPage = function(){
+    srPage();
+    if(S.phase==="gd1") return;
+    const pg = $("#main .search-page"); if(!pg) return;
+    const h = pg.querySelector(".page-head"); h.querySelector("h1").textContent = "Khám phá";
+    h.querySelector("p").textContent = "Tìm hoặc duyệt khi bạn có câu hỏi riêng: một công ty, một chủ đề, một ý tưởng.";
+    const inp = pg.querySelector("[data-search-input]"); if(inp){ inp.placeholder = "Tìm công ty, sản phẩm, chủ đề…"; inp.setAttribute("aria-label","Tìm công ty, sản phẩm hoặc chủ đề"); }
+    const gt = pg.querySelector(".gt-entry"); if(gt) pg.querySelector(".search-input-wrap").after(gt);
+    if(gt && inp) inp.addEventListener("input", ()=>{ gt.hidden = !!inp.value.trim(); });
+  };
+  // Tìm: khi chưa gõ thì cho duyệt theo A–Z (không đẩy gợi ý — đó là việc của Hôm nay); khi gõ thì khớp cả chủ đề
+  const baseResults = searchResultsHTML;
+  const topicRow = t => `<a class="search-result" href="#t-${t.slug}" data-search-result data-query="${esc(t.name)}"><div class="card-logo u-topic-logo" aria-hidden="true">${sparklineSVG(t.weeks)}</div><div class="search-result-main"><b>${esc(t.name)}</b><span>Nỗi đau · ${t.thisWeek} người nhắc tuần này</span></div>${I.arrow}</a>`;
+  searchResultsHTML = function(q){
+    if(S.phase==="gd1") return baseResults(q);
+    const term = q.trim();
+    if(term){
+      const n = normalize(term), tps = publicTopics().filter(t=>normalize(t.name).includes(n)||normalize(t.pain).includes(n));
+      const ents = baseResults(q);
+      const tHTML = tps.length ? `<section class="search-group"><h2><span class="dot" style="background:var(--lane-demand)"></span>Chủ đề</h2>${tps.map(topicRow).join("")}</section>` : "";
+      if(!tps.length) return ents;
+      return ents.includes('class="empty"') ? tHTML : tHTML + ents;
+    }
+    const recent = S.recent.length ? `<section><div class="label">Tìm gần đây</div><div class="recent-row">${S.recent.map(r=>`<button class="recent-chip" data-recent="${esc(r)}">${I.history} ${esc(r)}</button>`).join("")}</div></section>` : "";
+    const topics = [...publicTopics()].sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+    const seen = new Set(), ents = ITEMS.filter(i=>enabled(i) && !seen.has(i.entity) && seen.add(i.entity)).map(i=>latestOf(i.entity)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,"vi"));
+    return `${recent}<section class="search-group u-browse"><h2>Chủ đề nỗi đau <span class="mono muted">${topics.length}</span></h2>${topics.map(topicRow).join("")}</section>
+      <section class="search-group u-browse"><h2>Công ty & sản phẩm <span class="mono muted">${ents.length}</span></h2><div class="u-az">${ents.map(e=>`<a class="u-az-item" href="#e-${e.entity}" data-search-result data-query="${esc(e.name)}"><span class="card-logo" style="background:${e.color}" aria-hidden="true">${esc(initials(e.name))}</span><span><b>${esc(e.name)}</b><span>${esc(LANES[e.lane].label)}</span></span></a>`).join("")}</div></section>`;
+  };
+  // Bản tin sáng: không có hộp mô phỏng trong app khách (đã ở bảng Prototype)
+  const dgWrap = renderDigest;
+  renderDigest = function(){
+    dgWrap();
+    $$("#main .j-sim").forEach(x=>x.remove());
+    $$("#main .status.wait, #main button, #main .mail-foot, #main .empty").forEach(el=>{ if(el.children.length>1) return;
+      el.innerHTML = el.innerHTML.replace("Chọn ít nhất một mục ở Thị trường của tôi để digest có nội dung.","Theo dõi ít nhất một sản phẩm, đối thủ hoặc chủ đề để bản tin có nội dung.")
+        .replace("Bật digest","Bật bản tin sáng").replace("trong trang Digest","trong Theo dõi › Bản tin sáng").replace("đã bật digest","đã bật bản tin sáng"); });
+  };
+  // Thanh bên: bỏ số liệu phiên
+  const baseSide = renderSidebar;
+  renderSidebar = function(){ baseSide(); $$("#sidebar .side-card").forEach(c=>{ if(c.querySelector("h2")?.textContent==="Phiên này") c.remove(); });
+    $$("#sidebar button, #sidebar a.btn").forEach(b=>{ if(b.children.length<2) b.innerHTML = b.innerHTML.replace("Nhận digest","Nhận bản tin sáng").replace("Xem digest","Xem bản tin sáng"); }); };
+
+  // Menu tài khoản: mọi thiết lập ở đây, không nằm trong tab
+  const MI = {box:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>',
+    mail:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    gear:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    star:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
+  openProfile = function(){
+    const right = 12, top = Math.max(12, $("#account-button").getBoundingClientRect().bottom+6), solo = PL.hasPlan();
+    modal(`${S.user?`<div class="u-who"><b>${esc(S.user.name)}</b><span>${esc(S.user.email)}</span></div>`:`<button class="profile-item" data-uprof="login">${I.user} Đăng nhập</button>`}
+      <a class="profile-item" href="#watch" data-uprof="go">${MI.box} Sản phẩm của bạn</a>
+      <a class="profile-item" href="#digest" data-uprof="go">${MI.mail} Bản tin sáng</a>
+      ${solo?`<a class="profile-item" href="#viec-thiet-lap" data-uprof="go">${MI.gear} Cài đặt: ứng dụng, thông báo, gói</a>`:`<button class="profile-item" data-uprof="solo">${MI.star} Gói Miễn phí · Dùng thử Solo</button>`}
+      <button class="profile-item" data-uprof="theme">${themeIcon()} Giao diện: ${themeLabel()}</button>
+      ${S.user?`<button class="profile-item danger" data-uprof="logout">${I.logout} Đăng xuất</button>`:""}`, sc=>{
+        sc.querySelectorAll('[data-uprof="go"]').forEach(a=>a.addEventListener("click", ()=>setTimeout(closeModal, 0)));
+        const li = sc.querySelector('[data-uprof="login"]'); if(li) li.onclick = ()=>{ closeModal(); openAuth("giữ danh sách theo dõi và nhận bản tin sáng", null); };
+        const so = sc.querySelector('[data-uprof="solo"]'); if(so) so.onclick = ()=>{ closeModal(); setPlan("solo"); };
+        const lo = sc.querySelector('[data-uprof="logout"]'); if(lo) lo.onclick = ()=>{ S.user = null; save(); log("logout"); closeModal(); renderWho(); rerender(); };
+        sc.querySelector('[data-uprof="theme"]').onclick = cycleTheme;
+      }, {className:"profile-modal", style:`right:${right}px;top:${top}px;`});
+  };
+
+  // Điều hướng: Bản tin sáng thuộc Theo dõi; trang tổng hợp công khai không thuộc tab nào
+  const uxRoute = route;
+  route = function(keep=false){
+    uxRoute(keep);
+    const h = (location.hash||"#feed").slice(1);
+    const nav = h==="digest" ? "watch" : h.startsWith("viec") ? "viec" : h.startsWith("tong-hop") ? "" : null;
+    if(nav!==null) $$("[data-nav]").forEach(a=>a.dataset.nav===nav ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+    // Thanh bên (bản tin, thị trường của bạn, nỗi đau tuần này) chỉ thuộc Hôm nay; ở Khám phá và Theo dõi nó lặp lại hoặc đẩy tin
+    if(["search","watch","digest"].includes(h)){ $("#layout").classList.add("single","u-narrow"); $("#sidebar").hidden = true; $("#sidebar").innerHTML = ""; }
+    else $("#layout").classList.remove("u-narrow");
+    if(h==="digest") document.title = "Bản tin sáng · RIGHTLY";
+    if(h==="watch") document.title = "Theo dõi · RIGHTLY";
+    if(h==="viec") document.title = "Cơ hội · RIGHTLY";
+  };
+})();
+
+
+/* ===================== THẺ VÀ SHEET GỌN (lô 3) ===================== */
+(()=>{
+  const trustLine = it => { const ev = evidenceOf(it), b = it.badges[0];
+    return [b && b[1], `${ev.count} nguồn`, it.src.map(s=>SRCNAME[s]).join(", ")].filter(Boolean).join(" · "); };
+  const radarCard = cardHTML;
+  cardHTML = function(it, opt={}){
+    if(S.phase==="gd1") return radarCard(it, opt);
+    const lane = LANES[it.lane], watched = entityWatched(it), fresh = it.fresh && !S.reads[it.id], rel = window.uxRel && uxRel(it.id);
+    return `<article class="card u-card ${S.reads[it.id]?"isread":""} ${UI.open===it.id?"active":""} ${fresh?"fresh":""}" data-id="${it.id}" tabindex="0" role="button" aria-label="Mở chi tiết ${esc(it.name)}">
+      <div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div>
+      <div class="card-main">
+        <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
+        <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${lane.label} · ${ago(it.days)}${hasOlder(it)?" · có diễn biến mới":""}</div>
+        <p class="u-what">${esc(rel ? rel.text : it.what)}</p>
+        <div class="u-foot"><span class="u-trust">${esc(trustLine(it))}</span><button class="u-follow" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
+      </div>
+      <div class="quick-actions" role="group" aria-label="Phản hồi nhanh">
+        <button data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu">${I.bookmark}</button>
+        <button data-act="like" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="like"}" aria-label="Thú vị">${I.up}</button>
+        <button data-act="dislike" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="dislike"}" aria-label="Không thú vị">${I.down}</button>
+      </div>
+    </article>`;
+  };
+  // Thẻ chủ đề nỗi đau: cùng khung gọn với thẻ tin
+  topicCardHTML = function(t, opt={}){
+    const id = topicId(t.slug), watched = isTopicWatched(t), read = !!S.reads[id], fresh = t.fresh && !read;
+    const n = PL.hasPlan() ? PL.openWork(PL.rowsForTopic(t.slug)).length : 0;
+    return `<article class="card u-card topic-card ${read?"isread":""} ${fresh?"fresh":""} ${UI.topicOpen===t.slug?"active":""}" data-id="${id}" tabindex="0" role="button" aria-label="Mở chủ đề ${esc(t.name)}">
+      <div class="topic-spark u-spark" aria-hidden="true">${sparklineSVG(t.weeks)}</div>
+      <div class="card-main">
+        <div class="card-titleline"><h3 class="name">${esc(t.name)}</h3>${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-topic-act="menu" data-id="${t.slug}" aria-label="Thêm hành động cho ${esc(t.name)}">${I.more}</button></div>
+        <div class="u-kind"><span class="dot" style="background:var(--lane-demand)"></span>Nỗi đau · ↑${t.growth.toFixed(1).replace(".",",")}× tuần này${n?`<span class="u-tag buyer">${n} người cần bạn</span>`:""}</div>
+        <p class="u-what">${esc(t.pain)}</p>
+        <div class="u-foot"><span class="u-trust">${t.thisWeek} người nhắc tuần này</span><button class="u-follow" data-topic-act="watch" data-id="${t.slug}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
+      </div>
+    </article>`;
+  };
+  // Sheet Radar: 4 khối — Chuyện gì · Liên quan tới bạn · Nên làm gì · Bằng chứng; điểm số giấu trong "Cách RIGHTLY chọn"
+  const baseDetail = renderDetail;
+  renderDetail = function(){
+    baseDetail();
+    if(S.phase==="gd1") return;
+    const it = UI.open && ITEMS.find(i=>i.id===UI.open), body = $("#detail-body"); if(!it || !body) return;
+    const secs = [...body.querySelectorAll(":scope > .detail-section")], h = el => el.querySelector("h2")?.textContent || "";
+    const find = re => secs.find(el=>re.test(h(el)));
+    const rel = window.uxRel && uxRel(it.id);
+    const what = find(/^Là gì/), why = find(/^Vì sao đáng chú ý/), vn = find(/^Hợp với thị trường/), next = find(/^Tiếp theo/), ask = find(/^Hỏi về tin này/),
+      ev = find(/^Bằng chứng/), score = find(/^Điểm/), desc = find(/^Mô tả/), mk = find(/^Thị trường & tín hiệu/), src = find(/^Nguồn/);
+    if(what) what.querySelector("h2").textContent = "Chuyện gì";
+    // Khối 2: liên quan tới bạn
+    const vnTxt = it.vn[0]==="yes" ? "Hợp với thị trường Việt Nam." : it.vn[0]==="maybe" ? "Có thể hợp với thị trường Việt Nam." : "";
+    const relSec = document.createElement("section"); relSec.className = "detail-section u-relsec";
+    relSec.innerHTML = `<h2>Liên quan tới bạn</h2>${rel?`<p><span class="u-tag ${rel.cls}">${rel.label}</span></p><p>${esc(rel.text)}</p>`:""}${it.pain?`<p${rel?' class="muted"':""}>${esc(it.pain)}</p>`:""}${vnTxt||it.vn[1]?`<p class="muted">${esc([vnTxt, it.vn[1]].filter(Boolean).join(" "))}</p>`:""}`;
+    if(what) what.after(relSec);
+    [why, vn].forEach(x=>x && x.remove());
+    // Khối 3: nên làm gì
+    if(next){ next.querySelector("h2").textContent = "Nên làm gì"; relSec.after(next); if(ask) next.after(ask); }
+    else if(ask) relSec.after(ask);
+    // Khối 4: bằng chứng ngắn + chi tiết gập lại
+    if(ev){ ev.querySelector("h2").textContent = "Bằng chứng"; const lp = ev.querySelector(".life-steps"); if(lp) lp.remove(); const ex = ev.querySelector(".ev-explain"); if(ex) ex.remove(); }
+    const det = document.createElement("details"); det.className = "detail-section u-how"; det.innerHTML = `<summary>Cách RIGHTLY chọn tin này</summary>`;
+    const evb = evidenceOf(it);
+    det.insertAdjacentHTML("beforeend", `<p class="muted u-how-p">Tin cậy ${CONF_LABEL[evb.conf].toLowerCase()} (${Math.round(evb.score*100)}/100): tính từ số nhóm nguồn độc lập, độ tin của từng nguồn và độ đầy đủ của dữ liệu. Điểm nổi bật ${it.score==null?"chưa đủ dữ liệu":it.score+"/100"}.</p>`);
+    [desc, mk].forEach(x=>x && det.appendChild(x));
+    if(score) score.remove();
+    if(src) src.before(det); else body.appendChild(det);
+    const hero = body.querySelector(".detail-hero .ev-line"); if(hero) hero.remove();
+  };
+})();
+
+
+/* ===================== HỎI RIGHTLY: agent nghiên cứu (lô B, prd/05) ===================== */
+const ASK = (()=>{
+  const KEY = "rightly-ask-v1";
+  let A = {items:[], used:0};
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && Array.isArray(o.items)) A = Object.assign(A, o); } }catch(e){}
+  const persist = () => { try{ localStorage.setItem(KEY, JSON.stringify(A)); }catch(e){} };
+  const quota = () => PL.hasPlan() ? 30 : 3;
+  const left = () => Math.max(0, quota() - A.used);
+  const MODES = {
+    rival:{label:"Phân tích đối thủ", tpl:"Đối thủ {Docflow AI} đang mạnh và yếu ở đâu với khách của tôi?"},
+    segment:{label:"Phân khúc này có đáng vào?", tpl:"Phân khúc {SME logistics cần số hoá chứng từ} có đáng để tôi tập trung không?"},
+    trend:{label:"Trend thật hay ồn?", tpl:"Nhu cầu {chatbot trả lời khách ngoài giờ} đang tăng thật hay chỉ ồn một tuần?"},
+    hypo:{label:"Kiểm chứng giả thuyết", tpl:"Giả thuyết: {chủ shop online sẵn sàng trả tiền cho chatbot Zalo trả lời ngoài giờ}"}};
+  const STOP = new Set("cần cho của không này đang những người có và là với được một các thì nên vào phân khúc trend thật hay chỉ tuần tôi mình bạn khách hàng đáng để tập trung giả thuyết đối thủ mạnh yếu đâu nhu cầu tăng ồn sẵn sàng trả tiền đang phần mềm công cụ tự động hoá doanh nghiệp ngành bán mua dùng nào gì sao thay việc mỗi ngày nhiều".split(" ").map(normalize));
+  const toks = s => normalize(s).replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(w=>w.length>=3 && !STOP.has(w));
+  const fmt = n => String(n).replace(".",",");
+  function detect(q){
+    const n = normalize(q);
+    const ent = ITEMS.find(i=>n.includes(normalize(i.name))) || null;
+    const qt = new Set(toks(q));
+    // Chỉ khớp theo tên và nỗi đau của chủ đề (không theo trích dẫn), cần ≥ 2 từ đặc trưng trùng: thà "chưa đủ dữ liệu" còn hơn khớp sai
+    const scored = publicTopics().map(t=>{ const bag = new Set(toks(t.name+" "+t.pain));
+      let sc = 0; qt.forEach(w=>{ if(bag.has(w)) sc++; }); if(ent && t.mentions.some(m=>m.entity===ent.entity)) sc += 3; return {t, sc}; })
+      .filter(x=>x.sc>=2).sort((a,b)=>b.sc-a.sc).slice(0,3);
+    const tps = scored.map(x=>x.t), best = scored[0]?.sc || 0;
+    let mode = /giả thuyết|liệu|có đúng|sẵn sàng/.test(q.toLowerCase()) ? "hypo" : ent && /đối thủ|mạnh|yếu|so sánh|cạnh tranh/.test(q.toLowerCase()) ? "rival" : /trend|xu hướng|ồn|tăng thật/.test(q.toLowerCase()) ? "trend" : ent ? "rival" : "segment";
+    return {mode, ent, tps, best};
+  }
+  function planOf(q, mode, ctx){
+    const own = ctx.ent ? `than phiền, câu hỏi, so sánh nhắc tới ${ctx.ent.name}` : ctx.tps.length ? `bài và bình luận trong ${ctx.tps.reduce((a,t)=>a+t.communities,0)} nhóm thuộc chủ đề “${ctx.tps[0].name}”` : "bài và bình luận trong các nhóm RIGHTLY đang đọc";
+    const steps = [
+      {k:"own", t:`Đọc dữ liệu RIGHTLY 90 ngày: ${own}`},
+      mode==="rival" ? {k:"own", t:`Theo dõi thay đổi của ${ctx.ent?.name||"đối thủ"}: ra mắt, giá, tuyển dụng, gọi vốn`} : {k:"own", t:"Đo xu hướng 8 tuần: số người nhắc, tốc độ tăng, tỷ lệ đang tìm giải pháp và hỏi giá"},
+      {k:"own", t:"Tìm bằng chứng ngược chiều: than phiền, người đã có giải pháp, tăng đột biến một lần"},
+      {k:"web", t:"Tìm web: bài báo, trang giá, báo cáo ngành (đánh dấu riêng, không trộn với dữ liệu người thật)"}];
+    return steps;
+  }
+  function build(q, mode, ctx, useWeb){
+    const F = [], against = [], wrong = [];
+    const own = (label) => ({k:"own", label}), web = (label) => ({k:"web", label});
+    const tps = ctx.tps;
+    if(mode==="rival" && ctx.ent){
+      const it = latestOf(ctx.ent.entity), cf = COMPLAINT_FACTS.find(f=>f.entity===it.entity);
+      F.push({text:`${it.name} vừa có thay đổi: ${it.what.replace(/\.$/,"")}.`, src:[own(`Radar · ${it.src.map(s=>SRCNAME[s]).join(", ")}`)]});
+      if(cf) F.push({text:`Than phiền về ${it.name} tăng ${fmt(cf.factor)}× tuần này. Đây là lúc khách của họ dễ nghe một lựa chọn khác.`, src:[own("Các nhóm cộng đồng RIGHTLY đọc")]});
+      const ms = publicTopics().flatMap(t=>t.mentions.filter(m=>m.entity===it.entity).map(m=>({t, m})));
+      ms.forEach(({t,m})=>F.push({text:`Được nhắc ${m.count} lần trong chủ đề “${t.name}”, chủ yếu ${m.sentiment}.`, src:[own(`Chủ đề nỗi đau · ${t.communities} nhóm`)]}));
+      const cmp = publicTopics().flatMap(t=>t.quotes.filter(x=>normalize(x.text).includes(normalize(it.name.split(" ")[0])))).slice(0,2);
+      cmp.forEach(x=>F.push({text:`Người dùng hỏi: “${x.text}”`, src:[own(`${({facebook:"Nhóm Facebook",youtube:"YouTube",voz:"Voz"})[x.platform]||x.platform} · trích ẩn danh`)]}));
+      if(ms.some(x=>x.m.sentiment==="khen")) against.push(`Phần lớn lượt nhắc ${it.name} vẫn là khen: họ chưa yếu ở mảng này, đừng đánh trực diện.`);
+      if(!cf) against.push(`Chưa thấy than phiền về ${it.name} tăng. Chưa có lý do để khách của họ đổi.`);
+      wrong.push("Nếu lượt nhắc đến từ một hai nhóm duy nhất, đây có thể là ý kiến cục bộ chứ không phải xu hướng.");
+      wrong.push(`Nếu ${it.name} sửa đúng điểm bị than phiền trong 2–4 tuần tới, cửa sổ này đóng lại.`);
+      if(useWeb) F.push({text:`Trang giá công khai của ${it.name} chưa có bản tiếng Việt; gói doanh nghiệp báo giá riêng.`, src:[web("Trang giá của hãng")], webOnly:true});
+    } else if(tps.length){
+      tps.forEach((t,i)=>{
+        if(i===0 || mode!=="trend") F.push({text:`“${t.name}”: ${t.thisWeek} người nhắc tuần này ở ${t.communities} nhóm, gấp ${fmt(t.growth.toFixed(1))} lần trung bình 4 tuần trước.`, src:[own(`${t.communities} nhóm · ${Object.entries(t.platforms).map(([k,v])=>`${({facebook:"Facebook",youtube:"YouTube",voz:"Voz"})[k]||k} ${v}`).join(", ")}`)]});
+      });
+      const t = tps[0];
+      F.push({text:`${t.needMix.seeking}% đang tìm giải pháp, ${t.needMix.pricing}% hỏi giá, ${t.needMix.comparison}% so sánh công cụ.`, src:[own("Phân loại từng bình luận")]});
+      t.quotes.slice(0,2).forEach(x=>F.push({text:`“${x.text}”`, src:[own(`${({facebook:"Nhóm Facebook",youtube:"YouTube",voz:"Voz"})[x.platform]||x.platform} · trích ẩn danh`)]}));
+      if(t.mentions.length) F.push({text:`Công cụ đang được nhắc: ${t.mentions.map(m=>`${m.name} (${m.count})`).join(", ")}.`, src:[own("Lượt nhắc trong chủ đề")]});
+      if(t.needMix.complaint>=30) against.push(`${t.needMix.complaint}% là than phiền chứ chưa phải tìm mua: nhiều người kêu nhưng chưa chắc chi tiền.`);
+      if(t.needMix.pricing<15) against.push(`Chỉ ${t.needMix.pricing}% hỏi giá: tín hiệu sẵn sàng trả tiền còn yếu.`);
+      const w = t.weeks, spike = w[7] > 2*Math.max(...w.slice(0,7)) && w[6] <= w[3]+2;
+      if(spike) against.push(`Tuần này tăng vọt (${w[7]}) sau nhiều tuần đi ngang (${w.slice(3,7).join(", ")}): có thể do một bài lan truyền.`);
+      if(t.mentions.some(m=>m.sentiment==="khen" && m.count>=20)) against.push(`${t.mentions.find(m=>m.sentiment==="khen").name} đã được khen nhiều: một phần người hỏi đã có lựa chọn.`);
+      wrong.push("Nếu người hỏi chủ yếu là nhân viên, không phải người quyết định chi tiền.");
+      wrong.push("Nếu số người nhắc quay về mức cũ trong 2 tuần tới.");
+      if(useWeb) F.push({text:"Chưa tìm thấy số liệu quy mô thị trường đáng tin cho Việt Nam ở phân khúc này.", src:[web("Báo cáo ngành, báo chí")], webOnly:true});
+    } else {
+      if(useWeb) F.push({text:"Có vài bài viết chung trên web về chủ đề này, nhưng không nói gì về khách Việt Nam cụ thể.", src:[web("Báo chí, blog")], webOnly:true});
+      wrong.push("Chưa có dữ liệu để biết.");
+    }
+    const ownN = F.filter(f=>!f.webOnly).length, webN = F.filter(f=>f.webOnly).length, total = ownN + webN;
+    const t = tps[0], strong = t && t.thisWeek>=20 && t.growth>=1.3 && (t.needMix.seeking+t.needMix.pricing)>=45;
+    let verdict, conclusion;
+    if(!ownN){ verdict = "thin"; conclusion = "Chưa đủ dữ liệu từ người thật để kết luận. RIGHTLY không lấp chỗ trống bằng web."; }
+    else if(mode==="rival"){ const it = ctx.ent; const cf = COMPLAINT_FACTS.find(f=>f.entity===it.entity);
+      verdict = cf ? "support" : "neutral"; conclusion = cf ? `${it.name} đang có điểm yếu lộ ra: than phiền tăng ${fmt(cf.factor)}×. Đây là cửa sổ để tiếp cận khách của họ, bằng cách giải đúng điều họ đang than.` : `${it.name} đang mạnh ở mảng được nhắc tới; chưa thấy điểm yếu rõ. Nên tránh đối đầu trực diện, tìm ngách họ chưa phục vụ.`; }
+    else if(mode==="trend"){ const w = t.weeks, steady = w[6]>w[3] && w[5]>=w[2]; verdict = steady ? "support" : "against";
+      conclusion = steady ? `Tăng thật: số người nhắc tăng đều nhiều tuần (${w.slice(2).join(" → ")}), không chỉ một tuần.` : `Có thể chỉ là ồn: tăng vọt tuần này (${w[7]}) nhưng các tuần trước đi ngang (${w.slice(3,7).join(", ")}). Theo dõi thêm 2 tuần trước khi đầu tư.`; }
+    else if(/trả tiền|chi tiền|mua|giá/.test(q.toLowerCase()) && t.needMix.pricing<20){ verdict = "neutral";
+      conclusion = `Nhu cầu có thật (${t.thisWeek} người nhắc tuần này, tăng ${fmt(t.growth.toFixed(1))}×) nhưng chỉ ${t.needMix.pricing}% hỏi giá: chưa đủ bằng chứng là họ sẵn sàng trả tiền. Kiểm nhanh bằng cách chào giá thử với vài người đang hỏi.`;
+      against.unshift(`Chỉ ${t.needMix.pricing}% bình luận hỏi giá; phần lớn là tìm cách làm hoặc than phiền.`); }
+    else { verdict = strong ? "support" : t && t.growth<1.1 ? "against" : "neutral";
+      conclusion = strong ? `Có bằng chứng ủng hộ: ${t.thisWeek} người nhắc tuần này, tăng ${fmt(t.growth.toFixed(1))}×, ${t.needMix.seeking+t.needMix.pricing}% đang tìm giải pháp hoặc hỏi giá.` : verdict==="against" ? "Bằng chứng chưa ủng hộ: nhu cầu không tăng, ít người đang tìm giải pháp." : "Có tín hiệu nhưng chưa đủ mạnh để chắc: theo dõi thêm, hoặc thử tiếp cận vài người để kiểm nhanh."; }
+    const conf = !ownN ? "Thấp" : ownN>=5 && (ctx.best>=3 || ctx.ent) && (!t || t.thisWeek>=20) ? "Cao" : "Vừa";
+    const more = ["Theo dõi một từ khoá sát câu hỏi để RIGHTLY gom thêm bài", "Dán link bài bạn thấy khách hỏi về chuyện này", "Thêm nhóm cộng đồng nơi khách của bạn hay hỏi (Cài đặt › Nâng cao)"];
+    const opps = PL.hasPlan() ? tps.reduce((a,t)=>a+PL.openWork(PL.rowsForTopic(t.slug)).length,0) : 0;
+    return {findings:F, against, wrong, verdict, conclusion, conf, ownShare: total ? Math.round(ownN/total*100) : 0, ownN, webN, more, opps, topics:tps.map(t=>t.slug), ent:ctx.ent?.entity||null};
+  }
+  const VERDICT = {support:["Ủng hộ","good"], against:["Bác bỏ","bad"], neutral:["Chưa chắc","warn"], thin:["Chưa đủ dữ liệu","neutral"]};
+  const VLABEL = {rival:{support:"Có điểm yếu để tận dụng", neutral:"Chưa thấy điểm yếu"}, trend:{support:"Tăng thật", against:"Có thể chỉ là ồn"}};
+  const vOf = x => { const v = VERDICT[x.r.verdict]; return [(VLABEL[x.mode]||{})[x.r.verdict] || v[0], v[1]]; };
+  // ---------- giao diện ----------
+  let draft = null; // {q, mode, ctx, steps, web}
+  function askBoxHTML(){
+    return `<div class="a-box"><textarea id="a-q" rows="2" placeholder="Hỏi bất cứ điều gì về thị trường, đối thủ, trend, hay một giả thuyết bán hàng…" aria-label="Câu hỏi cho RIGHTLY"></textarea>
+      <div class="a-box-foot"><span class="muted">Còn ${left()}/${quota()} lượt tháng này</span><button class="btn primary sm" data-a-go>Hỏi</button></div></div>
+      <div class="a-tpls">${Object.entries(MODES).map(([k,m])=>`<button class="chip" data-a-tpl="${k}">${m.label}</button>`).join("")}</div>
+      <div class="a-quick" id="a-quick"></div>`;
+  }
+  function itemRow(x){
+    const v = x.status==="done" ? vOf(x) : null;
+    return `<a class="a-item" href="#hoi-${x.id}"><span class="a-item-main"><b>${esc(x.q)}</b><span>${esc(MODES[x.mode].label)} · ${x.status==="running"?`Đang chạy… bước ${x.step+1}/${x.steps.length}`:`${x.r.ownShare}% từ người thật trên RIGHTLY`}${x.watch?" · đang theo dõi":""}</span></span>${v?`<span class="pill ${v[1]}">${v[0]}</span>`:'<span class="a-spin" aria-label="Đang chạy"></span>'}</a>`;
+  }
+  function page(){
+    const pg = $("#main .search-page"); if(!pg) return;
+    pg.innerHTML = `<div class="page-head"><h1>Hỏi RIGHTLY</h1><p>Nghiên cứu thị trường, đối thủ, trend, sự kiện, kiểm chứng giả thuyết. Dựa trên người thật đang nói trước, web sau. Mỗi ý đều có nguồn.</p></div>
+      ${askBoxHTML()}
+      ${A.items.length?`<section class="a-list"><h2>Câu hỏi của bạn</h2>${A.items.map(itemRow).join("")}</section>`:`<section class="a-empty"><h2>Bắt đầu từ một câu hỏi thật</h2><p class="muted">Ví dụ: “Đối thủ Docflow AI đang yếu ở đâu?”, “Chủ shop online có sẵn sàng trả tiền cho chatbot không?”. RIGHTLY cho bạn xem kế hoạch trước khi chạy.</p></section>`}
+      <details class="a-browse"><summary>Duyệt chủ đề và công ty RIGHTLY đang theo dõi</summary><div class="search-results" data-search-results></div></details>`;
+    const res = pg.querySelector("[data-search-results]"); if(res) res.innerHTML = searchResultsHTML("");
+    const ta = $("#a-q");
+    ta.addEventListener("input", ()=>{ const n = normalize(ta.value.trim()); const box = $("#a-quick"); if(!box) return;
+      if(n.length<2){ box.innerHTML = ""; return; }
+      const es = ITEMS.filter((i,k,a)=>a.findIndex(x=>x.entity===i.entity)===k && normalize(i.name).includes(n)).slice(0,3), ts = publicTopics().filter(t=>normalize(t.name).includes(n)).slice(0,2);
+      box.innerHTML = es.length||ts.length ? `<span class="muted">Mở nhanh:</span>${es.map(e=>`<a class="chip" href="#e-${e.entity}">${esc(e.name)}</a>`).join("")}${ts.map(t=>`<a class="chip" href="#t-${t.slug}">${esc(t.name)}</a>`).join("")}` : ""; });
+    ta.addEventListener("keydown", e=>{ if(e.key==="Enter" && (e.metaKey||e.ctrlKey)) start(ta.value); });
+  }
+  function start(q, mode){
+    q = (q||"").trim(); if(q.length<8){ toast("Viết câu hỏi rõ hơn một chút."); return; }
+    if(!left()){ toast(PL.hasPlan()?"Hết lượt tháng này.":"Hết lượt miễn phí tháng này. Solo có 30 lượt/tháng."); return; }
+    const ctx = detect(q); mode = mode || ctx.mode;
+    draft = {q, mode, ctx, steps: planOf(q, mode, ctx).map(s=>Object.assign({on:true}, s))};
+    log("ask_plan", mode);
+    modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Kế hoạch nghiên cứu</h2>
+      <p class="a-plan-q">“${esc(q)}”</p>
+      <div class="field" style="margin-top:8px">Loại câu hỏi<div class="chips" style="margin-top:6px">${Object.entries(MODES).map(([k,m])=>`<button class="chip" data-a-mode="${k}" aria-pressed="${k===mode}">${m.label}</button>`).join("")}</div></div>
+      <ol class="a-steps">${draft.steps.map((s,i)=>`<li><label><input type="checkbox" data-a-step="${i}" ${s.on?"checked":""} ${s.k==="own"&&i===0?"disabled":""}> <span>${esc(s.t)}</span></label><span class="a-k ${s.k}">${s.k==="own"?"Dữ liệu RIGHTLY":"Web"}</span></li>`).join("")}</ol>
+      ${ctx.tps.length?`<div class="field">Dữ liệu RIGHTLY thấy có vẻ liên quan · bỏ chọn cái không đúng<div class="chips" style="margin-top:6px">${ctx.tps.map(t=>`<button class="chip" data-a-topic="${t.slug}" aria-pressed="true">${esc(t.name)}</button>`).join("")}</div></div>`:`<p class="a-none">${ctx.ent?`Chỉ thấy dữ liệu về ${esc(ctx.ent.name)}.`:"Chưa thấy dữ liệu RIGHTLY nào sát câu hỏi. Kết quả nhiều khả năng là “Chưa đủ dữ liệu”, kèm cách lấy thêm."}</p>`}
+      <p class="muted" style="font-size:12.5px;margin-top:8px">Khoảng 2 phút, chạy nền: bạn có thể làm việc khác, RIGHTLY báo khi xong.</p>
+      <div class="u-me-btns" style="margin-top:12px"><button class="btn primary" data-a-run>Chạy · dùng 1 lượt</button><button class="btn ghost" data-close-plan>Sửa câu hỏi</button></div>`, sc=>{
+        sc.querySelector("[data-close]").onclick = closeModal;
+        sc.querySelector("[data-close-plan]").onclick = ()=>{ closeModal(); const ta = $("#a-q"); if(ta){ ta.value = q; ta.focus(); } };
+        sc.querySelectorAll("[data-a-mode]").forEach(b=>b.onclick = ()=>{ draft.mode = b.dataset.aMode; sc.querySelectorAll("[data-a-mode]").forEach(x=>x.setAttribute("aria-pressed", x===b)); });
+        sc.querySelectorAll("[data-a-step]").forEach(c=>c.onchange = ()=>{ draft.steps[+c.dataset.aStep].on = c.checked; });
+        sc.querySelectorAll("[data-a-topic]").forEach(b=>b.onclick = ()=>{ const on = b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed", on); });
+        sc.querySelector("[data-a-run]").onclick = run;
+      });
+  }
+  function run(){
+    const d = draft; if(!d) return;
+    const off = new Set([...document.querySelectorAll('[data-a-topic][aria-pressed="false"]')].map(b=>b.dataset.aTopic));
+    if(off.size){ d.ctx = Object.assign({}, d.ctx, {tps: d.ctx.tps.filter(t=>!off.has(t.slug))}); if(!d.ctx.tps.length) d.ctx.best = 0; }
+    closeModal();
+    const useWeb = d.steps.some(s=>s.k==="web" && s.on);
+    const x = {id: Date.now().toString(36), q:d.q, mode:d.mode, steps:d.steps.filter(s=>s.on).map(s=>s.t), step:0, status:"running", at:Date.now(), watch:false, r:build(d.q, d.mode, d.ctx, useWeb)};
+    A.items.unshift(x); A.used++; persist(); log("ask_run", x.mode);
+    toast("Đang nghiên cứu. RIGHTLY sẽ báo khi xong.");
+    tick(x.id); rerenderIfHere();
+  }
+  function tick(id){
+    const x = A.items.find(i=>i.id===id); if(!x || x.status!=="running") return;
+    setTimeout(()=>{ x.step++; if(x.step>=x.steps.length){ x.status = "done"; persist(); notify(x); } else persist(); rerenderIfHere(); tick(id); }, 900);
+  }
+  function notify(x){
+    const v = vOf(x);
+    $("#pl-push").innerHTML = `<a class="push" href="#hoi-${x.id}" data-a-push><span class="app">R</span><span style="min-width:0"><b>Xong: ${esc(x.q.slice(0,48))}${x.q.length>48?"…":""}</b><span>${v[0]} · ${x.r.ownShare}% từ người thật trên RIGHTLY</span></span></a>`;
+    setTimeout(()=>{ const p = $("#pl-push [data-a-push]"); if(p) p.remove(); }, 8000);
+  }
+  function rerenderIfHere(){ const h = location.hash.slice(1); if(h==="search") page(); else if(h.startsWith("hoi-")) report(h.slice(4)); }
+  function report(id){
+    const x = A.items.find(i=>i.id===id);
+    if(!x){ $("#main").innerHTML = `<section class="u-viec"><a class="u-crumb" href="#search">← Hỏi RIGHTLY</a><div class="empty">Không tìm thấy câu hỏi này.</div></section>`; return "Hỏi RIGHTLY"; }
+    if(x.status==="running"){ $("#main").innerHTML = `<section class="u-viec a-report"><a class="u-crumb" href="#search">← Hỏi RIGHTLY</a><h1>${esc(x.q)}</h1>
+      <ol class="a-run">${x.steps.map((s,i)=>`<li class="${i<x.step?"done":i===x.step?"on":""}">${esc(s)}</li>`).join("")}</ol><p class="muted">Bạn có thể rời trang này. RIGHTLY báo khi xong.</p></section>`; return "Đang nghiên cứu · RIGHTLY"; }
+    const r = x.r, v = vOf(x);
+    $("#main").innerHTML = `<section class="u-viec a-report"><a class="u-crumb" href="#search">← Hỏi RIGHTLY</a>
+      <div class="label">${esc(MODES[x.mode].label)}</div><h1>${esc(x.q)}</h1>
+      <div class="a-verdict ${v[1]}"><span class="pill ${v[1]}">${v[0]}</span><p>${esc(r.conclusion)}</p><span class="muted">Lượng dữ liệu: ${({Cao:"nhiều",Vừa:"vừa",Thấp:"ít"})[r.conf]}</span></div>
+      <div class="a-ratio" aria-label="Tỷ lệ nguồn"><div class="a-ratio-bar"><i style="width:${r.ownShare}%"></i></div><span><b>${r.ownShare}%</b> từ người thật trên RIGHTLY (${r.ownN} ý) · ${100-r.ownShare}% chỉ có web (${r.webN} ý)</span></div>
+      <section class="a-sec"><h2>Bằng chứng</h2>${r.findings.length?`<ul class="a-finds">${r.findings.map(f=>`<li class="${f.webOnly?"web":""}"><p>${esc(f.text)}</p><span class="a-src">${f.src.map(s=>`<span class="a-k ${s.k}">${s.k==="own"?"RIGHTLY":"Chỉ có web"}</span>${esc(s.label)}`).join(" ")}</span></li>`).join("")}</ul>`:'<p class="muted">Không có bằng chứng nào.</p>'}</section>
+      ${r.against.length?`<section class="a-sec"><h2>Bằng chứng ngược chiều</h2><ul class="a-plain">${r.against.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>`:""}
+      <section class="a-sec"><h2>Điều gì làm kết luận này sai</h2><ul class="a-plain">${r.wrong.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>
+      ${r.verdict==="thin"||r.conf!=="Cao"?`<section class="a-sec"><h2>Cách có thêm dữ liệu</h2><ul class="a-plain">${r.more.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>`:""}
+      <section class="a-sec a-acts"><h2>Làm gì tiếp</h2>
+        ${r.opps?`<a class="btn primary" href="#viec">${r.opps} cơ hội khớp kết luận này ${I.arrow}</a>`:r.topics.length&&!PL.hasPlan()?`<button class="btn" data-plan="solo">Xem ai đang cần (Solo)</button>`:""}
+        <label class="toggle-row a-watch"><span><b>Theo dõi giả thuyết này</b><span class="muted">RIGHTLY kiểm lại mỗi tuần. Chỉ báo khi có thay đổi đáng kể (thêm ít nhất 3 nguồn độc lập mới), tối đa 1 lần/tuần.</span></span><span class="switch"><input type="checkbox" data-a-watch="${x.id}" ${x.watch?"checked":""}><i></i></span></label>
+        ${x.watch?`<p class="muted a-last">Lần kiểm gần nhất: ${x.lastCheck?esc(x.lastCheck):"chưa kiểm lại"}</p><button class="btn sm proto-inline" data-a-recheck="${x.id}">Prototype · giả lập kiểm lại tuần sau</button>`:""}
+      </section></section>`;
+    return "Hỏi RIGHTLY · " + x.q.slice(0,40);
+  }
+  function recheck(id){
+    const x = A.items.find(i=>i.id===id); if(!x) return;
+    const n = (x.checks||0) + 1; x.checks = n;
+    x.lastCheck = n%2 ? "tuần này · không đổi (1 nguồn mới, dưới ngưỡng báo)" : "tuần này · thêm 4 nguồn độc lập mới, kết luận giữ nguyên";
+    persist(); toast(n%2 ? "Kiểm lại: không đổi. Không gửi thông báo." : "Kiểm lại: thêm 4 nguồn mới. Đã gửi 1 thông báo tuần này."); rerenderIfHere();
+  }
+  document.addEventListener("click", e=>{
+    const t = e.target; if(!t.closest) return;
+    if(t.closest("[data-a-go]")){ start($("#a-q")?.value); return; }
+    const tp = t.closest("[data-a-tpl]"); if(tp){ const ta = $("#a-q"); if(ta){ ta.value = MODES[tp.dataset.aTpl].tpl.replace(/[{}]/g,""); ta.focus(); const v = ta.value; ta.setSelectionRange(v.length, v.length); ta.dispatchEvent(new Event("input")); } return; }
+    const rc = t.closest("[data-a-recheck]"); if(rc){ recheck(rc.dataset.aRecheck); return; }
+    const ask = t.closest("[data-ask]"); if(ask){ e.preventDefault(); e.stopPropagation(); closeDetail(); closeTopicDetail(); PL.closeOverlay(); location.hash = "search"; setTimeout(()=>start(ask.dataset.ask), 120); return; }
+  }, true);
+  document.addEventListener("change", e=>{ const w = e.target.closest && e.target.closest("[data-a-watch]"); if(!w) return; const x = A.items.find(i=>i.id===w.dataset.aWatch); if(!x) return; x.watch = w.checked; persist(); log("ask_watch", x.watch?"on":"off"); toast(x.watch?"Đang theo dõi. Thấy trong Theo dõi.":"Đã bỏ theo dõi."); rerenderIfHere(); });
+  // Đào sâu ở mọi nơi → Hỏi RIGHTLY (thay báo cáo giả thuyết cũ)
+  document.addEventListener("click", e=>{ const nw = e.target.closest && e.target.closest("[data-gt-new]"); if(!nw) return; e.preventDefault(); e.stopPropagation();
+    const [k, id] = nw.dataset.gtNew.split(":"); const tp = k==="topic" && topicBySlug(id), it = k!=="topic" && ITEMS.find(i=>i.id===id||i.entity===id);
+    const q = tp ? `Phân khúc “${tp.name}” có đáng để tôi tập trung không?` : it ? `${it.name} đang mạnh và yếu ở đâu với khách của tôi?` : "";
+    closeDetail(); closeTopicDetail(); location.hash = "search"; setTimeout(()=>start(q), 120); }, true);
+  const watched = () => A.items.filter(x=>x.watch && x.status==="done");
+  return {page, report, start, watched, VERDICT, vOf, handles: h => h.startsWith("hoi-")};
+})();
+// Trang Khám phá → Hỏi RIGHTLY
+renderSearchPage = (base => function(){ base(); if(S.phase!=="gd1") ASK.page(); })(renderSearchPage);
+// Route trang kết quả #hoi-<id>
+route = (base => function(keep=false){
+  const h = (location.hash||"#feed").slice(1);
+  if(ASK.handles(h)){
+    if(!keep){ closeDetail(); closeTopicDetail(); closeModal(); PL.closeOverlay(); window.scrollTo(0,0); }
+    $("#main").classList.remove("pl"); $("#layout").classList.add("single","u-narrow"); $("#sidebar").hidden = true; $("#sidebar").innerHTML = "";
+    $$("[data-nav]").forEach(a=>a.dataset.nav==="search" ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+    document.title = ASK.report(h.slice(4)); PL.updateBadge(); return;
+  }
+  base(keep);
+})(route);
+// Theo dõi: giả thuyết đang theo dõi nằm cạnh "Sản phẩm của bạn"
+renderWatch = (base => function(){
+  base(); if(S.phase==="gd1") return;
+  const top = $("#main .u-watch-top"); if(!top) return;
+  const ws = ASK.watched();
+  top.insertAdjacentHTML("afterend", `<section class="box a-watched"><div class="u-me-head"><h2>Giả thuyết đang theo dõi</h2><a class="btn sm" href="#search">Hỏi RIGHTLY</a></div>
+    ${ws.length?ws.map(x=>{ const v = ASK.vOf(x); return `<a class="a-item" href="#hoi-${x.id}"><span class="a-item-main"><b>${esc(x.q)}</b><span>${esc(x.lastCheck||"Kiểm lại mỗi tuần")}</span></span><span class="pill ${v[1]}">${v[0]}</span></a>`; }).join("")
+      :`<p class="muted" style="font-size:13px;margin-top:6px">Hỏi RIGHTLY một câu, rồi bật “Theo dõi giả thuyết này”. RIGHTLY kiểm lại mỗi tuần và chỉ báo khi bằng chứng đổi đáng kể.</p>`}</section>`);
+})(renderWatch);
+// Nút "Đào sâu" cũ (báo cáo giả thuyết) đổi thành lối vào Hỏi RIGHTLY
+const askRelabel = () => $$("[data-gt-new]").forEach(b=>{ b.innerHTML = `Hỏi RIGHTLY về chuyện này <span class="muted" style="font-size:11px;font-weight:400">Nghiên cứu có nguồn, xem kế hoạch trước khi chạy</span>`; });
+renderDetail = (base => function(){ base(); askRelabel(); })(renderDetail);
+renderTopicDetail = (base => function(){ base(); askRelabel(); })(renderTopicDetail);
+renderTopicPage = (base => function(slug){ base(slug); askRelabel(); })(renderTopicPage);
+renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntity);
 
 syncPlanUI(); renderNotice(); route(true);
 </script>
