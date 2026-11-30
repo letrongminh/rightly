@@ -881,7 +881,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 
 ### 15.1. Sửa ở 2.1 theo review độc lập (29/11/2026)
 
-Nguồn: [`../research/reviews/2026-11-29-opencode-prd3-kientruc2.md`](../research/reviews/2026-11-29-opencode-prd3-kientruc2.md). Danh sách đối chiếu với PRD ở `../prd/03-pipeline.md` §14.1.
+Nguồn: bản review (đã xoá, xem git history). Danh sách đối chiếu với PRD ở `../prd/03-pipeline.md` §14.1.
 
 | Vấn đề | Sửa |
 |---|---|
@@ -902,7 +902,7 @@ Nguồn: [`../research/reviews/2026-11-29-opencode-prd3-kientruc2.md`](../resear
 
 ### 15.2. Sửa ở 2.2 theo review lần hai (29/11/2026)
 
-Nguồn: [`../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md).
+Nguồn: bản review (đã xoá, xem git history).
 
 | Vấn đề | Sửa |
 |---|---|

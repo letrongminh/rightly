@@ -4,7 +4,7 @@
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
 **Khớp với:** [`../prd/01-radar.md`](../prd/01-radar.md) 4.2. Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung ([`./01-nen-tang.md`](./01-nen-tang.md) §5).
 **Tham chiếu thiết kế:** [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`evidence`](../research/R06-disrupt-radar.md).
-**Review:** [`../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md`](../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md) — các sửa đổi ghi ở §18.
+**Review:** các sửa đổi theo review ghi ở §18.
 
 ---
 
@@ -141,6 +141,14 @@ occurrence_source(               -- nguồn của occurrence (lọc theo nguồn
   occurrence_id, source_id, origin, url,
   external_id NULL, signal_id NULL, raw_item_id NULL, published_at NULL,
   PRIMARY KEY (occurrence_id, url)
+)
+
+editorial_pick(                  -- mục "Nỗi đau tuần này" biên tập tay trong digest (RAD-025, GĐ1; §8.2)
+  id, week date,                 -- thứ Hai của tuần, giờ VN
+  position smallint,             -- 1..3
+  title_vi, quote_vi, source_url, niche_ids text[],
+  created_by, created_at,
+  UNIQUE (week, position)
 )
 
 -- ============ CHỦ ĐỀ NỖI ĐAU (GĐ2) ============
@@ -499,6 +507,7 @@ mỗi giờ, với profile có digest_confirmed_at IS NOT NULL, digest_hour = gi
 
 - `/d/:run/:i` ghi `event_log(type=digest_click, ref_kind=digest, ref_id=run)` rồi chuyển tới trang đích. **Không** đi qua `/r/:code`, nên không cộng lượt giới thiệu.
 - Người mới chưa theo dõi gì: digest đầu tiên chỉ gửi khi đã chọn ngách và ngách có occurrence `strength = 3`.
+- **Mục "Nỗi đau tuần này" (RAD-025, GĐ1):** người biên tập soạn trong trang admin một bản ghi `editorial_pick(week, position, title_vi, quote_vi, source_url, niche_ids)`, tối đa 3 mục/tuần. Digest đầu tiên của mỗi tuần (theo `digest_freq`) chèn các mục cùng ngách với profile, đặt sau phần thay đổi; mục này **đủ điều kiện gửi** kể cả khi không có `change_event` nào (nội dung biên tập, không phải độn tin). Link đi qua `/d/:run/:i` như mọi dòng khác, nên lượt bấm từng mục đo được.
 
 | Kênh | Cách gửi | GĐ |
 |---|---|---|
@@ -674,7 +683,8 @@ Tất cả tính từ `event_log`, job `metrics_rollup` chạy mỗi đêm. Tu�
 | WAU | profile có ≥ 1 phiên với ≥ 3 `read_1500` **hoặc** ≥ 1 `digest_open` | — | tuần |
 | WAU có watchlist | WAU có ≥ 3 watch tại cuối tuần | — | tuần |
 | Giữ chân tuần 4 | profile của cohort còn là WAU ở tuần thứ 4 | profile có `read_1500` đầu tiên trong tuần cohort | cohort theo tuần |
-| Tỷ lệ mở digest | `digest_run` có `opened_at` | `digest_run` status `sent` | tuần |
+| Tỷ lệ bấm digest (**cổng**) | `digest_run` có ≥ 1 `event_log(type=digest_click)` | `digest_run` status `sent` | tuần |
+| Tỷ lệ mở digest (chỉ theo dõi) | `digest_run` có `opened_at` | `digest_run` status `sent` | tuần |
 | Độ sâu phiên | **trung vị** số `read_1500` mỗi `session_id` | — | tuần |
 | Đào sâu | WAU có `ask` hoặc `hypothesis_create` | WAU | tuần |
 | Bấm "Xem N người đang hỏi" | profile có ≥ 1 `waitlist_click` | profile có ≥ 1 `impression` trên occurrence làn demand | tuần |

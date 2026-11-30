@@ -494,7 +494,7 @@ Xem [`../ROADMAP.md`](../ROADMAP.md) §2 (cổng mở giai đoạn) và §3 (c�
 
 ### 14.1. Sửa ở 3.1 theo review độc lập (29/11/2026)
 
-Review bằng opencode (`hungerg-free`), output thô ở [`../research/reviews/2026-11-29-opencode-prd3-kientruc2.md`](../research/reviews/2026-11-29-opencode-prd3-kientruc2.md). Các điểm đã kiểm chứng và sửa:
+Review bằng opencode (`hungerg-free`), output thô ở bản review (đã xoá, xem git history). Các điểm đã kiểm chứng và sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|
@@ -521,7 +521,7 @@ Review bằng opencode (`hungerg-free`), output thô ở [`../research/reviews/2
 
 ### 14.2. Sửa ở 3.2 theo review lần hai (29/11/2026)
 
-Review lần hai ([`../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md`](../research/reviews/2026-11-29-opencode-review-2-prd31-kientruc21.md)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
+Review lần hai (bản review (đã xoá, xem git history)) chấm 18/32 mục đã sửa đạt, 14 đạt một phần, và nêu 15 vấn đề còn lại. Đã sửa:
 
 | Vấn đề | Sửa ở PRD |
 |---|---|

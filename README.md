@@ -32,18 +32,19 @@
 ## Cách làm việc
 
 ```bash
-node scripts/docs-sync.mjs           # ghi cột Trạng thái từ ROADMAP §4 vào 4 PRD
+node scripts/docs-sync.mjs           # ghi cột Trạng thái từ ROADMAP §4.3 vào 4 PRD + sinh bảng tổng §4.1
 node scripts/docs-sync.mjs --check   # chỉ kiểm, không ghi (chạy trước khi commit)
 ```
 
-`--check` kiểm năm thứ, trả mã thoát 1 nếu sai:
+`--check` kiểm sáu thứ, trả mã thoát 1 nếu sai:
 
 | Phép kiểm | Bắt lỗi gì |
 |---|---|
 | ID tuần tự, không trùng, đúng prefix | cấp ID sai thứ tự, dùng lại ID, ID đặt sai tầng |
 | Sổ ↔ PRD khớp hai chiều | có trong PRD mà thiếu trong sổ, và ngược lại |
 | Cột "Tài liệu" trong sổ đúng tài liệu sở hữu prefix | yêu cầu `LEN` nằm sai tài liệu |
-| Mọi `RAD`/`LEN`/`PIP`/`PLT` được trích đều tồn tại | trích ID đã bỏ hoặc gõ sai |
+| Mọi `RAD`/`LEN`/`PIP`/`PLT` được trích đều tồn tại (kể cả trong sổ) | trích ID đã bỏ hoặc gõ sai |
+| Bảng tổng ROADMAP §4.1 khớp sổ | đếm tay sai |
 | Link nội bộ resolve | link gãy sau khi đổi tên/tách file |
 
 **Luật:** không sửa tay cột trạng thái trong PRD; sửa **ROADMAP §4** rồi chạy script. ID bất biến, không tái sử dụng.
@@ -64,7 +65,6 @@ Không dùng làm căn cứ quyết định. Khi PRD và research xung đột, *
 | [`R05`](research/R05-chien-luoc-swot-pestel.md) | Chiến lược: SWOT, PESTEL, 5 lựa chọn, kill criteria, 90 ngày |
 | [`R06`](research/R06-disrupt-radar.md) | Disrupt Radar — benchmark của tầng 01 |
 | [`R07`](research/R07-oss-va-du-lieu.md) | Mã nguồn mở theo lớp kiến trúc, license, nhà cung cấp dữ liệu |
-| [`research/reviews/`](research/reviews/) | Kết quả review theo mốc thời gian (số mục theo bố cục **cũ**) |
 
 ---
 
@@ -81,7 +81,7 @@ Các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. 
 | `conversation-worker/` | Worker Node v0.4: HN/YouTube/Reddit/X, chấm bình luận, hàng đợi. Test 5/5 pass nhưng **chạy trên API giả lập**, chưa từng gọi API thật |
 | `demand_signal_agent_v3.html` | Prototype UI một file, gọi API thật trong trình duyệt, **không lưu trữ bền** |
 
-Đây là prototype tham chiếu — **không phải kiến trúc đích**. Hiện trạng kỹ thuật: [`KIEN-TRUC.md`](KIEN-TRUC.md) §5.
+Đây là prototype tham chiếu — **không phải kiến trúc đích**. Prototype first, được viết lại toàn bộ khi cần (ROADMAP §1). Hiện trạng kỹ thuật: [`KIEN-TRUC.md`](KIEN-TRUC.md) §5.
 
 ---
 

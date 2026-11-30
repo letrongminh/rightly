@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// docs-sync — sinh cột "Trạng thái" trong PRD từ sổ YEU-CAU.md, và kiểm tính toàn vẹn tài liệu.
+// docs-sync — sinh cột "Trạng thái" trong PRD và bảng tổng §4.1 từ sổ ROADMAP.md §4.3, và kiểm tính toàn vẹn tài liệu.
 //
 // Dùng:
 //   node scripts/docs-sync.mjs           ghi cột trạng thái vào PRD
 //   node scripts/docs-sync.mjs --check   chỉ kiểm, không ghi (mã thoát 1 nếu lỗi)
 //
 // Nguồn sự thật:
-//   - Nội dung yêu cầu  → PRD.md / PRD-LENS.md / PRD-PIPELINE.md / PRD-NEN-TANG.md
-//   - Trạng thái        → YEU-CAU.md (cột "Trạng thái")
+//   - Nội dung yêu cầu  → prd/01-radar.md / prd/02-lens.md / prd/03-pipeline.md / prd/04-nen-tang.md
+//   - Trạng thái        → ROADMAP.md §4.3 (cột "Trạng thái")
 // Script này là cầu nối một chiều: sổ → PRD.
 
 import fs from "node:fs";
@@ -120,6 +120,35 @@ function syncPrd({ file, prefix, section }, reg) {
   return changed;
 }
 
+// ---------- 3b. sinh bảng tổng §4.1 ----------
+const LAYER = { RAD: "Radar", LEN: "Lens", PIP: "Pipeline", PLT: "Nền tảng" };
+const SUM_START = "<!-- docs-sync:summary:start -->";
+const SUM_END = "<!-- docs-sync:summary:end -->";
+function syncSummary(reg) {
+  const cols = [...STATUS];
+  const head = `| Tầng / lớp | Prefix | Tài liệu | Yêu cầu | ${cols.join(" | ")} |`;
+  const sep = `|${"---|".repeat(4 + cols.length)}`;
+  const total = Object.fromEntries(cols.map((c) => [c, 0]));
+  let totalN = 0;
+  const rows = PRDS.map((p) => {
+    const rs = [...reg].filter(([id]) => id.startsWith(p.prefix)).map(([, r]) => r);
+    const cnt = cols.map((c) => rs.filter((r) => r.status === c).length);
+    cols.forEach((c, i) => (total[c] += cnt[i]));
+    totalN += rs.length;
+    return `| ${LAYER[p.prefix]} | \`${p.prefix}\` | [\`${p.file}\`](${p.file}) | ${rs.length} | ${cnt.join(" | ")} |`;
+  });
+  rows.push(`| **Tổng** | — | — | **${totalN}** | ${cols.map((c) => `**${total[c]}**`).join(" | ")} |`);
+  const block = [SUM_START, head, sep, ...rows, SUM_END].join("\n");
+  const src = read(REGISTER);
+  const re = new RegExp(`${SUM_START}[\\s\\S]*?${SUM_END}`);
+  if (!re.test(src)) { fail(`${REGISTER}: thiếu cặp marker ${SUM_START} … ${SUM_END}`); return 0; }
+  const next = src.replace(re, block);
+  if (next === src) return 0;
+  if (CHECK) fail(`${REGISTER}: bảng tổng §4.1 lệch với sổ — chạy \`node scripts/docs-sync.mjs\``);
+  else write(REGISTER, next);
+  return 1;
+}
+
 // ---------- 4. kiểm toàn vẹn ----------
 function checkIds(reg) {
   for (const p of PRDS) {
@@ -149,8 +178,8 @@ function checkIds(reg) {
 function checkRefs(reg) {
   const all = new Set(reg.keys());
   let n = 0;
-  // Bỏ YEU-CAU.md: sổ là nguồn cấp ID, phần hướng dẫn có thể nhắc ID kế tiếp chưa tồn tại
-  for (const f of NORMATIVE.filter((x) => x !== REGISTER)) {
+  // Gồm cả sổ: tên yêu cầu trong sổ hay chép kèm ID cũ đã đổi số
+  for (const f of NORMATIVE) {
     const t = read(f);
     for (const m of t.matchAll(/\b(RAD|LEN|PIP|PLT)-(\d{3})\b/g)) {
       n++;
@@ -187,6 +216,7 @@ if (!reg.size) { console.error(`Không đọc được bảng trong ${REGISTER}`
 
 let changed = 0;
 if (!CHECK) for (const p of PRDS) changed += syncPrd(p, reg);
+changed += syncSummary(reg);
 
 checkIds(reg);
 checkRefs(reg);

@@ -133,7 +133,7 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 | PLT-010 | **Sự kiện kích hoạt:** tin tuyển dụng, gói thầu công khai, doanh nghiệp mới, tin gọi vốn | **P0** (tuyển dụng) · P1 (thầu, còn lại) | chưa có |
 | PLT-011 | **Chụp 1 chạm:** (a) forward cho bot Zalo/Telegram, (b) chia sẻ từ điện thoại (PWA share target), (c) dán luồng thủ công. Nội dung từ **nhóm kín** phải kèm **xác nhận của người dùng** rằng họ là thành viên và nội dung chỉ dùng cho chính họ; được đánh dấu riêng tư, không bao giờ dùng chung, văn bản gốc xoá sau 7 ngày | **P0** (a, c) · P1 (b) | một phần |
 | PLT-012 | **Extension "đọc khi bạn lướt":** tô sáng tín hiệu trên trang người dùng đang xem, 1 chạm đưa vào hàng đợi. Không tự cuộn, không chạy nền, không tự mở trang | P1, **chờ ý kiến luật sư** (Q7) | chưa có |
-| PLT-013 | Voz, Tinhte, Viblo; HN giữ làm đường sống không phụ thuộc provider | P1 | đã có |
+| PLT-013 | Voz, Tinhte, Viblo; HN giữ làm đường sống không phụ thuộc provider | P1 | một phần |
 | PLT-014 | Gắn `market`, `lang`, **`source_id`**, **`source_tier` (green/grey/capture)**, `origin`, `license_note` cho mọi tín hiệu | P0 | chưa có |
 | PLT-015 | Giữ link nguồn và câu trích để kiểm tra được | P0 | đã có |
 | PLT-016 | **Kill switch cho từng nguồn** bằng cấu hình; mỗi nguồn Xám có ≥ 2 actor dự phòng đã kiểm | **P0** | chưa có |

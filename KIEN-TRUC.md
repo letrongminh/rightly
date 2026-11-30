@@ -29,7 +29,8 @@ Bốn lớp, một chiều phụ thuộc — lớp trên không bao giờ bị l
 │     chấm điểm · reason · confidence · hạn dùng · vòng học      │
 ├──────────────────────────────────────────────────────────────┤
 │ 02  CORPUS DÙNG CHUNG                                         │
-│     signal · thread · source · source_config · occurrence      │
+│     signal · thread · source · source_config                   │
+│     read model Radar: entity · occurrence · card               │
 ├──────────────────────────────────────────────────────────────┤
 │ 01  THU THẬP                                                  │
 │     adapter → provider → dedupe → phân tầng dữ liệu            │
@@ -46,7 +47,8 @@ Hợp đồng dữ liệu tối thiểu dùng chung cho cả ba tầng. Schema �
 
 | Khái niệm | Là gì | Vì sao nó là xương sống |
 |---|---|---|
-| **signal** | thực thể: một sản phẩm, công ty, chủ đề | gộp lịch sử theo thực thể |
+| **signal** | một đơn vị nội dung thô dùng chung: bài, bình luận, tin, tin tuyển dụng | đầu vào chung của cả ba tầng; Lens/Pipeline đọc trực tiếp |
+| **entity** | thực thể: một sản phẩm, công ty, chủ đề (read model của Radar) | gộp lịch sử theo thực thể; chủ đề nỗi đau là view tổng hợp trên nhiều `signal` |
 | **occurrence** | một lần thực thể xuất hiện, gắn ngày + nguồn | tách "thực thể" khỏi "lần xuất hiện" để không spam và để xếp hạng theo độ mới |
 | **thread** | cây hội thoại (bài + bình luận) | nơi nhu cầu thật nằm |
 | **source / source_config** | nguồn và cấu hình nguồn | bật/tắt, tầng dữ liệu, chi phí, kill switch |
@@ -104,10 +106,11 @@ nguồn ─► adapter ─► provider ─► dedupe ─► occurrence ─┐
 | Hạng mục | Hiện trạng |
 |---|---|
 | Web app | chưa có — là khoảng cách lớn nhất (`PLT-017`) |
-| Worker | `conversation-worker/` v0.4: chạy trên API giả lập, chưa gọi API thật |
+| Worker | `conversation-worker/` v0.4: chạy trên API giả lập, chưa gọi API thật. **Chỉ là tham chiếu** — prototype first, được viết lại toàn bộ trên stack đích (Next.js + Postgres 16 + pg-boss, [`kien-truc/02-radar.md`](kien-truc/02-radar.md) §15) |
 | Multi-tenant | chưa có |
-| Chi phí dữ liệu | $2,00/1.000 bình luận Facebook qua provider · TikTok rẻ hơn 2–6 lần · YouTube gần $0 |
-| Trần ngân sách beta | $0,71/ngày ↔ ~350 bình luận/ngày (không đạt giả định "5.000 node/ngày" cũ) |
+| Chi phí vận hành GĐ1 (Radar) | ~$5–15/ngày, chưa gồm Giả thuyết; không tăng theo số người đọc trừ Hỏi và digest ([`kien-truc/02-radar.md`](kien-truc/02-radar.md) §15.1) |
+| Chi phí dữ liệu cầu (GĐ2–3) | $2,00/1.000 bình luận Facebook qua provider · TikTok rẻ hơn 2–6 lần · YouTube gần $0 |
+| Trần ngân sách Pipeline beta (GĐ3, mỗi tenant) | $0,71/ngày ↔ ~350 bình luận/ngày (không đạt giả định "5.000 node/ngày" cũ) |
 
 Nguồn: [`research/R04`](research/R04-nguon-du-lieu-va-phap-ly.md).
 

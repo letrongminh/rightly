@@ -1,9 +1,9 @@
 # PRD 01 — Radar (tầng 01, GĐ1–2)
 
-**Phiên bản:** 4.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.3 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
-**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. **Nội dung yêu cầu không đổi.**
+**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13.
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
 > 1. **Thứ tự mới:** xây **Radar miễn phí** (feed tình báo thị trường) làm phễu trước; **Pipeline trả phí** (hàng đợi + NBA của 3.2) làm sau, bán cho tệp người đọc trung thành.
@@ -85,7 +85,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 
 ### 3.2. So với các lựa chọn hiện có
 
-| | Disrupt Radar (Nga) | Newsletter công nghệ / Product Hunt | Công cụ theo dõi nhóm FB ($19–49) | **Radar nhu cầu** |
+| | Disrupt Radar (Nga) | Newsletter công nghệ / Product Hunt | Công cụ theo dõi nhóm FB ($19–49) | **RIGHTLY Radar** |
 |---|---|---|---|---|
 | Tín hiệu cung (sản phẩm, gọi vốn, tuyển dụng) | ✅ | ✅ | ❌ | ✅ |
 | **Tín hiệu cầu** (nỗi đau đang lên) | ❌ | ❌ | ⚠️ từ khoá thô, không tổng hợp | ✅ |
@@ -95,7 +95,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 | Giả thuyết có nguồn | ✅ | ❌ | ❌ | ✅ + dữ liệu cầu nội bộ |
 | Nối sang "ai đang cần" + hành động | ❌ | ❌ | ⚠️ thông báo, không quyết định | ✅ (giai đoạn 3) |
 
-Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md).
+Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md).
 
 **Chiến lược với Disrupt Radar:** chấp nhận **copy phần họ làm tốt** (mô hình dữ liệu, thẻ, guest-first, báo cáo giả thuyết) và **thắng ở chỗ họ yếu**: tín hiệu cầu, góc Việt Nam, watchlist/digest, SEO/chia sẻ, và cầu nối sang hành động.
 
@@ -133,7 +133,8 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 | | Lượt vào từ tìm kiếm | Phiên đến từ Google vào trang thẻ/chủ đề | Tăng theo tuần | ≥ 30% tổng phiên |
 | | Hệ số chia sẻ | Người mới có lượt vào đầu tiên từ link chia sẻ trong tuần / WAU | ≥ 0,1 | ≥ 0,2 |
 | **Giữ** | Giữ chân tuần 4 | % người của cohort (tuần đọc đầu tiên) còn là WAU ở tuần thứ 4 | ≥ 25% | ≥ 35% |
-| | Tỷ lệ mở digest | Digest được mở / digest đã gửi | ≥ 40% | ≥ 45% |
+| | Tỷ lệ bấm digest | Digest có ≥ 1 lượt bấm link / digest đã gửi (**dùng cho cổng**) | ≥ 10% | ≥ 15% |
+| | Tỷ lệ mở digest | Digest được mở / digest đã gửi — chỉ theo dõi, vì Apple Mail Privacy Protection đếm khống lượt mở | Theo dõi | Theo dõi |
 | | Độ sâu phiên | Trung vị số thẻ "đã đọc" (≥ 1,5 giây trên màn hình) mỗi phiên | ≥ 5 | ≥ 7 |
 | **Kích hoạt** | Tạo watchlist | % người đã đăng ký có ≥ 3 mục theo dõi | — | ≥ 40% |
 | | Đào sâu | % người đọc hoạt động bấm "Đào sâu" / "Hỏi" / tạo giả thuyết trong tuần | ≥ 10% | ≥ 20% |
@@ -156,7 +157,7 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 **2. Đăng ký đúng lúc sắp mất.** Khi người dùng lưu thẻ, tạo watchlist hoặc bật digest: *"Đăng nhập bằng Zalo/Google để giữ watchlist và nhận tin mỗi sáng. Hồ sơ khách sẽ mất sau 30 ngày."* Lịch sử khách được chuyển sang tài khoản.
 
 **3. Mỗi sáng: digest.** Zalo hoặc email, tối đa 5 dòng, **chỉ gửi khi có biến động thật** trong thị trường của tôi:
-*"Đối thủ X vừa giảm giá · Nỗi đau 'tự động hoá chứng từ' tăng 3,1× · 2 công ty logistics tuyển AI engineer"*. Bấm vào thì mở đúng thẻ.
+*"Đối thủ X vừa giảm giá · Nỗi đau 'tự động hoá chứng từ' tăng 3,1× · 2 công ty logistics tuyển AI engineer"*. Bấm vào thì mở đúng thẻ. Mỗi tuần một lần, digest có thêm mục **"Nỗi đau tuần này"** do người biên tập (RAD-025).
 
 **4. Đọc feed.** Các làn ở §7.C, mặc định "Nổi bật". Có "N mới từ lần trước", "Ẩn đã đọc", bộ lọc theo làn, ngách, nguồn.
 
@@ -184,7 +185,7 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-001 | **Sản phẩm mới:** Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN); tin startup Việt Nam (RSS các trang công nghệ/startup VN) | GĐ1 | đã có |
+| RAD-001 | **Sản phẩm mới:** Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN); tin startup Việt Nam (RSS các trang công nghệ/startup VN) | GĐ1 | một phần |
 | RAD-002 | **Ai đang đầu tư:** tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói thầu (muasamcong), tin gọi vốn (RSS/tin tức) | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | chưa có |
 | RAD-003 | **Sự kiện thị trường:** blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FPT, Viettel, VNG, MoMo, Zalo… (RSS/crawl trang công khai) | GĐ1 | chưa có |
 | RAD-004 | **Tín hiệu cầu:** bình luận và bài trong nhóm Facebook công khai (provider), bình luận YouTube, Voz/Tinhte — theo ngách | GĐ2 | một phần |
@@ -223,7 +224,7 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 |---|---|---|---|
 | RAD-023 | **Watchlist:** theo dõi thực thể (đối thủ, sản phẩm, công ty), ngách, từ khoá; gợi ý từ lịch sử đọc | GĐ1 (thực thể, ngách) · GĐ2 (từ khoá, chủ đề cầu) | chưa có |
 | RAD-024 | **Tab "Thị trường của tôi":** dòng thời gian thay đổi của mọi mục đang theo dõi | GĐ2 | chưa có |
-| RAD-025 | **Digest email** hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có thay đổi thật (không độn tin chung cho đủ dòng); tần suất do người dùng chọn | GĐ1 | chưa có |
+| RAD-025 | **Digest email** hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có thay đổi thật (không độn tin chung cho đủ dòng); tần suất do người dùng chọn. **Mỗi tuần một lần có mục "Nỗi đau tuần này"**: 1–3 nỗi đau do người biên tập chọn từ nguồn Xanh (YouTube, Voz, HN, Reddit), mỗi mục một câu trích ẩn danh + link; đây là bản thủ công của làn Nỗi đau (RAD-018) để kiểm chứng sớm điểm khác biệt, và lượt bấm của từng mục được ghi vào nhật ký sự kiện | GĐ1 | chưa có |
 | RAD-026 | **Digest Zalo** (Zalo OA) | GĐ2 | chưa có |
 | RAD-027 | **Cảnh báo tức thì** cho sự kiện mạnh của đối thủ trong watchlist (đổi giá, ra tính năng lớn, bị than phiền tăng đột biến) | GĐ2 | chưa có |
 
@@ -372,20 +373,20 @@ Xem [`../ROADMAP.md`](../ROADMAP.md) §2 — nội dung từng giai đoạn và 
 
 ### 13.1. Xem lại trước khi bán gói trả phí (không chặn GĐ1–2)
 
-Theo quyết định ưu tiên tốc độ, các mục sau của `03-pipeline.md` **tạm không áp dụng** cho Radar, nhưng phải xem lại trước Giai đoạn 3:
+Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp dụng** cho Radar, nhưng phải xem lại trước Giai đoạn 3:
 
-| Mục `03-pipeline.md` | Nội dung | Vì sao phải xem lại |
+| Mục (tài liệu sở hữu) | Nội dung | Vì sao phải xem lại |
 |---|---|---|
-| PLT-025, §10.3 | Go/no-go pháp lý, sổ đăng ký pháp lý từng nguồn | Pipeline hiển thị từng người cụ thể |
-| §10.1 | Ba tầng dữ liệu Xanh/Xám/Đỏ, kill switch, phụ thuộc nguồn xám | Bán gói trả phí phụ thuộc nguồn dễ bị cắt |
-| PLT-020, PLT-021, LEN-007 | Thời hạn lưu, xoá theo yêu cầu, che PII | Luật bảo vệ dữ liệu cá nhân |
-| §7.L | Thu phạm vi 57 P0 | Pipeline vẫn là phạm vi lớn |
+| PLT-025 (`04-nen-tang.md`), `03-pipeline.md` §10.3 | Go/no-go pháp lý, sổ đăng ký pháp lý từng nguồn | Pipeline hiển thị từng người cụ thể |
+| `03-pipeline.md` §10.1 | Ba tầng dữ liệu Xanh/Xám/Đỏ, kill switch, phụ thuộc nguồn xám | Bán gói trả phí phụ thuộc nguồn dễ bị cắt |
+| PLT-020, PLT-021 (`04-nen-tang.md`), LEN-007 (`02-lens.md`) | Thời hạn lưu, xoá theo yêu cầu, che PII | Luật bảo vệ dữ liệu cá nhân |
+| [`../ROADMAP.md`](../ROADMAP.md) §5.2 | Thu phạm vi 57 P0 | Pipeline vẫn là phạm vi lớn |
 
 ### 13.2. Câu hỏi mở
 
 | # | Câu hỏi | Khi nào chốt |
 |---|---|---|
-| Q1 | Tên sản phẩm và tên miền | Trước GĐ1 |
+| Q1 | ~~Tên sản phẩm~~ — **đã chốt:** RIGHTLY (`00-brand.md`). Tên miền: **pending**, theo dõi ở [`../ROADMAP.md`](../ROADMAP.md) §6.1 D7 | Trước khi lên production |
 | Q2 | Ngách cầu thứ hai sau AI/automation | Trong GĐ2 |
 | Q3 | Digest mặc định hằng ngày hay hằng tuần | Khi A/B trong GĐ1 đủ mẫu |
 | Q4 | ~~Kiến trúc phần Radar~~ — **đã có:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md) 1.1 (29/11/2026); còn 8 quyết định mở ở §17 của tài liệu đó | Xong |
@@ -428,7 +429,7 @@ Theo quyết định ưu tiên tốc độ, các mục sau của `03-pipeline.md
 | Doanh thu | Từ beta | Từ GĐ3 | Phễu trước |
 | Thời hạn giai đoạn | Mỗi cổng có thời lượng | **Không đặt thời hạn**, chuyển giai đoạn theo cổng | Chỉ đạo 29/11/2026 |
 
-### 16.1. Sửa ở 4.1 (29/11/2026) — theo review opencode ([`../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md`](../research/reviews/2026-11-29-opencode-review-prd4-kientruc-radar.md))
+### 16.1. Sửa ở 4.1 (29/11/2026) — theo review opencode (bản review (đã xoá, xem git history))
 
 | Phát hiện | Sửa |
 |---|---|
@@ -455,6 +456,5 @@ Các sửa về dữ liệu, feed, chống trùng, gộp tài khoản, chủ đ�
 | [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md) | Kiến trúc Radar (1.1), Giai đoạn 1–2 |
 | [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) | Kiến trúc nền tảng: xương sống, thu thập dùng chung, enrichment, chi phí, triển khai |
 | [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md) | Kiến trúc Pipeline (GĐ3): phán đoán, NBA, vòng học |
-| [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md) · [`evidence`](../research/R06-disrupt-radar.md) | Nghiên cứu sâu Disrupt Radar: mô hình dữ liệu, UX, one-pager, điểm yếu |
-| [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md) | Kết quả chạy thử báo cáo giả thuyết; nhóm đối thủ theo dõi nhóm FB |
+| [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md) | Nghiên cứu sâu Disrupt Radar: mô hình dữ liệu, UX, one-pager, điểm yếu, kết quả chạy thử báo cáo giả thuyết, nhóm đối thủ theo dõi nhóm FB |
 | [`../research/R07-oss-va-du-lieu.md`](../research/R07-oss-va-du-lieu.md) | Nguồn dữ liệu, OSS (viết trước 3.0) |
