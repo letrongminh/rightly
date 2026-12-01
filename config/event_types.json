@@ -1,398 +1,929 @@
 {
-  "version": "event_types@2026-12-01",
-  "updated": "2026-12-01",
-  "note": "Danh mục kiểu sự kiện (kien-truc/04 §3.3). Mỗi mục sở hữu lược đồ fields, luật occurred_at, luật strength, cửa sổ gom, mẫu trình bày, bảng dữ kiện, luật Cơ hội, evidence_class và ánh xạ sang occurrence.reason. Mẫu trình bày là danh sách đoạn: {text} (có thể chứa {trường}), {field} (lấy giá trị trường), {when, text} (đoạn chỉ hiện khi điều kiện đúng). Không có đoạn văn tự do.",
-  "fields_note": "Mọi giá trị đều có origin. Chỉ copied/translated mới được lấy từ văn bản và phải có span; giá trị lấy từ trường có cấu trúc của bản ghi (attrs, metrics, org, dates) là extracted/copied không span, bằng chứng là evidence.field. Con số chỉ được copied hoặc extracted.",
-  "types": {
-    "hiring": {
-      "status": "đang dùng",
-      "evidence_class": "secondary",
-      "reason": { "code": "tuyen_dung", "label": "Tuyển dụng" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [
-        { "when": { "field": "count", "op": "gte", "value": 2 }, "value": 3 },
-        { "value": 1 }
-      ],
-      "fields_schema": {
-        "type": "object",
-        "required": ["role"],
-        "additionalProperties": false,
-        "properties": {
-          "role": { "type": "string" },
-          "function": { "type": "string" },
-          "city": { "type": "string" },
-          "count": { "type": "integer", "minimum": 1 },
-          "seniority": { "type": "string" },
-          "salary": { "type": "string" }
-        }
-      },
-      "field_labels": {
-        "role": "Vị trí",
-        "function": "Nhóm chức năng",
-        "city": "Địa điểm",
-        "count": "Số vị trí",
-        "seniority": "Cấp bậc",
-        "salary": "Lương"
-      },
-      "template": [
-        { "text": "Tuyển " },
-        { "field": "role" },
-        { "when": { "field": "count", "op": "gte", "value": 2 }, "text": " · {count} vị trí" },
-        { "when": { "field": "expires_at", "op": "exists" }, "text": ", hạn {expires_vn}" }
-      ],
-      "facts": [
-        { "key": "function", "label": "Nhóm chức năng" },
-        { "key": "city", "label": "Địa điểm" },
-        { "key": "count", "label": "Số vị trí", "format": "number" },
-        { "key": "seniority", "label": "Cấp bậc" },
-        { "key": "salary", "label": "Lương" },
-        { "key": "published_at", "label": "Đăng", "format": "vn_date" },
-        { "key": "expires_at", "label": "Hạn", "format": "vn_date" }
-      ],
-      "opportunity": {
-        "create": true,
-        "deadline_from": "dates.expires_at",
-        "deadline_pick": "min",
-        "fallback_days": 30
-      }
+ "version": "event_types@2026-12-01",
+ "updated": "2026-12-01",
+ "note": "Danh mục kiểu sự kiện (kien-truc/04 §3.3). Mỗi mục sở hữu lược đồ fields, luật occurred_at, luật strength, cửa sổ gom, mẫu trình bày, bảng dữ kiện, luật Cơ hội, evidence_class và ánh xạ sang occurrence.reason. Mẫu trình bày là danh sách đoạn: {text} (có thể chứa {trường}), {field} (lấy giá trị trường), {when, text} (đoạn chỉ hiện khi điều kiện đúng). Không có đoạn văn tự do.",
+ "fields_note": "Mọi giá trị đều có origin. Chỉ copied/translated mới được lấy từ văn bản và phải có span; giá trị lấy từ trường có cấu trúc của bản ghi (attrs, metrics, org, dates) là extracted/copied không span, bằng chứng là evidence.field. Con số chỉ được copied hoặc extracted.",
+ "types": {
+  "hiring": {
+   "status": "đang dùng",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "tuyen_dung",
+    "label": "Tuyển dụng"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "count",
+      "op": "gte",
+      "value": 2
+     },
+     "value": 3
     },
-    "tender": {
-      "status": "đang dùng",
-      "evidence_class": "secondary",
-      "reason": { "code": "mo_thau", "label": "Mời thầu" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "value": 2 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["buyer", "package"],
-        "additionalProperties": false,
-        "properties": {
-          "buyer": { "type": "string" },
-          "package": { "type": "string" },
-          "project": { "type": "string" },
-          "notice_code": { "type": "string" },
-          "info_code": { "type": "string" }
-        }
-      },
-      "field_labels": {
-        "buyer": "Bên mời thầu",
-        "package": "Gói thầu",
-        "project": "Dự án",
-        "notice_code": "Mã thông báo",
-        "info_code": "Mã thông tin"
-      },
-      "template": [
-        { "text": "Mở thầu “" },
-        { "field": "package" },
-        { "text": "” · " },
-        { "field": "buyer" }
-      ],
-      "facts": [
-        { "key": "buyer", "label": "Bên mời thầu" },
-        { "key": "project", "label": "Dự án" },
-        { "key": "notice_code", "label": "Mã thông báo" },
-        { "key": "info_code", "label": "Mã thông tin" },
-        { "key": "published_at", "label": "Đăng báo", "format": "vn_date" }
-      ],
-      "opportunity": {
-        "create": true,
-        "deadline_from": "dates.deadline_at",
-        "deadline_pick": "min",
-        "fallback_days": 30
-      }
-    },
-    "ad_running": {
-      "status": "đang dùng",
-      "evidence_class": "secondary",
-      "reason": { "code": "quang_cao", "label": "Đang chạy quảng cáo" },
-      "occurred_at": { "from": "dates.starts_at", "fallback": "dates.published_at" },
-      "story_window_days": null,
-      "strength": [
-        { "when": { "field": "n_ads", "op": "gte", "value": 3 }, "value": 3 },
-        { "value": 2 }
-      ],
-      "fields_schema": {
-        "type": "object",
-        "required": ["n_ads", "newest_start"],
-        "additionalProperties": false,
-        "properties": {
-          "n_ads": { "type": "integer", "minimum": 1 },
-          "newest_start": { "type": "string" },
-          "platforms": { "type": "string" },
-          "page": { "type": "string" }
-        }
-      },
-      "field_labels": {
-        "n_ads": "Số mẫu đang chạy",
-        "newest_start": "Mẫu mới nhất",
-        "platforms": "Kênh",
-        "page": "Trang"
-      },
-      "template": [
-        { "text": "Đang chạy " },
-        { "field": "n_ads" },
-        { "text": " mẫu quảng cáo · mẫu mới nhất " },
-        { "field": "newest_start", "format": "vn_date" }
-      ],
-      "facts": [
-        { "key": "n_ads", "label": "Số mẫu đang chạy", "format": "number" },
-        { "key": "newest_start", "label": "Mẫu mới nhất", "format": "vn_date" },
-        { "key": "platforms", "label": "Kênh" },
-        { "key": "page", "label": "Trang" }
-      ],
-      "opportunity": {
-        "create": true,
-        "deadline_from": "dates.starts_at",
-        "deadline_pick": "max",
-        "fallback_days": 30,
-        "max_event_age_days": 30
-      }
-    },
-    "discussion": {
-      "status": "đang dùng",
-      "evidence_class": "firsthand",
-      "reason": { "code": "thao_luan", "label": "Thảo luận" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [
-        { "when": { "field": "comments", "op": "gte", "value": 50 }, "value": 3 },
-        { "value": 2 }
-      ],
-      "fields_schema": {
-        "type": "object",
-        "required": ["community", "comments"],
-        "additionalProperties": false,
-        "properties": {
-          "community": { "type": "string" },
-          "comments": { "type": "integer", "minimum": 0 },
-          "upvotes": { "type": "integer", "minimum": 0 },
-          "title": { "type": "string" }
-        }
-      },
-      "field_labels": {
-        "community": "Cộng đồng",
-        "comments": "Bình luận",
-        "upvotes": "Lượt ủng hộ",
-        "title": "Tiêu đề bài"
-      },
-      "template": [
-        { "field": "comments" },
-        { "text": " bình luận ở r/" },
-        { "field": "community" },
-        { "text": " · " },
-        { "field": "upvotes" },
-        { "text": " lượt ủng hộ" }
-      ],
-      "facts": [
-        { "key": "community", "label": "Cộng đồng" },
-        { "key": "comments", "label": "Bình luận", "format": "number" },
-        { "key": "upvotes", "label": "Lượt ủng hộ", "format": "number" },
-        { "key": "published_at", "label": "Đăng", "format": "vn_date" }
-      ],
-      "opportunity": { "create": false }
-    },
-    "complaint": {
-      "status": "đang dùng",
-      "evidence_class": "firsthand",
-      "reason": { "code": "than_phien", "label": "Than phiền" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": 90,
-      "strength": [
-        { "when": { "field": "stars", "op": "lte", "value": 2 }, "value": 2 },
-        { "value": 1 }
-      ],
-      "fields_schema": {
-        "type": "object",
-        "required": ["product", "stars"],
-        "additionalProperties": false,
-        "properties": {
-          "product": { "type": "string" },
-          "stars": { "type": "number" },
-          "segment": { "type": "string" },
-          "title": { "type": "string" }
-        }
-      },
-      "field_labels": {
-        "product": "Sản phẩm",
-        "stars": "Sao",
-        "segment": "Phân khúc",
-        "title": "Tiêu đề đánh giá"
-      },
-      "template": [
-        { "text": "{n_events} đánh giá " },
-        { "field": "stars", "format": "number" },
-        { "text": "★ về " },
-        { "field": "product" }
-      ],
-      "facts": [
-        { "key": "product", "label": "Sản phẩm" },
-        { "key": "stars", "label": "Sao", "format": "number" },
-        { "key": "segment", "label": "Phân khúc" },
-        { "key": "published_at", "label": "Đăng", "format": "vn_date" }
-      ],
-      "opportunity": { "create": false }
-    },
-    "tender_award": {
-      "status": "chờ nguồn",
-      "evidence_class": "secondary",
-      "reason": { "code": "ket_qua_thau", "label": "Kết quả thầu" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "value": 3 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["buyer", "winner", "package"],
-        "additionalProperties": false,
-        "properties": {
-          "buyer": { "type": "string" },
-          "winner": { "type": "string" },
-          "package": { "type": "string" },
-          "value": { "type": "string" }
-        }
-      },
-      "field_labels": { "buyer": "Bên mời thầu", "winner": "Nhà thầu thắng", "package": "Gói thầu", "value": "Giá trị" },
-      "template": [
-        { "text": "Công bố kết quả “" },
-        { "field": "package" },
-        { "text": "”: " },
-        { "field": "winner" },
-        { "text": " · " },
-        { "field": "buyer" }
-      ],
-      "facts": [
-        { "key": "buyer", "label": "Bên mời thầu" },
-        { "key": "winner", "label": "Nhà thầu thắng" },
-        { "key": "value", "label": "Giá trị" },
-        { "key": "published_at", "label": "Công bố", "format": "vn_date" }
-      ],
-      "opportunity": { "create": true, "deadline_from": "dates.published_at", "deadline_pick": "min", "fallback_days": 45 }
-    },
-    "funding": {
-      "status": "chờ nguồn",
-      "evidence_class": "secondary",
-      "reason": { "code": "goi_von", "label": "Gọi vốn" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "when": { "field": "amount", "op": "exists" }, "value": 3 }, { "value": 2 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["round"],
-        "additionalProperties": false,
-        "properties": {
-          "amount": { "type": "string" },
-          "round": { "type": "string" },
-          "investors": { "type": "string" }
-        }
-      },
-      "field_labels": { "amount": "Số tiền", "round": "Vòng", "investors": "Nhà đầu tư" },
-      "template": [
-        { "text": "Gọi vốn " },
-        { "field": "amount" },
-        { "text": " vòng " },
-        { "field": "round" },
-        { "when": { "field": "investors", "op": "exists" }, "text": " từ {investors}" }
-      ],
-      "facts": [
-        { "key": "amount", "label": "Số tiền" },
-        { "key": "round", "label": "Vòng" },
-        { "key": "investors", "label": "Nhà đầu tư" },
-        { "key": "published_at", "label": "Công bố", "format": "vn_date" }
-      ],
-      "opportunity": { "create": true, "deadline_from": "dates.published_at", "deadline_pick": "min", "fallback_days": 45 }
-    },
-    "launch": {
-      "status": "chờ nguồn",
-      "evidence_class": "secondary",
-      "reason": { "code": "ra_mat", "label": "Ra mắt" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "value": 2 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["product"],
-        "additionalProperties": false,
-        "properties": {
-          "product": { "type": "string" },
-          "feature": { "type": "string" }
-        }
-      },
-      "field_labels": { "product": "Sản phẩm", "feature": "Tính năng" },
-      "template": [
-        { "text": "Ra mắt " },
-        { "field": "product" },
-        { "when": { "field": "feature", "op": "exists" }, "text": ": {feature}" }
-      ],
-      "facts": [
-        { "key": "product", "label": "Sản phẩm" },
-        { "key": "feature", "label": "Tính năng" },
-        { "key": "published_at", "label": "Ra mắt", "format": "vn_date" }
-      ],
-      "opportunity": { "create": false }
-    },
-    "price_change": {
-      "status": "chờ nguồn",
-      "evidence_class": "secondary",
-      "reason": { "code": "doi_gia", "label": "Đổi giá" },
-      "occurred_at": { "from": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "value": 2 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["product", "old", "new"],
-        "additionalProperties": false,
-        "properties": {
-          "product": { "type": "string" },
-          "old": { "type": "string" },
-          "new": { "type": "string" }
-        }
-      },
-      "field_labels": { "product": "Sản phẩm", "old": "Giá cũ", "new": "Giá mới" },
-      "template": [
-        { "text": "Đổi giá " },
-        { "field": "product" },
-        { "text": ": " },
-        { "field": "old" },
-        { "text": " → " },
-        { "field": "new" }
-      ],
-      "facts": [
-        { "key": "product", "label": "Sản phẩm" },
-        { "key": "old", "label": "Giá cũ" },
-        { "key": "new", "label": "Giá mới" }
-      ],
-      "opportunity": { "create": false }
-    },
-    "leadership_change": {
-      "status": "chờ nguồn",
-      "evidence_class": "secondary",
-      "reason": { "code": "thay_doi_lanh_dao", "label": "Thay đổi lãnh đạo" },
-      "occurred_at": { "from": "dates.published_at", "fallback": "dates.observed_at" },
-      "story_window_days": null,
-      "strength": [{ "value": 2 }],
-      "fields_schema": {
-        "type": "object",
-        "required": ["org", "person_public_role"],
-        "additionalProperties": false,
-        "properties": {
-          "org": { "type": "string" },
-          "person_public_role": { "type": "string" }
-        }
-      },
-      "field_labels": { "org": "Tổ chức", "person_public_role": "Chức danh công khai" },
-      "template": [
-        { "field": "org" },
-        { "text": " có " },
-        { "field": "person_public_role" },
-        { "text": " mới" }
-      ],
-      "facts": [
-        { "key": "org", "label": "Tổ chức" },
-        { "key": "person_public_role", "label": "Chức danh công khai" },
-        { "key": "published_at", "label": "Công bố", "format": "vn_date" }
-      ],
-      "opportunity": { "create": true, "deadline_from": "dates.published_at", "deadline_pick": "min", "fallback_days": 60 }
+    {
+     "value": 1
     }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "role": {
+      "type": "string"
+     },
+     "function": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "seniority": {
+      "type": "string"
+     },
+     "salary": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "role": "Vị trí",
+    "function": "Nhóm chức năng",
+    "city": "Địa điểm",
+    "count": "Số người tuyển (tin chính)",
+    "seniority": "Cấp bậc",
+    "salary": "Lương"
+   },
+   "template": [
+    {
+     "text": "Tuyển "
+    },
+    {
+     "field": "role"
+    },
+    {
+     "when": {
+      "field": "n_events",
+      "op": "gte",
+      "value": 2
+     },
+     "text": " và {n_more} vị trí khác"
+    },
+    {
+     "when": {
+      "field": "expires_at",
+      "op": "exists"
+     },
+     "text": ", hạn {expires_vn}"
+    }
+   ],
+   "facts": [
+    {
+     "key": "function",
+     "label": "Nhóm chức năng"
+    },
+    {
+     "key": "city",
+     "label": "Địa điểm"
+    },
+    {
+     "key": "count",
+     "label": "Số người tuyển (tin chính)",
+     "format": "number"
+    },
+    {
+     "key": "seniority",
+     "label": "Cấp bậc"
+    },
+    {
+     "key": "salary",
+     "label": "Lương"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng",
+     "format": "vn_date"
+    },
+    {
+     "key": "expires_at",
+     "label": "Hạn",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.expires_at",
+    "deadline_pick": "min",
+    "fallback_days": 30
+   }
+  },
+  "tender": {
+   "status": "đang dùng",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "mo_thau",
+    "label": "Mời thầu"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "buyer",
+     "package"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "buyer": {
+      "type": "string"
+     },
+     "package": {
+      "type": "string"
+     },
+     "project": {
+      "type": "string"
+     },
+     "notice_code": {
+      "type": "string"
+     },
+     "info_code": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "buyer": "Bên mời thầu",
+    "package": "Gói thầu",
+    "project": "Dự án",
+    "notice_code": "Mã thông báo",
+    "info_code": "Mã thông tin"
+   },
+   "template": [
+    {
+     "text": "Mở thầu “"
+    },
+    {
+     "field": "package"
+    },
+    {
+     "text": "” · "
+    },
+    {
+     "field": "buyer"
+    }
+   ],
+   "facts": [
+    {
+     "key": "buyer",
+     "label": "Bên mời thầu"
+    },
+    {
+     "key": "project",
+     "label": "Dự án"
+    },
+    {
+     "key": "notice_code",
+     "label": "Mã thông báo"
+    },
+    {
+     "key": "info_code",
+     "label": "Mã thông tin"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng báo",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.deadline_at",
+    "deadline_pick": "min",
+    "fallback_days": 30
+   }
+  },
+  "ad_running": {
+   "status": "đang dùng",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "quang_cao",
+    "label": "Đang chạy quảng cáo"
+   },
+   "occurred_at": {
+    "from": "dates.starts_at",
+    "fallback": "dates.published_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "n_ads",
+      "op": "gte",
+      "value": 3
+     },
+     "value": 3
+    },
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "n_ads",
+     "newest_start"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "n_ads": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "newest_start": {
+      "type": "string"
+     },
+     "platforms": {
+      "type": "string"
+     },
+     "page": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "n_ads": "Số mẫu đang chạy",
+    "newest_start": "Mẫu mới nhất",
+    "platforms": "Kênh",
+    "page": "Trang"
+   },
+   "template": [
+    {
+     "text": "Đang chạy "
+    },
+    {
+     "field": "n_ads"
+    },
+    {
+     "text": " mẫu quảng cáo · mẫu mới nhất "
+    },
+    {
+     "field": "newest_start",
+     "format": "vn_date"
+    }
+   ],
+   "facts": [
+    {
+     "key": "n_ads",
+     "label": "Số mẫu đang chạy",
+     "format": "number"
+    },
+    {
+     "key": "newest_start",
+     "label": "Mẫu mới nhất",
+     "format": "vn_date"
+    },
+    {
+     "key": "platforms",
+     "label": "Kênh"
+    },
+    {
+     "key": "page",
+     "label": "Trang"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.starts_at",
+    "deadline_pick": "max",
+    "fallback_days": 30,
+    "max_event_age_days": 30
+   }
+  },
+  "discussion": {
+   "status": "đang dùng",
+   "evidence_class": "firsthand",
+   "reason": {
+    "code": "thao_luan",
+    "label": "Thảo luận"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "comments",
+      "op": "gte",
+      "value": 50
+     },
+     "value": 3
+    },
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "community",
+     "comments"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "community": {
+      "type": "string"
+     },
+     "comments": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "upvotes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "title": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "community": "Cộng đồng",
+    "comments": "Bình luận",
+    "upvotes": "Lượt ủng hộ",
+    "title": "Tiêu đề bài"
+   },
+   "template": [
+    {
+     "field": "comments"
+    },
+    {
+     "text": " bình luận ở r/"
+    },
+    {
+     "field": "community"
+    },
+    {
+     "text": " · "
+    },
+    {
+     "field": "upvotes"
+    },
+    {
+     "text": " lượt ủng hộ"
+    }
+   ],
+   "facts": [
+    {
+     "key": "community",
+     "label": "Cộng đồng"
+    },
+    {
+     "key": "comments",
+     "label": "Bình luận",
+     "format": "number"
+    },
+    {
+     "key": "upvotes",
+     "label": "Lượt ủng hộ",
+     "format": "number"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "complaint": {
+   "status": "đang dùng",
+   "evidence_class": "firsthand",
+   "reason": {
+    "code": "than_phien",
+    "label": "Than phiền"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": 90,
+   "strength": [
+    {
+     "when": {
+      "field": "stars",
+      "op": "lte",
+      "value": 2
+     },
+     "value": 2
+    },
+    {
+     "value": 1
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "product",
+     "stars"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "product": {
+      "type": "string"
+     },
+     "stars": {
+      "type": "number"
+     },
+     "segment": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "product": "Sản phẩm",
+    "stars": "Sao",
+    "segment": "Phân khúc",
+    "title": "Tiêu đề đánh giá"
+   },
+   "template": [
+    {
+     "text": "{n_events} đánh giá "
+    },
+    {
+     "field": "stars_min",
+     "format": "number"
+    },
+    {
+     "text": "–"
+    },
+    {
+     "field": "stars_max",
+     "format": "number"
+    },
+    {
+     "text": "★ về "
+    },
+    {
+     "field": "product"
+    }
+   ],
+   "facts": [
+    {
+     "key": "product",
+     "label": "Sản phẩm"
+    },
+    {
+     "key": "stars",
+     "label": "Sao",
+     "format": "number"
+    },
+    {
+     "key": "segment",
+     "label": "Phân khúc"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "tender_award": {
+   "status": "chờ nguồn",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "ket_qua_thau",
+    "label": "Kết quả thầu"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "value": 3
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "buyer",
+     "winner",
+     "package"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "buyer": {
+      "type": "string"
+     },
+     "winner": {
+      "type": "string"
+     },
+     "package": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "buyer": "Bên mời thầu",
+    "winner": "Nhà thầu thắng",
+    "package": "Gói thầu",
+    "value": "Giá trị"
+   },
+   "template": [
+    {
+     "text": "Công bố kết quả “"
+    },
+    {
+     "field": "package"
+    },
+    {
+     "text": "”: "
+    },
+    {
+     "field": "winner"
+    },
+    {
+     "text": " · "
+    },
+    {
+     "field": "buyer"
+    }
+   ],
+   "facts": [
+    {
+     "key": "buyer",
+     "label": "Bên mời thầu"
+    },
+    {
+     "key": "winner",
+     "label": "Nhà thầu thắng"
+    },
+    {
+     "key": "value",
+     "label": "Giá trị"
+    },
+    {
+     "key": "published_at",
+     "label": "Công bố",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.published_at",
+    "deadline_pick": "min",
+    "fallback_days": 45
+   }
+  },
+  "funding": {
+   "status": "chờ nguồn",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "goi_von",
+    "label": "Gọi vốn"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "amount",
+      "op": "exists"
+     },
+     "value": 3
+    },
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "round"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "type": "string"
+     },
+     "round": {
+      "type": "string"
+     },
+     "investors": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "amount": "Số tiền",
+    "round": "Vòng",
+    "investors": "Nhà đầu tư"
+   },
+   "template": [
+    {
+     "text": "Gọi vốn "
+    },
+    {
+     "field": "amount"
+    },
+    {
+     "text": " vòng "
+    },
+    {
+     "field": "round"
+    },
+    {
+     "when": {
+      "field": "investors",
+      "op": "exists"
+     },
+     "text": " từ {investors}"
+    }
+   ],
+   "facts": [
+    {
+     "key": "amount",
+     "label": "Số tiền"
+    },
+    {
+     "key": "round",
+     "label": "Vòng"
+    },
+    {
+     "key": "investors",
+     "label": "Nhà đầu tư"
+    },
+    {
+     "key": "published_at",
+     "label": "Công bố",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.published_at",
+    "deadline_pick": "min",
+    "fallback_days": 45
+   }
+  },
+  "launch": {
+   "status": "chờ nguồn",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "ra_mat",
+    "label": "Ra mắt"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "product"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "product": {
+      "type": "string"
+     },
+     "feature": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "product": "Sản phẩm",
+    "feature": "Tính năng"
+   },
+   "template": [
+    {
+     "text": "Ra mắt "
+    },
+    {
+     "field": "product"
+    },
+    {
+     "when": {
+      "field": "feature",
+      "op": "exists"
+     },
+     "text": ": {feature}"
+    }
+   ],
+   "facts": [
+    {
+     "key": "product",
+     "label": "Sản phẩm"
+    },
+    {
+     "key": "feature",
+     "label": "Tính năng"
+    },
+    {
+     "key": "published_at",
+     "label": "Ra mắt",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "price_change": {
+   "status": "chờ nguồn",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "doi_gia",
+    "label": "Đổi giá"
+   },
+   "occurred_at": {
+    "from": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "product",
+     "old",
+     "new"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "product": {
+      "type": "string"
+     },
+     "old": {
+      "type": "string"
+     },
+     "new": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "product": "Sản phẩm",
+    "old": "Giá cũ",
+    "new": "Giá mới"
+   },
+   "template": [
+    {
+     "text": "Đổi giá "
+    },
+    {
+     "field": "product"
+    },
+    {
+     "text": ": "
+    },
+    {
+     "field": "old"
+    },
+    {
+     "text": " → "
+    },
+    {
+     "field": "new"
+    }
+   ],
+   "facts": [
+    {
+     "key": "product",
+     "label": "Sản phẩm"
+    },
+    {
+     "key": "old",
+     "label": "Giá cũ"
+    },
+    {
+     "key": "new",
+     "label": "Giá mới"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "leadership_change": {
+   "status": "chờ nguồn",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "thay_doi_lanh_dao",
+    "label": "Thay đổi lãnh đạo"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "value": 2
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "org",
+     "person_public_role"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "org": {
+      "type": "string"
+     },
+     "person_public_role": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "org": "Tổ chức",
+    "person_public_role": "Chức danh công khai"
+   },
+   "template": [
+    {
+     "field": "org"
+    },
+    {
+     "text": " có "
+    },
+    {
+     "field": "person_public_role"
+    },
+    {
+     "text": " mới"
+    }
+   ],
+   "facts": [
+    {
+     "key": "org",
+     "label": "Tổ chức"
+    },
+    {
+     "key": "person_public_role",
+     "label": "Chức danh công khai"
+    },
+    {
+     "key": "published_at",
+     "label": "Công bố",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": true,
+    "deadline_from": "dates.published_at",
+    "deadline_pick": "min",
+    "fallback_days": 60
+   }
   }
+ }
 }

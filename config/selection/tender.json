@@ -1,0 +1,65 @@
+{
+ "source": "tender",
+ "run": "tdt-20261201T0511",
+ "generated_from": "data/tender/curated-tdt-20261201T0511.json",
+ "version": "selection@2026-12-01",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.",
+ "entries": [
+  {
+   "entity": "nhcsxh",
+   "name": "Ngân hàng Chính sách xã hội",
+   "lane": "invest",
+   "ids": [
+    "IB2600598650-00"
+   ],
+   "tags": [
+    "segment:public-sector"
+   ]
+  },
+  {
+   "entity": "ban-to-chuc-lao-cai",
+   "name": "Ban Tổ chức Tỉnh ủy Lào Cai",
+   "lane": "invest",
+   "ids": [
+    "IB2600607244-00"
+   ],
+   "tags": [
+    "segment:public-sector"
+   ]
+  },
+  {
+   "entity": "so-vhttdl-phu-tho",
+   "name": "Sở VHTTDL Phú Thọ",
+   "lane": "invest",
+   "ids": [
+    "IB2600622433-00"
+   ],
+   "tags": [
+    "segment:public-sector"
+   ]
+  },
+  {
+   "entity": "xuc-tien-ninh-binh",
+   "name": "Trung tâm Xúc tiến đầu tư Ninh Bình",
+   "lane": "invest",
+   "ids": [
+    "IB2600602987-00"
+   ],
+   "tags": [
+    "segment:public-sector"
+   ]
+  },
+  {
+   "entity": "thue-phan-mem-benh-vien",
+   "name": "Bệnh viện thuê phần mềm quản lý (HIS)",
+   "lane": "invest",
+   "ids": [
+    "IB2600589268-00",
+    "IB2600623686-00"
+   ],
+   "tags": [
+    "segment:public-sector"
+   ]
+  }
+ ]
+}

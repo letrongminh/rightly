@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// [ĐÃ THAY] Dùng scripts/feed-build.mjs (sự kiện có kiểu + mẫu, kien-truc/04). File này giữ để đối chiếu, không chạy nữa: nó ghi đè RIGHTLY_EXT bằng văn viết tay.
 // Đưa bản ghi đã chọn của một nguồn vào khối RIGHTLY_EXT trong prototype/rightly.html (mỗi nguồn một khoá).
 //
 // Dùng:

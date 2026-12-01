@@ -45,6 +45,11 @@
           "type": ["string", "null"],
           "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
         },
+        "updated_at": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$",
+          "description": "Lần nguồn sửa/đăng lại bản ghi. Tin đăng lại là tín hiệu mới, nhưng ngày đăng gốc vẫn giữ."
+        },
         "expires_at": {
           "type": ["string", "null"],
           "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"

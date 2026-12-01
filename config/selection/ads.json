@@ -1,0 +1,109 @@
+{
+ "source": "ads",
+ "run": "SY82H7M626vRUbxWH",
+ "generated_from": "data/ads/curated-SY82H7M626vRUbxWH.json",
+ "version": "selection@2026-12-01",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.",
+ "entries": [
+  {
+   "entity": "cogover",
+   "name": "Cogover",
+   "lane": "invest",
+   "ids": [
+    "1532198225265048",
+    "2303383410422509",
+    "2748621378850209",
+    "4417821981794645",
+    "2234230600740354"
+   ],
+   "tags": [
+    "segment:saas"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách tăng trưởng của Cogover, mình làm ở RIGHTLY. Mình thấy Cogover đang chạy quảng cáo nhắm doanh nghiệp chưa vừa ý với CRM đang dùng, và giới thiệu các khách mới như Hà Thành Auto, Phú Tiến. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.8,
+    "confidence": 0.75,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "omicall",
+   "name": "OMICall",
+   "lane": "invest",
+   "ids": [
+    "2082111955777823"
+   ],
+   "tags": [
+    "segment:saas"
+   ]
+  },
+  {
+   "entity": "nextx",
+   "name": "nextX",
+   "lane": "invest",
+   "ids": [
+    "3712372878938281"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách kinh doanh nextX, mình làm ở RIGHTLY. Mình thấy nextX vừa bắt đầu chạy quảng cáo cho AI Chatbot và Callbot, thích cách nextX ghi rõ callbot luôn nói mình là AI. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.5,
+    "confidence": 0.65,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "sunteco",
+   "name": "Sunteco Cloud",
+   "lane": "invest",
+   "ids": [
+    "1629662939195434",
+    "3798100187004541"
+   ],
+   "tags": [
+    "segment:saas"
+   ],
+   "extra": [
+    {
+     "src": "vnw",
+     "id": "2131138"
+    },
+    {
+     "src": "vnw",
+     "id": "2131141"
+    }
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách kinh doanh Sunteco, mình làm ở RIGHTLY. Mình thấy Sunteco đang quảng cáo dịch vụ thuê Cloud GPU và cùng lúc tuyển thêm presales, sales Cloud. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.6,
+    "confidence": 0.75,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "forwardx",
+   "name": "ForwardX",
+   "lane": "invest",
+   "ids": [
+    "2044997026199078"
+   ],
+   "tags": [
+    "segment:saas"
+   ]
+  },
+  {
+   "entity": "pancake",
+   "name": "Pancake",
+   "lane": "invest",
+   "ids": [
+    "1051876980812498",
+    "28109580325401017"
+   ],
+   "tags": [
+    "segment:saas"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "source": "g2",
+ "run": "FXdx3lBdHXC8hZb2y",
+ "generated_from": "data/g2/curated-FXdx3lBdHXC8hZb2y.json",
+ "version": "selection@2026-12-01",
+ "note": "G2 không lên feed (điều #2: link chưa mở kiểm được). Chỉ dùng cho nghiên cứu định vị nội bộ.",
+ "entries": [
+  {
+   "entity": "apollo-io",
+   "name": "Apollo.io",
+   "lane": "product",
+   "ids": [
+    "13245165",
+    "13758372",
+    "10495537",
+    "13981717"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "hubspot-sales-hub",
+   "name": "HubSpot Sales Hub",
+   "lane": "product",
+   "ids": [
+    "14234253",
+    "13218822",
+    "13811810",
+    "13487291"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "zoominfo",
+   "name": "ZoomInfo (GTM Workspace)",
+   "lane": "product",
+   "ids": [
+    "14206350",
+    "13877878",
+    "13888332",
+    "13887000",
+    "13461048"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  }
+ ]
+}

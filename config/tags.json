@@ -1,0 +1,24 @@
+{
+  "version": "tags@2026-12-01",
+  "note": "Nhãn thực thể do người khai (lớp ghi đè của biên tập). Gói trường hợp dùng nhãn để chọn luật liên quan và để thu hẹp luật Cơ hội. Nhãn chỉ mô tả phân khúc sản phẩm/chủ đề, không phải dữ kiện của nguồn, nên không lên thẻ dưới dạng số hay trích dẫn.",
+  "defaults": {
+    "tender": ["segment:public-sector"],
+    "g2": ["product:competitor-tool"],
+    "reddit": ["topic:demand"]
+  },
+  "entities": {
+    "silkwires": ["segment:ai-consulting"],
+    "km-holdings": ["segment:ai-consulting"],
+    "emesoft": ["segment:ai-consulting"],
+    "suoi-sapawoo": ["segment:ai-consulting"],
+    "olli": ["segment:ai-consulting"],
+    "sapo": ["segment:saas"],
+    "dmspro": ["segment:saas"],
+    "nextx": ["segment:ai-consulting"],
+    "cogover": ["segment:saas"],
+    "omicall": ["segment:saas"],
+    "sunteco": ["segment:saas"],
+    "forwardx": ["segment:saas"],
+    "pancake": ["segment:saas"]
+  }
+}

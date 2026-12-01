@@ -10,7 +10,10 @@
     "credibility": 0.6
   },
   "feed": false,
-  "vn": ["maybe", "Đánh giá từ người dùng ngoài Việt Nam."],
+  "vn": [
+    "maybe",
+    "Đánh giá từ người dùng ngoài Việt Nam."
+  ],
   "spec": {
     "id": "s-g2",
     "name": "G2: đánh giá 1–3 sao của công cụ tìm khách, dữ liệu lead",
@@ -23,14 +26,38 @@
     "capMonth": 2,
     "dedupe": "external_id = reviewId",
     "params": [
-      ["Actor", "azzouzana/g2-scraper (LIMITED_PERMISSIONS, không có trường đăng nhập)"],
-      ["Bản build ghim", "{{build}}"],
-      ["Sản phẩm", "{{input.products|join:\" | \"}}"],
-      ["Lọc sao", "≤ {{input.maxStars}} sao"],
-      ["Trong", "{{input.lookbackDays}} ngày"],
-      ["Số đánh giá mỗi sản phẩm", "{{input.perProduct}}"],
-      ["Giá", "$0,001 / đánh giá; trần tối thiểu $0,10 mỗi lần chạy"],
-      ["Token", "Kho bí mật phía server: apify"]
+      [
+        "Actor",
+        "azzouzana/g2-scraper (LIMITED_PERMISSIONS, không có trường đăng nhập)"
+      ],
+      [
+        "Bản build ghim",
+        "{{build}}"
+      ],
+      [
+        "Sản phẩm",
+        "{{input.products|join:\" | \"}}"
+      ],
+      [
+        "Lọc sao",
+        "≤ {{input.maxStars}} sao"
+      ],
+      [
+        "Trong",
+        "{{input.lookbackDays}} ngày"
+      ],
+      [
+        "Số đánh giá mỗi sản phẩm",
+        "{{input.perProduct}}"
+      ],
+      [
+        "Giá",
+        "$0,001 / đánh giá; trần tối thiểu $0,10 mỗi lần chạy"
+      ],
+      [
+        "Token",
+        "Kho bí mật phía server: apify"
+      ]
     ],
     "legal": {
       "terms": "Đánh giá công khai; G2 chặn truy cập trực tiếp và trình duyệt tự động (403) nên đi qua Apify",
@@ -43,61 +70,162 @@
   },
   "mapping": {
     "version": "g2@2026-12-01",
-    "provider": { "kind": "apify_actor", "ref": "azzouzana/g2-scraper@0.0.41" },
+    "provider": {
+      "kind": "apify_actor",
+      "ref": "azzouzana/g2-scraper@0.0.41"
+    },
     "provenance": {
       "origin": "g2@apify:azzouzana~g2-scraper@0.0.41",
       "license_note": "Đánh giá công khai trên G2; chạy thử một lần do người bấm; không giữ tên người viết; chưa duyệt pháp lý để chạy theo lịch (điều #3)",
       "source_tier": "grey"
     },
     "record": {
-      "record_type": { "const": "review" },
-      "external_id": { "path": "$.reviewId", "steps": ["str"] },
-      "url": { "path": "$.reviewUrl" },
-      "link_status": { "const": "unverified" },
-      "lookup_hint": { "const": null },
-      "dates.published_at": { "path": "$.published_at", "steps": ["to_iso"] },
-      "dates.observed_at": { "run": "finished" },
-      "lang": { "const": "en" },
-      "org": { "const": null },
-      "title": { "path": "$.title", "steps": ["trim"] },
-      "text": { "path": "$.whatDoYouDislike", "steps": ["trim", "slice2000"] },
-      "quote": { "path": "$.whatDoYouDislike", "steps": ["trim", "cut300"] },
-      "metrics.stars": { "path": "$.rating", "steps": ["number"] },
-      "metrics.scale": { "path": "$.rating_scale", "steps": ["number"] },
-      "attrs.product_name": { "path": "$.product_name" },
-      "attrs.product_slug": { "path": "$.productSlug" },
-      "attrs.segment": { "path": "$.company_segment_label" },
-      "attrs.country": { "path": "$.country" },
-      "attrs.aspect": { "path": "$.hate_theme_humanized" }
+      "record_type": {
+        "const": "review"
+      },
+      "external_id": {
+        "path": "$.reviewId",
+        "steps": [
+          "str"
+        ]
+      },
+      "url": {
+        "path": "$.reviewUrl"
+      },
+      "link_status": {
+        "const": "unverified"
+      },
+      "lookup_hint": {
+        "const": null
+      },
+      "dates.published_at": {
+        "path": "$.published_at",
+        "steps": [
+          "to_iso"
+        ]
+      },
+      "dates.observed_at": {
+        "run": "finished"
+      },
+      "lang": {
+        "const": "en"
+      },
+      "org": {
+        "const": null
+      },
+      "title": {
+        "path": "$.title",
+        "steps": [
+          "trim"
+        ]
+      },
+      "text": {
+        "path": "$.whatDoYouDislike",
+        "steps": [
+          "trim",
+          "slice2000"
+        ]
+      },
+      "quote": {
+        "path": "$.whatDoYouDislike",
+        "steps": [
+          "trim",
+          "cut300"
+        ]
+      },
+      "metrics.stars": {
+        "path": "$.rating",
+        "steps": [
+          "number"
+        ]
+      },
+      "metrics.scale": {
+        "path": "$.rating_scale",
+        "steps": [
+          "number"
+        ]
+      },
+      "attrs.product_name": {
+        "path": "$.product_name"
+      },
+      "attrs.product_slug": {
+        "path": "$.productSlug"
+      },
+      "attrs.segment": {
+        "path": "$.company_segment_label"
+      },
+      "attrs.country": {
+        "path": "$.country"
+      },
+      "attrs.aspect": {
+        "path": "$.hate_theme_humanized"
+      }
     },
     "events": [
       {
         "event_type": "complaint",
         "id": "{event_type}:{source_id}:{external_id}",
-        "subject": { "kind": "entity", "from": "attrs.product_slug", "prefix": "product:" },
+        "subject": {
+          "kind": "entity",
+          "from": "attrs.product_slug",
+          "prefix": "product:"
+        },
         "occurred_at": "dates.published_at",
         "fields": {
-          "product": { "from": "attrs.product_name", "origin": "copied" },
-          "stars": { "from": "metrics.stars", "origin": "copied", "kind": "number" },
-          "segment": { "from": "attrs.segment", "origin": "copied" },
-          "title": { "from": "title", "origin": "copied" }
+          "product": {
+            "from": "attrs.product_name",
+            "origin": "copied"
+          },
+          "stars": {
+            "from": "metrics.stars",
+            "origin": "copied",
+            "kind": "number"
+          },
+          "segment": {
+            "from": "attrs.segment",
+            "origin": "copied"
+          },
+          "title": {
+            "from": "title",
+            "origin": "copied"
+          }
         }
       }
     ],
     "filters": [
-      { "when": { "field": "url", "op": "empty" }, "reason": "missing_link" },
-      { "when": { "field": "text", "op": "empty" }, "reason": "missing_text" }
+      {
+        "when": {
+          "field": "url",
+          "op": "empty"
+        },
+        "reason": "missing_link"
+      },
+      {
+        "when": {
+          "field": "text",
+          "op": "empty"
+        },
+        "reason": "missing_text"
+      }
     ]
   },
   "card": {
     "outlet": "G2",
-    "link_label": "G2 · {stars}★ · {published_vn}",
+    "link_label": "G2 · {published_vn}",
     "quote_label": "Đánh giá gốc",
     "quote_foot": "{product} · {stars}★ · {published_vn}",
     "quote_link_label": "Mở trên G2",
     "badges": [
-      [{ "text": "{n_events} đánh giá ≤ 3 sao" }],
-      [{ "text": "mới nhất {published_vn}" }]
+      [
+        {
+          "text": "{n_events} đánh giá ≤ 3 sao"
+        }
+      ],
+      [
+        {
+          "text": "mới nhất {published_vn}"
+        }
+      ]
     ]
   }
 }

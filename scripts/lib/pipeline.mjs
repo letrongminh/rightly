@@ -421,8 +421,19 @@ export function extractEvents(records, sourceCfg, eventTypes) {
     }
 
     for (const [gk, recs] of groups) {
-      const rule = type.occurred_at;
-      const dateOf = (r) => getPath(r, rule.from) || (rule.fallback ? getPath(r, rule.fallback) : null);
+      // Luật ngày: bản khai nguồn được thu hẹp luật của danh mục (vd tin đăng lại lấy ngày cập nhật)
+      const rule = evMap.occurred_at
+        ? (typeof evMap.occurred_at === "string" ? { from: evMap.occurred_at } : evMap.occurred_at)
+        : type.occurred_at;
+      // latest_of: ngày mới nhất trong nhiều trường (vd tin đăng lại: published_at và updated_at)
+      const dateOf = (r) => {
+        let best = getPath(r, rule.from) || (rule.fallback ? getPath(r, rule.fallback) : null);
+        for (const extra of rule.latest_of || []) {
+          const v = getPath(r, extra);
+          if (v && (!best || new Date(v) > new Date(best))) best = v;
+        }
+        return best;
+      };
       const sorted = [...recs].sort((a, b) => String(dateOf(a)).localeCompare(String(dateOf(b))));
       const lead = sorted[sorted.length - 1];
       const occurred_at = dateOf(lead);
@@ -611,10 +622,10 @@ export function renderParts(parts, vars) {
   return parts.map((p) => {
     if (p.when && !cond(p.when, vars)) return "";
     return p.field ? fmt(vars[p.field], p.format) : interp(p.text || "");
-  }).join("").replace(/[ \t]+/g, " ").replace(/\s+([,.;·])/g, "$1").trim();
+  }).join("").replace(/[ \t]+/g, " ").replace(/\s+([,.;:])/g, "$1").trim();
 }
 
-export function voiceLint(text, cfg) {
+export function voiceLint(text, cfg, opts = {}) {
   const out = [];
   const s = String(text ?? "");
   if (!s.trim()) return out;
@@ -622,9 +633,12 @@ export function voiceLint(text, cfg) {
   for (const phrase of cfg.banned_phrases || []) if (low.includes(phrase.toLowerCase())) out.push(`cụm bị cấm "${phrase}"`);
   for (const p of cfg.banned_patterns || []) if (new RegExp(p.pattern, "iu").test(s)) out.push(`mẫu bị cấm "${p.label || p.id}"`);
   if (s.includes("!")) out.push('dấu "!" ngoài câu trích gốc');
-  for (const sentence of s.split(new RegExp(cfg.sentence_separators || "[.!?;]", "u"))) {
-    const words = sentence.trim().split(/\s+/).filter(Boolean);
-    if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ (tối đa ${cfg.max_words_per_sentence})`);
+  // Độ dài câu chỉ kiểm trên chữ RIGHTLY tự viết; chuỗi có giá trị chép từ nguồn thì không ép
+  if (opts.maxWords !== false) {
+    for (const sentence of s.split(new RegExp(cfg.sentence_separators || "[.!?;]", "u"))) {
+      const words = sentence.trim().split(/\s+/).filter(Boolean);
+      if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ (tối đa ${cfg.max_words_per_sentence})`);
+    }
   }
   return out;
 }
@@ -638,31 +652,50 @@ export function renderCard(story, ctx) {
   const { sourceCfg, eventTypes, recordsById, entity } = ctx;
   const lead = ctx.events.find((e) => e.event_id === story.lead_occurrence_id);
   const type = eventTypes.types[lead.event_type];
-  const records = story.occurrence_ids.map((id) => recordsById.get(ctx.events.find((e) => e.event_id === id).evidence[0].record_id)).filter(Boolean);
+  // Mọi bản ghi làm bằng chứng của mọi sự kiện trong câu chuyện (một sự kiện quảng cáo gom nhiều mẫu)
+  const records = [...new Set(story.occurrence_ids.flatMap((id) => ctx.events.find((e) => e.event_id === id).evidence.map((x) => x.record_id)))].map((rid) => recordsById.get(rid)).filter(Boolean);
   const leadRec = recordsById.get(lead.evidence[0].record_id);
 
-  const vars = { n_events: story.n_events };
+  const vars = { n_events: story.n_events, n_more: story.n_events - 1 };
   for (const [k, fv] of Object.entries(lead.fields)) vars[k] = fv.value;
   const dates = { ...leadRec.dates };
-  const expired = records.map((r) => r.dates.expires_at).filter(Boolean).sort()[0];
-  const deadline = records.map((r) => r.dates.deadline_at).filter(Boolean).sort()[0];
-  if (expired) dates.expires_at = expired; // hạn gần nhất của câu chuyện
+  const pick = (key, how) => {
+    const vals = records.map((r) => r.dates[key]).filter(Boolean).sort();
+    return vals.length ? (how === "max" ? vals[vals.length - 1] : vals[0]) : null;
+  };
+  const expired = pick("expires_at", "min");     // hạn gần nhất của câu chuyện
+  const deadline = pick("deadline_at", "min");
+  const starts = pick("starts_at", "max");       // mẫu quảng cáo mới nhất
+  const firstStart = pick("starts_at", "min");   // mẫu đầu tiên
+  const updated = pick("updated_at", "max");
+  if (expired) dates.expires_at = expired;
   if (deadline) dates.deadline_at = deadline;
+  if (starts) dates.starts_at = starts;
   for (const k of ["published_at", "starts_at", "expires_at", "deadline_at"]) {
     vars[k] = dates[k] ?? null;
     vars[`${k.replace("_at", "")}_vn`] = dates[k] ? vnDate(dates[k]) : null;
   }
+  vars.updated_vn = updated ? vnDate(updated) : vars.published_vn;
+  vars.first_vn = firstStart ? vnDate(firstStart) : null;
+  vars.issue = leadRec.attrs?.issue ?? null;
+  const starVals = records.map((r) => r.metrics?.stars).filter((v) => typeof v === "number").sort((a, b) => a - b);
+  vars.stars = vars.stars ?? (starVals.length ? starVals[starVals.length - 1] : null);
+  vars.stars_min = starVals.length ? starVals[0] : null;
+  vars.stars_max = starVals.length ? starVals[starVals.length - 1] : null;
   vars.org = leadRec.org?.name ?? null;
   vars.observed_vn = vnDate(ctx.observedAt);
 
   const errors = [];
-  const check = (label, text, { exempt = false } = {}) => {
+  const check = (label, text, { exempt = false, maxWords = true } = {}) => {
     if (exempt || text == null || text === "") return;
-    for (const e of voiceLint(text, ctx.voiceLint)) errors.push(`${label}: ${e}`);
+    for (const e of voiceLint(text, ctx.voiceLint, { maxWords })) errors.push(`${label}: ${e}`);
   };
 
-  const headline = renderParts(type.template, vars);
-  check("tiêu đề", headline);
+  let headline = renderParts(type.template, vars);
+  // Cắt phần trình bày của tiêu đề khi tên gói thầu quá dài; không sửa giá trị gốc trong bằng chứng
+  if (headline.length > 180) headline = headline.slice(0, 179).replace(/\s+$/, "") + "…";
+  // Tiêu đề dựng từ mẫu + giá trị chép nguyên văn: chỉ kiểm cụm cấm và dấu "!", không ép độ dài câu
+  check("tiêu đề", headline, { maxWords: false });
 
   const facts = [];
   for (const f of type.facts) {
@@ -670,7 +703,7 @@ export function renderCard(story, ctx) {
     if (v == null || v === "") continue;
     const text = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? (Number.isInteger(Number(v)) ? String(v) : String(v).replace(".", ",")) : String(v);
     facts.push([f.label, text]);
-    check(`dữ kiện ${f.label}`, text);
+    check(`dữ kiện ${f.label}`, text, { maxWords: false });
   }
 
   const overrideQuote = (ctx.overrides || []).find((o) => o.field === "quote");
@@ -687,10 +720,13 @@ export function renderCard(story, ctx) {
   check("nhãn link", quote.linkLabel);
 
   const links = [];
-  for (const r of records) {
+  const linkRecs = (ctx.linkRecords && ctx.linkRecords.length ? ctx.linkRecords : records)
+    .slice()
+    .sort((a, b) => String(b.dates.starts_at || b.dates.published_at).localeCompare(String(a.dates.starts_at || a.dates.published_at)));
+  for (const r of linkRecs) {
     if (!r.url) continue;
     if (links.some((l) => l.url === r.url)) continue;
-    const labelVars = { ...vars, title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "" };
+    const labelVars = { ...vars, title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "", stars: vars.stars };
     links.push({ label: renderParts([{ text: sourceCfg.card.link_label }], labelVars), url: r.url });
   }
   for (const l of ctx.extraLinks || []) links.push(l);
@@ -732,6 +768,7 @@ export function renderCard(story, ctx) {
     },
     facts,
     matched: matched.map((m) => m.label),
+    records: records.map((r) => r.record_id),
     story: { id: story.story_id, n_events: story.n_events },
   };
   // ghi đè có lý do (lớp ghi đè §5.1)
@@ -744,7 +781,6 @@ export function renderCard(story, ctx) {
     if (o.field !== "quote") applied.push(o.field);
   }
   if (applied.length) item.overrides = [...new Set(applied)].map((f) => f);
-  check("mô tả", item.detail.desc);
   return { item, errors };
 }
 
@@ -757,4 +793,66 @@ export function matchRules(pack, eventTypes, tags, eventType) {
     if (w.subject_tags_any && !w.subject_tags_any.some((t) => (tags || []).includes(t))) return false;
     return true;
   });
+}
+
+// ---------- một nguồn, một lần chạy: L0 → L1 → L2 ----------
+
+export function loadSource(src, run, root = ROOT) {
+  const all = loadConfigs(root);
+  const cfg = all.sources[src];
+  if (!cfg) throw new Error(`Không có cấu hình cho nguồn "${src}" (config/sources/).`);
+  const read = (p) => readJson(path.join(root, p));
+  const schemas = {
+    envelope: read("schemas/raw_envelope.schema.json"),
+    record: read("schemas/source_record.schema.json"),
+    event: read("schemas/event.schema.json"),
+  };
+  const { envelopes, kind, note, log } = toEnvelopes(src, run, root);
+
+  const quarantine = [];
+  const records = [];
+  const recordsById = new Map();
+  for (const env of envelopes) {
+    const envErrs = validate(schemas.envelope, env);
+    if (envErrs.length) { quarantine.push({ layer: "L0", reason: "schema_invalid", detail: envErrs.slice(0, 4), run }); continue; }
+    let record;
+    try {
+      record = mapRecord(env, cfg.mapping).record;
+    } catch (e) {
+      quarantine.push({ layer: "L1", reason: "mapping_failed", detail: e.message, envelope_id: env.envelope_id, run });
+      continue;
+    }
+    const reasons = recordGate(record, schemas.record);
+    for (const f of cfg.mapping.filters || []) if (cond(f.when, record)) reasons.push({ reason: f.reason, detail: "bộ lọc nguồn" });
+    if (reasons.length) {
+      quarantine.push({ layer: "L1", reason: reasons[0].reason, detail: reasons.map((r) => r.detail || r.reason).flat().slice(0, 6), record_id: record.record_id, run });
+      continue;
+    }
+    // Cùng external_id trong một lượt chạy: giữ bản có ngày cập nhật mới nhất (kien-truc/04 §2.2), đếm bản bị bỏ
+    const prevIdx = records.findIndex((r) => r.external_id === record.external_id && (r.owner_tenant_id ?? null) === (record.owner_tenant_id ?? null));
+    if (prevIdx >= 0) {
+      const prev = records[prevIdx];
+      const stamp = (r) => String(r.dates.updated_at || r.dates.published_at || r.dates.starts_at || r.dates.observed_at || "");
+      const keepNew = stamp(record) > stamp(prev);
+      quarantine.push({ layer: "L1", reason: "duplicate_in_run", detail: `trùng external_id ${record.external_id}; giữ bản ${keepNew ? "sau" : "trước"}`, record_id: (keepNew ? prev : record).record_id, run });
+      if (!keepNew) continue;
+      recordsById.delete(prev.record_id);
+      records.splice(prevIdx, 1);
+    }
+    records.push(record);
+    recordsById.set(record.record_id, record);
+  }
+
+  const { events, quarantined } = extractEvents(records, cfg, all.eventTypes);
+  quarantine.push(...quarantined.map((q) => ({ ...q, run })));
+  const eventsOk = [];
+  for (const ev of events) {
+    const reasons = eventGate(ev, recordsById, schemas.event);
+    if (reasons.length) {
+      quarantine.push({ layer: "L2", reason: reasons[0].reason, detail: reasons.map((r) => r.detail).filter(Boolean).slice(0, 4), event_id: ev.event_id, run });
+      continue;
+    }
+    eventsOk.push(ev);
+  }
+  return { all, cfg, envelopes, kind, note, log, records, events: eventsOk, quarantine, recordsById, schemas };
 }

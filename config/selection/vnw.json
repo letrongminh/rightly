@@ -1,0 +1,112 @@
+{
+ "source": "vnw",
+ "run": "vnw-20261201T0514",
+ "generated_from": "data/vnw/curated-vnw-20261201T0514.json",
+ "version": "selection@2026-12-01",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.",
+ "entries": [
+  {
+   "entity": "silkwires",
+   "name": "Silkwires",
+   "lane": "invest",
+   "ids": [
+    "2127650"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách mảng AI của Silkwires, mình làm ở RIGHTLY. Mình thấy Silkwires đang tuyển người bán đầu tiên cho mảng giải pháp AI, tin ghi sẽ bắt đầu từ mạng lưới quen biết rồi mở sang nhà hàng, khách sạn, bán lẻ, sản xuất. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.9,
+    "confidence": 0.75,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "km-holdings",
+   "name": "K&M Holdings",
+   "lane": "invest",
+   "ids": [
+    "2135536"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách kinh doanh K&M Holdings, mình làm ở RIGHTLY. Mình thấy K&M đang tuyển chuyên viên kinh doanh giải pháp CNTT/AI ở Hà Nội. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.6,
+    "confidence": 0.7,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "sapo",
+   "name": "Sapo",
+   "lane": "invest",
+   "ids": [
+    "2133444",
+    "2126680"
+   ],
+   "tags": [
+    "segment:saas"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách Sapo Enterprise, mình làm ở RIGHTLY. Mình thấy Sapo đang tuyển cùng lúc BD Executive B2B và BD Manager cho mảng Enterprise, người bán tự tìm khách doanh nghiệp vừa và lớn. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.5,
+    "confidence": 0.7,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "dmspro",
+   "name": "DMSpro",
+   "lane": "invest",
+   "ids": [
+    "2119280",
+    "2117728"
+   ],
+   "tags": [
+    "segment:saas"
+   ],
+   "opp": {
+    "draft": "Chào anh/chị phụ trách tăng trưởng của DMSpro, mình làm ở RIGHTLY. Mình thấy DMSpro đang tuyển Growth Marketing Lead để tạo lead đủ chuẩn cho đội bán ở Việt Nam và Đông Nam Á, cùng lúc tuyển Business Development Manager. RIGHTLY đang thử cách chỉ ra công ty Việt vừa có tín hiệu cần mua (tuyển dụng, ra mắt, gọi vốn, mở thầu), kèm link nguồn để người bán tự kiểm. Bên mình đang tìm vài đội bán B2B dùng thử sớm và góp ý thẳng. Nếu anh/chị thấy hợp, mình xin 15 phút demo; không hợp thì cũng cảm ơn anh/chị đã đọc.",
+    "fit": 1.8,
+    "confidence": 0.75,
+    "fit_origin": "editor"
+   }
+  },
+  {
+   "entity": "emesoft",
+   "name": "EmeSoft",
+   "lane": "invest",
+   "ids": [
+    "2117805"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ]
+  },
+  {
+   "entity": "suoi-sapawoo",
+   "name": "suoi (Sapawoo)",
+   "lane": "invest",
+   "ids": [
+    "2131674"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ]
+  },
+  {
+   "entity": "olli",
+   "name": "OLLI Technology",
+   "lane": "invest",
+   "ids": [
+    "2133166"
+   ],
+   "tags": [
+    "segment:ai-consulting"
+   ]
+  }
+ ]
+}

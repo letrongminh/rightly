@@ -1,0 +1,100 @@
+{
+ "source": "reddit",
+ "run": "GlGShLe8ZLvkjex5N",
+ "generated_from": "data/reddit/curated-GlGShLe8ZLvkjex5N.json",
+ "version": "selection@2026-12-01",
+ "note": "Chủ đề Nỗi đau: mỗi chủ đề một thẻ. Câu trích là bản dịch do người viết, giữ span trên bài gốc.",
+ "topics": [
+  {
+   "slug": "clay-apollo-qua-nang",
+   "name": "Đội bán nhỏ thấy Clay, Apollo quá nặng và quá đắt",
+   "pain": "Đội 2–3 người bán chỉ cần email, số điện thoại đã xác minh của đúng nhóm khách, nhưng phải trả tiền cho cả bộ công cụ làm giàu dữ liệu và tự bảo trì quy trình phức tạp.",
+   "tags": [
+    "topic:demand"
+   ],
+   "mentions": [
+    {
+     "entity": "clay",
+     "name": "Clay"
+    },
+    {
+     "entity": "apollo",
+     "name": "Apollo"
+    },
+    {
+     "entity": "rocketreach",
+     "name": "RocketReach"
+    }
+   ],
+   "quotes": [
+    {
+     "id": "1y931ya",
+     "text": "Với đội kỹ thuật 2 người làm 300–500 lượt tra cứu có mục tiêu mỗi tuần, trả vài trăm đô mỗi tháng cho credit bỏ không là vô lý. Bọn mình bỏ bảng làm giàu dữ liệu, thay bằng một script Python 90 dòng, cắt hơn 80% chi phí hàng tháng.",
+     "needType": "pricing"
+    },
+    {
+     "id": "1y9ufu8",
+     "text": "Dùng Clay 8 tháng, người làm RevOps vừa nghỉ nên giờ mình phải tự bảo trì. Hôm qua mất 4 tiếng gỡ một waterfall đáng lẽ rất đơn giản. Tất cả bọn mình cần là email và số di động đã xác minh cho đúng nhóm khách.",
+     "needType": "seeking"
+    }
+   ]
+  },
+  {
+   "slug": "ai-tu-chay-outbound",
+   "name": "Để AI tự chạy outbound: thư bị trả về, vào spam, khách nhận ra",
+   "pain": "Công cụ hứa AI tự tìm lead, tự viết và gửi thư, nhưng người bán thấy tỉ lệ trả về tăng, thư vào spam, AI bịa công ty và email; khách nhận ra thư do máy gửi.",
+   "tags": [
+    "topic:demand"
+   ],
+   "mentions": [
+    {
+     "entity": "chatgpt-for-sales",
+     "name": "ChatGPT"
+    }
+   ],
+   "quotes": [
+    {
+     "id": "1xnei7y",
+     "text": "Lần nào thử bộ AI tự lo hết, từ tìm lead đến viết và gửi thư, chuyện cũng y hệt: tỉ lệ trả về tăng, thư vào spam, phản hồi cạn dần. Khách nhận ra được, nhất là chủ doanh nghiệp nhỏ.",
+     "needType": "complaint"
+    },
+    {
+     "id": "1y9hpom",
+     "text": "Mình nhờ ChatGPT tìm 50 công ty HR tech ở Đức 100–500 người. Chừng một nửa là có thật, vài công ty đã bị mua lại từ lâu, còn email chỉ là mẫu đoán. Phần dữ liệu rõ ràng cần một cơ sở dữ liệu thật bên dưới.",
+     "needType": "seeking"
+    },
+    {
+     "id": "1y9db13",
+     "text": "Bọn mình cho AI SDR trả lời yêu cầu demo, và nó gửi thư cho tất cả, kể cả form điền “asdf” với email dùng một lần. Bảo nó bỏ qua spam thì chỉ được một nửa số lần.",
+     "needType": "complaint"
+    }
+   ]
+  },
+  {
+   "slug": "tim-tin-hieu-mua",
+   "name": "Người bán chuyển từ danh sách lạnh sang tìm tín hiệu mua",
+   "pain": "Gọi, gửi thư hàng loạt cho danh sách lạnh ngày càng kém hiệu quả; người bán tự đi tìm dấu hiệu có nhu cầu (than phiền về đối thủ, tuyển dụng, gọi vốn) nhưng làm tay, và nhiều nhóm khách khai quá rộng nên không có gì để bắt.",
+   "tags": [
+    "topic:demand"
+   ],
+   "mentions": [],
+   "quotes": [
+    {
+     "id": "1xtpiow",
+     "text": "Mình đọc phần bình luận dưới bài của đối thủ lớn nhất lúc 2 giờ sáng: có người viết hai trang than phiền về một thay đổi giao diện làm hỏng việc của cả đội, gần như xin một lựa chọn khác ngay trước mặt mọi người. Đối thủ mất ba ngày mới trả lời bằng tin nhắn mẫu.",
+     "needType": "seeking"
+    },
+    {
+     "id": "1xrl2hh",
+     "text": "Mình tặng 10 công ty có tín hiệu mua cho ai để lại mô tả khách mục tiêu. Khó nhất hoá ra là mô tả: “mọi SME ở nước X” thì không có gì để bắt tín hiệu, còn tín hiệu tuyển dụng, gọi vốn không nói gì về khách cá nhân.",
+     "needType": "comparison"
+    },
+    {
+     "id": "1xvfrpq",
+     "text": "Mình ghét kiểu tìm khách “bỏ công nhiều, khả năng thấp”. Hồi 20 tuổi thấy cơ hội ở khắp nơi; giờ ngoài 40, làm cách đó gần như không còn được nữa.",
+     "needType": "complaint"
+    }
+   ]
+  }
+ ]
+}

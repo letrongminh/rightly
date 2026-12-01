@@ -22,11 +22,26 @@
     "capMonth": 0,
     "dedupe": "external_id = mã TBMT (IB…) + phiên bản",
     "params": [
-      ["Trang", "thongtindauthau.com.vn/TimKiemThongBaoMoiThau (Báo Đấu thầu, cơ quan của Bộ Tài chính)"],
-      ["Tìm theo", "Tên gói thầu"],
-      ["Từ khoá", "{{input.queries|join:\" | \"}}"],
-      ["Giãn cách", "{{input.delay_ms|div:1000}} giây giữa hai truy vấn"],
-      ["Kết quả mỗi truy vấn", "Trang đầu (15 dòng, mới nhất trước)"]
+      [
+        "Trang",
+        "thongtindauthau.com.vn/TimKiemThongBaoMoiThau (Báo Đấu thầu, cơ quan của Bộ Tài chính)"
+      ],
+      [
+        "Tìm theo",
+        "Tên gói thầu"
+      ],
+      [
+        "Từ khoá",
+        "{{input.queries|join:\" | \"}}"
+      ],
+      [
+        "Giãn cách",
+        "{{input.delay_ms|div:1000}} giây giữa hai truy vấn"
+      ],
+      [
+        "Kết quả mỗi truy vấn",
+        "Trang đầu (15 dòng, mới nhất trước)"
+      ]
     ],
     "legal": {
       "terms": "Thông báo mời thầu là dữ liệu công bố theo Luật Đấu thầu (cùng nội dung với muasamcong, tầng Xanh theo prd/04 §3); robots.txt không chặn trang tìm kiếm. Căn cứ này cần người duyệt pháp lý ký trước khi chạy theo lịch",
@@ -39,61 +54,159 @@
   },
   "mapping": {
     "version": "tender@2026-12-01",
-    "provider": { "kind": "html_list_detail", "ref": "thongtindauthau.com.vn/TimKiemThongBaoMoiThau" },
+    "provider": {
+      "kind": "html_list_detail",
+      "ref": "thongtindauthau.com.vn/TimKiemThongBaoMoiThau"
+    },
     "provenance": {
       "origin": "thongtindauthau.com.vn/TimKiemThongBaoMoiThau",
       "license_note": "Thông báo mời thầu công khai theo Luật Đấu thầu; trang tìm kiếm mở, không đăng nhập",
       "source_tier": "green"
     },
     "record": {
-      "record_type": { "const": "tender_notice" },
-      "external_id": { "path": "$.external_id", "steps": ["str"] },
-      "url": { "path": "$.url" },
-      "link_status": { "const": "no_permalink" },
-      "lookup_hint": { "template": "Tra mã {external_id} trên muasamcong / Báo Đấu thầu" },
-      "dates.published_at": { "path": "$.date", "steps": ["to_iso"] },
-      "dates.observed_at": { "run": "finished" },
-      "lang": { "const": "vi" },
-      "title": { "path": "$.package", "steps": ["trim"] },
-      "text": { "path": "$.project", "steps": ["trim"] },
-      "quote": { "path": "$.package", "steps": ["trim", "cut300"] },
-      "org.name": { "path": "$.buyer", "steps": ["trim"] },
-      "attrs.project": { "path": "$.project" },
-      "attrs.notice_no": { "path": "$.notify_no" },
-      "attrs.info_code": { "path": "$.info_code" },
-      "attrs.issue": { "path": "$.issue" },
-      "attrs.verify": { "path": "$.verify" },
-      "attrs.invalid": { "path": "$.invalid" }
+      "record_type": {
+        "const": "tender_notice"
+      },
+      "external_id": {
+        "path": "$.external_id",
+        "steps": [
+          "str"
+        ]
+      },
+      "url": {
+        "path": "$.url"
+      },
+      "link_status": {
+        "const": "no_permalink"
+      },
+      "lookup_hint": {
+        "template": "Tra mã {external_id} trên muasamcong / Báo Đấu thầu"
+      },
+      "dates.published_at": {
+        "path": "$.date",
+        "steps": [
+          "to_iso"
+        ]
+      },
+      "dates.observed_at": {
+        "run": "finished"
+      },
+      "lang": {
+        "const": "vi"
+      },
+      "title": {
+        "path": "$.package",
+        "steps": [
+          "trim"
+        ]
+      },
+      "text": {
+        "path": "$.project",
+        "steps": [
+          "trim"
+        ]
+      },
+      "quote": {
+        "path": "$.package",
+        "steps": [
+          "trim",
+          "cut300"
+        ]
+      },
+      "org.name": {
+        "path": "$.buyer",
+        "steps": [
+          "trim"
+        ]
+      },
+      "attrs.project": {
+        "path": "$.project"
+      },
+      "attrs.notice_no": {
+        "path": "$.notify_no"
+      },
+      "attrs.info_code": {
+        "path": "$.info_code"
+      },
+      "attrs.issue": {
+        "path": "$.issue"
+      },
+      "attrs.verify": {
+        "path": "$.verify"
+      },
+      "attrs.invalid": {
+        "path": "$.invalid"
+      }
     },
     "events": [
       {
         "event_type": "tender",
         "id": "{event_type}:{external_id}",
-        "subject": { "kind": "party", "from": "org.name", "prefix": "party:" },
+        "subject": {
+          "kind": "party",
+          "from": "org.name",
+          "prefix": "party:"
+        },
         "occurred_at": "dates.published_at",
         "fields": {
-          "package": { "from": "title", "origin": "copied" },
-          "buyer": { "from": "org.name", "origin": "copied" },
-          "project": { "from": "text", "origin": "copied" },
-          "notice_code": { "from": "attrs.notice_no", "origin": "copied" },
-          "info_code": { "from": "attrs.info_code", "origin": "copied" }
+          "package": {
+            "from": "title",
+            "origin": "copied"
+          },
+          "buyer": {
+            "from": "org.name",
+            "origin": "copied"
+          },
+          "project": {
+            "from": "text",
+            "origin": "copied"
+          },
+          "notice_code": {
+            "from": "attrs.notice_no",
+            "origin": "copied"
+          },
+          "info_code": {
+            "from": "attrs.info_code",
+            "origin": "copied"
+          }
         }
       }
     ],
     "filters": [
-      { "when": { "field": "attrs.invalid", "op": "eq", "value": true }, "reason": "notice_invalid" },
-      { "when": { "field": "title", "op": "empty" }, "reason": "missing_title" }
+      {
+        "when": {
+          "field": "attrs.invalid",
+          "op": "eq",
+          "value": true
+        },
+        "reason": "notice_invalid"
+      },
+      {
+        "when": {
+          "field": "title",
+          "op": "empty"
+        },
+        "reason": "missing_title"
+      }
     ]
   },
   "card": {
     "outlet": "Báo Đấu thầu",
     "link_label": "Báo Đấu thầu · tra mã {notice_code}",
     "quote_label": "Thông báo gốc",
-    "quote_foot": "{org} · đăng báo {published_vn}",
+    "quote_foot": "{issue} · {notice_code}",
     "quote_link_label": "Mở trang tra cứu, gõ mã {notice_code}",
     "badges": [
-      [{ "text": "Đăng báo {published_vn}" }],
-      [{ "text": "{notice_code}" }]
+      [
+        {
+          "text": "Đăng báo {published_vn}"
+        }
+      ],
+      [
+        {
+          "text": "{notice_code}"
+        }
+      ]
     ],
     "decision": {
       "event_source": "Báo Đấu thầu",
