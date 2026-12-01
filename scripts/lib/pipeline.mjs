@@ -19,7 +19,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { PII } from "./apify.mjs";
+import { PII, maskPayload } from "./apify.mjs";
+export { maskPayload };
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 export const SNAP = new Date(2026, 11, 1); // 1/12/2026 — ngày chụp của bản demo (TODAY trong prototype, chế độ dữ liệu thật), cùng ngày chạy các nguồn
@@ -161,15 +162,7 @@ export function applySteps(value, steps = []) {
   return v;
 }
 
-// Che PII trên payload L0 (kien-truc/04 §2.1), trừ trường khoá: mã, link, hash; chuỗi toàn số ≥ 13 chữ số là mã, không phải SĐT
-const KEY_FIELD = /(^id$|_id$|Id$|ID$|^ids$|url|Url|URL|uri|Uri|_no$|_ver$|code|Code|hash|slug)/;
-export function maskPayload(v, depth = 0, key = "") {
-  if (depth > 12) return v;
-  if (typeof v === "string") return KEY_FIELD.test(key) || /^\d{13,}$/.test(v) ? v : PII(v);
-  if (Array.isArray(v)) return v.map((x) => maskPayload(x, depth + 1, key));
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskPayload(x, depth + 1, k)]));
-  return v;
-}
+// maskPayload: một bản duy nhất ở scripts/lib/apify.mjs (dùng chung cho script fetch và toEnvelopes)
 
 function deepPII(v, depth = 0) {
   if (depth > 12) return v;
@@ -295,6 +288,8 @@ export function cond(c, obj) {
     case "lt": return Number(v) < Number(c.value);
     case "lte": return Number(v) <= Number(c.value);
     case "regex": return new RegExp(c.value, "u").test(String(v ?? ""));
+    // Tuổi của một ngày so với ngày RIGHTLY thấy bản ghi (dates.observed_at), không so với giờ máy: chạy lại cho cùng kết quả
+    case "older_than_days": { if (!v) return false; const ref = Date.parse(obj?.dates?.observed_at || 0) || Date.now(); return (ref - Date.parse(v)) / 864e5 > Number(c.value); }
     default: throw new Error(`Phép so sánh chưa có: ${c.op}`);
   }
 }

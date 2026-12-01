@@ -187,6 +187,21 @@
      "op": "empty"
     },
     "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "empty"
+    },
+    "reason": "no_date"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days",
+     "value": 30
+    },
+    "reason": "older_than_30d"
    }
   ]
  },
