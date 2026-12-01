@@ -44,7 +44,7 @@ Dùng ở: [`prd/08-thiet-ke-ba-tab.md`](../prd/08-thiet-ke-ba-tab.md).
 
 | Sản phẩm | Làm gì | Bài học cho RIGHTLY | Nguồn |
 |---|---|---|---|
-| Owler | Daily Snapshot: một email tóm tắt mỗi ngày theo các công ty người dùng theo dõi. Instant Insight: chỉ báo riêng cho 15–17 loại sự kiện (gọi vốn, mua bán, đổi lãnh đạo…). Người dùng khen cảnh báo, chê thiết kế email | Hai nhịp báo: **một bản tóm tắt** và **báo ngay chỉ cho vài loại sự kiện người dùng chọn**. Loại sự kiện lấy từ `config/event_types.json` | [Wikipedia Owler](https://en.wikipedia.org/wiki/Owler), [G2 Owler](https://www.g2.com/products/owler/reviews) |
+| Owler | Daily Snapshot: một email tóm tắt mỗi ngày theo các công ty người dùng theo dõi. Instant Insight: chỉ báo riêng cho 15 loại sự kiện theo Wikipedia (blog Owler năm 2021 ghi 17) (gọi vốn, mua bán, đổi lãnh đạo…). Người dùng khen cảnh báo, chê thiết kế email | Hai nhịp báo: **một bản tóm tắt** và **báo ngay chỉ cho vài loại sự kiện người dùng chọn**. Loại sự kiện lấy từ `config/event_types.json` | [Wikipedia Owler](https://en.wikipedia.org/wiki/Owler), [G2 Owler](https://www.g2.com/products/owler/reviews) |
 | Feedly AI (Leo) | Ưu tiên theo công ty, người, từ khoá. Tắt tiếng từ khoá (tạm hoặc hẳn). Lọc tin trùng trong luồng tin và cảnh báo từ khoá | Mỗi mục theo dõi có **Tắt tiếng** và **Chỉ báo khi…**. Tin trùng gộp thành câu chuyện (RIGHTLY đã làm ở feed) | [Feedly AI](https://feedly.com/new-features/posts/meet-feedly-ai-for-market-intelligence), [Feedly blog](https://blog.feedly.com/?p=11707) |
 | Google Alerts | Miễn phí, nhưng bị chê nhiều rác, chậm, chỉ có nguồn Google, không có API | Điểm khác của RIGHTLY phải là **ít mà đúng**: mỗi thay đổi kèm lý do "vì sao báo bạn" | [Contify](https://contify.com/resources/blog/how-good-are-google-alerts-for-tracking-companies-a-litmus-test/), [Everything PR](https://everything-pr.com/google-alerts) |
 
@@ -53,25 +53,30 @@ Dùng ở: [`prd/08-thiet-ke-ba-tab.md`](../prd/08-thiet-ke-ba-tab.md).
 ### 3.1. Tín hiệu và tỷ lệ trả lời
 
 - Tiếp cận dựa trên tín hiệu được báo có tỷ lệ trả lời gấp khoảng 3–5 lần tiếp cận chung chung. Mức gốc thường được dẫn là khoảng 3,4%; nhóm có tín hiệu khoảng 8–25%. **Tất cả do nhà cung cấp tự công bố, không có nghiên cứu độc lập**; chính Unify cũng ghi rằng chọn nhóm, thời điểm và quan hệ sẵn có đều có thể là nguyên nhân thật ([Autobound](https://autobound.ai/blog/signal-based-selling-complete-guide), [Unify](https://www.unifygtm.com/explore/signal-based-outreach-metrics)).
-- Tần suất tín hiệu: Salesmotion đo 8.518 công ty trong quý 3/2026. 18,7% có sự kiện kích hoạt "cứng" (mua bán, gọi vốn, ra mắt). Tính cả tuyển dụng liên quan thì là 30,8% ([Salesmotion](https://salesmotion.io/blog/signal-based-outbound-metrics), tự công bố). Ý nghĩa: **phần lớn ngày sẽ có ít cơ hội**. Thiết kế phải coi "hôm nay chỉ có 2" là trạng thái bình thường, không phải lỗi.
+- Tần suất tín hiệu (tự công bố, mẫu của chính nhà cung cấp, đo theo quý chứ không theo ngày): Salesmotion đo 8.518 công ty trong quý 3/2026. 18,7% có sự kiện kích hoạt "cứng" (mua bán, gọi vốn, ra mắt). Tính cả tuyển dụng liên quan thì là 30,8% ([Salesmotion](https://salesmotion.io/blog/signal-based-outbound-metrics), tự công bố). Ý nghĩa: ngày ít cơ hội có thể là bình thường, nhưng số này không đo theo ngày và chưa kiểm chứng. Thiết kế không được dùng nó để che một nguồn đang lỗi; trạng thái trống phải kèm tình trạng từng nguồn.
 
 ### 3.2. Trích dẫn và lòng tin
 
 - Một kiểm định năm 2023 trên 4 công cụ tìm kiếm AI: chỉ **51,5%** câu được trích dẫn hỗ trợ đầy đủ, và **74,5%** trích dẫn thật sự hỗ trợ câu đi kèm ([Liu, Zhang, Liang — arXiv 2304.09848](https://arxiv.org/abs/2304.09848); [Stanford HAI](https://hai.stanford.edu/news/generative-search-engines-beware-facade-trustworthiness)).
-- Thí nghiệm ngẫu nhiên có đăng ký trước: **link trích dẫn làm tăng lòng tin vào AI kể cả khi link sai hoặc bịa**. Người càng tin thì càng ít thời gian kiểm tra ([arXiv 2504.06435](https://arxiv.org/html/2504.06435v1)).
-- Hệ quả cho RIGHTLY: kiểm chứng phải **hiện ra ngay**, không chờ người dùng bấm. Mỗi ý có đoạn trích gốc và ngày ngay bên dưới. Ý nào không có trích dẫn từ dữ liệu riêng thì gắn cờ "chỉ có web" (đã có trong `prd/05` §3.2).
+- Thí nghiệm ngẫu nhiên có đăng ký trước trên mẫu đại diện người Mỹ ("Human Trust in AI Search", Li và Aral, MIT): **link trích dẫn làm tăng lòng tin vào AI kể cả khi link sai hoặc bịa**. Người càng tin thì càng bấm nhiều và càng ít thời gian đánh giá kết quả ([arXiv 2504.06435](https://arxiv.org/html/2504.06435v1); tên tác giả lấy từ bản tóm tắt tìm kiếm, chưa đọc toàn văn).
+- Hệ quả cho RIGHTLY: một đoạn trích đặt cạnh ý **không phải là đã kiểm chứng**. Theo hai nghiên cứu trên, nó còn có thể làm người đọc tin hơn. Bằng chứng phải soi được:
+  - đúng câu gốc;
+  - loại nguồn và ngày;
+  - cơ cấu loại nguồn;
+  - dòng ngược chiều nếu có;
+  - cờ "chỉ có web" (đã có trong `prd/05` §3.2).
 
 ### 3.3. Báo nhiều thì người dùng tắt
 
-- Reuters Institute: 79% người được hỏi không nhận tin báo nào trong một tuần bình thường, và 43% trong số đó đã chủ động tắt ([nssmag](https://www.nssmag.com/en/article/42150) dẫn lại; tin tức, không phải phần mềm B2B).
+- Reuters Institute: 79% người được hỏi không nhận tin báo nào trong một tuần bình thường, và 43% trong số đó đã chủ động tắt. **Dẫn lại qua bên thứ hai** ([nssmag](https://www.nssmag.com/en/article/42150)), chưa đọc báo cáo gốc. Bối cảnh là tin tức, không phải phần mềm B2B; con số gộp cả "không nhận" lẫn "đã tắt".
 - Nghiên cứu lâm sàng có bình duyệt: mỗi lần nhắc thêm trong cùng một lượt khám làm khả năng nhắc được chấp nhận **giảm 30%** ([PMC5387195](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5387195/); bối cảnh y tế).
 - Các con số "60% tắt thông báo trong tuần đầu" chỉ thấy trong blog của nhà cung cấp thông báo, **chưa kiểm chứng**.
-- Hệ quả: Theo dõi phải có trần báo, gộp báo và tắt tiếng. `prd/05` §3.4 đã đặt mặc định tối đa 1 báo/tuần cho mỗi giả thuyết. Đây là mặc định cấu hình được ([`prd/06`](../prd/06-quan-tri-va-nguon-du-lieu.md)), không phải giới hạn cứng.
+- Hệ quả (chỉ là định hướng, vì cả hai bằng chứng không thuộc phần mềm B2B): Theo dõi phải có trần báo, gộp báo và tắt tiếng. `prd/05` §3.4 đã đặt mặc định tối đa 1 báo/tuần cho mỗi giả thuyết. Đây là mặc định cấu hình được ([`prd/06`](../prd/06-quan-tri-va-nguon-du-lieu.md)), không phải giới hạn cứng.
 
 ### 3.4. Thời gian của người bán
 
 - Salesforce State of Sales: người bán chỉ dành **28%** thời gian để bán (ấn bản 2023). Ấn bản 2024 ghi việc không phải bán chiếm **70%** thời gian, và 59% người mua cho rằng người bán không chịu hiểu doanh nghiệp của họ ([Salesforce 2023](https://www.salesforce.com/news/stories/sales-research-2023/), [Salesforce 2024](https://salesforce.com/news/stories/sales-ai-statistics-2024)). Hai ấn bản đo khác nhau, không so trực tiếp.
-- Hệ quả: một Cơ hội phải **đọc và quyết được trong khoảng 30 giây**: một dòng lý do, một lời soạn sẵn, một nút.
+- Hệ quả: một Cơ hội phải đọc và quyết được nhanh: một dòng lý do, một lời soạn sẵn, một nút. Số liệu không cho ra con số giây cụ thể; "30 giây mỗi thẻ" trong `prd/08` là giả thuyết cần đo.
 
 ### 3.5. Việt Nam
 
