@@ -1,7 +1,10 @@
 // Dùng chung cho các script nguồn chạy qua Apify (prd/06: điều #5 bí mật phía server, kiến trúc §5.5 xoá dữ liệu ở bên trung gian).
+// Cũng là chỗ duy nhất dựng phong bì L0 (raw_envelope@1): che PII TRƯỚC khi ghi (kien-truc/04 §2.1),
+// dùng cho mọi connector, kể cả connector không đi qua Apify (tender, vnw, x).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 
@@ -52,11 +55,85 @@ export const PII = s => String(s || "")
   .replace(/(\+?84|0)(?:[\s.\-]?\d){8,10}/g, "[SĐT đã che]")   // cả 090.123.4567, 090-123-4567, +84 90 123 4567
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email đã che]");
 
+// ---------- L0: phong bì thô ----------
+
+const sha256 = s => crypto.createHash("sha256").update(String(s)).digest("hex");
+const stable = v => {
+  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
+  return JSON.stringify(v);
+};
+const getPath = (obj, p) => {
+  if (!p) return undefined;
+  const clean = String(p).replace(/^\$\./, "");
+  return clean.split(".").reduce((o, k) => {
+    if (o == null) return undefined;
+    const m = k.match(/^(.*)\[(\d+)\]$/);
+    if (m) return o[m[1]]?.[Number(m[2])];
+    return o[k];
+  }, obj);
+};
+
+// Che PII trên payload L0 (kien-truc/04 §2.1), trừ trường khoá: mã, link, hash;
+// chuỗi toàn số ≥ 13 chữ số là mã, không phải SĐT. Bản sao của pipeline.mjs: hàm thuần, giữ khớp từng dòng.
+const KEY_FIELD = /(^id$|_id$|Id$|ID$|^ids$|url|Url|URL|uri|Uri|_no$|_ver$|code|Code|hash|slug)/;
+export function maskPayload(v, depth = 0, key = ""){
+  if (depth > 12) return v;
+  if (typeof v === "string") return KEY_FIELD.test(key) || /^\d{13,}$/.test(v) ? v : PII(v);
+  if (Array.isArray(v)) return v.map(x => maskPayload(x, depth + 1, key));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskPayload(x, depth + 1, k)]));
+  return v;
+}
+
+/** Bản khai nguồn nếu có (x chưa có config/sources/x.json) */
+function sourceConfig(src){
+  const f = path.join(ROOT, "config/sources", `${src}.json`);
+  try { return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; } catch { return null; }
+}
+
+/**
+ * Dựng mảng raw_envelope@1 từ bản ghi thô của provider (kien-truc/04 §2.1).
+ * Cùng công thức với pipeline.toEnvelopes: envelope_id = env-<src>-<sha256(src|run|external_id|i)>,
+ * payload đã che PII, payload_hash = sha256(JSON khoá sắp xếp), expires_at = fetched_at + 30 ngày.
+ * kind/ref lấy từ bản khai nguồn; tham số chỉ dùng khi nguồn chưa có bản khai.
+ */
+export function envelopes(src, runId, items, { kind, ref, request = null, fetchedAt } = {}){
+  const cfg = sourceConfig(src);
+  const extSpec = cfg?.mapping?.record?.external_id ?? { paths: ["$.id"] };
+  const k = kind ?? cfg?.mapping?.provider?.kind ?? "manual";
+  const r = ref ?? cfg?.mapping?.provider?.ref ?? "";
+  const fetched_at = new Date(fetchedAt ?? Date.now()).toISOString();
+  const expires_at = new Date(new Date(fetched_at).getTime() + 30 * 864e5).toISOString();
+  return (Array.isArray(items) ? items : []).map((item, i) => {
+    const clean = maskPayload(item);
+    const external = extSpec.paths
+      ? extSpec.paths.map(p => getPath(clean, p)).find(y => y != null && y !== "")
+      : getPath(clean, extSpec.path);
+    const id = external == null ? `#${i}` : String(external);
+    return {
+      schema_version: "raw_envelope@1",
+      envelope_id: `env-${src}-${sha256(`${src}|${runId}|${id}|${i}`).slice(0, 12)}`,
+      source_id: src,
+      owner_tenant_id: null,
+      provider: { kind: k, ref: r, run_id: String(runId) },
+      request,
+      fetched_at,
+      payload: clean,
+      payload_hash: sha256(stable(clean)),
+      expires_at,
+    };
+  });
+}
+
 export function save(src, id, raw, norm, log){
   const dir = path.join(ROOT, "data", src); fs.mkdirSync(dir, { recursive: true });
-  if (raw) fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(raw, null, 1));
+  // Bản thô và phong bì đều đã che PII trước khi ghi (điều #4 prd/06, kiến trúc 04 §2.1)
+  const clean = raw ? raw.map(x => maskPayload(x)) : null;
+  const envs = envelopes(src, id, clean ?? [], { request: log?.input ?? null, fetchedAt: log?.finished });
+  if (clean) fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(clean, null, 1));
+  fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(norm, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
-  console.log(`Ghi data/${src}/normalized-${id}.json · ${norm.length} bản ghi · chi phí ${log.cost_usd} USD · ${log.provider_cleanup}`);
+  console.log(`Ghi data/${src}/normalized-${id}.json · ${norm.length} bản ghi · ${envs.length} phong bì · chi phí ${log.cost_usd} USD · ${log.provider_cleanup}`);
 }

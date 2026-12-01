@@ -9,10 +9,12 @@
 //   node scripts/tender-fetch.mjs          chạy thật
 //   node scripts/tender-fetch.mjs --dry    chỉ in truy vấn
 //
-// Đầu ra (data/ đã gitignore): data/tender/raw-<id>.html.json, normalized-<id>.json, run-<id>.json, latest.txt
+// Đầu ra (data/ đã gitignore): data/tender/raw-<id>.json (dòng đã bóc, đã che PII), envelopes-<id>.json
+// (raw_envelope@1), normalized-<id>.json, run-<id>.json, latest.txt
 
 import fs from "node:fs";
 import path from "node:path";
+import { maskPayload, envelopes } from "./lib/apify.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DRY = process.argv.includes("--dry");
@@ -69,7 +71,7 @@ async function main(){
   for (const [k, q] of QUERIES.entries()) {
     const html = await search(q);
     const got = parse(html, q);
-    raw.push({ query: q, bytes: html.length });
+    raw.push(...got);            // L0: dòng đã bóc, trước khi lọc (che PII lúc ghi)
     all.push(...got);
     runs.push({ query: q, fetched: got.length });
     console.log(`  [${k + 1}/${QUERIES.length}] ${got.length} thông báo · ${q}`);
@@ -84,10 +86,13 @@ async function main(){
   const log = { run_id: id, connector: "list_detail (ASP.NET postback)", origin: URL_SEARCH, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { queries: QUERIES, field: "Tên gói thầu", delay_ms: DELAY_MS }, runs, fetched: all.length, unique: unique.length, valid: dedup.length, duplicates: all.length - unique.length,
     filtered: { invalid: unique.filter(r => r.invalid).length, no_date: unique.filter(r => !r.invalid && !r.date).length, older_than_30d: unique.filter(r => !r.invalid && r.date && new Date(r.date).getTime() < cutoff).length }, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
-  fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(raw, null, 1));
+  const cleanRaw = raw.map(maskPayload);
+  const envs = envelopes("tender", id, cleanRaw, { request: log.input, fetchedAt: log.finished });
+  fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
+  fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(dedup, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
-  console.log(`Lấy ${log.fetched} · hợp lệ ${log.valid} · trùng ${log.duplicates} · ghi data/tender/normalized-${id}.json`);
+  console.log(`Lấy ${log.fetched} · hợp lệ ${log.valid} · trùng ${log.duplicates} · ghi data/tender/normalized-${id}.json · ${envs.length} phong bì`);
 }
 main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });

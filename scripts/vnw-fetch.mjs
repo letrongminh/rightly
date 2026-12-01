@@ -9,11 +9,13 @@
 //   node scripts/vnw-fetch.mjs          chạy thật
 //   node scripts/vnw-fetch.mjs --dry    chỉ in truy vấn
 //
-// Đầu ra (data/ đã gitignore): data/vnw/normalized-<id>.json, run-<id>.json, latest.txt
+// Đầu ra (data/ đã gitignore): data/vnw/raw-<id>.json (job thô của API, đã che PII), envelopes-<id>.json
+// (raw_envelope@1), normalized-<id>.json, run-<id>.json, latest.txt
 // Không giữ tên người liên hệ, địa chỉ email, số điện thoại trong tin (điều #4 prd/06).
 
 import fs from "node:fs";
 import path from "node:path";
+import { maskPayload, envelopes } from "./lib/apify.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DRY = process.argv.includes("--dry");
@@ -57,12 +59,12 @@ function normalize(j, q){
 async function main(){
   console.log(`API ${API} · ngành ${INDUSTRY.name} · ${QUERIES.length} truy vấn · tối đa ${MAX_PAGES} trang × ${PER_PAGE}`);
   if (DRY) { QUERIES.forEach(q => console.log("  truy vấn:", q)); return; }
-  const start = Date.now(), all = [], runs = [];
+  const start = Date.now(), all = [], raw = [], runs = [];
   for (const q of QUERIES) {
     let got = 0, hits = 0;
     for (let p = 0; p < MAX_PAGES; p++) {
       const d = await page(q, p); hits = d.meta?.nbHits ?? 0;
-      (d.data || []).forEach(j => { all.push(normalize(j, q)); got++; });
+      (d.data || []).forEach(j => { raw.push(j); all.push(normalize(j, q)); got++; });   // L0: job thô của API
       if (p + 1 >= (d.meta?.nbPages ?? 0)) break;
       await new Promise(r => setTimeout(r, 800));
     }
@@ -78,9 +80,13 @@ async function main(){
   const log = { run_id: id, connector: "http_json", origin: API, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { queries: QUERIES, industry: INDUSTRY, functions: String(FUNCTIONS), max_age_days: MAX_AGE_DAYS }, runs,
     fetched: all.length, unique: seen.size, valid: kept.length, duplicates: all.length - seen.size, filtered: seen.size - kept.length, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
+  const cleanRaw = raw.map(maskPayload);
+  const envs = envelopes("vnw", id, cleanRaw, { request: log.input, fetchedAt: log.finished });
+  fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
+  fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(kept, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
-  console.log(`Lấy ${log.fetched} · trùng ${log.duplicates} · giữ ${log.valid} (Sales/Marketing, cập nhật trong ${MAX_AGE_DAYS} ngày) · data/vnw/normalized-${id}.json`);
+  console.log(`Lấy ${log.fetched} · trùng ${log.duplicates} · giữ ${log.valid} (Sales/Marketing, cập nhật trong ${MAX_AGE_DAYS} ngày) · data/vnw/normalized-${id}.json · ${envs.length} phong bì`);
 }
 main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });

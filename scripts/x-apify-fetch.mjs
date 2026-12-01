@@ -10,7 +10,8 @@
 //   2. file ~/.config/rightly/apify.env  (một dòng: APIFY_TOKEN=apify_api_...)
 //
 // Đầu ra (thư mục data/ đã gitignore):
-//   data/x/raw-<runId>.json        bản thô từ Apify (xoá sau 30 ngày theo §5.5)
+//   data/x/raw-<runId>.json        bản thô từ Apify, đã che SĐT/email (xoá sau 30 ngày theo §5.5)
+//   data/x/envelopes-<runId>.json  phong bì L0 raw_envelope@1 dựng từ bản thô
 //   data/x/normalized-<runId>.json bản ghi chuẩn: đã che SĐT/email, giữ link gốc, tác giả công khai
 //   data/x/run-<runId>.json        nhật ký lần chạy: actor, build, input, số lượng, chi phí
 // Sau khi chạy xong, dataset trên Apify bị xoá (provider_cleanup, kiến trúc §5.5).
@@ -18,6 +19,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { maskPayload, envelopes } from "./lib/apify.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DRY = process.argv.includes("--dry");
@@ -127,11 +129,14 @@ async function main(){
     cost_usd: Math.round(cost * 10000) / 10000,
     provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset trên Apify" : "có dataset chưa xoá được",
   };
-  fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(items, null, 1));
+  const cleanRaw = items.map(maskPayload);
+  const envs = envelopes("x", id, cleanRaw, { kind: "apify_actor", ref: `${ACTOR}@${BUILD}`, request: log.input, fetchedAt: log.finished });
+  fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
+  fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(dedup, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
   console.log(`Lấy ${log.fetched} · hợp lệ ${log.valid} · trùng ${log.duplicates} · chi phí ${log.cost_usd} USD · ${log.provider_cleanup}`);
-  console.log(`Ghi: data/x/normalized-${id}.json`);
+  console.log(`Ghi: data/x/normalized-${id}.json · ${envs.length} phong bì`);
 }
 main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });
