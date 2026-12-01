@@ -31,7 +31,7 @@ const NORMATIVE = [
   "PRD.md", "ROADMAP.md", "KIEN-TRUC.md",
   "prd/00-brand.md", "prd/01-radar.md", "prd/02-lens.md", "prd/03-pipeline.md", "prd/04-nen-tang.md",
   "kien-truc/01-nen-tang.md", "kien-truc/02-radar.md", "kien-truc/03-phan-doan-va-hanh-dong.md",
-  "prd/05-co-hoi-va-hoi-rightly.md", "prd/06-quan-tri-va-nguon-du-lieu.md", "prd/07-feed-va-goi-su-dung.md", "kien-truc/04-du-lieu-da-nguon.md",
+  "prd/05-co-hoi-va-hoi-rightly.md", "prd/06-quan-tri-va-nguon-du-lieu.md", "prd/07-feed-va-goi-su-dung.md", "prd/08-thiet-ke-ba-tab.md", "kien-truc/04-du-lieu-da-nguon.md",
   "README.md",
 ];
 

@@ -26,6 +26,7 @@
 | [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) | Hợp đồng hai trang: Việc → **Cơ hội** (thẻ 5 câu, Mang đi), Khám phá → **Hỏi RIGHTLY** (agent nghiên cứu có nguồn); không có North Star trong hệ thống | Hợp đồng |
 | [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) | Hợp đồng: trang quản trị, sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc), 10 điều không thể thương lượng | Hợp đồng |
 | [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) | Hợp đồng (đề xuất): feed lắp từ sự kiện có kiểu qua mẫu trình bày, chống giọng AI, danh mục kiểu sự kiện, công thức feed, gói trường hợp dùng | Hợp đồng |
+| [`prd/08-thiet-ke-ba-tab.md`](prd/08-thiet-ke-ba-tab.md) | Đề xuất thiết kế lại Hỏi RIGHTLY, Cơ hội, Theo dõi (nguyên tắc chung, khung 390px, thay đổi từng tab, 5 quyết định chờ CPO); bằng chứng ở `research/R09` | Đề xuất |
 | [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) | Thu thập, corpus, enrichment, chi phí, multi-tenancy, API nền tảng | Kiến trúc |
 | [`kien-truc/02-radar.md`](kien-truc/02-radar.md) | `entity`/`occurrence`/`card`, feed, digest, SEO, API tầng 01 | Kiến trúc |
 | [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) | Phán đoán, NBA, soạn lời, outcome, vòng học (tầng 02–03) | Kiến trúc |
