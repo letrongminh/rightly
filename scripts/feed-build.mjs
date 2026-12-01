@@ -41,7 +41,7 @@ for (const src of SOURCES) {
   const q = (o) => quarantineAll.push({ source: src, ...o });
   quarantine.forEach((x) => q({ ...x, stage: "records" }));
 
-  const keepRecord = (r) => usedRecords.set(r.record_id, { url: r.url, link_status: r.link_status, lookup_hint: r.lookup_hint, dates: r.dates, title: r.title, org: r.org, quote: r.quote });
+  const keepRecord = (r) => usedRecords.set(r.record_id, { url: r.url, link_status: r.link_status, lookup_hint: r.lookup_hint, dates: r.dates, title: r.title, org: r.org });
 
   // Chủ đề Nỗi đau (Reddit): giữ hình dạng module RT; câu trích là bản dịch (origin translated), có bài gốc kèm link
   for (const t of sel.topics || []) {
