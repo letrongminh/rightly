@@ -1,8 +1,8 @@
 # PRD 03 — Pipeline (tầng 03, GĐ3)
 
-**Phiên bản:** 3.4 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
+**Phiên bản:** 3.5 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái và cổng: [`../ROADMAP.md`](../ROADMAP.md) §3, §4 · Kiến trúc: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md).
-**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**.
+**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**. 3.5 (01/12/2026): ghi giao diện tầng 03 hiện là tab **Cơ hội** theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md); yêu cầu chức năng, chỉ số và luồng nghiệp vụ không đổi.
 
 ---
 
@@ -19,7 +19,18 @@ Pipeline **không tự làm hai đầu**. Nó nhận tín hiệu đã thu thập
 | Pipeline cho lại | — | outcome dùng làm prior học | doanh thu |
 | Giá | — | không bán riêng | thu phí (§9) |
 
-**Không phải ứng dụng riêng (D11).** Pipeline là lớp hành động trong cùng ứng dụng RIGHTLY: việc gắn vào thẻ chủ đề và thực thể của Radar, gom ở mục "Việc của tôi". Mọi luồng ở §6 bắt đầu từ Radar hoặc từ mục đó, không có màn đăng nhập hay điều hướng riêng (`../PRD.md` §3).
+**Không phải ứng dụng riêng (D11).** Pipeline là lớp hành động trong cùng ứng dụng RIGHTLY: ~~việc gắn vào thẻ chủ đề và thực thể của Radar, gom ở mục "Việc của tôi"~~ — thay bằng (01/12/2026): giao diện của tầng này là tab **Cơ hội**, theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md). Không có màn đăng nhập hay điều hướng riêng (`../PRD.md` §3).
+
+### 0.1. Giao diện hiện tại: Cơ hội (01/12/2026)
+
+Prototype 01/12/2026 không còn bảng pipeline hiển thị. Giao diện của tầng 03 là tab **Cơ hội**:
+
+- Thẻ trả lời 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
+- Tối đa **10 thẻ/ngày**; chia **Người đang hỏi** / **Công ty vừa có chuyện**; người miễn phí thấy một thẻ ví dụ dựng từ dữ liệu thật.
+- Trạng thái (`mang_di`, `da_dang`, `ho_phan_hoi`, `khong_phan_hoi_14_ngay`) tự suy ra và **giấu khỏi giao diện**; người dùng chỉ thấy một dòng lịch sử trên thẻ hoặc trang người đó.
+- Đây là **prototype**, chưa thử với người dùng. Sổ yêu cầu chỉ viết lại sau khi có bằng chứng thử (`05-co-hoi-va-hoi-rightly.md` §5–§6).
+
+Các yêu cầu và luồng nghiệp vụ dưới đây (§5–§8) vẫn là spec của tầng 03; "hàng đợi", "chấp nhận", "pipeline" mô tả dữ liệu và trạng thái phía sau, không phải màn hình hiện tại.
 
 **Ranh giới tài liệu:**
 - Thương hiệu, tagline, triết lý 5 pillar: [`00-brand.md`](00-brand.md). PRD này **không** định nghĩa lại.
@@ -222,6 +233,8 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 ---
 
 ## 6. Luồng người dùng chính
+
+> **Ghi chú (01/12/2026):** các bước dưới là **luồng nghiệp vụ** của tầng 03. Màn hình hiện tại là tab Cơ hội (§0.1): không có hàng đợi 10 dòng hiển thị, không có bước "Chấp nhận / Sửa rồi chấp nhận", không có bảng pipeline; trạng thái tự suy ra và giấu.
 
 **1. Thiết lập (≤ 10 phút)**
 - Nhập: bán gì, cho ai, đối thủ, thị trường.
