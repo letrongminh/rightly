@@ -1,0 +1,121 @@
+# Hợp đồng: Trang quản trị và nguồn dữ liệu cấu hình được
+
+**Phiên bản:** 0.3 · **Ngày:** 01/12/2026 · **Trạng thái:** CPO chốt ("không tự giới hạn từ đầu, chỉ khoá điều không thể thương lượng"); prototype đã dựng ở `prototype/rightly.html` (`#qt`)
+
+Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** của trang quản trị và của cách thêm nguồn dữ liệu, để dựng prototype. Nó nằm trên hợp đồng adapter ở [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5.
+
+## 1. Vì sao cần
+
+- Nguồn dữ liệu sẽ đổi liên tục: trang tuyển dụng mới, actor Apify mới, API mới, một nguồn bị chặn, nguồn cộng đồng khi qua cổng pháp lý. Hôm nay mỗi lần như vậy phải sửa code.
+- Console nội bộ hiện có (`#admin`) rời rạc. Bảng "Nguồn dữ liệu" chỉ bật/tắt nguồn viết cứng.
+
+## 2. Nguyên tắc: mở tối đa, khoá tối thiểu
+
+- **Nguồn nào cũng tích hợp được.** Có ba đường, chọn đường nào cũng được:
+  1. **Bản khai** dùng một kiểu kết nối có sẵn: RSS, API, đọc trang (danh sách, phân trang, trang chi tiết), Apify actor, dán tay / CSV, webhook…;
+  2. **Kiểu kết nối mới do agent sinh code**, chạy trong sandbox, duyệt rồi đưa vào thư viện để nguồn sau dùng lại;
+  3. **Kỹ sư viết adapter** cho trường hợp đặc biệt.
+- Thư viện kiểu kết nối **lớn dần theo thời gian**. Không có danh sách cố định.
+- **Mọi thứ trong bản khai đều cấu hình được.** Bao gồm: cách lấy, lịch, phân trang, cách trích từng trường (đường dẫn, bộ chọn, LLM, hay đoạn code biến đổi), khoá chống trùng, tầng pháp lý, trần chi phí, ngưỡng cảnh báo, cách khớp công ty, và trường tuỳ biến thêm vào bản ghi.
+- Hệ thống chỉ **gợi ý mặc định** (§4) và **chặn** đúng những điều ở §3.
+
+## 3. Điều không thể thương lượng
+
+Đây là toàn bộ giới hạn cứng. Mỗi điều có lý do pháp lý, bảo mật, hoặc là quyết định CPO đã chốt.
+
+| # | Điều | Vì sao không thương lượng |
+|---|---|---|
+| 1 | Không đăng nhập, không dùng cookie hay tài khoản để lấy dữ liệu sau tường đăng nhập. Chặn actor nhận `cookies`, `sessionToken`, `login`, `password` | Rủi ro pháp lý và tài khoản; kiến trúc §5.6 "Không làm" |
+| 2 | Mọi bản ghi phải truy vết được: nguồn, link gốc, `origin`, `license_note`, `actor_id` nếu qua provider. Thiếu thì không vào feed | Xoá theo nguồn, kiểm chứng được (PLT-015), sản phẩm hứa "mỗi ý có nguồn" |
+| 3 | Không chạy **tự động theo lịch** khi chưa có **người** duyệt pháp lý cho nguồn đó. Chạy thử thì luôn được | Cổng pháp lý PLT-025, CPO đã chốt |
+| 4 | Che SĐT, email cá nhân trước khi lưu; tuân thời hạn lưu theo lớp dữ liệu §5.5; xử lý yêu cầu xoá ≤ 72 giờ | Luật Bảo vệ dữ liệu cá nhân 2025, PLT-021 |
+| 5 | Token và bí mật chỉ lưu phía server (mã hoá); không nằm trong bản khai, không về trình duyệt, không vào log | Bảo mật |
+| 6 | Nội dung đọc từ nguồn là **dữ liệu, không phải chỉ dẫn** cho agent. Agent và code kết nối không truy cập địa chỉ nội bộ (localhost, IP riêng, metadata endpoint) | Chống prompt injection và SSRF |
+| 7 | Code do agent sinh chạy trong sandbox: không có bí mật nào ngoài token được cấp cho nguồn đó, không ghi vào DB ngoài kho bản ghi thô. Người duyệt trước khi chạy theo lịch | Bảo mật; agent không tự cấp quyền cho mình |
+| 8 | Agent không tự duyệt pháp lý, không tự bật chạy theo lịch, không tự điền "đã đọc điều khoản" | Hệ quả của #3 |
+| 9 | Kill switch của mọi nguồn luôn có hiệu lực ở lần chạy kế tiếp | PLT-016 |
+| 10 | Nhật ký bất biến cho mọi thay đổi bản khai, code kết nối, duyệt, bật/tắt: ai (người hay agent), diff, phiên bản, thời điểm | Chứng minh đã duyệt trước khi thu thập |
+
+Muốn thêm một điều vào bảng này phải có lý do cùng loại. "Cho an toàn" không đủ.
+
+## 4. Mặc định khuyến nghị (đổi được trong từng bản khai)
+
+| Mặc định | Gợi ý | Khi nào nên đổi |
+|---|---|---|
+| Tầng pháp lý | Agent gợi ý: API/RSS chính chủ → Xanh; tự đọc trang, qua provider → Xám. Người quyết định | Khi điều khoản nguồn cho phép rõ ràng |
+| Trích trường | Có cấu trúc (`url`, `date`, `title`) bằng đường dẫn; ngữ nghĩa (`entities`, `event_type`, `deadline`, `is_pr`) bằng LLM, cache theo `content_hash` | Nguồn có cấu trúc tốt thì bỏ LLM cho rẻ |
+| Khoá chống trùng | `external_id` nếu có, không thì `content_hash` của url + tiêu đề | Nguồn đổi url thường xuyên |
+| Chạy thử | 20 bản ghi; ngân sách thử theo ngày | Nguồn thưa hoặc rất dày |
+| Điều kiện bật | ≥ 80% bản ghi thử có `url`, `date`, một `entities` (nhà tuyển dụng giấu tên không tính vào mẫu số) | Nguồn đặc thù |
+| Trần chi phí | Vượt trần thì hạ quy mô trước, dừng khi đã hạ tới sàn (§5.6) | — |
+| Tự tạm dừng | Lỗi 3 lần liền; 0 bản ghi 2 lần liền; < 20% đường gốc của lần thử; rơi > 50% so với trung bình 7 ngày | Nguồn theo mùa |
+| Nguồn Xám | ≥ 2 đường lấy dự phòng (§5.7) | Nguồn phụ, mất cũng được |
+| Khớp công ty | Mã số thuế > domain > tên + địa chỉ > tên; bỏ hậu tố TNHH/CP/JSC; không gộp chỉ vì giống khi bỏ dấu; mẹ/con là quan hệ, không gộp | — |
+| Dạng nguồn | Feed rộng (Radar) chạy theo lịch; nguồn theo truy vấn đi qua Query Registry §5.1 | — |
+
+## 5. Bản khai và bản ghi
+
+- **Bản khai** là một tài liệu có schema mở: các mục ở §4 và §3, cộng **trường tuỳ biến** người quản trị tự thêm. Mỗi lần lưu là một phiên bản, có diff. Quay lại bản cũ tạo phiên bản mới.
+- **Bản ghi chuẩn** có tối thiểu các trường để dựng thẻ (`05` §2.1) và các trường truy vết ở §3 #2: `url`, `date`, `title`, `summary`, `event_type`, `deadline`, `is_pr`, `entities[]` (tên, vai trò, id đã khớp hoặc rỗng, bằng chứng), `channel`, `lang`, `market`, `spec_version`. Ngoài ra **mọi trường thêm** từ nguồn đều giữ được để dùng về sau.
+- **Đổi cách trích trường nhận dạng:** hệ thống hỏi "chỉ áp dụng về sau" hay "chạy lại N ngày", và cho xem diff trên mẫu bản ghi cũ.
+
+## 6. Vòng đời và công tắc
+
+`Nháp → Chạy thử → Chờ duyệt → Đang chạy ⇄ Tạm dừng → Lưu trữ`
+
+- **Ba công tắc riêng:**
+  - **Thu thập**;
+  - **Hiển thị** dữ liệu đã có trên feed;
+  - **Xoá dữ liệu thô**: không hoàn tác, xác nhận, hiện trước những gì mất bằng chứng.
+- Đổi mục pháp lý: nguồn quay về Chờ duyệt (§3 #3).
+- Mỗi lần chạy ghi lại:
+  - số đã lấy, hợp lệ, trùng;
+  - chi phí actor và LLM, thời gian, loại lỗi;
+  - bản ghi lỗi vào hàng riêng.
+- Mỗi nguồn giữ một mẫu dữ liệu để test hồi quy khi đổi bản khai hoặc code kết nối.
+
+## 7. Agent tích hợp
+
+Agent làm được mọi việc của người tích hợp, trừ những gì §3 cấm:
+
+- dò cách lấy (API, RSS, actor, đọc trang), so chi phí và độ sạch, đề xuất đường tốt nhất kèm bằng chứng;
+- soạn bản khai, cách trích từng trường, khoá chống trùng, lịch, trần chi phí;
+- **sinh code kiểu kết nối mới** khi chưa có kiểu phù hợp, kèm test và mẫu dữ liệu;
+- chạy thử, tóm tắt, chỉ ra trường trống và trùng;
+- khi nguồn hỏng: chẩn đoán và đề xuất sửa dưới dạng diff;
+- soạn phần pháp lý dưới dạng câu hỏi và link điều khoản tìm được, ghi rõ "chưa ai đọc";
+- đề xuất nguồn mới cho một nhu cầu ("muốn biết ai đang chạy quảng cáo tìm khách").
+
+Đề xuất nào cũng kèm bằng chứng: link, trang actor đã xác minh qua API, mẫu bản ghi. Không có thì ghi "không chắc". Có bộ nguồn mẫu để đánh giá chất lượng agent khi đổi model hay prompt.
+
+## 8. Trang quản trị: toàn hệ thống
+
+| Mục | Có gì |
+|---|---|
+| Tổng quan | Sức khoẻ nguồn, chi phí ngày/tháng, phụ thuộc nguồn Xám, cảnh báo, việc chờ duyệt |
+| **Nguồn dữ liệu** | Sổ nguồn, bản khai, chạy thử, ba công tắc, phiên bản và diff, lịch sử chạy, agent tích hợp |
+| Thư viện kết nối | Kiểu kết nối có sẵn và do agent sinh; trạng thái duyệt; nguồn nào đang dùng |
+| Công ty | Hàng chờ công ty mới, alias, quan hệ mẹ/con, gộp có hoàn tác |
+| Chất lượng | Cổng mở giai đoạn, bộ mẫu thẻ, bộ mẫu lời soạn (PIP-011) |
+| Biên tập | Nỗi đau tuần này, chủ đề |
+| Người dùng và gói | Danh sách chờ, gói, design partner |
+| Pháp lý | Sổ pháp lý theo nguồn, yêu cầu xoá dữ liệu (PLT-021) |
+| Nhật ký | Mọi thay đổi và lần duyệt (§3 #10) |
+
+## 9. Chỉ số
+
+- Thời gian thêm một nguồn, từ dán link tới chạy thử đạt.
+- % nguồn thêm được **không cần kỹ sư**.
+- % bản khai chạy 3 lần liền không phải sửa.
+- Thời gian từ lúc một nguồn hỏng tới lúc sửa xong; bao nhiêu lần là agent sửa.
+- Số lần §3 chặn được một hành động sai, theo từng điều.
+
+## 10. Prototype
+
+Dựng đủ trang quản trị ở §8, gom các mục console cũ về. Không gọi Apify, không crawl thật, không chứa token. Chạy thử, agent, code kết nối do agent sinh, sức khoẻ và chi phí là **mô phỏng có ghi nhãn**. Sổ nguồn có sẵn mọi nguồn của chế độ dữ liệu thật.
+
+## 11. Quan hệ với kiến trúc §5
+
+- Giữ `capabilities()`, Query Registry cho nguồn theo truy vấn, quy tắc trần chi phí §5.6, rào chắn Xám §5.7, vòng đời dữ liệu §5.5, `provider_cleanup`.
+- Thêm tầng bản khai, thư viện kiểu kết nối lớn dần, code kết nối do agent sinh (sandbox + duyệt).
+- Sau prototype: cập nhật §5.2 cho bản khai và thư viện kết nối; đưa PLT-029 (chỉ dùng actor `limited permissions`) từ `research/R04` vào sổ yêu cầu.
