@@ -1,0 +1,760 @@
+// pipeline.mjs — lõi của đường L0 → L1 → L2 → L4 (kien-truc/04 §2, §10 bước 1–3).
+//
+// Hàm thuần trên đầu vào cùng phiên bản cấu hình:
+//   L1 = mapRecord(L0, mapping@v)          (ánh xạ là dữ liệu trong config/sources/<id>.json)
+//   L2 = extractEvents(L1, mapping, danh mục kiểu sự kiện)
+//   L4 = groupStories(L2, công thức feed, danh mục)  ← chỉ để hiển thị, tính lại được
+//   thẻ = renderCard(L4, ...) + voiceLint
+//
+// Không thêm thư viện: mọi thứ ở đây là Node thuần.
+//
+// QUY ƯỚC SPAN (ghi rõ để kiểm được, không giấu):
+// - Giá trị `copied` / `translated` lấy từ VĂN BẢN của bản ghi (title, text, quote) phải có
+//   evidence_span, và bộ kiểm ở records.mjs xác nhận chuỗi nằm đúng trong span đó.
+// - Giá trị lấy từ TRƯỜNG CÓ CẤU TRÚC của bản ghi (attrs.*, metrics.*, org, dates) không có
+//   span vì chúng không nằm trong văn bản. Loại này khai `origin: copied|extracted` và bằng
+//   chứng là `evidence.field` (tên trường), để truy ngược vẫn tới đúng ô của bản ghi.
+// - Con số chỉ được copied hoặc extracted; không có con số `inferred`.
+
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { PII } from "./apify.mjs";
+
+export const ROOT = path.resolve(import.meta.dirname, "../..");
+export const SNAP = new Date(2026, 10, 30); // 30/11/2026 — ngày chụp của bản demo (TODAY trong prototype)
+export const PIPE_VERSION = "pipeline@2026-12-01";
+export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2"];
+export const COLORS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#BE123C", "#0369A1", "#4D7C0F"];
+
+const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+export const sha256 = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
+
+// ---------- tiện ích ----------
+
+export function vnDate(s) {
+  if (!s) return "";
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+}
+
+export function ageDays(s) {
+  const d = new Date(s);
+  if (!s || Number.isNaN(d.getTime())) return 999;
+  return Math.max(0, Math.floor((SNAP - d) / 864e5));
+}
+
+/** tuần ISO của một ngày (dùng cho window_anchor của câu chuyện) */
+export function isoWeek(s) {
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) throw new Error(`Ngày không đọc được: ${s}`);
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((t - yearStart) / 864e5 + 1) / 7);
+  return `${t.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
+export function slug(s) {
+  return String(s || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** văn bản gốc để tìm span của trường copied/translated */
+export function canonicalText(record) {
+  return [record.title, record.text].filter((x) => typeof x === "string" && x.length).join("\n");
+}
+
+export function locateSpan(text, value) {
+  if (!text || value == null || value === "") return null;
+  const i = text.indexOf(String(value));
+  return i < 0 ? null : [i, i + String(value).length];
+}
+
+export function getPath(obj, p) {
+  if (!p) return undefined;
+  const clean = String(p).replace(/^\$\./, "");
+  return clean.split(".").reduce((o, k) => {
+    if (o == null) return undefined;
+    const m = k.match(/^(.*)\[(\d+)\]$/);
+    if (m) return o[m[1]]?.[Number(m[2])];
+    return o[k];
+  }, obj);
+}
+
+function setPath(obj, p, v) {
+  const keys = String(p).split(".");
+  let o = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (o[keys[i]] == null || typeof o[keys[i]] !== "object") o[keys[i]] = {};
+    o = o[keys[i]];
+  }
+  o[keys[keys.length - 1]] = v;
+}
+
+function stable(v) {
+  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
+  return JSON.stringify(v);
+}
+export const stableStringify = stable;
+
+/** bước biến đổi có sẵn cho ánh xạ — danh sách đóng, không viết code trong bản khai */
+export const STEPS = {
+  strip_html: (v) => String(v)
+    .replace(/<li>/gi, "\n• ").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim(),
+  trim: (v) => String(v).trim(),
+  collapse_ws: (v) => String(v).replace(/\s+/g, " ").trim(),
+  cut300: (v) => { const t = String(v); return t.length > 300 ? t.slice(0, 299) + "…" : t; },
+  slice800: (v) => String(v).slice(0, 800),
+  slice2000: (v) => String(v).slice(0, 2000),
+  to_iso: (v) => {
+    if (v == null || v === "") return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v); // chỉ có ngày: không tự gán múi giờ
+    const d = typeof v === "number" && v > 1e9 ? new Date(v * 1000) : new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  },
+  number: (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; },
+  str: (v) => (v == null ? null : String(v)),
+  join_comma: (v) => (Array.isArray(v) ? v.filter(Boolean).join(", ") : v == null ? null : String(v)),
+  lower: (v) => String(v).toLowerCase(),
+};
+
+export function applySteps(value, steps = []) {
+  let v = value;
+  for (const s of steps) {
+    const fn = STEPS[s];
+    if (!fn) throw new Error(`Bước ánh xạ không có trong danh sách đóng: ${s}`);
+    if (v == null && s !== "to_iso") return null;
+    v = fn(v);
+  }
+  return v;
+}
+
+function deepPII(v, depth = 0) {
+  if (depth > 12) return v;
+  if (typeof v === "string") return PII(v);
+  if (Array.isArray(v)) return v.map((x) => deepPII(x, depth + 1));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepPII(x, depth + 1)]));
+  return v;
+}
+
+// ---------- cấu hình ----------
+
+export function loadConfigs(root = ROOT) {
+  const dir = path.join(root, "config/sources");
+  const sources = {};
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
+    const cfg = readJson(path.join(dir, f));
+    sources[cfg.id] = cfg;
+  }
+  return {
+    eventTypes: readJson(path.join(root, "config/event_types.json")),
+    feed: readJson(path.join(root, "config/feed.json")),
+    voiceLint: readJson(path.join(root, "config/voice_lint.json")),
+    packs: readJson(path.join(root, "config/packs.json")),
+    sources,
+  };
+}
+
+/** tham số bản khai phụ thuộc nhật ký chạy: "{{input.queries|join:\" | \"}}", "{{build}}"… */
+export function resolveParams(params = [], log = {}) {
+  const one = (tpl) => String(tpl).replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g, (_, key, filter) => {
+    let v = getPath(log, key.trim());
+    if (filter) {
+      const [fn, argRaw] = filter.split(":");
+      const arg = argRaw == null ? null : argRaw.trim().replace(/^"(.*)"$/, "$1");
+      if (fn.trim() === "join") v = Array.isArray(v) ? v.join(arg ?? ", ") : v;
+      else if (fn.trim() === "div") v = Number(v) / Number(arg);
+      else if (fn.trim() === "upper") v = String(v).toUpperCase();
+      else throw new Error(`Bộ lọc tham số chưa có: ${fn}`);
+    }
+    return v == null ? "" : String(v);
+  });
+  return params.map(([label, tpl]) => [label, one(tpl)]);
+}
+
+// ---------- bộ kiểm lược đồ (draft 2020-12, tập con dùng trong repo) ----------
+
+function typeOf(v) {
+  if (v === null) return "null";
+  if (Array.isArray(v)) return "array";
+  if (typeof v === "number") return Number.isInteger(v) ? "integer" : "number";
+  return typeof v;
+}
+
+export function validate(schema, value, root = schema, at = "$") {
+  const errs = [];
+  if (schema.$ref) {
+    const name = schema.$ref.replace("#/$defs/", "");
+    const def = root.$defs?.[name];
+    if (!def) return [`${at}: $ref không có: ${schema.$ref}`];
+    return validate(def, value, root, at);
+  }
+  const err = (m) => errs.push(`${at}: ${m}`);
+  if (schema.const !== undefined && value !== schema.const) err(`phải bằng ${JSON.stringify(schema.const)}`);
+  if (schema.enum && !schema.enum.includes(value)) err(`không nằm trong danh sách cho phép (${schema.enum.join(", ")})`);
+  if (schema.type) {
+    const allowed = Array.isArray(schema.type) ? schema.type : [schema.type];
+    const t = typeOf(value);
+    const ok = allowed.some((a) => (a === "number" ? t === "number" || t === "integer" : a === t));
+    if (!ok) return [`${at}: kiểu phải là ${allowed.join("|")}, đang là ${t}`];
+  }
+  if (typeof value === "string") {
+    if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) err(`không khớp mẫu ${schema.pattern}`);
+    if (schema.minLength != null && value.length < schema.minLength) err(`ngắn hơn ${schema.minLength}`);
+    if (schema.maxLength != null && value.length > schema.maxLength) err(`dài hơn ${schema.maxLength} (${value.length})`);
+  }
+  if (typeof value === "number") {
+    if (schema.minimum != null && value < schema.minimum) err(`nhỏ hơn ${schema.minimum}`);
+    if (schema.maximum != null && value > schema.maximum) err(`lớn hơn ${schema.maximum}`);
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems != null && value.length < schema.minItems) err(`ít hơn ${schema.minItems} phần tử`);
+    if (schema.maxItems != null && value.length > schema.maxItems) err(`nhiều hơn ${schema.maxItems} phần tử`);
+    if (schema.items) value.forEach((v, i) => errs.push(...validate(schema.items, v, root, `${at}[${i}]`)));
+  }
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    for (const k of schema.required || []) if (!(k in value)) err(`thiếu trường bắt buộc "${k}"`);
+    if (schema.minProperties != null && Object.keys(value).length < schema.minProperties) err(`ít hơn ${schema.minProperties} trường`);
+    for (const [k, v] of Object.entries(value)) {
+      const sub = schema.properties?.[k] ?? (typeof schema.additionalProperties === "object" ? schema.additionalProperties : null);
+      if (schema.properties && !(k in schema.properties) && schema.additionalProperties === false) { err(`trường lạ "${k}"`); continue; }
+      if (sub) errs.push(...validate(sub, v, root, `${at}.${k}`));
+    }
+  }
+  if (schema.oneOf) {
+    const ok = schema.oneOf.filter((s) => validate(s, value, root, at).length === 0);
+    if (ok.length !== 1) err(`phải khớp đúng 1 nhánh oneOf (khớp ${ok.length})`);
+  }
+  if (schema.anyOf) {
+    const ok = schema.anyOf.some((s) => validate(s, value, root, at).length === 0);
+    if (!ok) err("không khớp nhánh anyOf nào");
+  }
+  return errs;
+}
+
+// ---------- điều kiện (dữ liệu, không phải code) ----------
+
+export function cond(c, obj) {
+  if (!c) return true;
+  if (Array.isArray(c)) return c.every((x) => cond(x, obj));
+  if (c.all) return c.all.every((x) => cond(x, obj));
+  if (c.any) return c.any.some((x) => cond(x, obj));
+  const v = getPath(obj, c.field);
+  switch (c.op) {
+    case "exists": return v != null && v !== "" && !(Array.isArray(v) && !v.length);
+    case "empty": return v == null || v === "" || (Array.isArray(v) && !v.length);
+    case "eq": return v === c.value;
+    case "ne": return v !== c.value;
+    case "in": return Array.isArray(c.value) && c.value.includes(v);
+    case "contains": return Array.isArray(v) ? v.includes(c.value) : String(v ?? "").includes(String(c.value));
+    case "starts_with": return String(v ?? "").startsWith(String(c.value));
+    case "gt": return Number(v) > Number(c.value);
+    case "gte": return Number(v) >= Number(c.value);
+    case "lt": return Number(v) < Number(c.value);
+    case "lte": return Number(v) <= Number(c.value);
+    case "regex": return new RegExp(c.value, "u").test(String(v ?? ""));
+    default: throw new Error(`Phép so sánh chưa có: ${c.op}`);
+  }
+}
+
+// ---------- L0: phong bì ----------
+
+function envelopeRequest(log, kind) {
+  if (kind === "legacy_normalized") return log.input ?? null;
+  return { queries: log.input?.queries ?? log.input?.keywords ?? log.input?.products ?? null, country: log.input?.country ?? null, per_query: log.input?.perQuery ?? log.input?.perProduct ?? null, build: log.build ?? null, actor: log.actor ?? null };
+}
+
+export function toEnvelopes(src, run, root = ROOT) {
+  const cfg = readJson(path.join(root, `config/sources/${src}.json`));
+  const dir = path.join(root, "data", src);
+  const log = readJson(path.join(dir, `run-${run}.json`));
+  const rawPath = path.join(dir, `raw-${run}.json`);
+  const normPath = path.join(dir, `normalized-${run}.json`);
+  const raw = fs.existsSync(rawPath) ? readJson(rawPath) : null;
+  const extSpec = cfg.mapping.record.external_id;
+  const usable = Array.isArray(raw) && raw.length > 0 && raw.some((x) => {
+    const v = extSpec.paths ? extSpec.paths.map((p) => getPath(x, p)).find((y) => y != null && y !== "") : getPath(x, extSpec.path);
+    return v != null && v !== "";
+  });
+  const payload = usable ? raw : readJson(normPath);
+  const kind = usable ? cfg.mapping.provider.kind : "legacy_normalized";
+  let note = null;
+  if (!usable) {
+    note = raw
+      ? `raw-${run}.json chỉ có tổng hợp (${Object.keys(raw[0] || {}).join(", ")}), không có bản ghi: phong bì bọc normalized-${run}.json, provider.kind = legacy_normalized`
+      : `không có raw-${run}.json: phong bì bọc normalized-${run}.json, provider.kind = legacy_normalized`;
+  }
+  const fetched_at = new Date(log.finished).toISOString();
+  const expires_at = new Date(new Date(fetched_at).getTime() + 30 * 864e5).toISOString();
+  const request = usable
+    ? envelopeRequest(log, kind)
+    : { note: "không có payload thô dùng được", raw_file: raw ? `data/${src}/raw-${run}.json` : null, normalized_file: `data/${src}/normalized-${run}.json`, input: log.input ?? null };
+
+  const envelopes = payload.map((item, i) => {
+    // PII đã được connector che trước khi ghi raw (bước cố định của fetch script).
+    // Không che lại toàn bộ payload ở đây: regex SĐT sẽ ăn cả mã tin (IB2600623822-00)
+    // và adArchiveID, làm hỏng khoá xác định. Che PII ở tầng bản ghi, chỉ trên chữ.
+    const clean = item;
+    const external = extSpec.paths
+      ? extSpec.paths.map((p) => getPath(clean, p)).find((y) => y != null && y !== "")
+      : getPath(clean, extSpec.path);
+    const id = external == null ? `#${i}` : String(external);
+    return {
+      schema_version: "raw_envelope@1",
+      envelope_id: `env-${src}-${sha256(`${src}|${run}|${id}|${i}`).slice(0, 12)}`,
+      source_id: src,
+      owner_tenant_id: null,
+      provider: { kind, ref: cfg.mapping.provider.ref, run_id: run },
+      request,
+      fetched_at,
+      payload: clean,
+      payload_hash: sha256(stable(clean)),
+      expires_at,
+    };
+  });
+  return { envelopes, kind, note, cfg, log };
+}
+
+// ---------- L1: bản ghi ----------
+
+function resolveFieldSpec(spec, payload, ctx, env) {
+  if (spec.const !== undefined) return spec.const;
+  if (spec.run === "finished") return env.fetched_at;
+  if (spec.template) return spec.template.replace(/\{([a-z0-9_.]+)\}/gi, (_, k) => (ctx[k] == null ? "" : String(ctx[k])));
+  const paths = spec.paths || (spec.path ? [spec.path] : []);
+  for (const p of paths) {
+    const raw = getPath(payload, p);
+    if (raw == null || raw === "") continue;
+    return applySteps(raw, spec.steps || []);
+  }
+  return null;
+}
+
+export function mapRecord(env, mapping, opts = {}) {
+  const rec = {
+    schema_version: "source_record@1",
+    source_id: env.source_id,
+    owner_tenant_id: env.owner_tenant_id,
+    mapping_version: mapping.version,
+    record_type: null,
+    url: null,
+    link_status: "unverified",
+    lookup_hint: null,
+    dates: { published_at: null, observed_at: env.fetched_at },
+    lang: null,
+    title: null,
+    text: null,
+    quote: null,
+    org: null,
+    metrics: {},
+    attrs: {},
+  };
+  const ctx = {};
+  for (const [key, spec] of Object.entries(mapping.record)) {
+    const val = resolveFieldSpec(spec, env.payload, ctx, env);
+    // metrics/attrs là túi số và chuỗi có kiểu: không ghi null vào (lược đồ không cho null)
+    if (val == null && /^(metrics|attrs)\./.test(key)) continue;
+    setPath(rec, key, val);
+    ctx[key] = val;
+  }
+  if (rec.org && !rec.org.name) rec.org = null;
+  // Bước cố định: che PII lần nữa ở tầng bản ghi (lưới an toàn, không phải bước của ánh xạ)
+  for (const k of ["title", "text", "quote"]) if (typeof rec[k] === "string") rec[k] = PII(rec[k]);
+  if (rec.org?.name) rec.org.name = PII(rec.org.name);
+  // Che PII có thể làm chuỗi dài ra ("[SĐT đã che]" dài hơn số gốc): cắt lại cho đúng trần 300
+  if (typeof rec.quote === "string" && rec.quote.length > 300) rec.quote = rec.quote.slice(0, 299) + "…";
+
+  rec.content_version = opts.contentVersion ?? 1;
+  rec.content_hash = opts.contentHash ?? sha256(stable(env.payload));
+  rec.external_id = ctx.external_id == null ? "" : String(ctx.external_id);
+  rec.record_id = `${rec.source_id}:${rec.external_id}:${rec.content_version}:${rec.mapping_version}`;
+  rec.provenance = {
+    envelope_id: env.envelope_id,
+    provider_ref: env.provider.ref,
+    run_id: env.provider.run_id,
+    origin: mapping.provenance.origin,
+    source_tier: mapping.provenance.source_tier,
+    license_note: mapping.provenance.license_note,
+  };
+  return { record: rec };
+}
+
+/** cổng L0 → L1: đúng lược đồ, có external_id, ngày parse được, không còn SĐT/email */
+export function recordGate(record, schema) {
+  const reasons = [];
+  const errs = validate(schema, record);
+  if (errs.length) reasons.push({ reason: "schema_invalid", detail: errs.slice(0, 4) });
+  if (!record.external_id) reasons.push({ reason: "missing_external_id" });
+  for (const [k, v] of Object.entries(record.dates)) {
+    if (v != null && Number.isNaN(new Date(v).getTime())) reasons.push({ reason: "bad_date", detail: `${k}=${v}` });
+  }
+  if (typeof record.text === "string" && /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(record.text)) reasons.push({ reason: "pii_left" });
+  if (record.url && !/^https?:\/\//.test(record.url)) reasons.push({ reason: "bad_url", detail: record.url });
+  return reasons;
+}
+
+// ---------- L2: sự kiện ----------
+
+const TEXT_FIELDS = new Set(["title", "text", "quote"]);
+
+export function extractEvents(records, sourceCfg, eventTypes) {
+  const events = [];
+  const quarantined = [];
+  const byId = new Map(records.map((r) => [r.record_id, r]));
+
+  for (const evMap of sourceCfg.mapping.events) {
+    const type = eventTypes.types[evMap.event_type];
+    if (!type) throw new Error(`Kiểu sự kiện chưa có trong danh mục: ${evMap.event_type}`);
+    const groups = new Map();
+    for (const rec of records) {
+      if (evMap.when && !cond(evMap.when, rec)) continue;
+      const gk = evMap.group_by ? String(getPath(rec, evMap.group_by) ?? rec.record_id) : rec.record_id;
+      if (!groups.has(gk)) groups.set(gk, []);
+      groups.get(gk).push(rec);
+    }
+
+    for (const [gk, recs] of groups) {
+      const rule = type.occurred_at;
+      const dateOf = (r) => getPath(r, rule.from) || (rule.fallback ? getPath(r, rule.fallback) : null);
+      const sorted = [...recs].sort((a, b) => String(dateOf(a)).localeCompare(String(dateOf(b))));
+      const lead = sorted[sorted.length - 1];
+      const occurred_at = dateOf(lead);
+      const fail = (reason, detail) => quarantined.push({ layer: "L2", reason, detail, record_ids: recs.map((r) => r.record_id), event_type: evMap.event_type });
+      if (!occurred_at) { fail("missing_occurred_at", evMap.occurred_at); continue; }
+      const subjectValue = getPath(lead, evMap.subject.from);
+      if (subjectValue == null || subjectValue === "") { fail("missing_subject", evMap.subject.from); continue; }
+
+      const event_id = evMap.id
+        .replace("{event_type}", evMap.event_type)
+        .replace("{source_id}", sourceCfg.id)
+        .replace("{external_id}", String(lead.external_id))
+        .replace("{group}", gk);
+      if (events.some((e) => e.event_id === event_id)) { fail("duplicate_event_id", event_id); continue; }
+
+      const fields = {};
+      const evidence = [];
+      let broken = null;
+      for (const [key, fspec] of Object.entries(evMap.fields)) {
+        let value;
+        if (fspec.aggregate) {
+          if (fspec.aggregate === "count") value = recs.length;
+          else if (fspec.aggregate === "max") {
+            const vals = recs.map((r) => getPath(r, fspec.from)).filter((v) => v != null && v !== "");
+            value = vals.sort().pop() ?? null;
+          } else if (fspec.aggregate === "union") {
+            const vals = recs.flatMap((r) => String(getPath(r, fspec.from) ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+            value = [...new Set(vals)].join(", ") || null;
+          } else throw new Error(`Phép gộp chưa có: ${fspec.aggregate}`);
+          for (const r of recs) evidence.push({ record_id: r.record_id, field: fspec.from || fspec.aggregate });
+        } else {
+          value = getPath(lead, fspec.from);
+          if (Array.isArray(value)) value = value.join(", ");
+          if (value === "" || value === undefined) value = null;
+        }
+        if (value === null) continue;
+        if (fspec.kind === "number") {
+          value = Number(value);
+          if (!Number.isFinite(value)) continue;
+        }
+        const fv = { value, origin: fspec.origin };
+        const textDerived = !fspec.aggregate && TEXT_FIELDS.has(fspec.from) && (fspec.origin === "copied" || fspec.origin === "translated");
+        if (textDerived) {
+          const span = locateSpan(canonicalText(lead), value);
+          if (!span) { broken = { reason: "span_not_found", detail: `${key}=${String(value).slice(0, 60)}` }; break; }
+          fv.evidence_span = span;
+          evidence.push({ record_id: lead.record_id, span });
+          if (key === "title") evidence.push({ record_id: lead.record_id, span, quote: String(value).slice(0, 120) });
+        } else if (!fspec.aggregate) {
+          evidence.push({ record_id: lead.record_id, field: fspec.from });
+        }
+        fields[key] = fv;
+      }
+      if (broken) { fail(broken.reason, broken.detail); continue; }
+
+      const strength = (type.strength || []).find((s) => cond(s.when, fields));
+      const event = {
+        schema_version: "event@1",
+        event_id,
+        event_type: evMap.event_type,
+        owner_tenant_id: null,
+        subject: evMap.subject.kind === "party"
+          ? { party_id: `${evMap.subject.prefix || "party:"}${slug(subjectValue)}` }
+          : { entity_id: `${evMap.subject.prefix || "entity:"}${slug(subjectValue)}` },
+        fields,
+        occurred_at,
+        evidence: dedupeEvidence(evidence),
+        strength: strength ? strength.value : 0,
+        producer: { extractor: "pipeline.extractEvents", extractor_version: PIPE_VERSION },
+      };
+      events.push(event);
+      void byId;
+    }
+  }
+  return { events, quarantined };
+}
+
+function dedupeEvidence(list) {
+  const seen = new Set();
+  const out = [];
+  for (const e of list) {
+    const k = `${e.record_id}|${e.span ? e.span.join("-") : ""}|${e.field || ""}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(e);
+  }
+  return out;
+}
+
+/** cổng L1 → L2: span đúng, con số có bằng chứng, enum hợp lệ, ≥ 1 bằng chứng */
+export function eventGate(event, recordsById, schema) {
+  const reasons = [];
+  const errs = validate(schema, event);
+  if (errs.length) reasons.push({ reason: "schema_invalid", detail: errs.slice(0, 4) });
+  if (!event.evidence?.length) reasons.push({ reason: "no_evidence" });
+  for (const [k, fv] of Object.entries(event.fields || {})) {
+    if (fv.evidence_span) {
+      const ev = event.evidence.find((e) => e.span && e.span[0] === fv.evidence_span[0] && e.span[1] === fv.evidence_span[1]);
+      const rec = ev && recordsById.get(ev.record_id);
+      if (!rec) { reasons.push({ reason: "span_record_missing", detail: k }); continue; }
+      const text = canonicalText(rec);
+      const got = text.slice(fv.evidence_span[0], fv.evidence_span[1]);
+      if (gt(got, fv.value)) reasons.push({ reason: "span_mismatch", detail: `${k}: "${String(got).slice(0, 40)}" ≠ "${String(fv.value).slice(0, 40)}"` });
+    } else if (typeof fv.value === "number") {
+      const hasField = event.evidence.some((e) => e.field);
+      if (!hasField) reasons.push({ reason: "number_without_evidence", detail: k });
+    }
+  }
+  return reasons;
+}
+
+const gt = (a, b) => String(a) !== String(b);
+
+// ---------- L4: câu chuyện ----------
+
+export function groupStories(events, feedCfg, eventTypes, opts = {}) {
+  const subjectOf = opts.subjectOf || ((e) => e.subject.party_id || e.subject.entity_id);
+  const bySubject = new Map();
+  for (const e of events) {
+    const k = subjectOf(e);
+    if (!bySubject.has(k)) bySubject.set(k, []);
+    bySubject.get(k).push(e);
+  }
+  const stories = [];
+  for (const [key, list] of bySubject) {
+    const sorted = [...list].sort((a, b) => String(a.occurred_at).localeCompare(String(b.occurred_at)) || a.event_id.localeCompare(b.event_id));
+    const chains = [];
+    let chain = [];
+    for (const e of sorted) {
+      const window = eventTypes.types[e.event_type]?.story_window_days ?? feedCfg.story_window_days;
+      if (!chain.length) { chain = [e]; continue; }
+      const prev = chain[chain.length - 1];
+      const gap = (new Date(e.occurred_at) - new Date(prev.occurred_at)) / 864e5;
+      if (gap <= window) chain.push(e);
+      else { chains.push(chain); chain = [e]; }
+    }
+    if (chain.length) chains.push(chain);
+    for (const ch of chains) {
+      const lead = [...ch].sort((a, b) => b.strength - a.strength || String(b.occurred_at).localeCompare(String(a.occurred_at)) || a.event_id.localeCompare(b.event_id))[0];
+      const first_at = ch[0].occurred_at;
+      const last_at = ch[ch.length - 1].occurred_at;
+      const window = Math.max(...ch.map((e) => eventTypes.types[e.event_type]?.story_window_days ?? feedCfg.story_window_days));
+      const days = ageDays(last_at);
+      const relevance = opts.relevanceOf ? opts.relevanceOf(ch) : 0;
+      const story = {
+        schema_version: "story@1",
+        story_id: `story:${key}:${isoWeek(first_at)}`,
+        subject: opts.subjectOf ? (opts.subjectObject?.(key) || ch[0].subject) : ch[0].subject,
+        window_anchor: isoWeek(first_at),
+        window_days: window,
+        occurrence_ids: ch.map((e) => e.event_id),
+        lead_occurrence_id: lead.event_id,
+        status: days <= 7 ? "new" : days <= window ? "developing" : "stale",
+        first_at,
+        last_at,
+        n_events: ch.length,
+        source_ids: [...new Set(ch.map((e) => (opts.sourceOf ? opts.sourceOf(e) : e.event_id.split(":")[1] || "unknown")))],
+        score: scoreOf(lead, last_at, feedCfg, { relevance, tier: opts.tier || "grey", nSources: new Set(ch.map((e) => (opts.sourceOf ? opts.sourceOf(e) : e.event_id.split(":")[1]))).size }),
+      };
+      stories.push(story);
+    }
+  }
+  return stories.sort((a, b) => b.score - a.score || String(b.last_at).localeCompare(String(a.last_at)) || a.story_id.localeCompare(b.story_id));
+}
+
+export function scoreOf(lead, last_at, feedCfg, { relevance = 0, tier = "grey", nSources = 1 } = {}) {
+  const w = feedCfg.ranking.weights;
+  const recency = Math.max(0, 1 - ageDays(last_at) / feedCfg.ranking.recency_horizon_days);
+  const strength = Math.min(1, lead.strength / feedCfg.ranking.strength_max);
+  const rel = Math.min(1, Math.max(0, relevance));
+  const tierScore = feedCfg.ranking.source_tier_score[tier] ?? 0.5;
+  const indep = Math.min(1, nSources / feedCfg.ranking.independent_sources_full_at);
+  return Math.round(w.recency * recency + w.strength * strength + w.relevance * rel + w.source_tier * tierScore + w.independent_sources * indep);
+}
+
+// ---------- trình bày ----------
+
+export function renderParts(parts, vars) {
+  const fmt = (v, format) => {
+    if (v == null || v === "") return "";
+    if (format === "vn_date") return vnDate(v);
+    if (format === "number") return typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(v).replace(".", ",")) : String(v);
+    return String(v);
+  };
+  const interp = (text) => String(text).replace(/\{([a-z0-9_]+)\}/gi, (_, k) => fmt(vars[k]));
+  return parts.map((p) => {
+    if (p.when && !cond(p.when, vars)) return "";
+    return p.field ? fmt(vars[p.field], p.format) : interp(p.text || "");
+  }).join("").replace(/[ \t]+/g, " ").replace(/\s+([,.;·])/g, "$1").trim();
+}
+
+export function voiceLint(text, cfg) {
+  const out = [];
+  const s = String(text ?? "");
+  if (!s.trim()) return out;
+  const low = s.toLowerCase();
+  for (const phrase of cfg.banned_phrases || []) if (low.includes(phrase.toLowerCase())) out.push(`cụm bị cấm "${phrase}"`);
+  for (const p of cfg.banned_patterns || []) if (new RegExp(p.pattern, "iu").test(s)) out.push(`mẫu bị cấm "${p.label || p.id}"`);
+  if (s.includes("!")) out.push('dấu "!" ngoài câu trích gốc');
+  for (const sentence of s.split(new RegExp(cfg.sentence_separators || "[.!?;]", "u"))) {
+    const words = sentence.trim().split(/\s+/).filter(Boolean);
+    if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ (tối đa ${cfg.max_words_per_sentence})`);
+  }
+  return out;
+}
+
+/**
+ * Dựng thẻ từ câu chuyện. ctx:
+ *   { sourceCfg, eventTypes, recordsById, entity, matched, overrides, extraLinks, observedAt, feed }
+ * Trả { item, errors } — errors khác rỗng thì thẻ vào hàng cách ly, không lên feed.
+ */
+export function renderCard(story, ctx) {
+  const { sourceCfg, eventTypes, recordsById, entity } = ctx;
+  const lead = ctx.events.find((e) => e.event_id === story.lead_occurrence_id);
+  const type = eventTypes.types[lead.event_type];
+  const records = story.occurrence_ids.map((id) => recordsById.get(ctx.events.find((e) => e.event_id === id).evidence[0].record_id)).filter(Boolean);
+  const leadRec = recordsById.get(lead.evidence[0].record_id);
+
+  const vars = { n_events: story.n_events };
+  for (const [k, fv] of Object.entries(lead.fields)) vars[k] = fv.value;
+  const dates = { ...leadRec.dates };
+  const expired = records.map((r) => r.dates.expires_at).filter(Boolean).sort()[0];
+  const deadline = records.map((r) => r.dates.deadline_at).filter(Boolean).sort()[0];
+  if (expired) dates.expires_at = expired; // hạn gần nhất của câu chuyện
+  if (deadline) dates.deadline_at = deadline;
+  for (const k of ["published_at", "starts_at", "expires_at", "deadline_at"]) {
+    vars[k] = dates[k] ?? null;
+    vars[`${k.replace("_at", "")}_vn`] = dates[k] ? vnDate(dates[k]) : null;
+  }
+  vars.org = leadRec.org?.name ?? null;
+  vars.observed_vn = vnDate(ctx.observedAt);
+
+  const errors = [];
+  const check = (label, text, { exempt = false } = {}) => {
+    if (exempt || text == null || text === "") return;
+    for (const e of voiceLint(text, ctx.voiceLint)) errors.push(`${label}: ${e}`);
+  };
+
+  const headline = renderParts(type.template, vars);
+  check("tiêu đề", headline);
+
+  const facts = [];
+  for (const f of type.facts) {
+    const v = vars[f.key];
+    if (v == null || v === "") continue;
+    const text = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? (Number.isInteger(Number(v)) ? String(v) : String(v).replace(".", ",")) : String(v);
+    facts.push([f.label, text]);
+    check(`dữ kiện ${f.label}`, text);
+  }
+
+  const overrideQuote = (ctx.overrides || []).find((o) => o.field === "quote");
+  let quoteText = overrideQuote ? overrideQuote.value.text : leadRec.quote || leadRec.title || "";
+  quoteText = String(quoteText).slice(0, 300);
+  const quote = {
+    label: sourceCfg.card.quote_label,
+    text: quoteText,
+    foot: renderParts([{ text: sourceCfg.card.quote_foot || "" }], vars),
+    linkLabel: renderParts([{ text: sourceCfg.card.quote_link_label || "Mở nguồn" }], vars),
+  };
+  check("nhãn câu trích", quote.label);
+  check("dòng nguồn", quote.foot);
+  check("nhãn link", quote.linkLabel);
+
+  const links = [];
+  for (const r of records) {
+    if (!r.url) continue;
+    if (links.some((l) => l.url === r.url)) continue;
+    const labelVars = { ...vars, title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "" };
+    links.push({ label: renderParts([{ text: sourceCfg.card.link_label }], labelVars), url: r.url });
+  }
+  for (const l of ctx.extraLinks || []) links.push(l);
+
+  const badges = (sourceCfg.card.badges || []).map((parts) => ["", renderParts(parts, vars)]).filter(([, t]) => t);
+  for (const [, t] of badges) check("nhãn phụ", t);
+
+  const matched = ctx.matched || [];
+  const relText = matched.length ? `Khớp: ${matched.map((m) => m.label).join(" · ")}` : "";
+  check("dòng liên quan", relText);
+  for (const m of matched) check("nhãn liên quan", m.label);
+
+  const item = {
+    id: null,
+    origin: leadRec.provenance.origin,
+    source_tier: ctx.sourceCfg.spec.tier,
+    license_note: leadRec.provenance.license_note,
+    entity: entity.slug,
+    lane: ctx.sourceCfg.source.lane,
+    name: entity.name,
+    color: ctx.color,
+    days: ageDays(story.last_at),
+    score: story.score,
+    strong: lead.strength >= 3,
+    fresh: ageDays(story.last_at) <= 1,
+    what: headline,
+    pain: "",
+    vn: ctx.sourceCfg.vn || ["yes", ""],
+    badges,
+    src: [ctx.sourceCfg.id],
+    outlet: sourceCfg.card.outlet,
+    links,
+    quote,
+    detail: {
+      desc: facts.map(([k, v]) => `${k}: ${v}`).join(" · "),
+      market: "—",
+      hiring: lead.fields.function?.value || "—",
+      mentions: "—",
+    },
+    facts,
+    matched: matched.map((m) => m.label),
+    story: { id: story.story_id, n_events: story.n_events },
+  };
+  // ghi đè có lý do (lớp ghi đè §5.1)
+  const applied = [];
+  for (const o of ctx.overrides || []) {
+    if (o.field === "headline") { item.what = String(o.value); check("tiêu đề (ghi đè)", item.what); }
+    else if (o.field === "entity.name") { item.name = String(o.value); }
+    else if (o.field === "quote") { /* đã áp ở trên */ }
+    else applied.push(o.field);
+    if (o.field !== "quote") applied.push(o.field);
+  }
+  if (applied.length) item.overrides = [...new Set(applied)].map((f) => f);
+  check("mô tả", item.detail.desc);
+  return { item, errors };
+}
+
+// ---------- luật liên quan của gói ----------
+
+export function matchRules(pack, eventTypes, tags, eventType) {
+  return (pack.relevance || []).filter((r) => {
+    const w = r.when || {};
+    if (w.event_type && !w.event_type.includes(eventType)) return false;
+    if (w.subject_tags_any && !w.subject_tags_any.some((t) => (tags || []).includes(t))) return false;
+    return true;
+  });
+}
