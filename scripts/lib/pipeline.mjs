@@ -709,6 +709,7 @@ export function renderCard(story, ctx) {
   // Mọi bản ghi làm bằng chứng của mọi sự kiện trong câu chuyện (một sự kiện quảng cáo gom nhiều mẫu)
   const records = [...new Set(story.occurrence_ids.flatMap((id) => ctx.events.find((e) => e.event_id === id).evidence.map((x) => x.record_id)))].map((rid) => recordsById.get(rid)).filter(Boolean);
   const leadRec = recordsById.get(lead.evidence[0].record_id);
+  if (!leadRec) return { item: null, errors: [`không thấy bản ghi chủ ${lead.evidence[0].record_id} trong lần chạy`] };
 
   const vars = { n_events: story.n_events, n_more: story.n_events - 1 };
   for (const [k, fv] of Object.entries(lead.fields)) vars[k] = fv.value;
@@ -729,7 +730,7 @@ export function renderCard(story, ctx) {
     vars[k] = dates[k] ?? null;
     vars[`${k.replace("_at", "")}_vn`] = dates[k] ? vnDate(dates[k]) : null;
   }
-  vars.updated_vn = updated ? vnDate(updated) : vars.published_vn;
+  vars.updated_vn = updated ? vnDate(updated) : null;
   vars.first_vn = firstStart ? vnDate(firstStart) : null;
   vars.issue = leadRec.attrs?.issue ?? null;
   const starVals = records.map((r) => r.metrics?.stars).filter((v) => typeof v === "number").sort((a, b) => a - b);
@@ -748,7 +749,7 @@ export function renderCard(story, ctx) {
 
   let headline = renderParts(type.template, vars);
   // Cắt phần trình bày của tiêu đề khi tên gói thầu quá dài; không sửa giá trị gốc trong bằng chứng
-  if (headline.length > 180) headline = headline.slice(0, 179).replace(/\s+$/, "") + "…";
+  if (headline.length > 180) headline = clipWord(headline, 180);
   // Tiêu đề dựng từ mẫu + giá trị chép nguyên văn: chỉ kiểm cụm cấm và dấu "!", không ép độ dài câu
   check("tiêu đề", headline, { maxWords: false });
 
@@ -765,7 +766,7 @@ export function renderCard(story, ctx) {
 
   const overrideQuote = (ctx.overrides || []).find((o) => o.field === "quote");
   let quoteText = overrideQuote ? overrideQuote.value.text : leadRec.quote || leadRec.title || "";
-  quoteText = String(quoteText).slice(0, 300);
+  quoteText = clipWord(quoteText, 300);
   const quote = {
     label: sourceCfg.card.quote_label,
     text: quoteText,

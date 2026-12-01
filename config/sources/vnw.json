@@ -246,6 +246,7 @@
     "badges": [
       [
         {
+          "when": { "field": "updated_vn", "op": "exists" },
           "text": "Cập nhật {updated_vn}"
         }
       ],
