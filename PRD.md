@@ -4,6 +4,7 @@
 **Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới các phần chi tiết trong [`prd/`](prd/) (01–06).
 **Ba tài liệu chính của repo:** `PRD.md` (tài liệu này) · [`ROADMAP.md`](ROADMAP.md) (đang ở đâu, khi nào mở giai đoạn) · [`KIEN-TRUC.md`](KIEN-TRUC.md) (xây thế nào).
 **Bằng chứng:** mọi khẳng định về thị trường/đối thủ đều dẫn tới [`research/INDEX.md`](research/INDEX.md), không tự định nghĩa lại.
+**Thay đổi 5.1 (01/12/2026):** mô tả đúng prototype 01/12/2026 — bốn tab Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi; Cơ hội/Mang đi thay "Việc của tôi"/"Theo đuổi"; dẫn thêm hai hợp đồng `prd/05`, `prd/06`. Không đổi yêu cầu nào.
 
 ## Cách đọc
 
