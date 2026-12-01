@@ -119,7 +119,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 - Persona là chính RIGHTLY: bán cho công ty tư vấn AI/automation và đội bán, growth của SaaS B2B ở Việt Nam.
 - Mỗi tin có **link kiểm được** và **ngày**; không bịa dữ kiện. Tính năng cần nguồn chưa có thì ẩn kèm ghi chú thật, không giả lập.
-- Băng đầu trang ghi: *"Dữ liệu thật chụp ngày 30/11/2026; 33 tin, chủ đề từ 6 nguồn chạy thử ngày 1/12/2026 (X, Báo Đấu thầu, VietnamWorks, Reddit, G2, Thư viện quảng cáo Meta), không tự cập nhật"*. Feed có tổng 50 tin.
+- Băng đầu trang ghi **"Dữ liệu thật chụp ngày 30/11/2026"**, rồi tới phần tự sinh từ dữ liệu: ngày chụp và số mục của từng nguồn (X 9 tin; Báo Đấu thầu 5; VietnamWorks 7; Reddit 3 chủ đề; G2 3; Thư viện quảng cáo Meta 6 — tổng 33 mục, đều chụp 1/12/2026), và **"không tự cập nhật; 'Hôm nay', 'còn N ngày' tính theo ngày chụp"**. Feed có tổng 50 tin.
 
 ---
 
