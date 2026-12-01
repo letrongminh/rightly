@@ -765,7 +765,7 @@ export function renderCard(story, ctx) {
   for (const r of linkRecs) {
     if (!r.url) continue;
     if (links.some((l) => l.url === r.url)) continue;
-    const labelVars = { ...vars, ...(r.attrs || {}), title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "", stars: vars.stars };
+    const labelVars = { ...vars, ...Object.fromEntries(Object.entries(r.attrs || {}).filter(([, v]) => v != null && typeof v !== "object")), title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "", stars: vars.stars };
     const linkCard = ctx.cardFor ? ctx.cardFor(r) : sourceCfg.card;   // câu chuyện chéo nguồn: nhãn link theo nguồn của chính bản ghi
     links.push({ label: renderParts([{ text: linkCard.link_label }], labelVars), url: r.url });
   }

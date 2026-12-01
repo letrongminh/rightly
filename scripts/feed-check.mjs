@@ -227,14 +227,19 @@ let nHand = 0;
     const ids = new Set(D.items.map((i) => i.id));
     const byEnt = {};
     for (const i of D.items) (byEnt[i.entity] = byEnt[i.entity] || []).push(i);
+    // Dựng lại chuỗi như bộ dựng: rải mọi tin (thẻ dẫn theo ngày của chính nó + tin đã gộp) theo ngày, xâu theo cửa sổ;
+    // chuỗi có ≤ 1 Cơ hội phải nằm trên đúng một thẻ, chuỗi có ≥ 2 Cơ hội thì cố ý không gộp.
     for (const [e, l] of Object.entries(byEnt)) {
-      const s = [...l].sort((a, b) => a.days - b.days);
-      // thẻ gộp mang dải ngày [days, ngày tin cũ nhất]; hai thẻ còn lại phải cách nhau hơn cửa sổ
-      const span = (i) => [i.days, Math.max(i.days, i.leadDays ?? i.days, ...(i.members || []).map((m) => m.days))];
-      for (let k = 1; k < s.length; k++) {
-        if (s[k].opp && s[k - 1].opp) continue;   // hai Cơ hội: cố ý không gộp để mỗi Cơ hội giữ tin làm bằng chứng
-        const gap = s[k].days - span(s[k - 1])[1];
-        if (gap <= Math.max(win(s[k]), win(s[k - 1]))) mbad.push(`${e}: ${s[k - 1].id} và ${s[k].id} cách ${gap} ngày, chưa gộp`);
+      const occ = l.flatMap((i) => [{ card: i.id, days: i.leadDays ?? i.days, opp: !!i.opp, w: win(i) }]
+        .concat((i.members || []).map((m) => ({ card: i.id, days: m.days, opp: false, w: reg.feed?.story_window_days ?? 30 }))))
+        .sort((a, b) => b.days - a.days);
+      const chains = [];
+      for (const o of occ) { const c = chains[chains.length - 1], prev = c?.[c.length - 1];
+        if (c && prev.days - o.days <= Math.max(prev.w, o.w)) c.push(o); else chains.push([o]); }
+      for (const c of chains) {
+        const cards = [...new Set(c.map((o) => o.card))];
+        if (c.filter((o) => o.opp).length <= 1 && cards.length > 1) mbad.push(`${e}: ${cards.join(" và ")} cùng một chuỗi (cách ≤ cửa sổ), chưa gộp`);
+        if (c.filter((o) => o.opp).length > 1 && l.some((i) => cards.includes(i.id) && i.members?.length)) mbad.push(`${e}: chuỗi có ${c.filter((o) => o.opp).length} Cơ hội mà vẫn gộp`);
       }
     }
     let nMerged = 0;

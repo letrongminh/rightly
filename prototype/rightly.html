@@ -1709,8 +1709,6 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
           quote:o.quote?.text ? o.quote : null, links:o.links||[], n_events:o.story?.n_events||1, matched:o.matched||[]}));
         lead.leadDays = lead.days;
         lead.days = Math.min(...c.map(i=>i.days));
-        lead.fresh = c.some(i=>i.fresh);
-        lead.score = Math.max(...c.map(i=>i.score));
         lead.src = [...new Set(c.flatMap(i=>i.src))];
         const seen = new Set(); lead.links = (lead.links||[]).concat(...others.map(o=>o.links||[])).filter(l=>!seen.has(l.url) && seen.add(l.url));
         lead.storyWindow = Math.max(...c.map(win));
@@ -1721,7 +1719,7 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
     if(drop.size){
       D.items = D.items.filter(i=>!drop.has(i.id));
       const hasRel = new Set(D.rel.filter(r=>!drop.has(r.id)).map(r=>r.id));
-      D.rel = D.rel.filter(r=>{ if(!drop.has(r.id)) return true; const to = remap[r.id]; if(hasRel.has(to)) return false; hasRel.add(to); r.id = to; return true; });
+      D.rel = D.rel.filter(r=>{ if(!drop.has(r.id)) return true; const to = remap[r.id]; if(hasRel.has(to)) return false; hasRel.add(to); r.id = to; const L = D.items.find(i=>i.id===to); if(L) r.text = L.what; return true; });
     } }
   D.ask = {rival:"Đối thủ {ChatGPT for Sales} đang mạnh và yếu ở đâu với khách của tôi?", segment:"Phân khúc {công ty AI và SaaS Việt đang tuyển đội bán} có đáng để tôi tập trung không?", trend:"{AI tìm khách cho đội bán B2B} đang tăng thật hay chỉ ồn?", hypo:"Giả thuyết: {công ty vừa gọi vốn hoặc vừa ra mắt sản phẩm sẽ cần tìm khách ngay}"};
   return D;
@@ -6851,8 +6849,8 @@ if(window.RIGHTLY_REAL){
   cardHTML = function(it, opt={}){
     const html = mergedCard(it, opt);
     if(!it?.members?.length || S.phase==="gd1") return html;
-    const n = (it.storyTotal||1) - 1;
-    return html.replace(/<span class="u-trust">([^<]*)<\/span>/, (m, t)=>{ const p = t.replace(/ · \+\d+ chuyện khác$/, "").split(" · "); p.splice(1, 0, `+${n} chuyện khác`); return `<span class="u-trust">${p.join(" · ")}</span>`; });
+    const n = (it.storyTotal||1) - 1, ld = it.leadDays ?? it.days;
+    return html.replace(/(<div class="u-kind">[\s\S]*?<\/span>[^<·]*· )([^<·]*?)( · có diễn biến mới)?<\/div>/, (m, a)=>`${a}${esc(ago(ld))}${ld!==it.days?` · tin mới nhất ${esc(ago(it.days))}`:""}</div>`).replace(/<span class="u-trust">([^<]*)<\/span>/, (m, t)=>{ const p = t.replace(/ · \+\d+ chuyện khác$/, "").split(" · "); p.splice(1, 0, `+${n} chuyện khác`); return `<span class="u-trust">${p.join(" · ")}</span>`; });
   };
   const mergedDetail = renderDetail;
   renderDetail = function(){
@@ -6874,9 +6872,9 @@ if(window.RIGHTLY_REAL){
     base(slug);
     const tl = $("#main .timeline"); if(!tl || S.phase==="gd1") return;
     const occ = ITEMS.filter(i=>i.entity===slug && i.members?.length); if(!occ.length) return;
-    const rows = ITEMS.filter(i=>i.entity===slug).flatMap(i=>[{days:i.leadDays ?? i.days, what:i.what, tags:i.badges.map(b=>b[1])}]
+    const rows = ITEMS.filter(i=>i.entity===slug).flatMap(i=>[{days:i.leadDays ?? i.days, what:i.what, tags:(i.badges||[]).map(b=>b[1]), up:(i.badges||[]).map(b=>b[0]==="up")}]
       .concat((i.members||[]).map(m=>({days:m.days, what:m.what, tags:[m.outlet, m.n_events>1 ? `${m.n_events} tin, mới nhất ở mốc này` : m.badge].filter(Boolean)})))).sort((a,b)=>a.days-b.days);
-    tl.innerHTML = rows.map(o=>`<div class="timeline-event"><div class="label">${fmtDay(o.days)}</div><p>${esc(o.what)}</p><div class="badges">${o.tags.map(t=>`<span class="evidence">${esc(t)}</span>`).join("")}</div></div>`).join("");
+    tl.innerHTML = rows.map(o=>`<div class="timeline-event"><div class="label">${fmtDay(o.days)}</div><p>${esc(o.what)}</p><div class="badges">${o.tags.map((t,k)=>`<span class="evidence ${o.up?.[k]?"up":""}">${esc(t)}</span>`).join("")}</div></div>`).join("");
   })(renderEntity);
 }
 
