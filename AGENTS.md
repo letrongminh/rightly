@@ -45,7 +45,7 @@ Model `console-neo-fci/DeepSeek-V4.1-Flash` phải viết đúng như trên, **k
 
 | Loại thay đổi | Phải chạy |
 |---|---|
-| `prototype/rightly.html` | Tách từng `<script>` rồi chạy `node --check`. Mở bằng gstack browse (`$HOME/.claude/skills/gstack/browse/dist/browse`), chụp **390px**, **1440px**, và **chế độ tối**, đúng màn đã đổi. `console --errors` phải sạch. Thêm `?v=<mới>` vào URL để tránh cache. |
+| `prototype/rightly.html` | Tách từng `<script>` rồi chạy `node --check`. Mở bằng gstack browse (`$HOME/.claude/skills/gstack/browse/dist/browse`), chụp **390px**, **1440px**, và **chế độ tối**, đúng màn đã đổi. `console --errors` phải sạch. Thêm `?v=<mới>` vào URL để tránh cache. Chạy `node scripts/feed-check.mjs` (kiểm cả Cơ hội nhập tay: sửa ngày, hạn, link của tin CareerViet hay Cơ hội `xr…` mà lệch nhau là đỏ). |
 | Tài liệu | `node scripts/docs-sync.mjs --check` → `✓ Tài liệu đồng bộ`. Mọi số, tên, ngày phải có nguồn trong code hoặc `data/<nguồn>/run-*.json`. |
 | Script nguồn | Chạy `--dry` trước. Đọc input schema của actor (`/v2/actor-builds/<id>`) **trước** khi chạy thật. |
 

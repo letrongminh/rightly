@@ -12,7 +12,9 @@ import vm from "node:vm";
 import { ROOT, SNAP, SOURCES, loadSource, loadConfigs } from "./lib/pipeline.mjs";
 let nDeadlineOk = 0;
 
-const html = fs.readFileSync(path.join(ROOT, "prototype/rightly.html"), "utf8");
+// --html <file>: kiểm một bản khác (dùng để thử với bản sai cố ý); mặc định prototype/rightly.html
+const htmlArg = process.argv.indexOf("--html");
+const html = fs.readFileSync(htmlArg > 0 ? path.resolve(process.argv[htmlArg + 1]) : path.join(ROOT, "prototype/rightly.html"), "utf8");
 const extM = html.match(/\/\*RIGHTLY_EXT_START\*\/window\.RIGHTLY_EXT = ([\s\S]*?);\/\*RIGHTLY_EXT_END\*\//);
 const regM = html.match(/\/\*RIGHTLY_REG_START\*\/window\.RIGHTLY_REG = ([\s\S]*?);\/\*RIGHTLY_REG_END\*\//);
 if (!extM) { console.error("Không thấy khối RIGHTLY_EXT."); process.exit(1); }
@@ -160,6 +162,63 @@ note(nOpp === nDeadlineOk, "hạn Cơ hội tính lại khớp", `${nDeadlineOk}
       if (got !== it.what) diff.push(`${it.id}: trình duyệt “${got}” ≠ Node “${it.what}”`);
     }
     note(diff.length === 0, "trình duyệt dựng tiêu đề khớp Node", diff.length ? diff.slice(0, 3).join(" | ") : `${n}/${n} thẻ`);
+  }
+}
+
+// ---------- Cơ hội nhập tay (xr1…): dữ liệu nằm trong code prototype, không qua feed-build ----------
+// Chạy khối script dữ liệu của prototype trong vm, lấy window.RIGHTLY_REAL như trình duyệt thấy (sau khi dời ngày chụp),
+// rồi đối chiếu từng Cơ hội với tin làm bằng chứng (item.opp === id): link, ngày "Cập nhật", "Hạn", nhóm khách, giọng.
+let nHand = 0;
+{
+  const dataScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0]?.[1] || "";
+  const store = {}, ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+  const ctx = { window: { localStorage: ls }, localStorage: ls, console: { log() {}, warn() {}, error() {} } };
+  let D = null, err = "";
+  try { vm.runInNewContext(dataScript, ctx, { timeout: 5000 }); D = ctx.window.RIGHTLY_REAL; } catch (e) { err = e.message; }
+  if (!D) note(false, "Cơ hội nhập tay: dựng được dữ liệu thật của prototype", err || "window.RIGHTLY_REAL rỗng");
+  else {
+    const extIds = new Set(Object.values(ext).flatMap((b) => (b.decisions || []).map((d) => d.id)));
+    const hand = D.decisions.filter((d) => !extIds.has(d.id));
+    const vnDay = (s) => { const m = String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+    const dayDiff = (a, b) => Math.round((a - b) / 864e5);
+    const bad = [];
+    for (const d of hand) {
+      nHand++;
+      const tag = `${d.id} (${d.who})`;
+      const it = D.items.find((i) => i.opp === d.id);
+      if (!it) { bad.push(`${tag}: không có tin làm bằng chứng (item.opp)`); continue; }
+      // 1. Link kiểm chứng được (điều #2)
+      const links = (it.links || []).filter((l) => /^https:\/\//.test(l.url || "") && !/example\.com/.test(l.url));
+      if (!links.length) bad.push(`${tag}: tin ${it.id} không có link https thật`);
+      // 2. Tên công ty khớp tin
+      const norm = (s) => String(s || "").toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim();
+      if (!norm(it.name).includes(norm(d.who)) && !norm(d.who).includes(norm(it.name))) bad.push(`${tag}: tên không khớp tin “${it.name}”`);
+      // 3. Ngày sự kiện = ngày "Cập nhật" trên tin, tính theo ngày chụp (bắt lỗi dời ngày hai lần / quên dời)
+      const upd = vnDay((it.badges || []).map((b) => b[1]).find((t) => /^Cập nhật/.test(t)) || "");
+      if (!upd) bad.push(`${tag}: tin ${it.id} không có nhãn “Cập nhật dd/mm/yyyy”`);
+      else {
+        const want = dayDiff(SNAP, upd);
+        if (d.eventDays !== want) bad.push(`${tag}: eventDays ${d.eventDays}, theo ngày cập nhật ${upd.toLocaleDateString("vi-VN")} phải là ${want}`);
+        if (it.days !== want) bad.push(`${tag}: tin ${it.id} days ${it.days}, phải là ${want}`);
+      }
+      // 4. Hạn: có "Hạn dd/mm/yyyy" thì phải khớp; không có thì không vượt cửa sổ 30 ngày từ sự kiện
+      const exp = vnDay((it.badges || []).map((b) => b[1]).find((t) => /^Hạn/.test(t)) || "");
+      if (exp) { const want = dayDiff(exp, SNAP); if (d.deadlineDays !== want) bad.push(`${tag}: hạn ${d.deadlineDays} ngày, theo “Hạn ${exp.toLocaleDateString("vi-VN")}” phải là ${want}`); }
+      else if (d.deadlineDays > 30 - (d.eventDays || 0)) bad.push(`${tag}: không có hạn trên tin mà hạn ${d.deadlineDays} ngày vượt cửa sổ 30 ngày từ sự kiện (${d.eventDays} ngày trước)`);
+      if (!(d.deadlineDays >= 1)) bad.push(`${tag}: hạn ${d.deadlineDays} (đã quá hạn)`);
+      // 5. Chỉ cho công ty thuộc nhóm khách đã khai: tin phải có dòng "Liên quan" loại khách tiềm năng
+      const rel = (D.rel || []).find((r) => r.id === it.id);
+      if (!rel || rel.kind !== "buyer") bad.push(`${tag}: tin ${it.id} không có dòng “Liên quan” loại khách tiềm năng (nhóm khách đã khai)`);
+      // 6. Trường bắt buộc và giọng (chữ RIGHTLY viết)
+      for (const k of ["eventText", "riskNote", "channel", "tier"]) if (!d[k]) bad.push(`${tag}: thiếu ${k}`);
+      if (!d.drafts?.[0]?.text) bad.push(`${tag}: thiếu thư mời`);
+      const said = [d.eventText, d.fitWhy, d.role, ...(d.drafts || []).map((x) => x.text)].join(" \n ");
+      const low = said.toLowerCase(), hits = banned.filter((p) => low.includes(p.toLowerCase()));
+      if (hits.length) bad.push(`${tag}: cụm bị cấm ${hits.join(", ")}`);
+      if (said.includes("!")) bad.push(`${tag}: có dấu “!”`);
+    }
+    note(bad.length === 0, "Cơ hội nhập tay khớp tin làm bằng chứng (link, ngày, hạn, nhóm khách, giọng)", bad.length ? bad.slice(0, 4).join(" | ") : `${nHand}/${nHand} Cơ hội`);
+    if (bad.length > 4) bad.slice(4).forEach((b) => fails.push(b));
   }
 }
 

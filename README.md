@@ -47,7 +47,7 @@ node scripts/g2-fetch.mjs             # Than phiền đối thủ: đánh giá �
 node scripts/ads-fetch.mjs            # Ai đang quảng cáo: Thư viện quảng cáo Meta, Việt Nam (Apify)
 node scripts/records.mjs <nguồn>      # lần chạy mới nhất → bản ghi nguồn + sự kiện có kiểu (data/<nguồn>/records-, events-, quarantine-) theo config/sources/<nguồn>.json
 node scripts/feed-build.mjs           # lắp thẻ, chủ đề, Cơ hội từ sự kiện + mẫu + bản chọn config/selection/ → khối RIGHTLY_EXT, RIGHTLY_REG (--dry: chỉ in; PACK=<gói> đổi gói)
-node scripts/feed-check.mjs           # kiểm khối đã dựng: link, ngày, số có trong bản ghi, cụm cấm, câu trích ≤ 300
+node scripts/feed-check.mjs           # kiểm khối đã dựng (link, ngày, số có trong bản ghi, cụm cấm, câu trích ≤ 300, hạn Cơ hội tính lại, tiêu đề trình duyệt khớp Node) và 5 Cơ hội nhập tay (đối chiếu tin CareerViet: link, ngày "Cập nhật", "Hạn", nhóm khách, giọng); --html <file> để kiểm bản khác
 ```
 
 `--check` kiểm sáu thứ, trả mã thoát 1 nếu sai:
