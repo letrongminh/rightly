@@ -1692,7 +1692,7 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
     } }
   // Một thực thể = một thẻ: tin nhập tay (blog, báo) và tin từ nguồn (X…) cùng thực thể, cách nhau không quá cửa sổ câu chuyện
   // (config/feed.json story_window_days, hoặc mức riêng của kiểu sự kiện) gộp thành một câu chuyện, cùng luật với groupStories.
-  // Thẻ dẫn = điểm cao nhất (hoà thì mới hơn); ngày của thẻ = sự kiện mới nhất; các tin còn lại thành "diễn biến" kèm link riêng.
+  // Thẻ dẫn = tin có Cơ hội, rồi điểm cao nhất (hoà thì mới hơn); ngày của thẻ = sự kiện mới nhất; các tin còn lại thành "diễn biến" kèm link riêng.
   { const REG = window.RIGHTLY_REG || {}, defW = REG.feed?.story_window_days ?? 30;
     const win = i => REG.event_types?.[i.event_type]?.story_window_days ?? defW;
     const byEnt = {};
@@ -1702,8 +1702,9 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
       const asc = [...list].sort((a,b)=>b.days-a.days), chains = [];   // cũ → mới
       asc.forEach(i=>{ const c = chains[chains.length-1], prev = c && c[c.length-1];
         if(c && prev.days - i.days <= Math.max(win(prev), win(i))) c.push(i); else chains.push([i]); });
-      chains.filter(c=>c.length>1).forEach(c=>{
-        const lead = [...c].sort((a,b)=>b.score-a.score || a.days-b.days)[0], others = c.filter(i=>i!==lead).sort((a,b)=>a.days-b.days);
+      // tin có Cơ hội luôn làm thẻ dẫn (giữ đúng bằng chứng, ngày, link của Cơ hội); hai Cơ hội trong một chuỗi thì không gộp
+      chains.filter(c=>c.length>1 && c.filter(i=>i.opp).length<=1).forEach(c=>{
+        const lead = [...c].sort((a,b)=>!!b.opp-!!a.opp || b.score-a.score || a.days-b.days)[0], others = c.filter(i=>i!==lead).sort((a,b)=>a.days-b.days);
         lead.members = others.map(o=>({id:o.id, what:o.what, outlet:o.outlet||"", days:o.days, badge:o.badges?.[0]?.[1]||"",
           quote:o.quote?.text ? o.quote : null, links:o.links||[], n_events:o.story?.n_events||1, matched:o.matched||[]}));
         lead.leadDays = lead.days;
@@ -1714,7 +1715,6 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
         const seen = new Set(); lead.links = (lead.links||[]).concat(...others.map(o=>o.links||[])).filter(l=>!seen.has(l.url) && seen.add(l.url));
         lead.storyWindow = Math.max(...c.map(win));
         lead.storyTotal = c.reduce((n,i)=>n+(i.story?.n_events||1), 0);
-        if(!lead.opp){ const o = others.find(x=>x.opp); if(o) lead.opp = o.opp; }
         others.forEach(o=>{ drop.add(o.id); remap[o.id] = lead.id; });
       });
     });

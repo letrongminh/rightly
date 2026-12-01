@@ -232,6 +232,7 @@ let nHand = 0;
       // thẻ gộp mang dải ngày [days, ngày tin cũ nhất]; hai thẻ còn lại phải cách nhau hơn cửa sổ
       const span = (i) => [i.days, Math.max(i.days, i.leadDays ?? i.days, ...(i.members || []).map((m) => m.days))];
       for (let k = 1; k < s.length; k++) {
+        if (s[k].opp && s[k - 1].opp) continue;   // hai Cơ hội: cố ý không gộp để mỗi Cơ hội giữ tin làm bằng chứng
         const gap = s[k].days - span(s[k - 1])[1];
         if (gap <= Math.max(win(s[k]), win(s[k - 1]))) mbad.push(`${e}: ${s[k - 1].id} và ${s[k].id} cách ${gap} ngày, chưa gộp`);
       }
