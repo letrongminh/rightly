@@ -199,7 +199,7 @@ let nHand = 0;
       else {
         const want = dayDiff(SNAP, upd);
         if (d.eventDays !== want) bad.push(`${tag}: eventDays ${d.eventDays}, theo ngày cập nhật ${upd.toLocaleDateString("vi-VN")} phải là ${want}`);
-        if (it.days !== want) bad.push(`${tag}: tin ${it.id} days ${it.days}, phải là ${want}`);
+        if ((it.leadDays ?? it.days) !== want) bad.push(`${tag}: tin ${it.id} days ${it.leadDays ?? it.days}, phải là ${want}`);
       }
       // 4. Hạn: có "Hạn dd/mm/yyyy" thì phải khớp; không có thì không vượt cửa sổ 30 ngày từ sự kiện
       const exp = vnDay((it.badges || []).map((b) => b[1]).find((t) => /^Hạn/.test(t)) || "");
@@ -219,6 +219,38 @@ let nHand = 0;
     }
     note(bad.length === 0, "Cơ hội nhập tay khớp tin làm bằng chứng (link, ngày, hạn, nhóm khách, giọng)", bad.length ? bad.slice(0, 4).join(" | ") : `${nHand}/${nHand} Cơ hội`);
     if (bad.length > 4) bad.slice(4).forEach((b) => fails.push(b));
+
+    // Một thực thể = một thẻ: hai tin cùng thực thể cách nhau không quá cửa sổ câu chuyện phải đã gộp;
+    // tin gộp giữ link riêng, dòng "Liên quan" trỏ về thẻ còn lại, không mất Cơ hội.
+    const win = (i) => reg.event_types?.[i.event_type]?.story_window_days ?? reg.feed?.story_window_days ?? 30;
+    const mbad = [];
+    const ids = new Set(D.items.map((i) => i.id));
+    const byEnt = {};
+    for (const i of D.items) (byEnt[i.entity] = byEnt[i.entity] || []).push(i);
+    for (const [e, l] of Object.entries(byEnt)) {
+      const s = [...l].sort((a, b) => a.days - b.days);
+      // thẻ gộp mang dải ngày [days, ngày tin cũ nhất]; hai thẻ còn lại phải cách nhau hơn cửa sổ
+      const span = (i) => [i.days, Math.max(i.days, i.leadDays ?? i.days, ...(i.members || []).map((m) => m.days))];
+      for (let k = 1; k < s.length; k++) {
+        const gap = s[k].days - span(s[k - 1])[1];
+        if (gap <= Math.max(win(s[k]), win(s[k - 1]))) mbad.push(`${e}: ${s[k - 1].id} và ${s[k].id} cách ${gap} ngày, chưa gộp`);
+      }
+    }
+    let nMerged = 0;
+    for (const i of D.items.filter((x) => x.members?.length)) {
+      nMerged++;
+      for (const m of i.members) {
+        if (ids.has(m.id)) mbad.push(`${i.id}: tin gộp ${m.id} vẫn còn trên feed`);
+        if (!m.links.length || m.links.some((l) => !/^https:\/\//.test(l.url || ""))) mbad.push(`${i.id}: tin gộp ${m.id} thiếu link https`);
+        for (const l of m.links) if (!i.links.some((x) => x.url === l.url)) mbad.push(`${i.id}: mục Nguồn thiếu link ${l.url} của ${m.id}`);
+      }
+      if (i.storyTotal !== (i.story?.n_events || 1) + i.members.reduce((n, m) => n + m.n_events, 0)) mbad.push(`${i.id}: tổng chuyện ${i.storyTotal} lệch số tin`);
+    }
+    const orphan = (D.rel || []).filter((r) => !ids.has(r.id)).map((r) => r.id);
+    if (orphan.length) mbad.push(`dòng “Liên quan” trỏ tới tin không còn: ${orphan.join(", ")}`);
+    const lost = D.decisions.filter((d) => !D.items.some((i) => i.opp === d.id)).map((d) => d.id);
+    if (lost.length) mbad.push(`Cơ hội mất tin làm bằng chứng sau khi gộp: ${lost.join(", ")}`);
+    note(mbad.length === 0, "Tin cùng thực thể trong cửa sổ câu chuyện đã gộp thành một thẻ, giữ link và Cơ hội", mbad.length ? mbad.slice(0, 4).join(" | ") : `${nMerged} thẻ gộp, ${D.items.length} tin`);
   }
 }
 
