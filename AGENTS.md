@@ -103,13 +103,14 @@ opencode run --model "console-neo-fci/DeepSeek-V4.1-Flash" --agent plan "<prompt
 ```bash
 node scripts/<nguồn>-fetch.mjs --dry      # xem truy vấn, không tốn tiền
 node scripts/<nguồn>-fetch.mjs            # một lần chạy, ghi data/<nguồn>/ (gitignore)
-# người (agent) viết data/<nguồn>/curated-<run>.json: chỉ trường ngữ nghĩa, đối chiếu với bản ghi gốc
-node scripts/ext-import.mjs <nguồn> data/<nguồn>/curated-<run>.json
+node scripts/records.mjs <nguồn>          # bản ghi nguồn + sự kiện có kiểu, in số bị cách ly kèm lý do
+# người (agent) sửa config/selection/<nguồn>.json: chỉ chọn mã bản ghi, nhãn thực thể, thư mời — không viết văn cho thẻ
+node scripts/feed-build.mjs --dry && node scripts/feed-build.mjs && node scripts/feed-check.mjs
 ```
 
 - Nguồn hiện có: `tender`, `vnw`, `reddit`, `g2`, `ads`. Riêng X dùng `x-apify-fetch.mjs` và `x-import.mjs`.
 - Actor Apify: ghim build, đặt trần USD mỗi lần chạy, xoá dataset sau khi chạy (đã có sẵn trong `scripts/lib/apify.mjs`).
-- Nguồn mới cần thêm cấu hình trong `CFG` của `ext-import.mjs`: thẻ, bản khai, pháp lý, đường dự phòng.
+- Nguồn mới = một file `config/sources/<nguồn>.json` (bản khai, pháp lý, đường dự phòng, ánh xạ bản ghi → sự kiện, dòng thẻ) + thêm vào `SOURCES` trong `scripts/lib/pipeline.mjs`. Kiểu sự kiện mới = một mục trong `config/event_types.json`. Câu chữ thẻ sửa ở mẫu, rồi chạy lại `feed-build` (không lấy lại dữ liệu). `ext-import.mjs` đã bị thay, không dùng.
 
 ## 9. Ghi chú kỹ thuật về prototype
 

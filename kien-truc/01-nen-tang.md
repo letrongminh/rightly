@@ -564,7 +564,7 @@ Bot cũng dùng chiều ngược lại cho **Notifier** (PIP-030, PIP-032).
 
 1. **Bản khai nguồn** sống ở trang quản trị `#qt` theo [`../prd/06-quan-tri-va-nguon-du-lieu.md`](../prd/06-quan-tri-va-nguon-du-lieu.md): cách lấy, tầng pháp lý, trần chi phí, trạng thái, nhật ký. Chưa duyệt pháp lý thì chỉ chạy thử.
 2. **Script fetch** (`scripts/x-apify-fetch.mjs`, `tender-fetch.mjs`, `vnw-fetch.mjs`, `reddit-fetch.mjs`, `g2-fetch.mjs`, `ads-fetch.mjs`) ghi `normalized-<run>.json` và `run-<run>.json`. Bốn script đi qua Apify (X, Reddit, G2, Meta Ad Library) **ghim actor + build**, đặt **trần USD mỗi lần chạy** và **xoá dataset** trên Apify ngay sau khi chạy (§5.5 `provider_cleanup`); `tender-fetch.mjs` và `vnw-fetch.mjs` gọi thẳng trang, API công khai.
-3. **Nhập có biên tập:** người chọn bản ghi và viết trường ngữ nghĩa trong `curated-<run>.json`; `scripts/ext-import.mjs` chép dữ kiện (link, ngày, câu gốc, số liệu) vào khối `RIGHTLY_EXT` của prototype. Bản khai trong quản trị sinh từ cùng khối.
+3. **Nhập theo sự kiện** ([`kien-truc/04-du-lieu-da-nguon.md`](04-du-lieu-da-nguon.md) §10): `scripts/records.mjs <nguồn>` đổi lần chạy thành bản ghi nguồn và sự kiện có kiểu theo ánh xạ trong `config/sources/<nguồn>.json`; người chỉ **chọn** bản ghi, gắn nhãn thực thể và viết thư mời trong `config/selection/<nguồn>.json`; `scripts/feed-build.mjs` lắp thẻ từ mẫu của kiểu sự kiện, "Liên quan" từ luật của gói, hạn Cơ hội từ ngày có kiểu, rồi ghi khối `RIGHTLY_EXT` và `RIGHTLY_REG`; `scripts/feed-check.mjs` kiểm lại. Bản khai trong quản trị sinh từ cùng khối. Nguồn X vẫn đi đường cũ (`x-import.mjs`).
 
 Bản thô nằm trong `data/<nguồn>/` (đã gitignore). Sáu nguồn chạy một lần ngày 01/12/2026 tốn ≈ $0,87; chưa nguồn nào chạy theo lịch.
 
@@ -943,7 +943,7 @@ Nguồn: bản review (đã xoá, xem git history).
 |---|---|
 | Khai nguồn | Bản khai ở `#qt` theo `../prd/06` (cách lấy, tầng, trần chi phí, trạng thái, nhật ký) |
 | Chạy thử | Script fetch ghi `run-<run>.json`; nguồn qua Apify thì ghim actor + build, trần USD mỗi lần, xoá dataset Apify |
-| Nhập | `curated-<run>.json` (ngữ nghĩa do người viết) → `ext-import.mjs` chép dữ kiện vào `RIGHTLY_EXT`; bản khai sinh từ khối này |
+| Nhập | `records.mjs` (bản ghi, sự kiện) → `config/selection/` (người chọn, không viết văn) → `feed-build.mjs` (mẫu, luật gói) → `RIGHTLY_EXT`, `RIGHTLY_REG`; bản khai sinh từ khối này |
 
 Đây là đường prototype; kiến trúc đích vẫn là adapter + Query Registry §5.1–§5.2.
 

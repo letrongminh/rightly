@@ -123,8 +123,9 @@ Trang quản trị dựng đủ các mục ở §8 tại `#qt`; gom các mục c
 ### 10.2. Chuỗi nhập của một nguồn chạy thử
 
 1. `scripts/<nguồn>-fetch.mjs` gọi nguồn, ghi `data/<nguồn>/normalized-<run>.json` và `run-<run>.json` (actor, build, số lấy, số hợp lệ, trùng, chi phí).
-2. Người viết `curated-<run>.json`, **chỉ** các trường ngữ nghĩa: what, pain, lý do liên quan, cơ hội.
-3. `scripts/ext-import.mjs <nguồn> <file>` **chép dữ kiện** (link, ngày, câu gốc, số liệu) từ bản ghi chuẩn vào khối `RIGHTLY_EXT` của prototype; bản khai trong trang quản trị sinh từ cùng khối đó.
+2. `scripts/records.mjs <nguồn>` đổi lần chạy thành bản ghi nguồn và sự kiện có kiểu theo ánh xạ trong `config/sources/<nguồn>.json`; bản ghi không qua cổng vào hàng cách ly kèm lý do.
+3. Người **chỉ chọn** trong `config/selection/<nguồn>.json`: bản ghi nào lên feed, nhãn thực thể (nhóm khách), thư mời cho Cơ hội. Không còn viết what, pain, lý do liên quan.
+4. `scripts/feed-build.mjs` lắp thẻ từ mẫu của kiểu sự kiện (`config/event_types.json`), "Liên quan tới bạn" từ luật của gói (`config/packs.json`), hạn Cơ hội từ ngày có kiểu, rồi ghi khối `RIGHTLY_EXT` của prototype; bản khai trong trang quản trị sinh từ cùng khối đó.
 
 Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô chỉ nằm trong `data/` đã gitignore. Sáu nguồn chạy ngày 01/12/2026 tốn ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, G2 $0,05, Meta Ad Library $0,435), cho 27 tin và 3 chủ đề trên feed (G2 có bản khai nhưng `feed:false`); chưa có lần chạy nào được lặp lại. Nhật ký chạy ghi payload thật đã gửi (`input_sent`) và tách số lấy về / không trùng / bị lọc / dùng được.
 
