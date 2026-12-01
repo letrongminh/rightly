@@ -7,7 +7,7 @@ Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** c�
 ## 1. Vì sao cần
 
 - Nguồn dữ liệu sẽ đổi liên tục: trang tuyển dụng mới, actor Apify mới, API mới, một nguồn bị chặn, nguồn cộng đồng khi qua cổng pháp lý. Hôm nay mỗi lần như vậy phải sửa code.
-- Console nội bộ cũ (nay là `#qt`) rời rạc. Bảng "Nguồn dữ liệu" chỉ bật/tắt nguồn viết cứng.
+- Console nội bộ cũ (`#admin`, nay tự chuyển sang `#qt`) rời rạc. Bảng "Nguồn dữ liệu" chỉ bật/tắt nguồn viết cứng.
 
 ## 2. Nguyên tắc: mở tối đa, khoá tối thiểu
 
@@ -126,7 +126,7 @@ Trang quản trị dựng đủ các mục ở §8 tại `#qt`; gom các mục c
 2. Người viết `curated-<run>.json`, **chỉ** các trường ngữ nghĩa: what, pain, lý do liên quan, cơ hội.
 3. `scripts/ext-import.mjs <nguồn> <file>` **chép dữ kiện** (link, ngày, câu gốc, số liệu) từ bản ghi chuẩn vào khối `RIGHTLY_EXT` của prototype; bản khai trong trang quản trị sinh từ cùng khối đó.
 
-Dataset Apify xoá sau mỗi lần nhập; bản thô chỉ nằm trong `data/` đã gitignore. Sáu lần chạy ngày 01/12/2026 tốn ≈ $0,85, cho 30 tin và 3 chủ đề (33 mục); chưa có lần chạy nào được lặp lại.
+Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô chỉ nằm trong `data/` đã gitignore. Sáu lần chạy ngày 01/12/2026 tốn ≈ $0,85, cho 30 tin và 3 chủ đề (33 mục); chưa có lần chạy nào được lặp lại.
 
 ## 11. Quan hệ với kiến trúc §5
 

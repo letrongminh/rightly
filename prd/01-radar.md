@@ -119,7 +119,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 - Persona là chính RIGHTLY: bán cho công ty tư vấn AI/automation và đội bán, growth của SaaS B2B ở Việt Nam.
 - Mỗi tin có **link tới nguồn** (thông báo mời thầu dẫn trang tra cứu kèm mã IB) và **ngày**; không bịa dữ kiện. Tính năng cần nguồn chưa có thì ẩn kèm ghi chú thật, không giả lập.
-- Băng đầu trang ghi **"Dữ liệu thật chụp ngày 30/11/2026"**, rồi tới phần tự sinh từ dữ liệu: ngày chụp và số mục của từng nguồn (X 9 tin; Báo Đấu thầu 5; VietnamWorks 7; Reddit 3 chủ đề; G2 3; Thư viện quảng cáo Meta 6 — tổng 33 mục, đều chụp 1/12/2026), và **"không tự cập nhật; 'Hôm nay', 'còn N ngày' tính theo ngày chụp"**. Feed có tổng 50 tin.
+- Băng đầu trang ghi **"Dữ liệu thật chụp ngày 30/11/2026"**, rồi phần tự sinh gộp theo ngày chạy: số mục và tên các nguồn chạy thử (hiện là "33 tin, chủ đề từ 6 nguồn chạy thử ngày 1/12/2026 (X, Báo Đấu thầu, VietnamWorks, Reddit, G2, Thư viện quảng cáo Meta)", tức 30 tin và 3 chủ đề), rồi **"không tự cập nhật. 'Hôm nay', 'còn N ngày' tính theo ngày chụp"**. Feed có tổng 50 tin.
 
 ---
 
@@ -186,7 +186,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 **7. Chia sẻ.** Mỗi thẻ có trang riêng và ảnh chia sẻ riêng; nút "Chia sẻ" lên Zalo, Facebook, LinkedIn, hoặc sao chép link.
 
-**8. ~~Cầu nối sang Pipeline (từ GĐ2).~~ — thay bằng (01/12/2026): cầu nối là tab **Cơ hội** và **Hỏi RIGHTLY** ([`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md)). Nút "Xem N người đang hỏi" không còn trên thẻ nỗi đau; danh sách chờ chỉ còn là luồng tăng trưởng.**
+**8. Cầu nối sang Pipeline (từ GĐ2).** Cầu nối chính nay là tab **Cơ hội** và **Hỏi RIGHTLY** ([`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md), 01/12/2026). Nút "Xem N người đang hỏi" chỉ còn ở chủ đề **minh hoạ**; chủ đề dựng từ dữ liệu thật không có nút này vì chưa đo được số người đang hỏi (RAD-057).
 
 ---
 

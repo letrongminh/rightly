@@ -83,7 +83,7 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 
 ### 4.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
 
-Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** vì chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3). Dataset trên Apify xoá sau mỗi lần nhập; bản thô ở `data/<nguồn>/` (đã gitignore).
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** vì chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3). Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô ở `data/<nguồn>/` (đã gitignore).
 
 | Nguồn | Tầng | Đường lấy | Kết quả một lần chạy | Chi phí | Đường khác bị chặn |
 |---|---|---|---|---|---|
