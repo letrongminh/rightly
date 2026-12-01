@@ -15,7 +15,7 @@ import { ROOT, loadConfigs, loadSource } from "./lib/pipeline.mjs";
 const sources = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const all = loadConfigs(ROOT);
 const tags = JSON.parse(fs.readFileSync(path.join(ROOT, "config/tags.json"), "utf8"));
-const list = sources.length ? sources : ["tender", "vnw", "ads", "reddit", "g2"];
+const list = sources.length ? sources : ["tender", "vnw", "ads", "reddit", "g2", "x"];
 fs.mkdirSync(path.join(ROOT, "config/selection"), { recursive: true });
 
 for (const src of list) {
@@ -63,7 +63,7 @@ for (const src of list) {
       ? "G2 không lên feed (điều #2: link chưa mở kiểm được). Chỉ dùng cho nghiên cứu định vị nội bộ."
       : "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.";
     out.entries = curated.map((c) => {
-      const ids = c.ids.map((id) => { checkId(id); return String(id); });
+      const ids = (c.ids || [c.external_id]).map((id) => { checkId(id); return String(id); });   // X: mỗi mục một tweet (external_id)
       const entry = { entity: c.entity, name: c.name, lane: c.lane || all.sources[src].source.lane, ids, tags: tagsFor(c.entity) };
       if (c.extra?.length) {
         entry.extra = c.extra.map((x) => {

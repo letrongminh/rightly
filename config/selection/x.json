@@ -1,0 +1,102 @@
+{
+ "source": "x",
+ "run": "oIIdYcsBw7D7gbNTS",
+ "generated_from": "data/x/curated-oIIdYcsBw7D7gbNTS.json",
+ "version": "selection@2026-12-01",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.",
+ "entries": [
+  {
+   "entity": "chatgpt-for-sales",
+   "name": "ChatGPT for Sales",
+   "lane": "product",
+   "ids": [
+    "2126528234770837950"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "chatgpt-for-sales",
+   "name": "ChatGPT for Sales",
+   "lane": "product",
+   "ids": [
+    "2126556705232498751"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "chatgpt-for-sales",
+   "name": "ChatGPT for Sales",
+   "lane": "event",
+   "ids": [
+    "2126149024231080347"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "salesforce-hunter",
+   "name": "Salesforce Hunter",
+   "lane": "product",
+   "ids": [
+    "2126284923208446311"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "hubspot-prospecting",
+   "name": "HubSpot Prospecting Agent",
+   "lane": "event",
+   "ids": [
+    "2125227943110533531"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "retriever",
+   "name": "Retriever",
+   "lane": "product",
+   "ids": [
+    "2127329280178663692"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "ttsforfree",
+   "name": "TTSForFree",
+   "lane": "invest",
+   "ids": [
+    "2127036037415219709"
+   ],
+   "tags": []
+  },
+  {
+   "entity": "vc-vietnam",
+   "name": "Vốn mạo hiểm Việt Nam",
+   "lane": "invest",
+   "ids": [
+    "2126964396190769585"
+   ],
+   "tags": []
+  },
+  {
+   "entity": "thuong-hieu-viet-ra-nuoc-ngoai",
+   "name": "Thương hiệu Việt ra nước ngoài",
+   "lane": "event",
+   "ids": [
+    "2122668582245179548"
+   ],
+   "tags": []
+  }
+ ]
+}

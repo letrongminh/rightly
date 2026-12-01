@@ -1,0 +1,205 @@
+{
+ "id": "x",
+ "id_prefix": "xt",
+ "source": {
+  "id": "x",
+  "name": "X (Twitter) qua Apify",
+  "lane": "product",
+  "tier": "Apify actor · chạy thử",
+  "cost": "$0,14/1.000 tweet",
+  "family": "conversation",
+  "credibility": 0.5
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Tweet công khai trên X; ngôn ngữ ghi trong bảng dữ kiện."
+ ],
+ "spec": {
+  "id": "s-x",
+  "tier": "grey",
+  "admin": false,
+  "note": "Bản khai s-x trong trang quản trị do prototype dựng (xSpec), không sinh từ đây."
+ },
+ "mapping": {
+  "version": "x@2026-12-01",
+  "provider": {
+   "kind": "apify_actor",
+   "ref": "kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest@1.1.178"
+  },
+  "provenance": {
+   "origin": "x@apify:kaitoeasyapi~twitter-x-data-tweet-scraper-pay-per-result-cheapest@1.1.178",
+   "license_note": "Tweet công khai; chạy thử một lần do người bấm; chưa duyệt pháp lý để chạy theo lịch (điều #3)",
+   "source_tier": "grey"
+  },
+  "record": {
+   "record_type": {
+    "const": "post"
+   },
+   "external_id": {
+    "path": "$.id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.createdAt",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "path": "$.lang"
+   },
+   "org": {
+    "const": null
+   },
+   "title": {
+    "const": null
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice2000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "metrics.likes": {
+    "path": "$.likeCount",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.replies": {
+    "path": "$.replyCount",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.views": {
+    "path": "$.viewCount",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.followers": {
+    "path": "$.author.followers",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.handle": {
+    "path": "$.author.userName",
+    "steps": [
+     "trim"
+    ]
+   },
+   "attrs.author_name": {
+    "path": "$.author.name",
+    "steps": [
+     "trim"
+    ]
+   }
+  },
+  "events": [
+   {
+    "event_type": "social_post",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.handle",
+     "prefix": "x-account:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "handle": {
+      "from": "attrs.handle",
+      "origin": "copied"
+     },
+     "author_name": {
+      "from": "attrs.author_name",
+      "origin": "copied"
+     },
+     "followers": {
+      "from": "metrics.followers",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "likes": {
+      "from": "metrics.likes",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "replies": {
+      "from": "metrics.replies",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "views": {
+      "from": "metrics.views",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "lang": {
+      "from": "lang",
+      "origin": "copied"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "text",
+     "op": "empty"
+    },
+    "reason": "missing_text"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "X",
+  "link_label": "X · @{handle}",
+  "quote_label": "Tweet gốc",
+  "quote_foot": "@{handle} · đăng {published_vn}",
+  "quote_link_label": "Mở trên X",
+  "badges": [
+   [
+    {
+     "text": "{published_vn}"
+    }
+   ],
+   [
+    {
+     "text": "♥ {likes} · ↩ {replies}"
+    }
+   ]
+  ]
+ }
+}

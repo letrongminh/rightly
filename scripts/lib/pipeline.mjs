@@ -22,9 +22,9 @@ import crypto from "node:crypto";
 import { PII } from "./apify.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
-export const SNAP = new Date(2026, 10, 30); // 30/11/2026 — ngày chụp của bản demo (TODAY trong prototype)
+export const SNAP = new Date(2026, 11, 1); // 1/12/2026 — ngày chụp của bản demo (TODAY trong prototype, chế độ dữ liệu thật), cùng ngày chạy các nguồn
 export const PIPE_VERSION = "pipeline@2026-12-01";
-export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2"];
+export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2", "x"];
 export const COLORS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#BE123C", "#0369A1", "#4D7C0F"];
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -738,6 +738,7 @@ export function renderCard(story, ctx) {
   vars.stars_min = starVals.length ? starVals[0] : null;
   vars.stars_max = starVals.length ? starVals[starVals.length - 1] : null;
   vars.org = leadRec.org?.name ?? null;
+  vars.entity_name = entity?.name ?? null;   // tên thực thể đã duyệt (lớp biên tập), không phải chữ của nguồn
   vars.title = vars.title ?? leadRec.title ?? null;
   vars.observed_vn = vnDate(ctx.observedAt);
 
@@ -785,7 +786,8 @@ export function renderCard(story, ctx) {
     if (!r.url) continue;
     if (links.some((l) => l.url === r.url)) continue;
     const labelVars = { ...vars, title: r.title || leadRec.title || "", org: r.org?.name || vars.org, starts_vn: vnDate(r.dates.starts_at || r.dates.published_at), published_vn: vnDate(r.dates.published_at), notice_code: r.attrs?.notice_no || lead.fields.notice_code?.value || "", stars: vars.stars };
-    links.push({ label: renderParts([{ text: sourceCfg.card.link_label }], labelVars), url: r.url });
+    const linkCard = ctx.cardFor ? ctx.cardFor(r) : sourceCfg.card;   // câu chuyện chéo nguồn: nhãn link theo nguồn của chính bản ghi
+    links.push({ label: renderParts([{ text: linkCard.link_label }], labelVars), url: r.url });
   }
   for (const l of ctx.extraLinks || []) links.push(l);
 
@@ -825,6 +827,9 @@ export function renderCard(story, ctx) {
       mentions: "—",
     },
     facts,
+    event_type: lead.event_type,
+    // Biến của mẫu: trang quản trị dựng lại tiêu đề từ đây khi sửa mẫu (render lại, không lấy lại dữ liệu)
+    vars: Object.fromEntries(Object.entries(vars).filter(([, v]) => v != null && v !== "" && (typeof v !== "string" || v.length <= 300))),
     matched: matched.map((m) => m.label),
     records: records.map((r) => r.record_id),
     story: { id: story.story_id, n_events: story.n_events },

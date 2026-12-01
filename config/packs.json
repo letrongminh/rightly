@@ -12,7 +12,8 @@
     "tender",
     "ad_running",
     "discussion",
-    "complaint"
+    "complaint",
+    "social_post"
    ],
    "relevance": [
     {
@@ -80,6 +81,32 @@
       ],
       "subject_tags_any": [
        "product:competitor-tool"
+      ]
+     }
+    },
+    {
+     "id": "rival-social",
+     "kind": "rival",
+     "label": "Đối thủ được nhắc trên X",
+     "when": {
+      "event_type": [
+       "social_post"
+      ],
+      "subject_tags_any": [
+       "product:competitor-tool"
+      ]
+     }
+    },
+    {
+     "id": "market-social",
+     "kind": "market",
+     "label": "Thị trường công cụ bán hàng B2B",
+     "when": {
+      "event_type": [
+       "social_post"
+      ],
+      "subject_tags_any": [
+       "topic:market"
       ]
      }
     }
