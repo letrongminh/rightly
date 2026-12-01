@@ -1,0 +1,75 @@
+{
+  "version": "packs@2026-12-01",
+  "default": "tu-van-ai",
+  "note": "Gói trường hợp dùng (prd/07 §7). Gói chọn kiểu sự kiện bật, khai luật liên quan (mỗi luật có id, nhãn tiếng Việt, điều kiện trên event_type + nhãn thực thể/đối thủ), và CHỈ được thu hẹp luật Cơ hội của kiểu sự kiện: tắt, hoặc rút ngắn hạn. Gói không đặt hạn mới.",
+  "packs": {
+    "tu-van-ai": {
+      "name": "Tư vấn AI / automation",
+      "persona": "RIGHTLY",
+      "buyer": "Founder công ty tư vấn AI/automation và đội growth SaaS B2B ở Việt Nam",
+      "enabled_event_types": ["hiring", "tender", "ad_running", "discussion", "complaint"],
+      "relevance": [
+        {
+          "id": "buyer-ai",
+          "kind": "buyer",
+          "label": "Công ty tư vấn AI/automation đang dựng đội bán",
+          "when": { "event_type": ["hiring", "ad_running"], "subject_tags_any": ["segment:ai-consulting"] }
+        },
+        {
+          "id": "buyer-saas",
+          "kind": "buyer",
+          "label": "Đội growth, đội bán SaaS B2B ở Việt Nam",
+          "when": { "event_type": ["hiring", "ad_running"], "subject_tags_any": ["segment:saas"] }
+        },
+        {
+          "id": "public-tender",
+          "kind": "market",
+          "label": "Đơn vị công đang mời thầu phần mềm, AI, chuyển đổi số",
+          "when": { "event_type": ["tender", "tender_award"], "subject_tags_any": ["segment:public-sector"] }
+        },
+        {
+          "id": "demand-pain",
+          "kind": "demand",
+          "label": "Nỗi đau của người bán B2B về dữ liệu lead và công cụ tìm khách",
+          "when": { "event_type": ["discussion"], "subject_tags_any": ["topic:demand"] }
+        },
+        {
+          "id": "rival-complaint",
+          "kind": "pain",
+          "label": "Khách của công cụ đối thủ đang than",
+          "when": { "event_type": ["complaint"], "subject_tags_any": ["product:competitor-tool"] }
+        }
+      ],
+      "opportunity": {
+        "enabled_event_types": ["hiring", "ad_running"],
+        "require_subject_tags_any": ["segment:ai-consulting", "segment:saas"],
+        "shorten_days": null
+      }
+    },
+    "agency-marketing": {
+      "name": "Agency marketing",
+      "persona": "RIGHTLY",
+      "buyer": "Agency marketing, đội growth nhận làm thuê cho doanh nghiệp phần mềm",
+      "enabled_event_types": ["ad_running", "hiring"],
+      "relevance": [
+        {
+          "id": "ads-spend",
+          "kind": "buyer",
+          "label": "Công ty đang trả tiền quảng cáo để tìm khách",
+          "when": { "event_type": ["ad_running"], "subject_tags_any": ["segment:saas", "segment:ai-consulting"] }
+        },
+        {
+          "id": "sales-team",
+          "kind": "buyer",
+          "label": "Đội bán đang mở rộng",
+          "when": { "event_type": ["hiring"], "subject_tags_any": ["segment:saas", "segment:ai-consulting"] }
+        }
+      ],
+      "opportunity": {
+        "enabled_event_types": ["ad_running"],
+        "require_subject_tags_any": ["segment:saas", "segment:ai-consulting"],
+        "shorten_days": 14
+      }
+    }
+  }
+}

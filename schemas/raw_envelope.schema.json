@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rightly.vn/schemas/raw_envelope.schema.json",
+  "title": "raw_envelope@1 — phong bì dữ liệu thô (kien-truc/04 §2.1)",
+  "description": "Đầu ra nguyên của provider, bọc trong phong bì chuẩn. Hình dạng dữ liệu của provider chỉ tồn tại trong payload; không lớp nào phía sau đọc payload trừ bộ ánh xạ L0 → L1 của chính nguồn đó. PII đã bị che trước khi ghi (bước cố định của connector, không phải tuỳ chọn của ánh xạ).",
+  "type": "object",
+  "required": ["schema_version", "envelope_id", "source_id", "owner_tenant_id", "provider", "request", "fetched_at", "payload", "payload_hash", "expires_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "raw_envelope@1" },
+    "envelope_id": {
+      "type": "string",
+      "pattern": "^env-[a-z0-9]+-[0-9a-f]{12}$",
+      "description": "Xác định: env-<source_id>-<12 ký tự hash của source|run|external_id>. Chạy lại cùng dữ liệu cho cùng id."
+    },
+    "source_id": { "type": "string", "minLength": 1 },
+    "owner_tenant_id": {
+      "type": ["string", "null"],
+      "description": "NULL = dùng chung; NOT NULL = fanpage của tenant hoặc capture."
+    },
+    "provider": {
+      "type": "object",
+      "required": ["kind", "ref", "run_id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["apify_actor", "http_json", "html_list_detail", "official_api", "rss", "manual", "webhook", "legacy_normalized"],
+          "description": "legacy_normalized = đường tạm của prototype: không có payload thô dùng được, phong bì bọc thẳng file normalized để L1 → L2 chạy được. Đây là khai báo thật, không giả làm payload provider."
+        },
+        "ref": { "type": "string", "description": "vd \"apify/facebook-ads-scraper@0.0.416\", \"ms.vietnamworks.com/job-search/v1.0\"." },
+        "run_id": { "type": "string" }
+      }
+    },
+    "request": {
+      "description": "Payload THẬT đã gửi cho provider (không dựng lại). Với legacy_normalized: mô tả file gốc.",
+      "type": ["object", "array", "string", "number", "boolean", "null"]
+    },
+    "fetched_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$" },
+    "payload": {
+      "description": "Bản ghi của provider, đã che SĐT và email trước khi ghi."
+    },
+    "payload_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 trên payload sau khi che PII (JSON.stringify, khoá sắp xếp)."
+    },
+    "expires_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "fetched_at + 30 ngày (prd/04 §5 #4)."
+    }
+  }
+}

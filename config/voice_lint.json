@@ -1,0 +1,26 @@
+{
+  "version": "voice_lint@2026-12-01",
+  "note": "Bộ kiểm giọng (prd/07 §4). Chạy trước khi thẻ hiện; không đạt thì thẻ vào hàng cách ly, không sửa im lặng. Phạm vi: mọi chữ RIGHTLY sinh ra (mẫu đã điền, bản dịch, nhãn, dòng nguồn). Câu trích gốc nguyên văn không bị kiểm cụm cấm và không bị kiểm dấu chấm than.",
+  "scope": ["generated_text", "translated_text", "labels"],
+  "exempt": ["quote.original"],
+  "banned_phrases": [
+    "đáng chú ý",
+    "bứt phá",
+    "mạnh mẽ",
+    "đột phá",
+    "trong bối cảnh",
+    "hứa hẹn",
+    "cách mạng",
+    "tối ưu hoá trải nghiệm",
+    "đầy tiềm năng"
+  ],
+  "banned_patterns": [
+    { "id": "khong-chi-ma-con", "pattern": "không chỉ[^.!?]{0,80}mà còn", "label": "không chỉ … mà còn" }
+  ],
+  "max_words_per_sentence": 25,
+  "sentence_separators": "[.!?;]",
+  "exclamation": {
+    "allowed_in": "quote",
+    "note": "Không dấu \"!\" ngoài câu trích gốc."
+  }
+}

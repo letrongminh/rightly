@@ -1,0 +1,114 @@
+{
+  "id": "vnw",
+  "source": {
+    "id": "vnw",
+    "name": "VietnamWorks (tin tuyển dụng)",
+    "lane": "invest",
+    "tier": "API công khai của trang · chạy thử",
+    "cost": "$0",
+    "family": "commercial",
+    "credibility": 0.85
+  },
+  "feed": true,
+  "spec": {
+    "id": "s-vnw",
+    "name": "Công ty phần mềm, SaaS tuyển sales, BD, growth trên VietnamWorks",
+    "lane": "Đầu tư",
+    "family": "commercial",
+    "connector": "http_json",
+    "tier": "grey",
+    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "capDay": 0,
+    "capMonth": 0,
+    "dedupe": "external_id = jobId",
+    "params": [
+      ["Endpoint", "ms.vietnamworks.com/job-search/v1.0/search (API trang web tự gọi, không đăng nhập)"],
+      ["Ngành", "{{input.industry.name}} (id {{input.industry.id}})"],
+      ["Từ khoá", "{{input.queries|join:\" | \"}}"],
+      ["Nhóm chức năng giữ lại", "Sales, Marketing"],
+      ["Tuổi tin tối đa", "{{input.max_age_days}} ngày"]
+    ],
+    "legal": {
+      "terms": "Tin tuyển dụng công khai; robots.txt chỉ chặn hồ sơ, nộp đơn, đăng nhập",
+      "purpose": "Phát hiện công ty phần mềm, SaaS đang mở rộng đội bán: tín hiệu họ cần thêm khách",
+      "pii": "Không giữ tên người liên hệ; che SĐT, email trong mô tả",
+      "abroad": "Không"
+    },
+    "backups": "Đường 2: CareerViet (đang dùng). ITviec trả 403, TopCV và Glints chặn trình duyệt tự động: không dùng nếu không có thoả thuận.",
+    "notesExtra": ""
+  },
+  "mapping": {
+    "version": "vnw@2026-12-01",
+    "provider": { "kind": "http_json", "ref": "ms.vietnamworks.com/job-search/v1.0/search" },
+    "provenance": {
+      "origin": "ms.vietnamworks.com/job-search (API công khai của trang)",
+      "license_note": "Tin tuyển dụng công khai; chạy thử một lần do người bấm; không lấy thông tin người liên hệ",
+      "source_tier": "grey"
+    },
+    "record": {
+      "record_type": { "const": "job_post" },
+      "external_id": { "path": "$.external_id", "steps": ["str"] },
+      "url": { "path": "$.url" },
+      "link_status": { "const": "verified" },
+      "lookup_hint": { "const": null },
+      "dates.published_at": { "path": "$.date", "steps": ["to_iso"] },
+      "dates.observed_at": { "run": "finished" },
+      "dates.expires_at": { "path": "$.expires", "steps": ["to_iso"] },
+      "lang": { "const": null },
+      "title": { "path": "$.title", "steps": ["trim"] },
+      "text": { "path": "$.description", "steps": ["strip_html", "trim", "slice2000"] },
+      "quote": { "path": "$.description", "steps": ["strip_html", "trim", "cut300"] },
+      "org.name": { "path": "$.company", "steps": ["trim"] },
+      "org.external_ref": { "path": "$.company_id", "steps": ["str"] },
+      "attrs.function": { "path": "$.function" },
+      "attrs.level": { "path": "$.level" },
+      "attrs.city": { "path": "$.city", "steps": ["join_comma"] },
+      "attrs.recruits": { "path": "$.recruits", "steps": ["number"] },
+      "attrs.salary": { "path": "$.salary" },
+      "attrs.updated": { "path": "$.updated", "steps": ["to_iso"] },
+      "attrs.query": { "path": "$.query" }
+    },
+    "events": [
+      {
+        "event_type": "hiring",
+        "when": { "field": "attrs.function", "op": "regex", "value": "^(Sales|Marketing)" },
+        "id": "{event_type}:{source_id}:{external_id}",
+        "subject": { "kind": "party", "from": "org.name", "prefix": "party:" },
+        "occurred_at": "dates.published_at",
+        "fields": {
+          "role": { "from": "title", "origin": "copied" },
+          "function": { "from": "attrs.function", "origin": "extracted" },
+          "city": { "from": "attrs.city", "origin": "extracted" },
+          "count": { "from": "attrs.recruits", "origin": "extracted", "kind": "number" },
+          "seniority": { "from": "attrs.level", "origin": "extracted" },
+          "salary": { "from": "attrs.salary", "origin": "extracted" }
+        }
+      }
+    ],
+    "filters": [
+      { "when": { "field": "url", "op": "empty" }, "reason": "missing_link" },
+      { "when": { "field": "org.name", "op": "empty" }, "reason": "missing_org" }
+    ]
+  },
+  "card": {
+    "outlet": "VietnamWorks",
+    "link_label": "VietnamWorks · {title}",
+    "quote_label": "Mô tả công việc gốc",
+    "quote_foot": "{org} · đăng {published_vn}",
+    "quote_link_label": "Mở tin trên VietnamWorks",
+    "badges": [
+      [{ "text": "Đăng {published_vn}" }],
+      [
+        { "text": "{n_events} vị trí" },
+        { "when": { "field": "expires_at", "op": "exists" }, "text": ", hạn {expires_vn}" }
+      ]
+    ],
+    "decision": {
+      "event_source": "VietnamWorks",
+      "platform": "job",
+      "risk_note": "Tin tuyển dụng công khai. Liên hệ công ty qua kênh chính thức, không nhắn ứng viên hay nhân viên tuyển dụng. Chưa xác minh người phụ trách.",
+      "offer": "Mời dùng thử sớm và xin góp ý, chưa chào giá",
+      "channel": "Trang liên hệ trên website hoặc LinkedIn công ty"
+    }
+  }
+}

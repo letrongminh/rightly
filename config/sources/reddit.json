@@ -1,0 +1,101 @@
+{
+  "id": "reddit",
+  "source": {
+    "id": "reddit",
+    "name": "Reddit (thảo luận công khai)",
+    "lane": "demand",
+    "tier": "Apify actor · chạy thử",
+    "cost": "$0,004/bài",
+    "family": "conversation",
+    "credibility": 0.55
+  },
+  "feed": true,
+  "spec": {
+    "id": "s-reddit",
+    "name": "Reddit: người bán B2B than gì về tìm khách, dữ liệu lead, công cụ",
+    "lane": "Nỗi đau",
+    "family": "conversation",
+    "connector": "apify_actor",
+    "tier": "grey",
+    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "capDay": 0.2,
+    "capMonth": 4,
+    "dedupe": "external_id = id bài",
+    "params": [
+      ["Actor", "apify/reddit-scraper (chính chủ Apify, LIMITED_PERMISSIONS, không có trường đăng nhập)"],
+      ["Bản build ghim", "{{build}}"],
+      ["Truy vấn", "{{input.queries|join:\" | \"}}"],
+      ["Số bài mỗi truy vấn", "{{input.perQuery}}"],
+      ["Sắp xếp, khoảng thời gian", "Mới nhất, 30 ngày"],
+      ["Giá", "$0,004 / bài (gói Free)"],
+      ["Token", "Kho bí mật phía server: apify"]
+    ],
+    "legal": {
+      "terms": "Bài công khai; Reddit chặn JSON công khai (403) nên đi qua Apify; API chính thức của Reddit cần đăng ký ứng dụng",
+      "purpose": "Hiểu nỗi đau của người bán B2B (tìm khách, dữ liệu lead, công cụ đối thủ) để dựng chủ đề Nỗi đau",
+      "pii": "Không giữ tên người dùng; che SĐT, email; trích dịch ẩn danh, kèm link bài gốc",
+      "abroad": "Có: Apify (EU), Reddit (Mỹ)"
+    },
+    "backups": "Đường 2: Reddit Data API chính thức (đăng ký ứng dụng, có giới hạn miễn phí). Đường 3: actor solidcode/reddit-scraper ($0,003/bài).",
+    "notesExtra": "Nhiều nhiễu: truy vấn “AI SDR” kéo cả bài về radio SDR, chứng khoán; bài đúng chủ đề tập trung ở r/sales, r/SaaS, r/gtmengineering."
+  },
+  "mapping": {
+    "version": "reddit@2026-12-01",
+    "provider": { "kind": "apify_actor", "ref": "apify/reddit-scraper@0.0.27" },
+    "provenance": {
+      "origin": "reddit@apify:apify~reddit-scraper@0.0.27",
+      "license_note": "Bài công khai trên Reddit; chạy thử một lần do người bấm; không giữ tên người dùng; chưa duyệt pháp lý để chạy theo lịch (điều #3)",
+      "source_tier": "grey"
+    },
+    "record": {
+      "record_type": { "const": "post" },
+      "external_id": { "path": "$.id", "steps": ["str"] },
+      "url": { "path": "$.url" },
+      "link_status": { "const": "verified" },
+      "lookup_hint": { "const": null },
+      "dates.published_at": { "path": "$.createdAt", "steps": ["to_iso"] },
+      "dates.observed_at": { "run": "finished" },
+      "lang": { "const": "en" },
+      "org": { "const": null },
+      "title": { "path": "$.title", "steps": ["trim"] },
+      "text": { "path": "$.body", "steps": ["trim", "slice2000"] },
+      "quote": { "path": "$.body", "steps": ["trim", "cut300"] },
+      "metrics.upvotes": { "path": "$.score", "steps": ["number"] },
+      "metrics.comments": { "path": "$.commentCount", "steps": ["number"] },
+      "attrs.community": { "path": "$.communityName", "steps": ["trim"] }
+    },
+    "events": [
+      {
+        "event_type": "discussion",
+        "id": "{event_type}:{source_id}:{external_id}",
+        "subject": { "kind": "entity", "from": "attrs.community", "prefix": "community:" },
+        "occurred_at": "dates.published_at",
+        "fields": {
+          "community": { "from": "attrs.community", "origin": "copied" },
+          "comments": { "from": "metrics.comments", "origin": "copied", "kind": "number" },
+          "upvotes": { "from": "metrics.upvotes", "origin": "copied", "kind": "number" },
+          "title": { "from": "title", "origin": "copied" }
+        }
+      }
+    ],
+    "filters": [
+      { "when": { "field": "url", "op": "empty" }, "reason": "missing_link" },
+      { "when": { "field": "text", "op": "empty" }, "reason": "missing_text" }
+    ]
+  },
+  "card": {
+    "outlet": "Reddit",
+    "link_label": "Reddit · r/{community}",
+    "quote_label": "Bài gốc",
+    "quote_foot": "r/{community} · đăng {published_vn}",
+    "quote_link_label": "Bài gốc",
+    "badges": [
+      [{ "text": "{comments} bình luận" }],
+      [{ "text": "{upvotes} lượt ủng hộ" }]
+    ]
+  },
+  "topic": {
+    "pain_template": [{ "text": "{posts} bài · {comments} bình luận · {communities}" }],
+    "note": "Chủ đề Nỗi đau: chủ thể là chủ đề (entity_id), câu trích là bản dịch có span trên bài gốc. Không có chuỗi xu hướng."
+  }
+}

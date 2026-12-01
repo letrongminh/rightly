@@ -1,0 +1,110 @@
+{
+  "id": "ads",
+  "source": {
+    "id": "ads",
+    "name": "Thư viện quảng cáo Meta (Việt Nam)",
+    "lane": "invest",
+    "tier": "Apify actor (Xám) · chạy thử",
+    "cost": "$0,0058/quảng cáo",
+    "family": "commercial",
+    "credibility": 0.8
+  },
+  "feed": true,
+  "spec": {
+    "id": "s-ads",
+    "name": "Ai đang chạy quảng cáo tìm khách (Meta Ad Library)",
+    "lane": "Đầu tư",
+    "family": "commercial",
+    "connector": "apify_actor",
+    "tier": "grey",
+    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "capDay": 0.5,
+    "capMonth": 10,
+    "dedupe": "external_id = adArchiveID",
+    "params": [
+      ["Actor", "apify/facebook-ads-scraper (chính chủ Apify, LIMITED_PERMISSIONS, không có trường đăng nhập)"],
+      ["Bản build ghim", "{{build}}"],
+      ["Quốc gia", "VN · chỉ quảng cáo đang chạy"],
+      ["Từ khoá", "{{input.keywords|join:\" | \"}}"],
+      ["Số quảng cáo mỗi từ khoá", "{{input.perQuery}}"],
+      ["Trang “Giới thiệu” (SĐT, địa chỉ)", "Tắt"],
+      ["Giá", "$0,0058 / quảng cáo (gói Free)"],
+      ["Token", "Kho bí mật phía server: apify"]
+    ],
+    "legal": {
+      "terms": "Thư viện quảng cáo Meta công khai, xem không cần đăng nhập; API chính thức ads_archive chỉ trả quảng cáo chính trị ngoài EU",
+      "purpose": "Biết doanh nghiệp phần mềm, AI nào đang trả tiền quảng cáo tìm khách: dấu hiệu có ngân sách tăng trưởng",
+      "pii": "Không (tên trang doanh nghiệp, nội dung quảng cáo); không lấy trang Giới thiệu",
+      "abroad": "Có: Apify (EU), Meta (Mỹ)"
+    },
+    "backups": "Đường 2: Meta Ad Library API (ads_archive) nếu Meta mở cho quảng cáo thương mại ở Việt Nam. Đường 3: actor data_xplorer/facebook-ads-library ($0,0005/quảng cáo).",
+    "notesExtra": "Tìm theo từ khoá kéo nhiều nhiễu (nệm, mỹ phẩm, khoá học); cần lọc theo danh mục trang hoặc danh sách trang theo dõi."
+  },
+  "mapping": {
+    "version": "ads@2026-12-01",
+    "provider": { "kind": "apify_actor", "ref": "apify/facebook-ads-scraper@0.0.416" },
+    "provenance": {
+      "origin": "meta-ad-library@apify:apify~facebook-ads-scraper@0.0.416",
+      "license_note": "Quảng cáo công khai trong Thư viện quảng cáo Meta; chạy thử một lần do người bấm",
+      "source_tier": "grey"
+    },
+    "record": {
+      "record_type": { "const": "ad" },
+      "external_id": { "paths": ["$.adArchiveID", "$.adArchiveId"], "steps": ["str"] },
+      "url": { "template": "https://www.facebook.com/ads/library/?id={external_id}" },
+      "link_status": { "const": "verified" },
+      "lookup_hint": { "const": null },
+      "dates.published_at": { "paths": ["$.startDateFormatted", "$.startDate"], "steps": ["to_iso"] },
+      "dates.starts_at": { "paths": ["$.startDateFormatted", "$.startDate"], "steps": ["to_iso"] },
+      "dates.observed_at": { "run": "finished" },
+      "lang": { "const": null },
+      "title": { "paths": ["$.snapshot.title", "$.snapshot.cards[0].title"], "steps": ["trim"] },
+      "text": { "paths": ["$.snapshot.body.text", "$.snapshot.cards[0].body", "$.snapshot.body"], "steps": ["trim", "slice800"] },
+      "quote": { "paths": ["$.snapshot.body.text", "$.snapshot.cards[0].body", "$.snapshot.body"], "steps": ["trim", "cut300"] },
+      "org.name": { "paths": ["$.pageName", "$.snapshot.pageName"], "steps": ["trim"] },
+      "org.external_ref": { "paths": ["$.pageID", "$.pageId"], "steps": ["str"] },
+      "metrics.collation_count": { "path": "$.collationCount", "steps": ["number"] },
+      "attrs.platforms": { "paths": ["$.publisherPlatform", "$.publisher_platform"], "steps": ["join_comma"] },
+      "attrs.page_category": { "path": "$.snapshot.pageCategories", "steps": ["join_comma"] },
+      "attrs.active": { "path": "$.isActive" }
+    },
+    "events": [
+      {
+        "event_type": "ad_running",
+        "group_by": "org.external_ref",
+        "id": "{event_type}:{source_id}:{group}",
+        "subject": { "kind": "party", "from": "org.name", "prefix": "party:" },
+        "occurred_at": "dates.starts_at",
+        "fields": {
+          "n_ads": { "aggregate": "count", "origin": "extracted", "kind": "number" },
+          "newest_start": { "aggregate": "max", "from": "dates.starts_at", "origin": "extracted", "kind": "date" },
+          "platforms": { "aggregate": "union", "from": "attrs.platforms", "origin": "extracted" },
+          "page": { "from": "org.name", "origin": "copied" }
+        }
+      }
+    ],
+    "filters": [
+      { "when": { "field": "attrs.active", "op": "eq", "value": false }, "reason": "ad_inactive" },
+      { "when": { "field": "dates.starts_at", "op": "empty" }, "reason": "missing_date" },
+      { "when": { "field": "org.name", "op": "empty" }, "reason": "missing_org" }
+    ]
+  },
+  "card": {
+    "outlet": "Thư viện quảng cáo Meta",
+    "link_label": "Meta Ad Library · {org} · từ {starts_vn}",
+    "quote_label": "Quảng cáo gốc",
+    "quote_foot": "{org} · chạy từ {starts_vn}",
+    "quote_link_label": "Mở trong Thư viện quảng cáo",
+    "badges": [
+      [{ "text": "Mẫu mới nhất từ {starts_vn}" }],
+      [{ "text": "{n_ads} mẫu đang chạy ngày {observed_vn}" }]
+    ],
+    "decision": {
+      "event_source": "Thư viện quảng cáo Meta",
+      "platform": "ads",
+      "risk_note": "Quảng cáo công khai. Liên hệ qua website hoặc trang chính thức của công ty, không nhắn vào bình luận quảng cáo. Chưa xác minh người phụ trách.",
+      "offer": "Mời dùng thử sớm và xin góp ý, chưa chào giá",
+      "channel": "Trang liên hệ trên website hoặc LinkedIn công ty"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "feed@2026-12-01",
+  "story_window_days": 30,
+  "note": "Cửa sổ gom câu chuyện: event_type.story_window_days nếu có, không thì dùng story_window_days ở đây (quyết định CPO 01/12/2026: cả hai). Điểm thẻ = tổ hợp có trọng số của độ mới, strength, mức liên quan, độ tin của nguồn và số nguồn độc lập. Code chỉ cài phép tính, con số nằm ở đây.",
+  "ranking": {
+    "weights": {
+      "recency": 35,
+      "strength": 20,
+      "relevance": 20,
+      "source_tier": 15,
+      "independent_sources": 10
+    },
+    "recency_horizon_days": 30,
+    "strength_max": 3,
+    "source_tier_score": { "green": 1, "grey": 0.6, "capture": 0.4 },
+    "independent_sources_full_at": 2
+  },
+  "diversity": {
+    "top_n": 10,
+    "max_per_source": 4,
+    "max_per_company": 2
+  },
+  "lanes": [
+    { "id": "product", "label": "Sản phẩm mới", "event_types": ["launch", "price_change"] },
+    { "id": "invest", "label": "Ai đang đầu tư", "event_types": ["hiring", "tender", "tender_award", "funding", "leadership_change"] },
+    { "id": "event", "label": "Sự kiện thị trường", "event_types": ["ad_running"] },
+    { "id": "demand", "label": "Nỗi đau", "event_types": ["discussion", "complaint"] }
+  ]
+}
