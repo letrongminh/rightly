@@ -1,6 +1,6 @@
 # Hợp đồng: Cơ hội và Hỏi RIGHTLY
 
-**Phiên bản:** 0.1 · **Ngày:** 30/11/2026 · **Trạng thái:** CPO đã chốt hướng, chờ kiểm chứng bằng prototype
+**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** prototype đã dựng, chưa thử với người dùng
 
 Đây là hợp đồng hai trang, không phải PRD. Nó khoá **hành vi phải đúng** của hai năng lực mới để dựng prototype. PRD và sổ yêu cầu chỉ viết lại sau khi prototype cho ra bằng chứng.
 
@@ -100,3 +100,27 @@ Mỗi lượt nghiên cứu có trần chi phí. Free có vài lượt/tháng; S
 1. **Prototype lô A, Cơ hội:** thẻ 5 câu, Mang đi, dòng lịch sử tự suy ra, khối RIGHTLY đã học được, nút Đào sâu.
 2. **Prototype lô B, Hỏi RIGHTLY:** ô hỏi + 4 mẫu, kế hoạch → chạy nền → bản phân tích có nguồn và tỷ lệ nguồn riêng / web, lưu giả thuyết.
 3. Thử với vài founder-seller trên offer thật của họ, rồi mới viết lại PRD và sổ yêu cầu (nhóm PIP về pipeline / trạng thái, RAD-029–032 về báo cáo giả thuyết).
+
+## 6. Đã dựng trong prototype (01/12/2026)
+
+Trạng thái: có bản dựng để xem và bấm được trong `prototype/rightly.html`; **chưa có lần thử nào với người dùng thật**, nên chưa viết lại PRD hay sổ yêu cầu.
+
+**Cơ hội**
+
+- Người miễn phí thấy **một thẻ ví dụ** dựng từ dữ liệu thật và nút **Dùng thử Solo**.
+- Thiết lập một màn 3 câu: **Bạn bán gì · Bán cho ai · Khách của bạn đang dùng gì thay thế**.
+- Danh sách tối đa **10 thẻ/ngày**, chia **Người đang hỏi** / **Công ty vừa có chuyện**. Chế độ dữ liệu thật chỉ có thẻ cấp công ty vì chưa có nguồn cộng đồng.
+- Thẻ = 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
+- Khối "RIGHTLY đã học được" ghi **"Chưa có lần thử nào"** cho tới khi có lần mang đi đầu tiên.
+- Dữ liệu thật: **13 công ty** (5 từ tin tuyển dụng CareerViet, 5 từ VietnamWorks, 3 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta), hiện 10 theo điểm. Hạn = hạn tin tuyển dụng, hoặc 30 ngày sau khi thấy quảng cáo đang chạy.
+- Lời soạn là "chào thật": nói rõ người gửi là RIGHTLY, dẫn tín hiệu công khai, không nhận đã có kết quả, xin 15 phút demo, có đường từ chối lịch sự.
+
+**Hỏi RIGHTLY**
+
+- Ô hỏi + 4 mẫu: Phân tích đối thủ · Phân khúc này có đáng vào? · Trend thật hay ồn? · Kiểm chứng giả thuyết.
+- Modal kế hoạch trước khi chạy: từng bước gắn nhãn **Dữ liệu RIGHTLY** / **Web**, sửa được, bỏ chọn được các chip tin liên quan.
+- Chạy nền; hạn mức **3 lượt/tháng** (miễn phí) và **30 lượt/tháng** (Solo).
+- Kết luận chỉ một trong ba: **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**. Khi bằng chứng chỉ là tin báo chí hoặc tin tuyển dụng, báo cáo ghi **"0% từ người thật"** và tính đó là nguồn thứ cấp.
+- Nút **Đào sâu** có trên thẻ tin, thẻ chủ đề, trang công ty và thẻ Cơ hội.
+
+**Còn mở:** bước 3 của §5 — thử với founder-seller trên offer thật. Mọi số ở trên là của một lần dựng prototype, không phải số đo người dùng.

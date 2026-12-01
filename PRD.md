@@ -1,15 +1,15 @@
 # PRD — RIGHTLY
 
-**Phiên bản:** 5.0 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
-**Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới bốn phần chi tiết trong [`prd/`](prd/).
+**Phiên bản:** 5.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới các phần chi tiết trong [`prd/`](prd/) (01–06).
 **Ba tài liệu chính của repo:** `PRD.md` (tài liệu này) · [`ROADMAP.md`](ROADMAP.md) (đang ở đâu, khi nào mở giai đoạn) · [`KIEN-TRUC.md`](KIEN-TRUC.md) (xây thế nào).
 **Bằng chứng:** mọi khẳng định về thị trường/đối thủ đều dẫn tới [`research/INDEX.md`](research/INDEX.md), không tự định nghĩa lại.
 
 ## Cách đọc
 
 1. Đọc tài liệu này để hiểu **sản phẩm là gì và vì sao nó là một sản phẩm** (không phải ba tool ghép).
-2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md).
-3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 136 yêu cầu.
+2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md). Hai hợp đồng gắn vào hai tầng: [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội + Hỏi RIGHTLY) · [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) (trang quản trị, sổ nguồn).
+3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 137 yêu cầu.
 4. Muốn biết **cài thế nào**: [`KIEN-TRUC.md`](KIEN-TRUC.md).
 
 ---
@@ -43,6 +43,8 @@ Ba tầng nối nhau bằng ba động từ: **Radar quét rộng → Lens lấy
 
 **Lens không bán riêng.** Người dùng không mua "sự hiểu biết"; họ mua câu trả lời của Pipeline, và Lens là lý do câu trả lời đó đúng.
 
+**Hai hợp đồng, không phải hai tầng mới.** [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) khoá giao diện **Cơ hội** và **Hỏi RIGHTLY** của tầng 03 — prototype đã dựng ngày 01/12/2026, **chưa thử với người dùng**. [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) khoá trang quản trị và cách khai một nguồn dữ liệu của lớp nền tảng.
+
 ---
 
 ## 3. Vì sao đây là **một** sản phẩm
@@ -55,12 +57,13 @@ Bán lẻ từng tầng thì mỗi tầng đều có đối thủ mạnh hơn: R
 
 ### Một ứng dụng: tín hiệu chính là việc (D11)
 
-Người dùng chỉ tải **một** ứng dụng RIGHTLY. Ba tầng là kiến trúc bên trong, không phải ba sản phẩm trên màn hình:
+Người dùng chỉ tải **một** ứng dụng RIGHTLY. Ba tầng là kiến trúc bên trong, không phải ba sản phẩm trên màn hình. Điều hướng hiện tại: **Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi** (01/12/2026).
 
-- **Radar** là phần khám phá ai cũng dùng (feed, chủ đề nỗi đau, trang thực thể, thị trường của tôi, digest).
-- Khi có gói trả phí, **chính thẻ Radar trở thành việc**: chủ đề hiện "N việc cho bạn", trang chủ đề hiện người khớp offer kèm lời soạn sẵn và nút **Theo đuổi**; thực thể hiện sự kiện kích hoạt liên quan.
-- Mục **Việc của tôi** gom các việc đó (hàng đợi · pipeline · hiệu quả · thiết lập). Nó là bộ lọc của chính Radar, không phải app thứ hai.
-- Người dùng miễn phí chỉ thấy **số người**, không thấy danh tính (`prd/01-radar.md` §4).
+- **Hôm nay** là feed 4 làn (Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường · Nỗi đau đang lên), khối **"Liên quan tới bạn"** và dải **"N cơ hội mới cho bạn"** dẫn sang Cơ hội. **Theo dõi** giữ watchlist và bản tin sáng.
+- ~~Khi có gói trả phí, **chính thẻ Radar trở thành việc**: chủ đề hiện "N việc cho bạn", trang chủ đề hiện người khớp offer kèm lời soạn sẵn và nút **Theo đuổi**; thực thể hiện sự kiện kích hoạt liên quan.~~ — thay bằng (01/12/2026): gói trả phí mở tab **Cơ hội**. Mỗi thẻ trả lời 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận), kèm "Còn N ngày" và bằng chứng; hành động **Mang đi** hoặc **Bỏ qua**. Danh sách tối đa 10 thẻ/ngày, chia **Người đang hỏi** / **Công ty vừa có chuyện**.
+- ~~Mục **Việc của tôi** gom các việc đó (hàng đợi · pipeline · hiệu quả · thiết lập). Nó là bộ lọc của chính Radar, không phải app thứ hai.~~ — bỏ (01/12/2026): không còn mục "Việc của tôi", nút "Theo đuổi" hay bảng pipeline **Cần trả lời · Đang chờ họ · Xong** trong giao diện. Trạng thái được tự suy ra và giấu khỏi màn hình ([`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) §2.4).
+- Người dùng miễn phí thấy **một thẻ ví dụ** dựng từ dữ liệu thật và nút **Dùng thử Solo**; danh tính chỉ mở ở gói trả phí (`prd/01-radar.md` §4).
+- **Hỏi RIGHTLY** (thay Khám phá) là ô hỏi + 4 mẫu, cho xem kế hoạch trước khi chạy; hạn mức 3 lượt/tháng (miễn phí) và 30 lượt/tháng (Solo); kết luận chỉ **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**.
 
 Bằng chứng và các mô hình đã cân nhắc: [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md). Quyết định: `ROADMAP.md` §6.1 D11.
 
@@ -102,11 +105,11 @@ Chỉ số chi tiết theo tầng: [`prd/01-radar.md`](prd/01-radar.md) §5 · [
 
 ---
 
-## 5. Yêu cầu — 136 mục, bốn bộ ID
+## 5. Yêu cầu — 137 mục, bốn bộ ID
 
 | Tầng / lớp | Prefix | Số yêu cầu | Tài liệu sở hữu | Mục yêu cầu |
 |---|---|---|---|---|
-| Radar | `RAD` | 56 | [`prd/01-radar.md`](prd/01-radar.md) | §7 |
+| Radar | `RAD` | 57 | [`prd/01-radar.md`](prd/01-radar.md) | §7 |
 | Lens | `LEN` | 19 | [`prd/02-lens.md`](prd/02-lens.md) | §6 |
 | Pipeline | `PIP` | 36 | [`prd/03-pipeline.md`](prd/03-pipeline.md) | §7 |
 | Nền tảng | `PLT` | 25 | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | §7 |
