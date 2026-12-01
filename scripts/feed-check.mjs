@@ -8,7 +8,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, loadSource, loadConfigs } from "./lib/pipeline.mjs";
+import { ROOT, SNAP, loadSource, loadConfigs } from "./lib/pipeline.mjs";
+let nDeadlineOk = 0;
 
 const html = fs.readFileSync(path.join(ROOT, "prototype/rightly.html"), "utf8");
 const extM = html.match(/\/\*RIGHTLY_EXT_START\*\/window\.RIGHTLY_EXT = ([\s\S]*?);\/\*RIGHTLY_EXT_END\*\//);
@@ -85,6 +86,24 @@ for (const [src, block] of Object.entries(ext)) {
   }
   for (const d of block.decisions || []) {
     if (!(d.deadlineDays >= 1)) fails.push(`${d.id} hạn ${d.deadlineDays}`);
+    textOut.push(...(d.drafts || []).map((x) => x.text), d.role || "", d.fitWhy || "");
+    // Tính lại hạn độc lập: ngày có kiểu của bản ghi + luật kiểu sự kiện + cửa sổ của gói; phải khớp số feed-build ghi
+    {
+      const cache = textOutCache[src] || (textOutCache[src] = loadSource(src, block.run?.id || latestRun(src), ROOT));
+      const ev = cache.events.find((e) => e.event_id === d.event_id);
+      const item = block.items.find((i) => i.opp === d.id);
+      if (!ev || !item) { fails.push(`${d.id}: không truy được sự kiện hoặc thẻ`); continue; }
+      const rule = all.eventTypes.types[ev.event_type].opportunity, key = rule.deadline_from.replace(/^dates\./, "");
+      const vals = item.records.map((rid) => cache.recordsById.get(rid)?.dates[key]).filter(Boolean).sort();
+      const base = vals.length ? (rule.deadline_pick === "max" ? vals.at(-1) : vals[0]) : null;
+      const isDeadline = /expires_at|deadline_at/.test(key);
+      const end = base ? Date.parse(base) + (isDeadline ? 0 : rule.fallback_days * 864e5) : Date.parse(ev.occurred_at) + rule.fallback_days * 864e5;
+      let days = Math.ceil((end - SNAP) / 864e5);
+      const w = all.packs.packs[block.pack || all.packs.default]?.opportunity?.window_days_from_event;
+      if (w != null) days = Math.min(days, w - d.eventDays);
+      if (days !== d.deadlineDays) fails.push(`${d.id}: hạn ghi ${d.deadlineDays} ngày, tính lại ra ${days}`);
+      else nDeadlineOk++;
+    }
     if (!d.drafts?.[0]?.text) fails.push(`${d.id} thiếu thư mời`);
     for (const k of ["who", "eventText", "channel", "riskNote"]) if (!d[k]) fails.push(`${d.id} thiếu ${k}`);
   }
@@ -108,7 +127,19 @@ for (const [src, b] of Object.entries(ext)) {
   const cache = textOutCache[src] || loadSource(src, run, ROOT);
   for (const ev of cache.events) for (const [k, f] of Object.entries(ev.fields)) if (f.origin === "inferred") inferred.push(`${ev.event_id}.${k}`);
 }
-note(inferred.length === 0, "không có giá trị origin=inferred", inferred.slice(0, 5).join(", "));
+// Trường suy luận được phép nếu thẻ gắn "Suy ra" (kien-truc/04 §2.3); đếm tỷ lệ cho chỉ số prd/07 §10
+const unlabelled = [];
+for (const [src, b] of Object.entries(ext)) for (const it of b.items) {
+  const cache = textOutCache[src]; if (!cache) continue;
+  const evs = cache.events.filter((e) => it.records?.some((rid) => e.evidence.some((x) => x.record_id === rid)));
+  for (const e of evs) for (const [k, f] of Object.entries(e.fields)) if (f.origin === "inferred") {
+    const label = all.eventTypes.types[e.event_type].field_labels?.[k];
+    const row = (it.facts || []).find(([l]) => l === label);
+    if (row && !row[1].startsWith("Suy ra")) unlabelled.push(`${it.id}.${k}`);
+  }
+}
+note(unlabelled.length === 0, "mọi trường suy luận trên thẻ có nhãn \"Suy ra\"", `${inferred.length} giá trị inferred trong sự kiện nguồn`);
+note(nOpp === nDeadlineOk, "hạn Cơ hội tính lại khớp", `${nDeadlineOk}/${nOpp}`);
 
 console.log(`\nTổng: ${nItems} thẻ, ${nQuotes} câu trích, ${nOpp} Cơ hội, ${nLinks} link.`);
 if (fails.length) {

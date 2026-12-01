@@ -44,7 +44,7 @@ for (const src of SOURCES) {
   const keepRecord = (r) => usedRecords.set(r.record_id, { url: r.url, link_status: r.link_status, lookup_hint: r.lookup_hint, dates: r.dates, title: r.title, org: r.org });
 
   // Chủ đề Nỗi đau (Reddit): giữ hình dạng module RT; câu trích là bản dịch (origin translated), có bài gốc kèm link
-  for (const t of sel.topics || []) {
+  for (const t of enabled.has("discussion") ? sel.topics || [] : []) {   // gói không bật "discussion" thì không có chủ đề Nỗi đau
     const errs = [];
     const qs = t.quotes.map((x) => {
       const r = recByExt.get(x.id);
@@ -85,7 +85,11 @@ for (const src of SOURCES) {
     const color = COLORS[k % COLORS.length];
     const { item, errors } = renderCard(story, { sourceCfg: cfg, eventTypes: all.eventTypes, recordsById, events: evs, entity: { slug: entry.entity, name: entry.name },
       matched, overrides: entry.overrides, extraLinks, observedAt: log.finished, voiceLint: all.voiceLint, color, linkRecords: recs });
-    for (const r of recs) { if (!r.url || !(r.dates.published_at || r.dates.starts_at)) errors.push(`bản ghi ${r.external_id} thiếu link hoặc ngày (điều #2)`); }
+    for (const r of recs) {
+      if (!r.url || !(r.dates.published_at || r.dates.starts_at)) errors.push(`bản ghi ${r.external_id} thiếu link hoặc ngày (điều #2)`);
+      // link_status là dữ liệu (kien-truc/04 §2.2): nguồn lên feed chỉ nhận verified, hoặc no_permalink có hướng dẫn tra
+      if (cfg.feed !== false && !(r.link_status === "verified" || (r.link_status === "no_permalink" && r.lookup_hint))) errors.push(`bản ghi ${r.external_id}: link ${r.link_status}${r.link_status === "no_permalink" ? " không có hướng dẫn tra" : ""} (điều #2)`);
+    }
     if (errors.length) { q({ stage: "feed", entity: entry.entity, reasons: errors }); return; }
     recs.forEach(keepRecord);
     storyEvents.forEach((e) => usedEvents.set(e.event_id, e));
@@ -103,7 +107,9 @@ for (const src of SOURCES) {
     const why = [];
     if (!rule.create) why.push(`kiểu ${lead.event_type} không tạo Cơ hội`);
     if (po.enabled_event_types && !po.enabled_event_types.includes(lead.event_type)) why.push(`gói ${PACK_ID} tắt Cơ hội cho ${lead.event_type}`);
-    if (po.require_subject_tags_any && !po.require_subject_tags_any.some((t) => tags.includes(t))) why.push("công ty không thuộc nhóm khách đã khai");
+    // Cơ hội chỉ cho công ty thuộc nhóm khách đã khai (AGENTS.md §7): gói không khai nhóm khách thì không tạo Cơ hội
+    if (!po.require_subject_tags_any?.length) why.push(`gói ${PACK_ID} chưa khai nhóm khách`);
+    else if (!po.require_subject_tags_any.some((t) => tags.includes(t))) why.push("công ty không thuộc nhóm khách đã khai");
     const field = (rule.deadline_from || "").replace(/^dates\./, "");
     const vals = recs.map((r) => r.dates[field]).filter(Boolean).sort();
     const base = vals.length ? (rule.deadline_pick === "max" ? vals[vals.length - 1] : vals[0]) : null;
@@ -115,17 +121,19 @@ for (const src of SOURCES) {
     else if (rule.fallback_days) deadline = new Date(new Date(lead.occurred_at).getTime() + rule.fallback_days * 864e5);
     if (!deadline) why.push("không có ngày có kiểu để tính hạn");
     let deadlineDays = deadline ? Math.ceil((deadline - SNAP) / 864e5) : null;
-    if (deadlineDays != null && po.shorten_days != null) deadlineDays = Math.min(deadlineDays, po.shorten_days - Math.min(eventDays, po.shorten_days));
+    // Gói chỉ được thu hẹp: cửa sổ hành động tính từ ngày sự kiện, không dài hơn luật của kiểu sự kiện
+    if (deadlineDays != null && po.window_days_from_event != null) deadlineDays = Math.min(deadlineDays, po.window_days_from_event - eventDays);
     if (deadlineDays != null && deadlineDays < 1) why.push(`đã quá hạn (${deadlineDays} ngày)`);
     if (why.length) { console.log(`  · ${src}/${entry.entity}: không thành Cơ hội — ${why.join("; ")}`); return; }
     const d = cfg.card.decision;
     const role = `${T[lead.event_type].reason.label} · ${cfg.card.outlet}`;
     const fitWhy = matched.map((m) => m.label).join(" · ");
-    const lint = [role, fitWhy, item.what].flatMap((s) => voiceLint(s, all.voiceLint, { maxWords: false }));
+    const lint = [role, fitWhy, item.what].flatMap((s) => voiceLint(s, all.voiceLint, { maxWords: false }))
+      .concat(voiceLint(entry.opp.draft, all.voiceLint, { maxWords: false }).map((e) => `thư mời: ${e}`));
     if (lint.length) { q({ stage: "decision", entity: entry.entity, reasons: lint }); return; }
     item.opp = `${src}o${k + 1}`;
     decisions.push({ id: item.opp, tier: cfg.spec.tier, eventSrc: d.event_source, platform: d.platform, eventDays, deadlineDays,
-      deadlineFrom: rule.deadline_from, offer: d.offer, offerHelp: true, triggerStrength: lead.strength, otherEvents: story.n_events - 1, confidence: entry.opp.confidence ?? 0.6,
+      deadlineFrom: base && DEADLINE_FIELDS.has(rule.deadline_from) ? rule.deadline_from : `${base ? rule.deadline_from : "occurred_at"} + ${rule.fallback_days} ngày`, offer: d.offer, offerHelp: true, triggerStrength: lead.strength, otherEvents: story.n_events - 1, confidence: entry.opp.confidence ?? 0.6,
       channel: d.channel, color, riskNote: d.risk_note, drafts: [{ style: "honest_pitch", k: null, text: entry.opp.draft }],
       who: entry.name, role, eventText: item.what, fit: entry.opp.fit, fitOrigin: entry.opp.fit_origin || "editor", fitWhy, rules: matched.map((m) => m.id), event_id: lead.event_id });
   });

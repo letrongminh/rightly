@@ -45,6 +45,30 @@ export function ageDays(s) {
   return Math.max(0, Math.floor((SNAP - d) / 864e5));
 }
 
+/** Cắt ở ranh giới từ, thêm "…" để người đọc biết đã cắt; không cắt giữa từ */
+export function clipWord(s, max) {
+  const t = String(s ?? "");
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > max / 2 ? cut.slice(0, sp) : cut).replace(/\s+$/, "") + "…";
+}
+
+/** Băm toàn bộ config/ (kể cả bản chọn) để feed-check phát hiện RIGHTLY_REG đã cũ */
+export function configHash(root = ROOT) {
+  const files = [];
+  const walk = (dir) => {
+    for (const dirent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, dirent.name);
+      if (dirent.isDirectory()) walk(p);
+      else if (dirent.name.endsWith(".json")) files.push(p);
+    }
+  };
+  walk(path.join(root, "config"));
+  const parts = files.sort().map((f) => `${path.relative(root, f)}\n${fs.readFileSync(f, "utf8")}`);
+  return sha256(parts.join("\n"));
+}
+
 /** tuần ISO của một ngày (dùng cho window_anchor của câu chuyện) */
 export function isoWeek(s) {
   const d = new Date(s);
@@ -111,7 +135,7 @@ export const STEPS = {
   trim: (v) => String(v).trim(),
   collapse_ws: (v) => String(v).replace(/\s+/g, " ").trim(),
   // Cắt câu trích ở ranh giới từ để không cụt chữ; dấu "…" cho biết đã cắt
-  cut300: (v) => { const t = String(v); if (t.length <= 300) return t; const cut = t.slice(0, 299); const sp = cut.lastIndexOf(" "); return (sp > 200 ? cut.slice(0, sp) : cut) + "…"; },
+  cut300: (v) => clipWord(v, 300),
   slice800: (v) => String(v).slice(0, 800),
   slice2000: (v) => String(v).slice(0, 2000),
   to_iso: (v) => {
@@ -134,6 +158,16 @@ export function applySteps(value, steps = []) {
     if (v == null && s !== "to_iso") return null;
     v = fn(v);
   }
+  return v;
+}
+
+// Che PII trên payload L0 (kien-truc/04 §2.1), trừ trường khoá: mã, link, hash; chuỗi toàn số ≥ 13 chữ số là mã, không phải SĐT
+const KEY_FIELD = /(^id$|_id$|Id$|ID$|^ids$|url|Url|URL|uri|Uri|_no$|_ver$|code|Code|hash|slug)/;
+export function maskPayload(v, depth = 0, key = "") {
+  if (depth > 12) return v;
+  if (typeof v === "string") return KEY_FIELD.test(key) || /^\d{13,}$/.test(v) ? v : PII(v);
+  if (Array.isArray(v)) return v.map((x) => maskPayload(x, depth + 1, key));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, maskPayload(x, depth + 1, k)]));
   return v;
 }
 
@@ -299,10 +333,9 @@ export function toEnvelopes(src, run, root = ROOT) {
     : { note: "không có payload thô dùng được", raw_file: raw ? `data/${src}/raw-${run}.json` : null, normalized_file: `data/${src}/normalized-${run}.json`, input: log.input ?? null };
 
   const envelopes = payload.map((item, i) => {
-    // PII đã được connector che trước khi ghi raw (bước cố định của fetch script).
-    // Không che lại toàn bộ payload ở đây: regex SĐT sẽ ăn cả mã tin (IB2600623822-00)
-    // và adArchiveID, làm hỏng khoá xác định. Che PII ở tầng bản ghi, chỉ trên chữ.
-    const clean = item;
+    // Che SĐT, email trên toàn payload trước khi thành phong bì L0 (bước cố định, không thuộc ánh xạ).
+    // Trường khoá (mã, link) được giữ nguyên để external_id không đổi.
+    const clean = maskPayload(item);
     const external = extSpec.paths
       ? extSpec.paths.map((p) => getPath(clean, p)).find((y) => y != null && y !== "")
       : getPath(clean, extSpec.path);
@@ -370,7 +403,7 @@ export function mapRecord(env, mapping, opts = {}) {
   for (const k of ["title", "text", "quote"]) if (typeof rec[k] === "string") rec[k] = PII(rec[k]);
   if (rec.org?.name) rec.org.name = PII(rec.org.name);
   // Che PII có thể làm chuỗi dài ra ("[SĐT đã che]" dài hơn số gốc): cắt lại cho đúng trần 300
-  if (typeof rec.quote === "string" && rec.quote.length > 300) rec.quote = rec.quote.slice(0, 299) + "…";
+  if (typeof rec.quote === "string" && rec.quote.length > 300) rec.quote = clipWord(rec.quote, 300);
 
   rec.content_version = opts.contentVersion ?? 1;
   rec.content_hash = opts.contentHash ?? sha256(stable(env.payload));
@@ -396,7 +429,12 @@ export function recordGate(record, schema) {
   for (const [k, v] of Object.entries(record.dates)) {
     if (v != null && Number.isNaN(new Date(v).getTime())) reasons.push({ reason: "bad_date", detail: `${k}=${v}` });
   }
-  if (typeof record.text === "string" && /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(record.text)) reasons.push({ reason: "pii_left" });
+  // PII còn sót trên mọi trường chữ (email hoặc SĐT), sau bước che
+  for (const [k, v] of [["title", record.title], ["text", record.text], ["quote", record.quote], ["org.name", record.org?.name]]) {
+    if (typeof v === "string" && (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(v) || /(\+?84|0)(?:[\s.\-]?\d){8,10}/.test(v))) reasons.push({ reason: "pii_left", detail: k });
+  }
+  // Ngày đăng sau ngày RIGHTLY thấy quá 1 ngày là ngày sai nghĩa (vd hiểu nhầm hạn thành ngày đăng)
+  if (record.dates.published_at && Date.parse(record.dates.published_at) > Date.parse(record.dates.observed_at) + 864e5) reasons.push({ reason: "date_in_future", detail: `published_at=${record.dates.published_at}` });
   if (record.url && !/^https?:\/\//.test(record.url)) reasons.push({ reason: "bad_url", detail: record.url });
   return reasons;
 }
@@ -541,8 +579,21 @@ export function eventGate(event, recordsById, schema) {
       const got = text.slice(fv.evidence_span[0], fv.evidence_span[1]);
       if (gt(got, fv.value)) reasons.push({ reason: "span_mismatch", detail: `${k}: "${String(got).slice(0, 40)}" ≠ "${String(fv.value).slice(0, 40)}"` });
     } else if (typeof fv.value === "number") {
-      const hasField = event.evidence.some((e) => e.field);
-      if (!hasField) reasons.push({ reason: "number_without_evidence", detail: k });
+      // Mỗi con số phải chỉ đúng bằng chứng của chính nó: phép gộp "count" thì bằng số bản ghi
+      // trong sự kiện; trường khác thì giá trị trên bản ghi tại đúng đường dẫn phải khớp.
+      const holders = event.evidence.filter((e) => e.field);
+      const countEv = holders.find((e) => e.field === "count");
+      if (countEv) {
+        const n = new Set(event.evidence.map((e) => e.record_id)).size;
+        if (fv.value !== n) reasons.push({ reason: "number_evidence_mismatch", detail: `${k}=${fv.value} ≠ ${n} bản ghi` });
+        continue;
+      }
+      const hit = holders.find((e) => {
+        const rec = recordsById.get(e.record_id);
+        const raw = rec && getPath(rec, e.field);
+        return Number(raw) === fv.value;
+      });
+      if (!hit) reasons.push({ reason: "number_without_evidence", detail: k });
     }
   }
   return reasons;
@@ -705,7 +756,9 @@ export function renderCard(story, ctx) {
   for (const f of type.facts) {
     const v = vars[f.key];
     if (v == null || v === "") continue;
-    const text = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? (Number.isInteger(Number(v)) ? String(v) : String(v).replace(".", ",")) : String(v);
+    const shown = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? (Number.isInteger(Number(v)) ? String(v) : String(v).replace(".", ",")) : String(v);
+    // Trường suy luận bắt buộc mang nhãn "Suy ra" (kien-truc/04 §2.3, prd/07 §4)
+    const text = lead.fields[f.key]?.origin === "inferred" ? `Suy ra: ${shown}` : shown;
     facts.push([f.label, text]);
     check(`dữ kiện ${f.label}`, text, { maxWords: false });
   }
@@ -813,6 +866,23 @@ export function loadSource(src, run, root = ROOT) {
   };
   const { envelopes, kind, note, log } = toEnvelopes(src, run, root);
 
+  // content_version giữa các lần chạy (kien-truc/04 §2.2): đọc bản ghi của các lần chạy khác của nguồn này;
+  // cùng external_id mà content_hash khác thì tăng phiên bản, giống thì giữ phiên bản cũ
+  const prior = new Map();
+  const dir = path.join(root, "data", src);
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const m = f.match(/^records-(.+)\.json$/);
+    if (!m || m[1] === run) continue;
+    for (const r of readJson(path.join(dir, f))) {
+      const k = `${r.owner_tenant_id ?? ""}|${r.external_id}`, p = prior.get(k) || { max: 0, byHash: new Map() };
+      p.max = Math.max(p.max, r.content_version || 1); p.byHash.set(r.content_hash, r.content_version || 1); prior.set(k, p);
+    }
+  }
+  const versionOf = (env, externalId) => {
+    const hash = sha256(stable(env.payload)), p = prior.get(`${env.owner_tenant_id ?? ""}|${externalId}`);
+    return { contentHash: hash, contentVersion: !p ? 1 : p.byHash.get(hash) ?? p.max + 1 };
+  };
+
   const quarantine = [];
   const records = [];
   const recordsById = new Map();
@@ -822,6 +892,8 @@ export function loadSource(src, run, root = ROOT) {
     let record;
     try {
       record = mapRecord(env, cfg.mapping).record;
+      const v = versionOf(env, record.external_id);
+      if (v.contentVersion !== record.content_version) record = mapRecord(env, cfg.mapping, v).record;
     } catch (e) {
       quarantine.push({ layer: "L1", reason: "mapping_failed", detail: e.message, envelope_id: env.envelope_id, run });
       continue;
@@ -836,7 +908,7 @@ export function loadSource(src, run, root = ROOT) {
     const prevIdx = records.findIndex((r) => r.external_id === record.external_id && (r.owner_tenant_id ?? null) === (record.owner_tenant_id ?? null));
     if (prevIdx >= 0) {
       const prev = records[prevIdx];
-      const stamp = (r) => String(r.dates.updated_at || r.dates.published_at || r.dates.starts_at || r.dates.observed_at || "");
+      const stamp = (r) => Date.parse(r.dates.updated_at || r.dates.published_at || r.dates.starts_at || r.dates.observed_at || 0) || 0;
       const keepNew = stamp(record) > stamp(prev);
       quarantine.push({ layer: "L1", reason: "duplicate_in_run", detail: `trùng external_id ${record.external_id}; giữ bản ${keepNew ? "sau" : "trước"}`, record_id: (keepNew ? prev : record).record_id, run });
       if (!keepNew) continue;
