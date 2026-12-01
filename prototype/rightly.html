@@ -1236,6 +1236,59 @@ details.u-more>summary~*:first-of-type{margin-top:10px}
 .u-five dd{margin:0;font-size:14px;line-height:1.45}
 .u-why{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .u-hist-now{font-weight:600;font-size:14px}.u-hist-q{font-size:12.5px;margin:6px 0}
+/* ===== Cơ hội v2: thẻ việc, nhóm theo độ gấp, chip loại nguồn, tách loại hạn (prd/08) ===== */
+.ocq{display:grid;gap:10px}
+.oc{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.oc:focus-within{border-color:var(--accent)}
+.oc-open{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 12px;width:100%;padding:14px 14px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.oc-open:hover{background:var(--surface-2)}
+.oc-open:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.oc-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.oc-who b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-who span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-match{font-size:12.5px;line-height:1.4;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:5px 8px}
+.oc-quote{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.oc-quote::before{content:"“"}.oc-quote::after{content:"”"}
+.oc-src{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11.5px;color:var(--muted)}
+.oc-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink);font-size:11px;font-weight:600;white-space:nowrap}
+.oc-dl{font-weight:600;color:var(--ink)}
+.oc-dl.est{font-weight:500;color:var(--warn)}
+.oc-est{font-size:12px;color:var(--muted)}
+.oc-draft{border-top:1px dashed var(--line);padding:10px 14px 0}
+.oc-draft-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);font-weight:600}
+.oc-nav{display:flex;gap:4px}
+.oc-nav button{min-width:30px;min-height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.oc-nav button:hover{border-color:var(--accent)}
+.oc-draft-txt{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.oc-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px 14px;border-top:1px solid var(--line);margin-top:10px}
+.oc-act .btn{min-height:40px}
+.oc-act .btn.primary{flex:1 1 200px;min-height:44px}
+.oc-skip,.oc-snooze{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}
+.oc-skip[hidden],.oc-snooze[hidden]{display:none}
+.oc-snoozed{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.oc-snoozed .grow{flex:1;min-width:0;font-size:13.5px}
+.oc-done{border:1px solid color-mix(in srgb,var(--good) 40%,var(--line));background:color-mix(in srgb,var(--good) 6%,var(--surface));border-radius:16px;padding:16px;display:grid;gap:10px}
+.oc-done h3{font-size:16px}
+.oc-done p{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.oc-done b{color:var(--ink)}
+.oc-src-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.oc-src-tbl th{text-align:left;font-weight:600;font-size:11.5px;color:var(--muted);padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+.oc-src-tbl td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.oc-src-tbl td:last-child,.oc-src-tbl th:last-child{text-align:right;padding-right:0}
+.u-hist-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:0 2px 8px 42px}
+.u-hist-ask .btn{min-height:34px}
+/* Q6: tab chỉ có một chấm "có mới", không có số */
+.nav-count.dot{width:8px;height:8px;min-width:8px;padding:0;border-radius:50%}
+.nav-count.dot:empty{display:inline-block}
+.nav-count.dot[hidden]{display:none}
+/* Lớp trung thực: băng "dữ liệu chụp" thu thành một chip một dòng, bấm mới mở */
+.snap-chip.u-snap{margin:0 0 12px;border-left:0;padding-left:0}
+.snap-chip>summary{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px;color:var(--muted);cursor:pointer;list-style:none}
+.snap-chip>summary::-webkit-details-marker{display:none}
+.snap-chip>summary::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn);flex:none}
+.snap-chip[open]>summary{color:var(--ink)}
+.snap-chip>p{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);border-left:3px solid var(--warn);padding-left:8px}
+@media(max-width:520px){.oc-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}.oc-act .btn{width:100%}.oc-act .btn.primary{grid-column:1/-1}}
 /* ===== Hỏi RIGHTLY ===== */
 .a-box{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 12px 8px;box-shadow:var(--shadow-small)}
 .a-box textarea{width:100%;border:0;background:none;resize:vertical;font:inherit;font-size:15px;color:var(--ink);min-height:52px;outline:none}
@@ -4498,7 +4551,7 @@ document.addEventListener("click", e=>{
   if(act==="setup-back"){ P.setupStep=Math.max(1,P.setupStep-1); save(); render("setup"); return; }
   if(act==="setup-skip"||act==="setup-finish"){ P.setupDone=true; P.setupEnd=Date.now(); plog("setup_done", Math.round((Date.now()-P.setupStart)/1000)+"s"); save(); if(location.hash==="#viec") route(true); else location.hash="viec"; return; }
   if(act==="setup-restart"){ P.setupDone=false; P.setupEnd=null; P.setupStep=1; P.setupStart=Date.now(); save(); render("setup"); return; }
-  if(act==="reset"){ if(a.dataset.armed){ try{localStorage.removeItem(KEY);}catch(e){} P=blank(); PROJECT_IDS.forEach(id=>{ if(id!==P.active) P.bags[id]=projectBlank(id); }); useProject(P.active); location.hash="viec"; route(); toast("Đã đặt lại"); } else { a.dataset.armed="1"; a.textContent="Bấm lần nữa để xác nhận"; } return; }
+  if(act==="reset"){ if(a.dataset.armed){ try{localStorage.removeItem(KEY);localStorage.removeItem("rightly-viec-seen-v1");localStorage.removeItem("rightly-viec-snooze-v1");}catch(e){} P=blank(); PROJECT_IDS.forEach(id=>{ if(id!==P.active) P.bags[id]=projectBlank(id); }); useProject(P.active); location.hash="viec"; route(); toast("Đã đặt lại"); } else { a.dataset.armed="1"; a.textContent="Bấm lần nữa để xác nhận"; } return; }
 });
 document.addEventListener("change", e=>{
   const t = e.target;
@@ -4951,6 +5004,370 @@ function pwaAction(act){
   if(act==="pwa-reset"){ P.pwa = {installed:false, perm:"default", banner:true, os:w.os}; save(); toast("Đã gỡ app (mô phỏng)."); route(true); return true; }
   return false;
 }
+
+/* ===================== CƠ HỘI V2 (prd/08 §8: bước 0 + C1–C9) =====================
+   Lớp này bọc hàng đợi của Cơ hội, không sửa lớp gốc: thẻ một danh sách, chia nhóm theo độ gấp,
+   tách hạn thật với hạn suy ra, dòng "Khớp", chip loại nguồn, lời soạn ngay trên thẻ,
+   Để sau, Bỏ qua một chạm, chặn liên hệ lặp, hỏi kết quả sau 3 ngày, bỏ số trên tab.
+   Hạn thật = hạn đến từ chính bản ghi (tin tuyển dụng có dates.expires_at). Hạn suy ra = 30 ngày
+   kể từ quảng cáo/sự kiện mới nhất (prd/05 §6) nên chỉ ghi "cửa sổ gợi ý", không bao giờ vào nhóm gấp. */
+const REPEAT_BLOCK_DAYS = 14;              // prd/08 §2.8, prd/05 §2.4; prd/06: mặc định cấu hình được
+const VC_SKIP = ["Không đúng khách","Đã liên hệ","Sai thời điểm","Khác"];
+const VC_SEEN_KEY = "rightly-viec-seen-v1", VC_SNOOZE_KEY = "rightly-viec-snooze-v1";
+const VC_SRC = {job:"Tin tuyển dụng", tender:"Gói thầu", ads:"Quảng cáo", news:"Tin doanh nghiệp",
+  fb_group:"Người thật trên mạng xã hội", fb_own:"Kênh của bạn", youtube:"Người thật trên mạng xã hội",
+  voz:"Người thật trên mạng xã hội", other:"Nguồn khác"};
+const vcGet = (k, d) => { try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } };
+const vcSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const vcSeen = () => new Set(vcGet(VC_SEEN_KEY, []));
+const vcSnoozes = () => vcGet(VC_SNOOZE_KEY, {});
+const vcParseVN = s => { const m = String(s||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2]-1, +m[1]) : null; };
+const vcDay = n => { const t = new Date(TODAY); t.setDate(t.getDate()-(n||0)); return `${String(t.getDate()).padStart(2,"0")}/${String(t.getMonth()+1).padStart(2,"0")}`; };
+// Hạn thật = hạn nằm trên chính bản ghi (tin tuyển dụng: dates.expires_at; gói thầu: dates.deadline_at;
+// thẻ CareerViet nhập tay: hạn nộp ghi trên tin). Hạn suy ra = cửa sổ 30 ngày tính từ lúc quảng cáo chạy
+// (dates.starts_at) hoặc từ ngày đăng (dates.published_at) — prd/05 §6. Chỉ hạn thật mới được gọi "gấp".
+function vcDeadlineKind(d){
+  const from = String(d.deadlineFrom||"");
+  if(from) return /^dates\.(expires_at|deadline_at)$/.test(from) ? "real" : "derived";
+  return (d.platform==="job" || d.platform==="tender") && d.deadlineDays!=null ? "real" : "derived";
+}
+const vcRealDeadline = d => vcDeadlineKind(d)==="real";
+const vcDaysLeft = d => Math.max(0, Math.ceil(exp(d)/24));
+const vcIsSnoozed = (d, m) => ((m || vcSnoozes())[d.id] || 0) > P.day;
+// C9: cùng một công ty đã Mang đi (hoặc bạn đã báo "Đã liên hệ") trong REPEAT_BLOCK_DAYS ngày
+// thì không vào lại hàng Cơ hội; vẫn còn dòng lịch sử "đã tiếp cận N ngày trước" ở cuối danh sách.
+function vcContactedDay(d){
+  const hit = mine().find(x => x.id!==d.id && normalize(x.who)===normalize(d.who) && (()=>{
+    const s = st(x.id), day = s.contactedDay ?? s.decidedDay;
+    return day!=null && P.day - day < REPEAT_BLOCK_DAYS && (["accepted","posted"].includes(s.state) || s.contactedDay!=null);
+  })());
+  if(!hit) return null;
+  const s = st(hit.id); return s.contactedDay ?? s.decidedDay;
+}
+const vcContacted = d => vcContactedDay(d)!=null;
+function vcDeadlineText(d){
+  const left = exp(d);
+  if(left <= 0) return "đã quá hạn";
+  const n = Math.max(1, Math.ceil(left/24));
+  if(d.lane!=="event") return `còn ${hrs(left)}`;
+  return vcRealDeadline(d) ? `hạn thật: còn ${n} ngày` : `cửa sổ gợi ý: còn ${n} ngày`;
+}
+function vcChannelShort(d){
+  if(d.lane!=="event") return "bài gốc";
+  const c = String(d.channel||"");
+  if(/linkedin/i.test(c)) return "LinkedIn";
+  if(/email/i.test(c)) return "email";
+  if(/website|trang liên hệ|form/i.test(c)) return "website công ty";
+  if(/đầu mối|hồ sơ thầu/i.test(c)) return "đầu mối thầu";
+  return "kênh của công ty";
+}
+function vcCard(d){
+  const s = st(d.id), drafts = d.drafts || [];
+  const sel = Math.max(0, Math.min(PU.sel[d.id] ?? 0, Math.max(0, drafts.length-1)));
+  const text = drafts.length ? draftText(d, sel) : "";
+  const canTake = s.state==="new" && d.verdict==="act" && exp(d)>0;
+  const match = d.fitWhy || "";
+  const why = d.lane==="event" ? (d.eventText || "") : (d.quote || "");
+  const src = d.lane==="event" ? `${d.eventSrc || "RIGHTLY"} · ${vcDay(d.eventDays)}` : (d.community ? whereOf(d) : (PLATFORM[d.platform]||"Nguồn"));
+  const dlCls = d.lane==="event" && !vcRealDeadline(d) ? "oc-dl est" : "oc-dl";
+  return `<article class="oc" data-ocid="${d.id}">
+    <button class="oc-open" data-popen="${d.id}">
+      <span class="p-av ${d.org?"org":""}" style="background:${d.color}" aria-hidden="true">${esc(initials(d.who))}</span>
+      <span class="oc-main">
+        <span class="oc-who"><b>${esc(d.who)}</b><span>${esc(d.lane==="event"?(d.role||""):whereOf(d))}</span></span>
+        ${match?`<span class="oc-match">Khớp: ${esc(match)}</span>`:""}
+        ${why?`<span class="oc-quote">${esc(why)}</span>`:""}
+        <span class="oc-src">
+          <span class="oc-chip">${esc(VC_SRC[d.platform]||PLATFORM[d.platform]||"Nguồn")}</span>
+          <span>${esc(src)}</span>
+          <span class="${dlCls}">${esc(vcDeadlineText(d))}</span>
+          ${d.needsReview?`<span class="pill warn">Cần xem kỹ</span>`:""}
+          ${window.RIGHTLY_REAL?`<span class="oc-est">Ước lượng của biên tập</span>`:""}
+        </span>
+      </span>
+    </button>
+    ${drafts.length?`<div class="oc-draft">
+      <div class="oc-draft-head"><span>Lời mở đầu (${sel+1}/${drafts.length}) · ${esc(STYLE_LABEL[drafts[sel].style]||"")}</span>${drafts.length>1?`<span class="oc-nav"><button type="button" data-vdraft="-1" data-ocid="${d.id}" aria-label="Lời trước">‹</button><button type="button" data-vdraft="1" data-ocid="${d.id}" aria-label="Lời sau">›</button></span>`:""}</div>
+      <p class="oc-draft-txt">${esc(text)}</p></div>`:""}
+    <div class="oc-act">
+      ${canTake?`<button class="btn primary" data-vtake="${d.id}">Mang đi → ${esc(vcChannelShort(d))}</button>
+        <button class="btn" data-vsnooze="${d.id}" aria-expanded="false">Để sau</button>
+        <button class="btn ghost" data-vskip="${d.id}" aria-expanded="false">Bỏ qua</button>`
+      :`<button class="btn" data-popen="${d.id}">Xem lại</button>`}
+    </div>
+    ${canTake?`<div class="oc-skip" hidden>${VC_SKIP.map(r=>`<button type="button" class="chip" data-vskipr="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:""}
+    ${canTake?`<div class="oc-snooze" hidden>${vcSnoozeOptions(d)}</div>`:""}
+  </article>`;
+}
+// C1: nhóm theo độ gấp; chỉ hạn thật mới vào "Sắp hết hạn". Trong nhóm xếp theo điểm của prototype,
+// mà điểm ở chế độ dữ liệu thật dựa trên ước lượng của biên tập, nên thẻ mang nhãn ước lượng.
+function vcGroups(rows){
+  const urgent = [], week = [], later = [];
+  rows.forEach(d => { const n = vcDaysLeft(d);
+    if(vcRealDeadline(d) && n<=3) urgent.push(d); else if(n<=7) week.push(d); else later.push(d); });
+  const byScore = (a,b)=>b.score-a.score;
+  const order = window.RIGHTLY_REAL ? "Xếp theo ước lượng của biên tập." : "Xếp theo điểm của RIGHTLY.";
+  return [
+    {title:"Sắp hết hạn", hint:`Hạn thật trên tin, còn không quá 3 ngày. ${order}`, rows:urgent.sort(byScore)},
+    {title:"Nên liên hệ tuần này", hint:`Còn không quá 7 ngày. ${order}`, rows:week.sort(byScore)},
+    {title:"Còn thời gian", hint:`Cửa sổ còn dài. ${order}`, rows:later.sort(byScore)}
+  ].filter(g=>g.rows.length);
+}
+const vcGroupHTML = g => `<section class="oc-group"><h2 class="u-sub">${g.title} <span class="mono muted">${g.rows.length}</span></h2><p class="u-hint">${g.hint}</p><div class="ocq">${g.rows.map(vcCard).join("")}</div></section>`;
+// Nguyên tắc 2: tiêu đề theo tuổi ảnh chụp, không gọi "Hôm nay" khi dữ liệu không phải của hôm nay.
+function vcAgeLabel(){
+  const asOf = window.RIGHTLY_REAL ? vcParseVN(window.RIGHTLY_REAL.asOf) : null;
+  if(!asOf) return "Hôm nay";
+  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((d0 - new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate()))/864e5);
+  if(days <= 0) return "Hôm nay";
+  if(days === 1) return "Từ hôm qua";
+  return `Từ ${asOf.toLocaleDateString("vi-VN")} · ${days} ngày trước`;
+}
+function vcHeader(rows){
+  const urgent = rows.filter(d=>vcRealDeadline(d) && vcDaysLeft(d)<=3).length, rest = rows.length - urgent;
+  const bits = [`${rows.length} cơ hội`];
+  if(urgent) bits.push(`${urgent} sắp hết hạn`);
+  if(rest) bits.push(`${rest} khác`);
+  return `<p class="u-effect"><b>${esc(vcAgeLabel())}</b> · ${bits.join(" · ")}</p>`;
+}
+// Bảng trạng thái từng nguồn: lần đọc thành công gần nhất, số tin, lỗi. Không có số nào không truy được.
+function vcCorpus(){
+  const ext = window.RIGHTLY_EXT || {}, out = [], ids = new Set();
+  Object.values(ext).forEach(E => { const live = E.feed !== false;
+    if(live) (E.items||[]).forEach(i=>ids.add(i.id));
+    const r = E.run || {};
+    out.push({name:(E.source?.name||"Nguồn").replace(/\s*\(.*\)$/,""), at:r.finished?new Date(r.finished):null,
+      n:(E.items||[]).length, note:r.fetched?`${r.valid ?? r.fetched}/${r.fetched} tin dùng được`:"",
+      status: !r.finished ? (r.id || r.started ? "lỗi, dừng giữa" : "chưa chạy")
+        : live ? "đã đọc" : "đã đọc, chưa đưa vào hàng đợi" }); });
+  if(window.RIGHTLY_X?.items?.length && !ext.x)
+    out.push({name:"X", at:window.RIGHTLY_X.run?.finished?new Date(window.RIGHTLY_X.run.finished):null, n:window.RIGHTLY_X.items.length, note:"", status:"đã đọc"});
+  if(window.RIGHTLY_REAL){ const hand = Math.max(0, (window.RIGHTLY_REAL.items||[]).length - ids.size);
+    if(hand) out.push({name:"CareerViet, báo chí (nhập tay)", at:vcParseVN(window.RIGHTLY_REAL.handAsOf), n:hand, note:"nhập tay", status:"ảnh chụp nhập tay"}); }
+  return out;
+}
+const vcWhen = t => t ? t.toLocaleDateString("vi-VN")+" · "+t.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}) : "—";
+function vcSourceTable(){
+  const rows = vcCorpus(); if(!rows.length) return "";
+  return `<table class="oc-src-tbl"><thead><tr><th>Nguồn</th><th>Đọc lần cuối</th><th>Tin</th><th>Trạng thái</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(vcWhen(r.at))}</td><td>${r.n}</td><td>${esc(r.status)}</td></tr>`).join("")}
+  </tbody></table>${rows.some(r=>r.note)?`<p class="u-hint" style="margin-top:6px">${rows.filter(r=>r.note).map(r=>`${esc(r.name)}: ${esc(r.note)}`).join(" · ")}</p>`:""}`;
+}
+function vcDaySummary(){
+  const taken = mine().filter(d=>["accepted","posted"].includes(st(d.id).state) && (st(d.id).decidedDay ?? -1)===P.day).length;
+  const skipped = mine().filter(d=>st(d.id).state==="skipped" && (st(d.id).decidedDay ?? -1)===P.day).length;
+  const snoozed = Object.values(vcSnoozes()).filter(v=>v>P.day).length;
+  return [taken?`đã mang đi ${taken}`:"", snoozed?`để sau ${snoozed}`:"", skipped?`bỏ qua ${skipped}`:""].filter(Boolean).join(" · ");
+}
+// Trạng thái cuối chỉ được nói "đã đọc hết, không ai khớp" khi thật sự không còn thẻ nào bị giấu:
+// hết simEmpty trước, rồi tới trần chi phí, rồi thẻ đang Để sau / bị chặn lặp, cuối cùng mới tới "hết thật".
+function vcEmpty(handledToday, waitN, blocked){
+  const snap = window.RIGHTLY_REAL ? ` từ ảnh chụp ${window.RIGHTLY_REAL.asOf}` : "";
+  const summary = vcDaySummary();
+  const b = blocked || 0;
+  let head;
+  if(simEmpty())
+    head = `<h3>Chưa có dòng nào đủ ngưỡng</h3><p>Ngách này còn hẹp: ${Object.values(P.community).filter(Boolean).length} nguồn đang quét, ${waitN} tín hiệu thấy được nhưng dưới ngưỡng hành động. RIGHTLY không độn hàng đợi bằng dòng yếu.</p>`;
+  else if(capHit())
+    head = `<h3>Nguồn đang tạm dừng, không phải hết Cơ hội</h3><p>RIGHTLY chạm trần chi phí đọc nguồn hôm nay nên dừng quét. Các nguồn khác và bài bạn dán vẫn chạy bình thường. Mai RIGHTLY đọc tiếp.</p>`;
+  else if(b)
+    head = `<h3>Không còn thẻ nào đang mở</h3><p>${b} thẻ đang để sau hoặc vừa liên hệ nên RIGHTLY giữ lại, không phải hết Cơ hội.${summary?` Hôm nay bạn ${esc(summary)}.`:""}</p>`;
+  else if(handledToday)
+    head = `<h3>Đã xem hết Cơ hội${esc(snap)}</h3><p>Bạn đã quyết ${handledToday} thẻ hôm nay${summary?` · ${esc(summary)}`:""}. RIGHTLY không độn thêm thẻ yếu cho đủ số.</p>`;
+  else
+    head = `<h3>Không có Cơ hội nào khớp hôm nay</h3><p>RIGHTLY đã đọc hết ảnh chụp và không thấy ai khớp nhóm khách bạn khai. Đây là kết quả bình thường, không phải lỗi.${waitN?` ${waitN} tín hiệu thấy được nhưng dưới ngưỡng hành động.`:""}</p>`;
+  return `<div class="oc-done">${head}<div>${vcSourceTable()}</div>
+    <div class="pl-empty-act"><button class="btn sm" data-pact="capture">${PI.plus} Dán link bài bạn thấy</button><a class="btn sm ghost" href="#watch">Xem nguồn đang theo dõi</a></div></div>`;
+}
+function vcSnoozedBlock(list){
+  return `<details class="collapse"><summary>Để sau (${list.length})</summary><div class="ocq" style="margin-top:8px">${list.map(d=>{
+    const until = vcSnoozes()[d.id] || (P.day+1), inDays = Math.max(1, until - P.day);
+    return `<div class="oc-snoozed"><span class="grow"><b>${esc(d.who)}</b> · ${esc(vcDeadlineText(d))} · <span class="muted">hẹn hiện lại sau ${inDays} ngày</span></span><button class="btn sm" data-vunsnooze="${d.id}">Hiện lại</button></div>`;
+  }).join("")}</div></details>`;
+}
+// C6: hỏi kết quả 3 ngày sau khi Mang đi, tự khai là đường dự phòng (prd/05 §2.4).
+function vcTakenRow(x){
+  const d = x.decision && byId(x.decision), row = histRowHTML(x);
+  if(!d) return row;
+  const s = st(d.id);
+  const answered = s.outcomes.some(o=>["replied","wrong","noreply"].includes(o[0])) || s.selfReport==="no";
+  const since = P.day - (s.decidedDay ?? s.postedDay ?? P.day);
+  if(answered || since < 3) return row;
+  return row + `<div class="u-hist-ask"><span>Họ trả lời chưa?</span><button class="btn sm" data-vreply="yes" data-ocid="${d.id}">Có</button><button class="btn sm ghost" data-vreply="no" data-ocid="${d.id}">Chưa</button></div>`;
+}
+function vcTaken(){
+  const taken = P.pipe.filter(p=>p.stage!=="new" || (p.decision && st(p.decision).state==="accepted"));
+  if(!taken.length) return "";
+  return `<details class="collapse u-taken"><summary>Bạn đã mang đi (${taken.length})</summary><div class="u-hists">${taken.map(vcTakenRow).join("")}</div></details>`;
+}
+function vcTake(id){
+  const d = byId(id); if(!d) return;
+  const s = st(d.id);
+  if(s.state!=="new" || d.verdict!=="act" || exp(d)<=0) return;
+  if(!(d.drafts||[]).length){ PU.open = d.id; renderDetail(); toast("Thẻ này chưa có lời soạn sẵn. Xem lại rồi tự viết."); return; }
+  if(d.needsReview && !PU.reviewed[d.id]){ PU.open=d.id; renderDetail(); toast("Thẻ này cần xem kỹ trước khi mang đi."); return; }
+  if(d.nba==="warm_outreach" && P.warmToday>=5){ toast("Đã dùng hết 5 lượt tiếp cận có lý do hôm nay. Mai làm tiếp."); return; }
+  const sel = PU.sel[d.id] ?? 0;
+  if(checks(draftText(d, sel), d.nba).some(c=>c[0]==="bad")){ PU.open=d.id; renderDetail(); toast("Sửa lời theo cảnh báo đỏ trước khi mang đi."); return; }
+  accept(d, true); plog("takeaway", d.id); s.contactedDay = P.day; save();
+  PU.extPosted=false; PU.extFrom=d.id; openExternal(d);
+}
+// C3: "Để sau" là hẹn lại (prd/05 §2.3, Q2) — tới mai, tới ba ngày nữa, hoặc tới sát hạn. Không có ngày nào
+// vượt quá hạn của thẻ, nên không bao giờ "để sau" xong rồi lỡ hạn.
+function vcSnoozeOptions(d){
+  const n = vcDaysLeft(d), seen = new Set();
+  const raw = [["Mai", P.day+1]];
+  if(n >= 5) raw.push(["Ba ngày nữa", P.day+3]);
+  if(n >= 4) raw.push(["Tới sát hạn", P.day+n-1]);
+  const opts = raw.filter(([,v]) => { if(v >= P.day + n || seen.has(v)) return false; seen.add(v); return true; });
+  return `<p class="u-hint" style="flex-basis:100%;margin:0 0 2px">Hẹn hiện lại:</p>` +
+    opts.map(([l,v])=>`<button type="button" class="chip" data-vsnooze-until="${v}" data-ocid="${d.id}">${esc(l)}</button>`).join("");
+}
+function vcSnooze(id, until){
+  const d = byId(id); if(!d) return;
+  const n = vcDaysLeft(d);
+  if(n <= 1){ toast("Còn dưới hai ngày: RIGHTLY không để sau được, sợ lỡ hạn. Mang đi hoặc bỏ qua."); return; }
+  const day = Math.min(until || P.day+1, P.day + n - 1);
+  const m = vcSnoozes(); m[id] = day; vcSet(VC_SNOOZE_KEY, m);
+  plog("snoozed", id, {untilDay:day});
+  toast(`Đã để sau ${day-P.day} ngày. RIGHTLY tự hiện lại trước hạn.`); route(true);
+}
+function vcSkip(id, reason){
+  const d = byId(id); if(!d) return;
+  const s = st(d.id); s.state="skipped"; s.decidedDay=P.day; s.skipReason=reason;
+  if(reason==="Đã liên hệ") s.contactedDay = P.day;    // cũng tính là một lần chạm, chặn lặp 14 ngày
+  plog("skipped", d.id, {reason}); save(); toast(`Đã bỏ qua · ${reason}`); route(true);
+}
+function vcReply(id, val){
+  const d = byId(id); if(!d) return;
+  if(val==="yes"){ addOutcome(d, "replied", false); toast("Đã ghi: họ trả lời. RIGHTLY dùng kết quả này để học."); }
+  else { const s = st(d.id); s.selfReport="no"; s.selfReportDay=P.day; save(); toast("Đã ghi: chưa trả lời. RIGHTLY hỏi lại khi có gì đổi."); }
+  route(true);
+}
+// Gợi ý cài app chỉ hiện sau lần Mang đi đầu tiên và ở cuối danh sách (prd/08 §2.2).
+function vcLateBanners(){
+  const tookAny = mine().some(d=>["accepted","posted"].includes(st(d.id).state));
+  if(!tookAny || !P.pwa.banner) return "";
+  let desc = "", acts = "";
+  if(!P.pwa.installed){
+    desc = `<b>Cài RIGHTLY lên điện thoại</b> để “Trả lời ngay” hiện trên màn hình khoá, không phụ thuộc Zalo.`;
+    acts = `<button class="btn sm primary" data-pact="pwa-install">Cài app</button><button class="btn sm ghost" data-pact="pwa-later">Để sau</button>`;
+  } else if(P.pwa.perm==="default"){
+    desc = `<b>Bật thông báo</b> để biết ngay khi có người cần trả lời hoặc phản hồi bạn.`;
+    acts = `<button class="btn sm primary" data-pact="pwa-perm">Bật thông báo</button><button class="btn sm ghost" data-pact="pwa-later">Để sau</button>`;
+  }
+  if(!desc) return "";
+  return `<div class="pl-banner accent" style="margin-top:14px"><span class="grow">${desc}</span><span class="pl-banner-act">${acts}</span></div>`;
+}
+// Băng cài app ở đầu danh sách: bỏ khỏi màn đầu (đã chuyển xuống cuối, chỉ sau lần Mang đi đầu tiên).
+bannersHTML = (base => function(){
+  const html = base(); if(!html) return html;
+  const box = document.createElement("div"); box.innerHTML = html;
+  box.querySelectorAll(".pl-banner.accent").forEach(el=>el.remove());
+  return box.innerHTML;
+})(bannersHTML);
+// Q6: bộ chọn dự án không hiện số việc phải làm (cùng lý do với huy hiệu số trên tab).
+projectBarHTML = (base => function(minimal){
+  const html = base(minimal); if(!html) return html;
+  return html.replace(/<span class="pl-cnt">\d+<\/span>/g, "");
+})(projectBarHTML);
+// "← Cơ hội" là link về chính trang Cơ hội khi đang ở #viec: bỏ để không có nút quay lại chính nó.
+render = (base => function(view){
+  const r = base(view);
+  if(/^#viec/.test(location.hash||"")){ const back = document.querySelector("#main > .pl-back"); if(back) back.remove(); }
+  return r;
+})(render);
+renderQueue = function(){
+  const all = queueRows();
+  const snoozes = vcSnoozes();
+  const contacted = all.filter(vcContacted);
+  const rows = all.filter(d=>!vcContacted(d) && !vcIsSnoozed(d, snoozes));
+  const snoozed = all.filter(d=>!vcContacted(d) && vcIsSnoozed(d, snoozes));
+  // Chỉ ghi "served" cho thẻ người dùng thật sự thấy: thẻ đang Để sau hay bị chặn lặp không được tính.
+  rows.forEach((d,i)=>{ if(!P.served[d.id]){ P.served[d.id]=Date.now(); plog("served", d.id, {rank:i+1, lane:d.lane}); } });
+  const label = d => VC_SRC[d.platform] || PLATFORM[d.platform] || "Nguồn khác";
+  const byKind = {}; rows.forEach(d => { const k = label(d); (byKind[k] = byKind[k] || new Set()).add(d.platform); });
+  const kinds = Object.keys(byKind);
+  if(PU.filter!=="all" && !kinds.includes(PU.filter)) PU.filter = "all";
+  const shown = PU.filter==="all" ? rows : rows.filter(d=>label(d)===PU.filter);
+  const handled = mine().filter(d=>visibleDay(d) && ["accepted","posted","skipped"].includes(st(d.id).state));
+  const handledToday = handled.filter(d=>(st(d.id).decidedDay ?? P.day)===P.day).length;
+  const waitList = DECISIONS.filter(d=>d.verdict!=="act" && inScope(d));
+  const expired = simEmpty() ? [] : expiredRows();
+  const attempts = Object.values(STYLE_HIST).reduce((n,v)=>n+v[0],0) + mine().filter(d=>st(d.id).outcomes.some(o=>o[0]==="posted")).length;
+  const chips = kinds.length>1 ? `<div class="pl chips" style="margin:0 0 12px">${["all",...kinds].map(k=>`<button class="chip" data-vfilter="${esc(k)}" aria-pressed="${PU.filter===k}">${k==="all"?"Tất cả":esc(k)}</button>`).join("")}</div>` : "";
+  // C9: công ty đã liên hệ trong 14 ngày vẫn để lại một dòng lịch sử, không biến mất im lặng.
+  const contactedLine = contacted.length
+    ? `<p class="u-hint" style="margin-top:14px">Đã tiếp cận gần đây (${new Set(contacted.map(d=>normalize(d.who))).size} công ty, không vào lại hàng Cơ hội trong ${REPEAT_BLOCK_DAYS} ngày): ${[...new Map(contacted.map(d=>[normalize(d.who), d])).values()].map(d=>{ const day = vcContactedDay(d); return `<b>${esc(d.who)}</b> · ${Math.max(0, P.day - (day ?? P.day))} ngày trước`; }).join(" · ")}.</p>` : "";
+  const orderHint = window.RIGHTLY_REAL
+    ? "Thẻ xếp theo độ gấp, rồi theo ước lượng của biên tập. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn."
+    : "Thẻ xếp theo độ gấp, rồi theo điểm của RIGHTLY. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn.";
+  $("#main").innerHTML = `<section class="u-viec">
+    <div class="p-head"><h1>Cơ hội</h1><p>Hôm nay nên liên hệ ai, vì sao là bây giờ, nên mở lời thế nào. Bạn mang đi làm ở nơi của bạn.</p></div>
+    ${vcHeader(rows)}
+    ${bannersHTML()}
+    ${rows.length?chips:""}
+    ${shown.length?vcGroups(shown).map(vcGroupHTML).join(""):""}
+    ${rows.length?`<button class="btn sm u-capture" data-pact="capture">${PI.plus} Thấy ai đang hỏi? Dán link bài đó</button><p class="u-hint" style="margin-top:10px">${esc(orderHint)}</p>`:""}
+    ${!rows.length?vcEmpty(handledToday, waitList.length, snoozed.length + contacted.length):""}
+    ${snoozed.length?vcSnoozedBlock(snoozed):""}
+    ${attempts>=5?learnedHTML():""}
+    ${vcTaken()}
+    ${expired.length?`<details class="collapse"><summary>Đã quá hạn (${expired.length})</summary><div class="ocq" style="margin-top:8px">${expired.map(vcCard).join("")}</div></details>`:""}
+    ${attempts<5?learnedHTML():""}
+    ${contactedLine}
+    ${vcLateBanners()}
+  </section>`;
+  // Q6 + nguyên tắc 7: tab chỉ còn một chấm khi có Cơ hội mới kể từ lần mở trước.
+  const seen = vcSeen(); rows.forEach(d=>seen.add(d.id));
+  vcSet(VC_SEEN_KEY, [...seen].slice(-400));
+  updateBadge();
+};
+updateBadge = function(){
+  const seen = vcSeen();
+  const fresh = queueRows().filter(d=>!vcContacted(d) && !vcIsSnoozed(d)).some(d=>!seen.has(d.id));
+  const show = fresh && !/^#viec/.test(location.hash||"");
+  $$(".nav-count[data-viec-count]").forEach(b=>{
+    b.classList.add("dot"); b.textContent = ""; b.hidden = !show;
+    if(show) b.title = "Có Cơ hội mới"; else b.removeAttribute("title");
+  });
+};
+// C5: sau màn 3 câu đi thẳng tới danh sách; bỏ hoạt cảnh "Đang tìm" dài.
+renderSetup = (base => function(){
+  if(!P.setupDone && P.setupStep>=4){
+    P.setupDone = true; P.setupEnd = P.setupEnd || Date.now();
+    plog("setup_done", "fast"); save();
+    if(location.hash!=="#viec") location.hash = "viec";
+    else { route(true); const back = document.querySelector("#main > .pl-back"); if(back) back.remove(); }
+    return;
+  }
+  base();
+})(renderSetup);
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-vtake],[data-vsnooze],[data-vsnooze-until],[data-vskip],[data-vskipr],[data-vunsnooze],[data-vdraft],[data-vfilter],[data-vreply]");
+  if(!t || !t.closest("#main")) return;
+  if(t.dataset.vfilter){ PU.filter = t.dataset.vfilter; route(true); return; }
+  if(t.dataset.vdraft){ const d = byId(t.dataset.ocid); if(!d || !d.drafts.length) return;
+    const n = d.drafts.length, cur = PU.sel[d.id] ?? 0; PU.sel[d.id] = (cur + Number(t.dataset.vdraft) + n) % n; route(true); return; }
+  if(t.dataset.vtake){ vcTake(t.dataset.vtake); return; }
+  if(t.dataset.vsnooze){
+    const card = t.closest(".oc"), box = card && card.querySelector(".oc-snooze");
+    if(box){ const open = box.hidden; box.hidden = !open; t.setAttribute("aria-expanded", String(open));
+      const skip = card.querySelector(".oc-skip"); if(skip && open) skip.hidden = true; }
+    return;
+  }
+  if(t.dataset.vsnoozeUntil){ vcSnooze(t.dataset.ocid, Number(t.dataset.vsnoozeUntil)); return; }
+  if(t.dataset.vskip){
+    const card = t.closest(".oc"), box = card && card.querySelector(".oc-skip");
+    if(box){ const open = box.hidden; box.hidden = !open; t.setAttribute("aria-expanded", String(open));
+      const sn = card.querySelector(".oc-snooze"); if(sn && open) sn.hidden = true; }
+    return;
+  }
+  if(t.dataset.vskipr){ const card = t.closest(".oc"); if(card) vcSkip(card.dataset.ocid, t.dataset.vskipr); return; }
+  if(t.dataset.vunsnooze){ const m = vcSnoozes(); delete m[t.dataset.vunsnooze]; vcSet(VC_SNOOZE_KEY, m); plog("unsnoozed", t.dataset.vunsnooze); route(true); return; }
+  if(t.dataset.vreply){ vcReply(t.dataset.ocid, t.dataset.vreply); return; }
+});
 
 if(hasPlan()) activate();
 return {hasPlan, runDays, openInstall, activate, render, closeOverlay, openItem, openQuick, openCapture, nextDay, showPush:(k,id)=>showPush(k, id&&byId(id)), adminHTML:()=>answerQualityHTML()+deletionHTML(), alphaHTML, openTopicPeople, topicBridgeHTML, entityWorkHTML, rowsForTopic, openWork, pursue, switchProject, updateBadge:()=>updateBadge(), count:()=>badgeCount(), state:()=>P};
@@ -5501,7 +5918,7 @@ renderDigest = function(){
   renderNotice = function(){ baseNotice(); $("#notice").hidden = true; document.body.classList.add("notice-off"); };
   // Nút "Prototype" trên thanh đầu: gom mọi công cụ mô phỏng vào một chỗ
   $("#account").insertAdjacentHTML("beforebegin", `<button class="proto-btn" id="proto-btn" type="button" aria-label="Mở bảng điều khiển prototype">Prototype</button>`);
-  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1"];
+  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1"];
   function openProto(){
     const solo = PL.hasPlan(), st = PL.state();
     modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Bảng điều khiển prototype</h2>
@@ -6916,6 +7333,25 @@ if(window.RIGHTLY_REAL){
     anchor.insertAdjacentHTML(anchor.matches(".greeting, .p-head") ? "beforeend" : "afterend", `<p class="u-snap">Dữ liệu thật chụp ngày ${window.RIGHTLY_REAL.asOf} (tin báo, CareerViet nhập tay ngày ${window.RIGHTLY_REAL.handAsOf})${window.rightlySnapNote().length?`; ${window.rightlySnapNote().join("; ")}`:""}, không tự cập nhật. “Hôm nay”, “còn N ngày” tính theo ngày chụp.</p>`); };
   route = (base => function(keep){ const r = base(keep); snapNote(); return r; })(route);
   new MutationObserver(()=>snapNote()).observe(document.getElementById("main"), {childList:true});
+}
+
+// Lớp trung thực (prd/08 §2.2): băng "dữ liệu chụp ngày…" thu thành một chip một dòng, bấm mới mở chi tiết.
+// Giữ class u-snap để lớp ghi băng ở trên thấy đã có và không chèn lại (tránh vòng lặp MutationObserver).
+if(window.RIGHTLY_REAL){
+  function snapChip(){
+    const p = document.querySelector("#main p.u-snap");
+    if(!p || p.dataset.chip) return;
+    // Chỉ đổi băng dữ liệu chụp của RIGHTLY; ghi chú khác cùng class (chủ đề Reddit) phải giữ nguyên.
+    if(!/^Dữ liệu thật chụp ngày/.test(p.textContent.trim())) return;
+    const d = document.createElement("details");
+    d.className = "snap-chip u-snap"; d.dataset.chip = "1";
+    const s = document.createElement("summary");
+    s.textContent = `Dữ liệu chụp ngày ${window.RIGHTLY_REAL.asOf} · không tự cập nhật`;
+    const body = document.createElement("p"); body.textContent = p.textContent;
+    d.appendChild(s); d.appendChild(body); p.replaceWith(d);
+  }
+  route = (base => function(keep){ const r = base(keep); snapChip(); return r; })(route);
+  new MutationObserver(snapChip).observe(document.getElementById("main"), {childList:true, subtree:true});
 }
 
 syncPlanUI(); renderNotice(); route(true);
