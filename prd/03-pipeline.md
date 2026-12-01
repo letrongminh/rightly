@@ -27,7 +27,7 @@ Prototype 01/12/2026 không còn bảng pipeline hiển thị. Giao diện của
 
 - Thẻ trả lời 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
 - Tối đa **10 thẻ/ngày**; chia **Người đang hỏi** / **Công ty vừa có chuyện**; người miễn phí thấy một thẻ ví dụ dựng từ dữ liệu thật.
-- Trạng thái (`mang_di`, `da_dang`, `ho_phan_hoi`, `khong_phan_hoi_14_ngay`) tự suy ra và **giấu khỏi giao diện**; người dùng chỉ thấy một dòng lịch sử trên thẻ hoặc trang người đó.
+- Trạng thái (`mang_di`, `da_dang`, `ho_phan_hoi`, `khong_phan_hoi_14_ngay`) tự suy ra và **giấu khỏi giao diện**: không có cột Đang chờ / Xong.
 - Đây là **prototype**, chưa thử với người dùng. Sổ yêu cầu chỉ viết lại sau khi có bằng chứng thử (`05-co-hoi-va-hoi-rightly.md` §5–§6).
 
 Các yêu cầu và luồng nghiệp vụ dưới đây (§5–§8) vẫn là spec của tầng 03; "hàng đợi", "chấp nhận", "pipeline" mô tả dữ liệu và trạng thái phía sau, không phải màn hình hiện tại.
