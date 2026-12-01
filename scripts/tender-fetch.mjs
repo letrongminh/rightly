@@ -86,7 +86,7 @@ async function main(){
   const log = { run_id: id, connector: "list_detail (ASP.NET postback)", origin: URL_SEARCH, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { queries: QUERIES, field: "Tên gói thầu", delay_ms: DELAY_MS }, runs, fetched: all.length, unique: unique.length, valid: dedup.length, duplicates: all.length - unique.length,
     filtered: { invalid: unique.filter(r => r.invalid).length, no_date: unique.filter(r => !r.invalid && !r.date).length, older_than_30d: unique.filter(r => !r.invalid && r.date && new Date(r.date).getTime() < cutoff).length }, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
-  const cleanRaw = raw.map(maskPayload);
+  const cleanRaw = raw.map((x) => maskPayload(x));
   const envs = envelopes("tender", id, cleanRaw, { request: log.input, fetchedAt: log.finished });
   fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
   fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));

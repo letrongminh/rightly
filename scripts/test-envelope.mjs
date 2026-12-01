@@ -102,5 +102,17 @@ check("Phong bì giữ mã quảng cáo", ad.payload.adArchiveID === "1234567890
 
 // ---------- Kết luận ----------
 
+// Lỗi đã gặp 01/12/2026: raw.map(maskPayload) truyền chỉ số vào tham số depth → từ phần tử thứ 13 không che gì.
+// Kiểm cả mảng dài, theo đúng cách các script fetch gọi.
+{
+  const many = Array.from({ length: 20 }, (_, i) => ({ id: String(1000 + i), text: `Gọi 0987.654.321 hoặc mail a${i}@b.vn` }));
+  const masked = many.map((x) => maskPayload(x));
+  check("Mảng 20 phần tử: phần tử cuối vẫn được che", !/0987|@b\.vn/.test(masked[19].text), masked[19].text);
+  for (const f of ["tender-fetch.mjs", "vnw-fetch.mjs", "x-apify-fetch.mjs"]) {
+    const src = fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
+    check(`${f} không gọi .map(maskPayload) trực tiếp`, !/\.map\(maskPayload\)/.test(src));
+  }
+}
+
 if (fails) { console.log(`\n✗ ${fails} kiểm tra hỏng`); process.exit(1); }
 console.log("\n✓ Tất cả kiểm tra phong bì đều đạt");
