@@ -2432,7 +2432,7 @@ function searchResultsHTML(q){
     html+=`<section class="search-group"><h2>Gợi ý cho bạn</h2>${results.map(searchResultHTML).join("")}</section>`;
     return html;
   }
-  if(!results.length) return `<div class="empty">Không tìm thấy tên thực thể nào khớp “${esc(q)}”.</div>`;
+  if(!results.length) return `<div class="empty">Không tìm thấy công ty, sản phẩm hay tin nào khớp “${esc(q)}”.</div>`;
   ["product","invest","event"].forEach(lane=>{
     const group=results.filter(i=>i.lane===lane); if(!group.length)return;
     html+=`<section class="search-group"><h2><span class="dot" style="background:${LANES[lane].color}"></span>${LANES[lane].label}</h2>${group.map(searchResultHTML).join("")}</section>`;
@@ -6866,6 +6866,36 @@ if(window.RIGHTLY_REAL){
       </li>`).join("");
     const sec = `<section class="detail-section u-members"><h2>Diễn biến khác cùng chủ đề</h2><p class="u-match">Gộp vì cùng ${esc(it.name)} và các tin cách nhau không quá ${it.storyWindow ?? 30} ngày. Mỗi tin giữ link riêng để kiểm chứng.</p><ol class="u-member-list">${rows}</ol></section>`;
     if(what) what.insertAdjacentHTML("afterend", sec); else body.insertAdjacentHTML("beforeend", sec);
+  };
+  // Tìm kiếm: ngoài tên, khớp cả nội dung tin (tiêu đề, câu trích, nhãn, dữ kiện, nhãn link như "X · @tài_khoản")
+  // và nội dung các tin đã gộp vào thẻ. Khớp tên xếp trước; khớp nội dung kèm đoạn chữ đã khớp để người tìm thấy vì sao.
+  const HIT = new Map();
+  const textsOf = it => [it.what, it.pain, it.outlet, it.detail?.desc, it.quote?.text, it.quote?.foot,
+    ...(it.badges||[]).map(b=>b[1]), ...(it.facts||[]).map(f=>f.join(": ")), ...(it.links||[]).map(l=>l.label),
+    ...(it.members||[]).flatMap(m=>[m.what, m.outlet, m.badge, m.quote?.text, m.quote?.foot, ...(m.links||[]).map(l=>l.label)])].filter(Boolean).map(String);
+  // nội dung khớp ở đầu từ (gõ "ERP" không khớp "ENTERPRISE"); tên vẫn khớp chuỗi con như trước
+  const at = (t, n) => { const h = normalize(t); let i = h.indexOf(n); while(i>0 && /[\p{L}\p{N}]/u.test(h[i-1])) i = h.indexOf(n, i+1); return i; };
+  const snippet = (t, n) => { const flat = t.replace(/\s+/g," "), i = at(flat, n); if(i<0) return flat.slice(0,90);
+    const a = Math.max(0, i-30), b = Math.min(flat.length, i+n.length+50); return (a?"…":"") + flat.slice(a,b) + (b<flat.length?"…":""); };
+  const nameSearch = searchEntities;
+  searchEntities = function(q){
+    const base = nameSearch(q), n = normalize(q.trim());
+    HIT.clear();
+    if(S.phase==="gd1" || n.length<2) return base;
+    const seen = new Set(base.map(i=>i.entity)), extra = [];
+    latestEnabled().forEach(top=>{
+      if(seen.has(top.entity)) return;
+      for(const it of ITEMS.filter(i=>i.entity===top.entity)){
+        const t = textsOf(it).find(x=>at(x, n)>=0);
+        if(t){ HIT.set(top.entity, snippet(t, n)); extra.push(top); seen.add(top.entity); break; }
+      }
+    });
+    return base.concat(extra.sort((a,b)=>hot(b)-hot(a)));
+  };
+  const plainResult = searchResultHTML;
+  searchResultHTML = function(it){
+    const html = plainResult(it), h = HIT.get(it.entity);
+    return h ? html.replace(/<span>[\s\S]*?<\/span>(<\/div>)/, `<span>${LANES[it.lane].label} · Khớp: ${esc(h)}</span>$1`) : html;
   };
   // Trang thực thể: dòng thời gian gồm cả các tin đã gộp (mỗi mốc là một tin, theo ngày của chính tin đó)
   renderEntity = (base => function(slug){
