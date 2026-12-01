@@ -119,7 +119,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 - Persona là chính RIGHTLY: bán cho công ty tư vấn AI/automation và đội bán, growth của SaaS B2B ở Việt Nam.
 - Mỗi tin có **link tới nguồn** (thông báo mời thầu dẫn trang tra cứu kèm mã IB) và **ngày**; không bịa dữ kiện. Tính năng cần nguồn chưa có thì ẩn kèm ghi chú thật, không giả lập.
-- Băng đầu trang ghi **"Dữ liệu thật chụp ngày 30/11/2026"**, rồi phần tự sinh gộp theo ngày chạy: số mục và tên các nguồn chạy thử (hiện là "33 tin, chủ đề từ 6 nguồn chạy thử ngày 1/12/2026 (X, Báo Đấu thầu, VietnamWorks, Reddit, G2, Thư viện quảng cáo Meta)", tức 30 tin và 3 chủ đề), rồi **"không tự cập nhật. 'Hôm nay', 'còn N ngày' tính theo ngày chụp"**. Feed có tổng 50 tin.
+- Băng đầu trang ghi **"Dữ liệu thật chụp ngày 30/11/2026"**, rồi phần tự sinh gộp theo ngày chạy: số mục và tên các nguồn chạy thử (hiện là "30 tin, chủ đề từ 5 nguồn chạy thử ngày 1/12/2026 (X, Báo Đấu thầu, VietnamWorks, Reddit, Thư viện quảng cáo Meta)", tức 27 tin và 3 chủ đề; nguồn không lên feed như G2 không được đếm), rồi **"không tự cập nhật. 'Hôm nay', 'còn N ngày' tính theo ngày chụp"**. Feed có tổng 47 tin. Mỗi tin mang theo `origin`, `source_tier`, `license_note` của bản ghi gốc. Câu trích gốc tối đa 300 ký tự.
 
 ---
 
@@ -433,18 +433,18 @@ Ba chủ đề dựng từ **8 bài Reddit công khai** do người chọn tay, 
 
 ### 10.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
 
-Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** (chờ duyệt pháp lý, [`04-nen-tang.md`](04-nen-tang.md) §5). Tổng chi phí Apify ≈ $0,85; dataset trên Apify xoá sau mỗi lần chạy; bản thô nằm trong `data/<nguồn>/` (đã gitignore).
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** (chờ duyệt pháp lý, [`04-nen-tang.md`](04-nen-tang.md) §5). Tổng chi phí Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, G2 $0,05, Meta Ad Library $0,435); dataset trên Apify xoá sau mỗi lần chạy; bản thô nằm trong `data/<nguồn>/` (đã gitignore).
 
 | Nguồn | Tầng | Cách lấy | Lấy về → lên prototype | Chi phí | Ghi chú |
 |---|---|---|---|---|---|
-| X | 🟠 Xám | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,014 | ~60% nhiễu; `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
-| Báo Đấu thầu | 🟢 Xanh | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA → không tự động |
-| VietnamWorks | 🟢 Xanh | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 5 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
+| X | 🟠 Xám | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,035 (3 lần chạy: thử actor 0, 0,021, lần dùng 0,014) | Phần lớn là nhiễu (chưa đo bằng nhãn); câu trích tiếng Trung ghi đúng ngôn ngữ; `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
+| Báo Đấu thầu | 🟢 Xanh (dữ liệu công bố như muasamcong; căn cứ chờ người duyệt pháp lý ký) | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA → không tự động |
+| VietnamWorks | 🟠 Xám (trang tuyển dụng, theo `04-nen-tang.md` §3) | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 4 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
 | Reddit | 🟠 Xám | Apify `apify/reddit-scraper` build 0.0.27, 6 truy vấn | 84 bài → 3 chủ đề (8 bài) | $0,348 | JSON công khai trả 403; nhiều nhiễu |
-| G2 | 🟠 Xám | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin | $0,05 | Link dựng theo mẫu URL G2, chưa mở kiểm được; Clay 0 đánh giá |
-| Meta Ad Library | 🟢 Xanh | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 3 cơ hội | $0,435 | Không lấy trang "Giới thiệu"; nhiều nhiễu |
+| G2 | 🟠 Xám | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin, **không lên feed** | $0,05 | Link dựng theo mẫu URL G2, chưa mở kiểm được (điều #2) → chỉ dùng nghiên cứu định vị nội bộ, không chạy theo lịch; Clay 0 đánh giá |
+| Meta Ad Library | 🟠 Xám (qua provider) | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 1 cơ hội | $0,435 | Không lấy trang "Giới thiệu"; nhiều nhiễu |
 
-**Bài học:** nguồn hội thoại (X, Reddit, tìm quảng cáo theo từ khoá) nhiễu nhiều, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) gần như sạch. Có một tín hiệu chéo: Sunteco vừa chạy quảng cáo Cloud GPU, vừa đăng 2 tin tuyển sales Cloud ngày 13/11.
+**Bài học:** nguồn hội thoại (X, Reddit, tìm quảng cáo theo từ khoá) nhiễu nhiều, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) ít lạc chủ đề hơn nhưng vẫn phải lọc: trang đấu thầu trả cả thông báo nhiều năm trước, thông báo chưa hợp lệ và thông báo không có ngày (script đã lọc từ lần chạy sau). Ngày của tin quảng cáo là ngày mẫu mới nhất bắt đầu chạy, không phải ngày chụp. Các con số trong phần tóm tắt (ví dụ quy mô nhân sự của khách Cogover) do người biên tập chép từ câu gốc, đã đối chiếu. Có một tín hiệu chéo: Sunteco vừa chạy quảng cáo Cloud GPU, vừa đăng 2 tin tuyển sales Cloud ngày 13/11.
 
 Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo nguồn) dùng lại [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5. Phần riêng của Radar (occurrence, chủ đề, watchlist, digest, trang SEO) nằm ở [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
 

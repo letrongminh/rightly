@@ -112,7 +112,8 @@ Trạng thái: có bản dựng để xem và bấm được trong `prototype/ri
 - Danh sách tối đa **10 thẻ/ngày**, chia **Người đang hỏi** / **Công ty vừa có chuyện**. Chế độ dữ liệu thật chỉ có thẻ cấp công ty vì chưa có nguồn cộng đồng.
 - Thẻ = 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
 - Khối "RIGHTLY đã học được" ghi **"Chưa có lần thử nào"** cho tới khi có lần mang đi đầu tiên.
-- Dữ liệu thật: **13 công ty** (5 từ tin tuyển dụng CareerViet, 5 từ VietnamWorks, 3 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta), hiện 10 theo điểm. Hạn = hạn tin tuyển dụng, hoặc 30 ngày sau khi thấy quảng cáo đang chạy.
+- Dữ liệu thật: **10 công ty** (5 từ tin tuyển dụng CareerViet, 4 từ VietnamWorks, 1 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta). Hạn = hạn tin tuyển dụng, hoặc 30 ngày kể từ mẫu quảng cáo **mới nhất** bắt đầu chạy; quá hạn thì không thành cơ hội (vì vậy Cogover, Sunteco chỉ là tin). EmeSoft chỉ là tin vì họ bán ra nước ngoài, nơi RIGHTLY chưa có dữ liệu.
+- Độ mạnh sự kiện, mức khớp, độ tin cậy của cơ hội thật là **ước lượng của người biên tập**, ghi nhãn ngay trên thẻ; tầng nguồn của cơ hội lấy theo bản khai nguồn (tin tuyển dụng, quảng cáo: Xám).
 - Lời soạn là "chào thật": nói rõ người gửi là RIGHTLY, dẫn tín hiệu công khai, không nhận đã có kết quả, xin 15 phút demo, có đường từ chối lịch sự.
 
 **Hỏi RIGHTLY**

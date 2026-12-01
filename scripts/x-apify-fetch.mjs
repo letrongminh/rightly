@@ -58,7 +58,7 @@ const INPUT = {
 };
 
 const PII = s => String(s || "")
-  .replace(/(\+?84|0)(\s?\d){8,10}/g, "[SĐT đã che]")
+  .replace(/(\+?84|0)(?:[\s.\-]?\d){8,10}/g, "[SĐT đã che]")
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email đã che]");
 
 function normalize(t){

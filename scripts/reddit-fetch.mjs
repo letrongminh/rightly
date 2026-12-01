@@ -36,7 +36,7 @@ async function main(){
   for (const q of QUERIES) {
     const input = { scrapeMode: "posts", startUrls: [], searchQueries: [q], searchSort: "new", searchTimeFilter: "month", maxSearchResultsPerQuery: PER_QUERY, includeNsfw: false };
     const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: (MAX_USD / QUERIES.length).toFixed(3), maxItems: PER_QUERY, label: q }, tok);
-    raw.push(...items); out.push(...items.filter(p => (p.dataType || p.type || "post") === "post" || p.title).map(p => norm(p, q))); runs.push({ ...run, query: q });
+    raw.push(...items.map(({ authorName, authorUrl, author, username, ...p }) => p));   // không giữ tên người dùng, kể cả bản thô out.push(...items.filter(p => (p.dataType || p.type || "post") === "post" || p.title).map(p => norm(p, q))); runs.push({ ...run, query: q });
   }
   const cost = await settleCosts(runs, tok);
   const seen = new Set(), dedup = out.filter(r => r.url && !seen.has(r.external_id) && seen.add(r.external_id));

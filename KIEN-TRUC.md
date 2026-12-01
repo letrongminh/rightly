@@ -107,7 +107,7 @@ nguồn ─► adapter ─► provider ─► dedupe ─► occurrence ─┐
 2. **Chạy thử một lần:** script `scripts/<nguồn>-fetch.mjs` ghi bản chuẩn + nhật ký chạy. Nguồn đi qua Apify thì script ghim **actor và build**, đặt **trần USD mỗi lần chạy**, rồi **xoá dataset** trên Apify; Báo Đấu thầu và VietnamWorks gọi thẳng trang hoặc API công khai, không qua bên trung gian (`provider_cleanup`, [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §5.5).
 3. **Nhập có biên tập:** người chọn bản ghi và viết phần ngữ nghĩa trong `curated-<run>.json`; `scripts/ext-import.mjs` chép dữ kiện (link, ngày, câu gốc, số liệu) vào khối `RIGHTLY_EXT` của prototype. Bản khai trong quản trị sinh từ cùng khối.
 
-Bản thô ở `data/<nguồn>/` (đã gitignore); token Apify lấy từ biến môi trường `APIFY_TOKEN` hoặc `~/.config/rightly/apify.env`, không vào repo. Sáu nguồn đã chạy một lần ngày 01/12/2026 tốn ≈ $0,85 — xem [`prd/04-nen-tang.md`](prd/04-nen-tang.md) §4.1.
+Bản thô ở `data/<nguồn>/` (đã gitignore); token Apify lấy từ biến môi trường `APIFY_TOKEN` hoặc `~/.config/rightly/apify.env`, không vào repo. Sáu nguồn đã chạy một lần ngày 01/12/2026 tốn ≈ $0,87 — xem [`prd/04-nen-tang.md`](prd/04-nen-tang.md) §4.1.
 
 ---
 

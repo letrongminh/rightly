@@ -18,7 +18,7 @@ const norm = (a, q) => {
   const id = String(first(a.adArchiveID, a.adArchiveId, a.ad_archive_id, a.adId, ""));
   const start = first(a.startDateFormatted, a.startDate && new Date(a.startDate * 1000).toISOString(), a.start_date && new Date(a.start_date * 1000).toISOString());
   return {
-    source_id: "ads", source_tier: "green", origin: `meta-ad-library@apify:${ACTOR}@${BUILD}`,
+    source_id: "ads", source_tier: "grey", origin: `meta-ad-library@apify:${ACTOR}@${BUILD}`,
     license_note: "Quảng cáo công khai trong Thư viện quảng cáo Meta; chạy thử một lần do người bấm",
     external_id: id, url: id ? `https://www.facebook.com/ads/library/?id=${id}` : "",
     date: start || null, active: a.isActive ?? null,

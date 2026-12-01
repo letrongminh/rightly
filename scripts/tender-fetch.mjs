@@ -75,11 +75,15 @@ async function main(){
     console.log(`  [${k + 1}/${QUERIES.length}] ${got.length} thông báo · ${q}`);
     await new Promise(r => setTimeout(r, DELAY_MS));
   }
-  const seen = new Set(), dedup = all.filter(r => r.external_id && !seen.has(r.external_id) && seen.add(r.external_id));
+  const seen = new Set(), unique = all.filter(r => r.external_id && !seen.has(r.external_id) && seen.add(r.external_id));
+  // Chỉ giữ thông báo đã hợp lệ, có ngày đăng báo, trong 30 ngày (trang trả cả thông báo nhiều năm trước)
+  const cutoff = Date.now() - 30 * 864e5;
+  const dedup = unique.filter(r => !r.invalid && r.date && new Date(r.date).getTime() >= cutoff);
   const id = "tdt-" + new Date(start).toISOString().replace(/[-:]/g, "").slice(0, 13);
   const dir = path.join(ROOT, "data/tender"); fs.mkdirSync(dir, { recursive: true });
   const log = { run_id: id, connector: "list_detail (ASP.NET postback)", origin: URL_SEARCH, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
-    input: { queries: QUERIES, field: "Tên gói thầu", delay_ms: DELAY_MS }, runs, fetched: all.length, valid: dedup.length, duplicates: all.length - dedup.length, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
+    input: { queries: QUERIES, field: "Tên gói thầu", delay_ms: DELAY_MS }, runs, fetched: all.length, unique: unique.length, valid: dedup.length, duplicates: all.length - unique.length,
+    filtered: { invalid: unique.filter(r => r.invalid).length, no_date: unique.filter(r => !r.invalid && !r.date).length, older_than_30d: unique.filter(r => !r.invalid && r.date && new Date(r.date).getTime() < cutoff).length }, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
   fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(raw, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(dedup, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));

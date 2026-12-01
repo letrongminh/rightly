@@ -25,7 +25,7 @@ const FUNCTIONS = /^(Sales|Marketing)/;   // nhóm chức năng của vị trí
 const PER_PAGE = 50, MAX_PAGES = 3, MAX_AGE_DAYS = 30;
 
 const PII = s => String(s || "")
-  .replace(/(\+?84|0)(\s?\d){8,10}/g, "[SĐT đã che]")
+  .replace(/(\+?84|0)(?:[\s.\-]?\d){8,10}/g, "[SĐT đã che]")
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email đã che]");
 const plain = s => PII(String(s || "").replace(/<li>/gi, "\n• ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim());
 
@@ -39,7 +39,7 @@ async function page(q, p){
 function normalize(j, q){
   const fn = j.jobFunction || {};
   return {
-    source_id: "vnw", source_tier: "green", origin: "ms.vietnamworks.com/job-search (API công khai của trang)",
+    source_id: "vnw", source_tier: "grey", origin: "ms.vietnamworks.com/job-search (API công khai của trang)",
     license_note: "Tin tuyển dụng công khai; chạy thử một lần do người bấm; không lấy thông tin người liên hệ",
     external_id: String(j.jobId), url: j.jobUrl || `https://www.vietnamworks.com/${j.alias}-${j.jobId}-jv`,
     date: j.approvedOn || j.createdOn || null, updated: j.onlineOn || j.lastUpdatedOn || null, expires: j.expiredOn || null,
@@ -77,7 +77,7 @@ async function main(){
   const dir = path.join(ROOT, "data/vnw"); fs.mkdirSync(dir, { recursive: true });
   const log = { run_id: id, connector: "http_json", origin: API, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { queries: QUERIES, industry: INDUSTRY, functions: String(FUNCTIONS), max_age_days: MAX_AGE_DAYS }, runs,
-    fetched: all.length, valid: kept.length, duplicates: all.length - seen.size, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
+    fetched: all.length, unique: seen.size, valid: kept.length, duplicates: all.length - seen.size, filtered: seen.size - kept.length, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(kept, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);

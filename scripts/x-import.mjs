@@ -35,8 +35,9 @@ cur.forEach((c, k) => {
   const quote = r.text.length > 300 ? r.text.slice(0, 297) + "…" : r.text;
   const id = "xt" + (k + 1);
   items.push({
+    origin: r.origin, source_tier: r.source_tier, license_note: r.license_note,
     id, entity: c.entity, lane: c.lane, name: c.name, color: COLORS[k % COLORS.length], days, score: 60 + Math.min(25, Math.round(Math.log10(1 + (r.metrics.likes || 0) + 3 * (r.metrics.replies || 0)) * 8)),
-    fresh: days <= 1, what: c.what, pain: c.pain || "", vn: [r.lang === "vi" ? "yes" : "maybe", r.lang === "vi" ? "" : "Tweet tiếng Anh."],
+    fresh: days <= 1, what: c.what, pain: c.pain || "", vn: [r.lang === "vi" ? "yes" : "maybe", r.lang === "vi" ? "" : `Tweet ${({ en: "tiếng Anh", zh: "tiếng Trung", ja: "tiếng Nhật", ko: "tiếng Hàn", fr: "tiếng Pháp", es: "tiếng Tây Ban Nha" })[r.lang] || `ngôn ngữ “${r.lang || "không rõ"}”`}.`],
     badges: [["", vnDate(d)], ["", `♥ ${r.metrics.likes} · ↩ ${r.metrics.replies}`]], src: ["x"], outlet: `X · @${r.author.handle}`,
     links: [{ label: `X · @${r.author.handle}`, url: r.url }],
     tweet: { handle: r.author.handle, name: r.author.name, followers: r.author.followers, verified: r.author.verified, text: quote, metrics: r.metrics },

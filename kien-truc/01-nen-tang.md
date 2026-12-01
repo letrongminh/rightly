@@ -566,7 +566,7 @@ Bot cũng dùng chiều ngược lại cho **Notifier** (PIP-030, PIP-032).
 2. **Script fetch** (`scripts/x-apify-fetch.mjs`, `tender-fetch.mjs`, `vnw-fetch.mjs`, `reddit-fetch.mjs`, `g2-fetch.mjs`, `ads-fetch.mjs`) ghi `normalized-<run>.json` và `run-<run>.json`. Bốn script đi qua Apify (X, Reddit, G2, Meta Ad Library) **ghim actor + build**, đặt **trần USD mỗi lần chạy** và **xoá dataset** trên Apify ngay sau khi chạy (§5.5 `provider_cleanup`); `tender-fetch.mjs` và `vnw-fetch.mjs` gọi thẳng trang, API công khai.
 3. **Nhập có biên tập:** người chọn bản ghi và viết trường ngữ nghĩa trong `curated-<run>.json`; `scripts/ext-import.mjs` chép dữ kiện (link, ngày, câu gốc, số liệu) vào khối `RIGHTLY_EXT` của prototype. Bản khai trong quản trị sinh từ cùng khối.
 
-Bản thô nằm trong `data/<nguồn>/` (đã gitignore). Sáu nguồn chạy một lần ngày 01/12/2026 tốn ≈ $0,85; chưa nguồn nào chạy theo lịch.
+Bản thô nằm trong `data/<nguồn>/` (đã gitignore). Sáu nguồn chạy một lần ngày 01/12/2026 tốn ≈ $0,87; chưa nguồn nào chạy theo lịch.
 
 ---
 

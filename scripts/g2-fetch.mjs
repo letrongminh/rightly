@@ -30,7 +30,7 @@ async function main(){
     const input = { productUrl: p, sortOrder: "most_recent", maxItems: 50 /* tối thiểu của actor; trần thật đặt ở cấp lần chạy */, starFilterCondition: "maximum", starFilterValue: 3, lookbackDays: LOOKBACK };
     try {
       const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: (MAX_USD / PRODUCTS.length).toFixed(3), maxItems: PER_PRODUCT, label: p }, tok);
-      raw.push(...items); out.push(...items.map(r => norm(r, p))); runs.push({ ...run, product: p });
+      raw.push(...items.map(({ user_name, ...r }) => r));   // không giữ tên người viết, kể cả bản thô out.push(...items.map(r => norm(r, p))); runs.push({ ...run, product: p });
     } catch (e) { console.log(`  ${p}: lỗi ${e.message.slice(0, 200)}`); runs.push({ product: p, status: "FAILED", fetched: 0, cost_usd: 0, cleanup: "đã xoá (không có dataset)", error: e.message.slice(0, 300) }); }
   }
   const cost = await settleCosts(runs.filter(r => r.run_id), tok);

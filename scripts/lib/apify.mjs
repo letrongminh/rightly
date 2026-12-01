@@ -32,11 +32,13 @@ export async function runActor({ actor, build, input, maxUsd, maxItems, label },
     await new Promise(r => setTimeout(r, 5000));
     st = (await api(`/actor-runs/${run.id}`, {}, tok)).data;
   }
-  const items = st.defaultDatasetId ? await api(`/datasets/${st.defaultDatasetId}/items?clean=true&format=json`, {}, tok) : [];
-  let cleanup = "đã xoá dataset trên Apify";
-  try { await api(`/datasets/${st.defaultDatasetId}`, { method: "DELETE" }, tok); } catch (e) { cleanup = "chưa xoá được: " + e.message; }
+  let items = [], cleanup = "đã xoá dataset trên Apify";
+  try { items = st.defaultDatasetId ? await api(`/datasets/${st.defaultDatasetId}/items?clean=true&format=json`, {}, tok) : []; }
+  finally {   // xoá dataset kể cả khi đọc lỗi (kiến trúc §5.5)
+    try { if (st.defaultDatasetId) await api(`/datasets/${st.defaultDatasetId}`, { method: "DELETE" }, tok); } catch (e) { cleanup = "chưa xoá được: " + e.message; console.error("  " + cleanup); }
+  }
   console.log(`  ${label || actor}: ${st.status} · ${items.length} kết quả`);
-  return { items, run: { run_id: run.id, label: label || "", status: st.status, fetched: items.length, cost_usd: st.usageTotalUsd ?? null, cleanup } };
+  return { items, run: { run_id: run.id, label: label || "", input_sent: input, build, status: st.status, fetched: items.length, cost_usd: st.usageTotalUsd ?? null, cleanup } };
 }
 
 // Apify ghi phí trễ vài giây sau khi run xong: đọc lại chi phí thật
@@ -47,7 +49,7 @@ export async function settleCosts(runs, tok){
 }
 
 export const PII = s => String(s || "")
-  .replace(/(\+?84|0)(\s?\d){8,10}/g, "[SĐT đã che]")
+  .replace(/(\+?84|0)(?:[\s.\-]?\d){8,10}/g, "[SĐT đã che]")   // cả 090.123.4567, 090-123-4567, +84 90 123 4567
   .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email đã che]");
 
 export function save(src, id, raw, norm, log){

@@ -70,7 +70,7 @@ Sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc thu 
 | Nhóm FB công khai | 🟠 | Provider (Apify), actor không đăng nhập | v1, **nếu qua Cổng 0** |
 | YouTube | 🟢 | **API chính thức** từ v1 (đổi so với quyết định D1 của PRD 2.0: YouTube là một phần của đường sống Xanh, không nên phụ thuộc provider) | v1 |
 | TikTok | 🟠 | Provider | v1.1 |
-| Tuyển dụng (TopCV, ITviec, VietnamWorks) | 🟠 / 🟢 | ~~Provider / crawler trang công khai~~ — thay bằng (01/12/2026): VietnamWorks có API tìm việc công khai (🟢); ITviec trả 403, TopCV và Glints chặn trình duyệt tự động | v1 (VietnamWorks) |
+| Tuyển dụng (TopCV, ITviec, VietnamWorks) | 🟠 / 🟢 | ~~Provider / crawler trang công khai~~ — thay bằng (01/12/2026): VietnamWorks có API tìm việc công khai, vẫn xếp 🟠 vì là trang tuyển dụng; ITviec trả 403, TopCV và Glints chặn trình duyệt tự động | v1 (VietnamWorks) |
 | muasamcong | 🟢 | ~~Dữ liệu công bố~~ — thay bằng (01/12/2026): ô tìm kiếm bắt buộc reCAPTCHA, không tự động được; dùng trang tìm kiếm công khai của Báo Đấu thầu (§4.1) | v1 (đọc tay) |
 | Search API (Exa/Serper) | 🟢 | Chỉ link + đoạn trích, để khám phá | v1 |
 | Voz, Tinhte, Viblo | 🟠 | Provider / Crawlee | v1.1 |
@@ -87,14 +87,14 @@ Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả;
 
 | Nguồn | Tầng | Đường lấy | Kết quả một lần chạy | Chi phí | Đường khác bị chặn |
 |---|---|---|---|---|---|
-| X | 🟠 | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,014 | `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
-| Báo Đấu thầu | 🟢 | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA |
-| VietnamWorks | 🟢 | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 5 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
+| X | 🟠 | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,035 (3 lần chạy) | `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
+| Báo Đấu thầu | 🟢 (dữ liệu công bố; căn cứ chờ người duyệt ký) | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA |
+| VietnamWorks | 🟠 | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 4 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
 | Reddit | 🟠 | Apify `apify/reddit-scraper` build 0.0.27, 6 truy vấn | 84 bài → 3 chủ đề (8 bài) | $0,348 | JSON công khai trả 403 |
-| G2 | 🟠 | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin | $0,05 | G2 chặn trình duyệt tự động; link dựng theo mẫu URL, chưa mở kiểm được |
-| Meta Ad Library | 🟢 | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 3 cơ hội | $0,435 | API `ads_archive` chính thức chỉ trả quảng cáo chính trị ngoài EU |
+| G2 | 🟠 | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin, không lên feed | $0,05 | G2 chặn trình duyệt tự động; link dựng theo mẫu URL, chưa mở kiểm được |
+| Meta Ad Library | 🟠 | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 1 cơ hội | $0,435 | API `ads_archive` chính thức chỉ trả quảng cáo chính trị ngoài EU |
 
-Tổng Apify ≈ $0,85. Nguồn hội thoại (X, Reddit, quảng cáo tìm theo từ khoá) nhiều nhiễu, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) gần như sạch.
+Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, G2 $0,05, Meta Ad Library $0,435). Nguồn hội thoại (X, Reddit, quảng cáo tìm theo từ khoá) nhiều nhiễu, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) ít lạc chủ đề hơn nhưng vẫn phải lọc ngày và tin chưa hợp lệ. Bản thô Reddit, G2 không giữ tên người viết. Chưa có job xoá bản thô sau 30 ngày (§5 #4): phải có trước khi chạy theo lịch.
 
 ---
 
