@@ -1,13 +1,13 @@
 # Hợp đồng: Trang quản trị và nguồn dữ liệu cấu hình được
 
-**Phiên bản:** 0.3 · **Ngày:** 01/12/2026 · **Trạng thái:** CPO chốt ("không tự giới hạn từ đầu, chỉ khoá điều không thể thương lượng"); prototype đã dựng ở `prototype/rightly.html` (`#qt`)
+**Phiên bản:** 0.4 · **Ngày:** 01/12/2026 · **Trạng thái:** CPO chốt ("không tự giới hạn từ đầu, chỉ khoá điều không thể thương lượng"); prototype đã dựng ở `prototype/rightly.html` (`#qt`)
 
 Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** của trang quản trị và của cách thêm nguồn dữ liệu, để dựng prototype. Nó nằm trên hợp đồng adapter ở [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5.
 
 ## 1. Vì sao cần
 
 - Nguồn dữ liệu sẽ đổi liên tục: trang tuyển dụng mới, actor Apify mới, API mới, một nguồn bị chặn, nguồn cộng đồng khi qua cổng pháp lý. Hôm nay mỗi lần như vậy phải sửa code.
-- Console nội bộ hiện có (`#admin`) rời rạc. Bảng "Nguồn dữ liệu" chỉ bật/tắt nguồn viết cứng.
+- Console nội bộ cũ (nay là `#qt`) rời rạc. Bảng "Nguồn dữ liệu" chỉ bật/tắt nguồn viết cứng.
 
 ## 2. Nguyên tắc: mở tối đa, khoá tối thiểu
 
@@ -112,7 +112,21 @@ Agent làm được mọi việc của người tích hợp, trừ những gì �
 
 ## 10. Prototype
 
-Dựng đủ trang quản trị ở §8, gom các mục console cũ về. Không gọi Apify, không crawl thật, không chứa token. Chạy thử, agent, code kết nối do agent sinh, sức khoẻ và chi phí là **mô phỏng có ghi nhãn**. Sổ nguồn có sẵn mọi nguồn của chế độ dữ liệu thật.
+Trang quản trị dựng đủ các mục ở §8 tại `#qt`; gom các mục console cũ về. Thử, agent, code kết nối do agent sinh, sức khoẻ và chi phí là **mô phỏng có ghi nhãn** — trừ sáu nguồn đã có lần chạy thật (§10.2).
+
+### 10.1. Đã có trong prototype (01/12/2026)
+
+- **Mười bản khai** nguồn ở chế độ dữ liệu thật: Báo chí kinh tế/công nghệ Việt (nhập tay), CareerViet (đọc danh sách + trang chi tiết), Blog và bảng giá đối thủ (RSS), Bài doanh nghiệp giới thiệu (PR, nhập tay), Báo Đấu thầu, VietnamWorks, Reddit, G2, X, Thư viện quảng cáo Meta.
+- Sáu nguồn đã có lần chạy thật nằm ở trạng thái **"Chạy thử"**, có dòng "lần chạy thật"; **không nguồn nào chạy theo lịch** cho tới khi có người duyệt pháp lý (điều #3, §3).
+- Công tắc **hiển thị** ẩn cả tin lẫn chủ đề của nguồn đó.
+
+### 10.2. Chuỗi nhập của một nguồn chạy thử
+
+1. `scripts/<nguồn>-fetch.mjs` gọi nguồn, ghi `data/<nguồn>/normalized-<run>.json` và `run-<run>.json` (actor, build, số lấy, số hợp lệ, trùng, chi phí).
+2. Người viết `curated-<run>.json`, **chỉ** các trường ngữ nghĩa: what, pain, lý do liên quan, cơ hội.
+3. `scripts/ext-import.mjs <nguồn> <file>` **chép dữ kiện** (link, ngày, câu gốc, số liệu) từ bản ghi chuẩn vào khối `RIGHTLY_EXT` của prototype; bản khai trong trang quản trị sinh từ cùng khối đó.
+
+Dataset Apify xoá sau mỗi lần nhập; bản thô chỉ nằm trong `data/` đã gitignore. Sáu lần chạy ngày 01/12/2026 tốn ≈ $0,85, cho 33 tin và 3 chủ đề; chưa có lần chạy nào được lặp lại.
 
 ## 11. Quan hệ với kiến trúc §5
 

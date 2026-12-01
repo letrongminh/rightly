@@ -1,8 +1,8 @@
 # PRD 04 — Nền tảng dùng chung
 
-**Phiên bản:** 1.1 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
+**Phiên bản:** 1.2 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái: [`../ROADMAP.md`](../ROADMAP.md) §4 · Kiến trúc nền tảng: [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md).
-**Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Nguồn dữ liệu* + nhóm yêu cầu A, K). Nội dung giữ nguyên, ID đánh lại thành `PLT-nnn`.
+**Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Nguồn dữ liệu* + nhóm yêu cầu A, K). Nội dung giữ nguyên, ID đánh lại thành `PLT-nnn`. 1.2 (01/12/2026): §4 thêm sáu nguồn đã chạy thử một lần và dẫn [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md) làm sổ nguồn; không đổi yêu cầu.
 
 ---
 
@@ -61,6 +61,8 @@ Nguyên tắc phán đoán: [`02-lens.md`](02-lens.md) §3. Nguyên tắc hành 
 
 ## 4. Bảng nguồn
 
+Sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc thu thập / hiển thị / xoá thô) ở [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md). Bảng dưới là quyết định tầng dữ liệu và cơ chế lấy.
+
 | Nguồn | Tầng | Cơ chế | Beta |
 |---|---|---|---|
 | Fanpage của khách | 🟢 | Graph API, khách tự cấp quyền | v1 |
@@ -74,10 +76,25 @@ Nguyên tắc phán đoán: [`02-lens.md`](02-lens.md) §3. Nguyên tắc hành 
 | Voz, Tinhte, Viblo | 🟠 | Provider / Crawlee | v1.1 |
 | HN | 🟢 | Algolia, code hiện có. Đường sống độc lập với provider | v1 (không phải nguồn chính cho VN) |
 | Nhóm kín, Zalo | 🔴 → chụp | Forward bot, chia sẻ, dán tay, extension | v1 |
-| Reddit, X | — | Giữ nguyên PRD 2.0: workstream giấy phép, v2 | v2 |
+| ~~Reddit, X~~ | ~~—~~ | ~~Giữ nguyên PRD 2.0: workstream giấy phép, v2~~ — thay bằng (01/12/2026): đã chạy thử **một lần** qua Apify (X, Reddit), chưa chạy theo lịch; xem §4.1 | thử 1 lần |
 | LinkedIn | 🔴 → chụp | Chỉ dán tay / chia sẻ | v1 |
 
 Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi nguồn cần nhiều bước**, kèm checklist chọn actor. **Ngoại lệ:** YouTube dùng API chính thức (xem bảng trên). Bổ sung: **loại ngay mọi actor yêu cầu cookie/đăng nhập**.
+
+### 4.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
+
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** vì chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3). Dataset trên Apify xoá sau mỗi lần nhập; bản thô ở `data/<nguồn>/` (đã gitignore).
+
+| Nguồn | Tầng | Đường lấy | Kết quả một lần chạy | Chi phí | Đường khác bị chặn |
+|---|---|---|---|---|---|
+| X | 🟠 | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,014 | `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
+| Báo Đấu thầu | 🟢 | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA |
+| VietnamWorks | 🟢 | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 5 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
+| Reddit | 🟠 | Apify `apify/reddit-scraper` build 0.0.27, 6 truy vấn | 84 bài → 3 chủ đề (8 bài) | $0,348 | JSON công khai trả 403 |
+| G2 | 🟠 | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin | $0,05 | G2 chặn trình duyệt tự động; link dựng theo mẫu URL, chưa mở kiểm được |
+| Meta Ad Library | 🟢 | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 3 cơ hội | $0,435 | API `ads_archive` chính thức chỉ trả quảng cáo chính trị ngoài EU |
+
+Tổng Apify ≈ $0,85. Nguồn hội thoại (X, Reddit, quảng cáo tìm theo từ khoá) nhiều nhiễu, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) gần như sạch.
 
 ---
 
