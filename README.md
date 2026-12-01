@@ -117,4 +117,5 @@ Các phiên bản đã bị thay thế, giữ làm dấu vết quyết định. 
 - Tên file/thư mục: PRD dùng tiếng Việt không dấu chữ hoa ở cấp tài liệu; phần chi tiết dùng số thứ tự (`01-`, `02-`) để giữ thứ tự đọc.
 - Liên kết nội bộ ghi rõ **tên file** (`prd/02-lens.md` §5). Trích yêu cầu thì dùng **ID** (`LEN-012`), không dùng số mục.
 - Trước khi commit: `node scripts/docs-sync.mjs --check`.
+- Quy trình làm việc của agent (kiểm tra, outside voice, commit, push, khi nào phải hỏi): [`AGENTS.md`](AGENTS.md).
 - **Nhật ký 01/12/2026:** cập nhật dòng `prototype/rightly.html` và bảng phần chi tiết (thêm `prd/06`) theo prototype 01/12/2026; sổ trạng thái 137 yêu cầu.

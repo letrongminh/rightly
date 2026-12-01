@@ -1,0 +1,118 @@
+# AGENTS.md — cách làm việc trong repo RIGHTLY
+
+Tài liệu này dành cho agent (Claude Code, opencode). Người dùng là CPO; họ giao **việc**, agent tự đi hết quy trình dưới đây mà **không cần được nhắc từng bước** (outside voice, kiểm tra, commit, push, báo cáo). Chỉ hỏi lại ở các trường hợp ghi trong mục "Phải hỏi trước".
+
+Bản đồ repo và quy ước tài liệu: [`README.md`](README.md). Sản phẩm: [`PRD.md`](PRD.md). Đang ở đâu: [`ROADMAP.md`](ROADMAP.md). Xây thế nào: [`KIEN-TRUC.md`](KIEN-TRUC.md).
+
+---
+
+## 1. Quy trình mặc định cho mọi việc
+
+1. **Hiểu và làm.** Đọc đúng phần liên quan, làm luôn. Không hỏi lại điều đã có trong repo, trong tài liệu, hoặc có mặc định hợp lý.
+2. **Kiểm bằng chứng, không đi tắt** (xem §3). Prototype thì phải có ảnh chụp màn hình; tài liệu thì phải đối chiếu từng câu với code hoặc nhật ký chạy.
+3. **Cập nhật tài liệu đi kèm:**
+   - dòng nhật ký trong `ROADMAP.md` §7;
+   - mô tả prototype trong `README.md`, nếu hành vi thay đổi;
+   - PRD hoặc hợp đồng liên quan, nếu đổi hành vi sản phẩm.
+
+   Sau đó chạy `node scripts/docs-sync.mjs --check`.
+4. **Outside voice** khi việc thuộc §4. Sửa mọi phát hiện P1/P2 đúng, ghi lại phát hiện bị bác và lý do.
+5. **Commit và push lên `main`** khi mọi kiểm tra đã xanh (xem §5). Không cần hỏi.
+6. **Báo cáo ngắn** bằng tiếng Việt:
+   - làm gì, kiểm thế nào (số thật);
+   - outside voice nói gì, đã sửa gì;
+   - commit nào;
+   - còn gì chưa làm hoặc chưa kiểm được.
+
+## 2. Ai làm gì
+
+- **Claude điều phối.** Không spawn subagent Claude.
+- **Việc nặng giao cho opencode:** viết lại nhiều tài liệu, viết code lớn. Claude viết brief chặt, bao gồm nguồn sự thật, phạm vi và tiêu chí nghiệm thu. Opencode chạy trong **git worktree riêng, nhánh riêng**, tối đa 2 giờ mỗi phiên (`timeout 7200`). Sau đó Claude tự đọc diff, tự chạy lại kiểm tra, sửa sai, rồi mới merge.
+- **Báo cáo của opencode chỉ là lời khai, không phải bằng chứng.** Đối chiếu từng con số, tên và đường dẫn với code. Ví dụ ngày 01/12/2026: opencode khẳng định "không có redirect `#admin`" và "không có dòng lịch sử", nhưng cả hai đều có trong code.
+- **Nếu opencode chậm,** để phiên đang chạy làm xong, rồi Claude tự làm phần tiếp theo. Tốc độ quan trọng, nhưng không bỏ bước kiểm.
+
+Lệnh, luôn có `< /dev/null` (thiếu nó opencode treo vì chờ stdin):
+
+```bash
+# Viết / sửa (trong worktree)
+timeout 7200 opencode run --model "console-neo-fci/DeepSeek-V4.1-Flash" "<brief>" < /dev/null
+# Nếu model trên lỗi: opencode-go/hungerg-free
+```
+
+Model `console-neo-fci/DeepSeek-V4.1-Flash` phải viết đúng như trên, **không** thêm tiền tố `Alibaba:` (có tiền tố thì báo "Payment required"). opencode v2 không có cờ `--variant`.
+
+## 3. Kiểm tra bắt buộc
+
+| Loại thay đổi | Phải chạy |
+|---|---|
+| `prototype/rightly.html` | Tách từng `<script>` rồi chạy `node --check`. Mở bằng gstack browse (`$HOME/.claude/skills/gstack/browse/dist/browse`), chụp **390px**, **1440px**, và **chế độ tối**, đúng màn đã đổi. `console --errors` phải sạch. Thêm `?v=<mới>` vào URL để tránh cache. |
+| Tài liệu | `node scripts/docs-sync.mjs --check` → `✓ Tài liệu đồng bộ`. Mọi số, tên, ngày phải có nguồn trong code hoặc `data/<nguồn>/run-*.json`. |
+| Script nguồn | Chạy `--dry` trước. Đọc input schema của actor (`/v2/actor-builds/<id>`) **trước** khi chạy thật. |
+
+## 4. Khi nào gọi outside voice
+
+**Bắt buộc với:**
+- thay đổi PRD, hợp đồng (`prd/0x`) hoặc kiến trúc;
+- dữ liệu thật mới (tin, cơ hội, nguồn);
+- quy tắc trong trang quản trị;
+- mọi việc lớn hơn khoảng 1 giờ.
+
+**Không cần với:** sửa chữ, sửa CSS, sửa lỗi nhỏ đã kiểm bằng ảnh chụp.
+
+```bash
+opencode run --model "console-neo-fci/DeepSeek-V4.1-Flash" --agent plan "<prompt>" < /dev/null
+# dự phòng: opencode-go/hungerg-free (ghi rõ trong báo cáo là đã dùng dự phòng)
+```
+
+- Prompt luôn có câu "do not modify files", "do not spawn subagents", và giới hạn khoảng 1500 từ.
+- Chạy từ gốc repo, chạy nền, **không** đặt `timeout 900`.
+- Lần chạy lỗi thì báo là **thiếu phần review**, không bao giờ báo là đạt.
+
+## 5. Commit và push
+
+- Commit vào `main`, rồi push `origin main` ngay khi các kiểm tra ở §3 xanh. Việc nhiều bước làm trên nhánh hoặc worktree riêng thì merge fast-forward vào `main` rồi push.
+- Message tiếng Việt, dòng đầu dạng `Prototype: …` / `Tài liệu: …` / `Nguồn: …`. Cuối message thêm dòng `Co-Authored-By:` theo hướng dẫn của công cụ đang dùng.
+- Trước khi commit:
+  - `git status` chỉ gồm file của việc này;
+  - không có token: `grep -rIl 'apify_api_[A-Za-z0-9]\{20,\}'` phải rỗng;
+  - `data/` không bị add.
+- Không `push --force`, không sửa lịch sử đã push.
+
+## 6. Phải hỏi trước (vẫn giữ)
+
+- Xoá hoặc ghi đè thứ khó lấy lại (file người dùng, artifact, nhánh chưa merge).
+- Một lần chạy làm **tổng chi Apify trong phiên vượt $1**, hoặc tổng tháng vượt $5 của gói Free.
+- **Bật chạy theo lịch** cho bất kỳ nguồn nào. Đây là điều không thể thương lượng #3: phải có người duyệt pháp lý.
+- Nguồn cần đăng nhập, cookie, nhóm kín, hoặc vượt reCAPTCHA. Câu trả lời là **không làm**; báo lại và đề xuất đường khác.
+- Sửa `prd/00-brand.md` (brand đã khoá) hoặc đổi quyết định CPO đã chốt trong `ROADMAP.md` §6.
+- Gửi bất cứ thứ gì ra ngoài repo (tin nhắn, publish artifact công khai).
+
+## 7. Luật dữ liệu không thể bỏ qua
+
+- **Chế độ dữ liệu thật** (mặc định của prototype):
+  - mỗi tin có link kiểm chứng được và có ngày;
+  - **không bịa** số, người, công ty, kết quả;
+  - thiếu nguồn thì ẩn tính năng kèm ghi chú thật;
+  - persona là chính RIGHTLY;
+  - Cơ hội chỉ dành cho công ty trong nhóm khách đã khai.
+- **Token Apify** nằm ở `~/.config/rightly/apify.env` (chmod 600) hoặc `$APIFY_TOKEN`. Không in ra, không dán vào chat, không đưa vào repo.
+- Mười điều không thể thương lượng: [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) §3. Ngoài 10 điều đó, mọi giới hạn khác là mặc định cấu hình được, không tự đặt thêm giới hạn.
+
+## 8. Thêm hoặc chạy lại một nguồn dữ liệu
+
+```bash
+node scripts/<nguồn>-fetch.mjs --dry      # xem truy vấn, không tốn tiền
+node scripts/<nguồn>-fetch.mjs            # một lần chạy, ghi data/<nguồn>/ (gitignore)
+# người (agent) viết data/<nguồn>/curated-<run>.json: chỉ trường ngữ nghĩa, đối chiếu với bản ghi gốc
+node scripts/ext-import.mjs <nguồn> data/<nguồn>/curated-<run>.json
+```
+
+- Nguồn hiện có: `tender`, `vnw`, `reddit`, `g2`, `ads`. Riêng X dùng `x-apify-fetch.mjs` và `x-import.mjs`.
+- Actor Apify: ghim build, đặt trần USD mỗi lần chạy, xoá dataset sau khi chạy (đã có sẵn trong `scripts/lib/apify.mjs`).
+- Nguồn mới cần thêm cấu hình trong `CFG` của `ext-import.mjs`: thẻ, bản khai, pháp lý, đường dự phòng.
+
+## 9. Ghi chú kỹ thuật về prototype
+
+- `prototype/rightly.html` là một file nhiều lớp script: Radar → Cơ hội (PL) → UX2/UX3 → Hỏi RIGHTLY (ASK) → Quản trị (QT) → Nỗi đau thật (RT) → băng dữ liệu thật → khởi động. Sửa hành vi bằng cách bọc hàm (`fn = (base => function(){…})(fn)`) ở lớp sau, không sửa lớp gốc nếu không cần.
+- Khối dữ liệu tự sinh: `RIGHTLY_X` và `RIGHTLY_EXT`. Không sửa tay; chạy script nhập.
+- Khoá localStorage: `rightly-data-mode` và các khoá `-real-v1` / bản minh hoạ. Thêm khoá mới thì thêm vào danh sách reset của nút Prototype.
