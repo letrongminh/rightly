@@ -125,7 +125,7 @@ Một gói gồm:
 | **Bán vào khu vực công** | tender, tender_award | Chỉ nguồn dữ liệu công bố |
 | **Agency marketing** | ad_running, launch, funding | |
 | **Tuyển dụng / headhunter** | hiring theo ngành, funding | |
-| **Nhà đầu tư dò startup** | funding, launch, hiring tăng nhanh | Gần D6 (phía người mua), chờ quyết định |
+| **Nhà đầu tư dò startup** | funding, launch, hiring tăng nhanh | Thuộc D6 (phía người mua), mở cùng D6 (CPO, 01/12/2026) |
 
 Khách chọn gói ở màn thiết lập 3 câu. Admin tạo gói mới bằng cấu hình.
 
@@ -162,7 +162,8 @@ Khách chọn gói ở màn thiết lập 3 câu. Admin tạo gói mới bằng 
 4. Gói thứ hai để chứng minh tuỳ biến mà không sửa code: chọn gói có đủ nguồn thật (Agency marketing: ad_running + hiring). Gói Bán vào khu vực công chờ connector kết quả thầu.
 5. Chụp màn hình so trước/sau, outside voice, rồi mới viết lại PRD và sổ yêu cầu.
 
-## 12. Câu hỏi mở
+## 12. Đã quyết (CPO, 01/12/2026)
 
-- Cửa sổ gom câu chuyện chung 30 ngày, hay theo từng kiểu sự kiện?
-- Gói "Nhà đầu tư dò startup" có thuộc D6 (mở phía người mua) không?
+- **Cửa sổ gom câu chuyện: cả hai.** Mặc định chung 30 ngày nằm trong công thức feed; kiểu sự kiện nào cần thì ghi đè cửa sổ riêng trong danh mục.
+- **Gói "Nhà đầu tư dò startup" thuộc D6** (`ROADMAP.md` §6), mở cùng D6.
+- **Làm bước 1–4 của `kien-truc/04` §10 trong prototype.**

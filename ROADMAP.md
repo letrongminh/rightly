@@ -298,7 +298,7 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | D3 | Tầng 02 (Lens) là phần của tầng 03 hay sản phẩm riêng có tên riêng; kèm sửa hợp đồng `PRD.md` §3: "Radar → Lens" (kiến trúc nói Lens đọc `signal` của nền tảng, không đọc bảng Radar) và "Pipeline → Radar" (chưa có yêu cầu RAD nào tiêu thụ rating) | Trước GĐ3 |
 | D4 | Product Hunt cấm thương mại: xin phép, đổi nguồn, hay bỏ | Trước khi viết adapter PH |
 | D5 | Định giá VND cuối cùng (990k / 2.490k / 5.900k là đề xuất) | Sau 10 design partner |
-| D6 | Có mở phía buyer (scouting) không, và khi nào | Sau khi corpus đủ mật độ |
+| D6 | Có mở phía buyer (scouting) không, và khi nào. Gói "Nhà đầu tư dò startup" (`prd/07` §7) thuộc D6 (CPO, 01/12/2026) | Sau khi corpus đủ mật độ |
 | D7 | Tên miền (và subdomain cho Radar) — **pending** (CPO, 30/11/2026) | Trước khi bật sitemap/OG ở production và gửi digest thật (§5.1 khối 3–4); dev/staging không bị chặn |
 | ~~D8~~ | ~~Thêm bộ mẫu chấm tay ~100 thẻ~~ — **đã chốt 30/11/2026, thành RAD-056** | Xong |
 | D9 | Đổi chỉ số vận hành "≥ 20 occurrence mới/ngày" thành "thẻ có điểm mỗi làn mỗi ngày" (kiến trúc ước tính ~300 entity mới/ngày, nên 20 gần như luôn đạt) | Trước khi đo cổng mở GĐ2 |

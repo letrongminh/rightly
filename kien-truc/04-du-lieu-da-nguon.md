@@ -175,7 +175,7 @@ Dùng `party` và `entity` hiện có, thêm các phần sau:
 
 - `story(story_id, subject, window_anchor, occurrence_ids[], lead_occurrence_id, status: new | developing | stale)`. Ghim, ẩn, gộp, tách là **ghi đè** (§5.1) theo `story_id`, không phải cột.
 - **`story_id` xác định** = chủ thể chính (sau khi giải alias) + `window_anchor` (tuần ISO của sự kiện đầu tiên trong chuỗi). Cửa sổ đóng theo tuần, không trượt, nên ghi đè và mức liên quan không mất đích khi tính lại.
-- **Luật gom** (code có phiên bản): các sự kiện cùng chủ thể, cách nhau không quá N ngày (mặc định 30, cấu hình theo `event_type`), nối vào cùng câu chuyện. Sự kiện **mạnh nhất** làm tiêu đề.
+- **Luật gom** (code có phiên bản): các sự kiện cùng chủ thể, cách nhau không quá N ngày, nối vào cùng câu chuyện. N lấy từ `event_type.story_window_days` nếu có, không thì từ mặc định của công thức feed (30 ngày) — CPO chọn cả hai, 01/12/2026. Sự kiện **mạnh nhất** làm tiêu đề.
 - **Một chủ thể, một thẻ** trong feed tại một thời điểm (như RAD-008 đang áp cho `occurrence`).
 - **Tính lại được hoàn toàn** từ L2 và L3, cộng thao tác của admin (lưu dạng ghi đè).
 
