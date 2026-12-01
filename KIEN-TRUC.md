@@ -1,6 +1,6 @@
 # KIẾN TRÚC — RIGHTLY
 
-**Phiên bản:** 4.0 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Đây là gì:** hub kiến trúc. Nó chốt **xương sống dữ liệu, luật chung và ranh giới giữa các phần**, rồi dẫn tới ba tài liệu chi tiết trong [`kien-truc/`](kien-truc/).
 **Không chứa:** yêu cầu sản phẩm (→ [`PRD.md`](PRD.md)), giai đoạn và trạng thái (→ [`ROADMAP.md`](ROADMAP.md)).
 
@@ -98,6 +98,16 @@ nguồn ─► adapter ─► provider ─► dedupe ─► occurrence ─┐
 ```
 
 **Điểm nghẽn đã biết:** phán đoán chạy lại khi có tín hiệu mới; hàng đợi có hạn dùng (72 giờ / 7 ngày / 30 ngày theo độ nóng); chi phí phụ thuộc nguồn 🟠.
+
+### 4.1. Đường thu thập của prototype (01/12/2026)
+
+Đây là **đường prototype**, không phải kiến trúc đích. Một nguồn mới đi qua ba bước:
+
+1. **Khai nguồn** ở trang quản trị `#qt` theo [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md): bản khai (cách lấy, lịch, khoá chống trùng, tầng pháp lý, trần chi phí), trạng thái, nhật ký. Chưa có người duyệt pháp lý thì chỉ được chạy thử, không chạy theo lịch.
+2. **Chạy thử một lần:** script `scripts/<nguồn>-fetch.mjs` ghim **actor và build** của Apify, đặt **trần USD mỗi lần chạy**, ghi bản chuẩn + nhật ký chạy, rồi **xoá dataset** trên Apify (`provider_cleanup`, [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §5.5).
+3. **Nhập có biên tập:** người chọn bản ghi và viết phần ngữ nghĩa trong `curated-<run>.json`; `scripts/ext-import.mjs` chép dữ kiện (link, ngày, câu gốc, số liệu) vào khối `RIGHTLY_EXT` của prototype. Bản khai trong quản trị sinh từ cùng khối.
+
+Bản thô ở `data/<nguồn>/` (đã gitignore); token Apify ở kho bí mật phía server, không vào repo. Sáu nguồn đã chạy một lần ngày 01/12/2026 tốn ≈ $0,85 — xem [`prd/04-nen-tang.md`](prd/04-nen-tang.md) §4.1.
 
 ---
 

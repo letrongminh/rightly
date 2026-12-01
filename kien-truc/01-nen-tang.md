@@ -1,6 +1,6 @@
 # Kiến trúc 01 — Nền tảng: thu thập, corpus, chi phí
 
-**Phiên bản:** 3.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 3.3 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §2, §5.
 **Phục vụ:** Radar (tầng 01) · Lens (tầng 02) · Pipeline (tầng 03) — lớp dùng chung.
 **Liên quan:** [`../prd/04-nen-tang.md`](../prd/04-nen-tang.md) (yêu cầu nền tảng) · [`./02-radar.md`](./02-radar.md) · [`./03-phan-doan-va-hanh-dong.md`](./03-phan-doan-va-hanh-dong.md).
@@ -558,6 +558,16 @@ Luồng xử lý: `capture` → **PII mask** → LLM tách thành node (tác gi�
 
 Bot cũng dùng chiều ngược lại cho **Notifier** (PIP-030, PIP-032).
 
+### 5.11. Đường prototype: bản khai → chạy thử → nhập có biên tập (01/12/2026)
+
+**Đường prototype, không phải kiến trúc đích.** Trong lúc chưa có ứng dụng web:
+
+1. **Bản khai nguồn** sống ở trang quản trị `#qt` theo [`../prd/06-quan-tri-va-nguon-du-lieu.md`](../prd/06-quan-tri-va-nguon-du-lieu.md): cách lấy, tầng pháp lý, trần chi phí, trạng thái, nhật ký. Chưa duyệt pháp lý thì chỉ chạy thử.
+2. **Script fetch** (`scripts/x-apify-fetch.mjs`, `tender-fetch.mjs`, `vnw-fetch.mjs`, `reddit-fetch.mjs`, `g2-fetch.mjs`, `ads-fetch.mjs`) **ghim actor + build** của Apify, đặt **trần USD mỗi lần chạy**, ghi `normalized-<run>.json` và `run-<run>.json`, rồi **xoá dataset** trên Apify (§5.5 `provider_cleanup`).
+3. **Nhập có biên tập:** người chọn bản ghi và viết trường ngữ nghĩa trong `curated-<run>.json`; `scripts/ext-import.mjs` chép dữ kiện (link, ngày, câu gốc, số liệu) vào khối `RIGHTLY_EXT` của prototype. Bản khai trong quản trị sinh từ cùng khối.
+
+Bản thô nằm trong `data/<nguồn>/` (đã gitignore). Sáu nguồn chạy một lần ngày 01/12/2026 tốn ≈ $0,85; chưa nguồn nào chạy theo lịch.
+
 ---
 
 ## 6. Enrichment — nhãn khách quan
@@ -926,4 +936,14 @@ Nguồn: bản review (đã xoá, xem git history).
 | YouTube giữ quote; xoá không lan ra ngoài; PII chỉ regex | §5.5: xoá quote YouTube, `provider_cleanup`, LLM không lưu, backup ≤ 35 ngày; §6.0: NER + bộ kiểm |
 | Phiên đầu ≥ 10 dòng không bảo đảm | PRD PIP-028: mục tiêu + trạng thái rỗng có hướng dẫn |
 | Reply survival là KPI beta nhưng PIP-010 ở P1 | `../prd/03-pipeline.md` §5.2: chuyển sang Cổng 3 |
+
+### 15.3. Thêm đường prototype (01/12/2026)
+
+| Mục | Thêm |
+|---|---|
+| Khai nguồn | Bản khai ở `#qt` theo `../prd/06` (cách lấy, tầng, trần chi phí, trạng thái, nhật ký) |
+| Chạy thử | Script fetch ghim actor + build, trần USD mỗi lần, ghi `run-<run>.json`, xoá dataset Apify |
+| Nhập | `curated-<run>.json` (ngữ nghĩa do người viết) → `ext-import.mjs` chép dữ kiện vào `RIGHTLY_EXT`; bản khai sinh từ khối này |
+
+Đây là đường prototype; kiến trúc đích vẫn là adapter + Query Registry §5.1–§5.2.
 
