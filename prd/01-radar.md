@@ -424,7 +424,7 @@ Ba chủ đề dựng từ **8 bài Reddit công khai** do người chọn tay, 
 |---|---|---|---|
 | Sản phẩm mới | Product Hunt, GitHub trending/Trendshift, Hacker News, tin startup VN | API/RSS/crawl trang công khai | 1 |
 | Ai đang đầu tư | TopCV, ITviec, VietnamWorks, tin gọi vốn | Provider/crawl trang công khai, RSS | 1 |
-| | muasamcong | Dữ liệu công bố | 2 |
+| | ~~muasamcong~~ — thay bằng (01/12/2026): ô tìm kiếm bắt buộc reCAPTCHA, không tự động được; dùng trang tìm kiếm công khai của Báo Đấu thầu (§10.1) | ~~Dữ liệu công bố~~ | 2 (đọc tay) |
 | Sự kiện | Blog/changelog/trang tin của ông lớn quốc tế và Việt Nam | RSS/crawl | 1 |
 | Nỗi đau | Nhóm Facebook công khai, YouTube, Voz/Tinhte | Provider (Apify), YouTube API, crawl | 2 |
 | Sản phẩm mới | Hugging Face (RAD-053) | API công khai | 1 |

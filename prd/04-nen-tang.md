@@ -70,8 +70,8 @@ Sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc thu 
 | Nhóm FB công khai | 🟠 | Provider (Apify), actor không đăng nhập | v1, **nếu qua Cổng 0** |
 | YouTube | 🟢 | **API chính thức** từ v1 (đổi so với quyết định D1 của PRD 2.0: YouTube là một phần của đường sống Xanh, không nên phụ thuộc provider) | v1 |
 | TikTok | 🟠 | Provider | v1.1 |
-| Tuyển dụng (TopCV, ITviec, VietnamWorks) | 🟠 | Provider / crawler trang công khai | v1 |
-| muasamcong | 🟢 | Dữ liệu công bố | v1 |
+| Tuyển dụng (TopCV, ITviec, VietnamWorks) | 🟠 / 🟢 | ~~Provider / crawler trang công khai~~ — thay bằng (01/12/2026): VietnamWorks có API tìm việc công khai (🟢); ITviec trả 403, TopCV và Glints chặn trình duyệt tự động | v1 (VietnamWorks) |
+| muasamcong | 🟢 | ~~Dữ liệu công bố~~ — thay bằng (01/12/2026): ô tìm kiếm bắt buộc reCAPTCHA, không tự động được; dùng trang tìm kiếm công khai của Báo Đấu thầu (§4.1) | v1 (đọc tay) |
 | Search API (Exa/Serper) | 🟢 | Chỉ link + đoạn trích, để khám phá | v1 |
 | Voz, Tinhte, Viblo | 🟠 | Provider / Crawlee | v1.1 |
 | HN | 🟢 | Algolia, code hiện có. Đường sống độc lập với provider | v1 (không phải nguồn chính cho VN) |
@@ -79,7 +79,7 @@ Sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc thu 
 | ~~Reddit, X~~ | ~~—~~ | ~~Giữ nguyên PRD 2.0: workstream giấy phép, v2~~ — thay bằng (01/12/2026): đã chạy thử **một lần** qua Apify (X, Reddit), chưa chạy theo lịch; xem §4.1 | thử 1 lần |
 | LinkedIn | 🔴 → chụp | Chỉ dán tay / chia sẻ | v1 |
 
-Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi nguồn cần nhiều bước**, kèm checklist chọn actor. **Ngoại lệ:** YouTube dùng API chính thức (xem bảng trên). Bổ sung: **loại ngay mọi actor yêu cầu cookie/đăng nhập**.
+Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi nguồn cần nhiều bước**, kèm checklist chọn actor. **Ngoại lệ:** YouTube dùng API chính thức (xem bảng trên). Bổ sung: **loại ngay mọi actor yêu cầu cookie/đăng nhập**. Sáu nguồn đã chạy thử (Báo Đấu thầu, VietnamWorks, Reddit, G2, X, Meta Ad Library) nằm ở §4.1; chưa nguồn nào chạy theo lịch.
 
 ### 4.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
 
