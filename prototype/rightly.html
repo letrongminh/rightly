@@ -1630,6 +1630,10 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
     D.items.push(...XR.items.map(i=>Object.assign({}, base, {niche:["saas","ai_automation"]}, i)));
     D.rel.push(...XR.rel);
   }
+  // Nơi Cơ hội đọc: khớp với nguồn thật đang có dữ liệu cơ hội
+  { const EX = window.RIGHTLY_EXT||{}, g6 = D.community.find(c=>c.id==="g6");
+    if(g6 && EX.vnw?.decisions?.length) g6.kind = "CareerViet, VietnamWorks · sự kiện kích hoạt";
+    if(EX.ads?.decisions?.length) D.community.push({id:"g9", name:"Quảng cáo đang chạy của công ty phần mềm, AI", kind:"Thư viện quảng cáo Meta · sự kiện kích hoạt", tier:"green", on:true}); }
   Object.values(window.RIGHTLY_EXT||{}).forEach(E=>{
     if(!E.items?.length && !E.topics?.length) return;
     D.sources.push(E.source);
@@ -3896,6 +3900,7 @@ let P = blank();
 try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && typeof o==="object") P = Object.assign(blank(), o); } }catch(e){}
 PROJECT_IDS.forEach(id=>{ if(id!==P.active && !P.bags[id]) P.bags[id] = projectBlank(id); });
 useProject(P.active, P.productName);
+COMMUNITY_MAP.forEach(c=>{ if(P.community && !(c.id in P.community)) P.community[c.id] = c.on; });
 (P.captures||[]).forEach(r=>DECISIONS.push(buildDecision(r)));
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} };
 function bag(id){ return !id || id===P.active ? P : (P.bags[id] || (P.bags[id] = projectBlank(id))); }
@@ -4320,7 +4325,7 @@ function renderSetup(){
       <p class="muted" style="font-size:12.5px;margin-top:10px">RIGHTLY chỉ đọc nơi công khai, không đăng nhập thay bạn, không tự đăng. Tắt một nơi bất cứ lúc nào.</p>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-pact="setup-back">Quay lại</button><button class="btn primary" data-pact="setup-next">Lấy dữ liệu 30 ngày</button></div></div>`;
   } else {
-    inner = `<div class="box"><h2>Đang đọc ${Object.values(P.community).filter(Boolean).length} ${window.RIGHTLY_REAL?"nguồn tin công khai":"nơi khách của bạn hay hỏi"}</h2>
+    inner = `<div class="box"><h2>Đang đọc ${Object.values(P.community).filter(Boolean).length} ${window.RIGHTLY_REAL?"nguồn tin công khai":"nơi khách của bạn hay hỏi"}</h2>${window.RIGHTLY_REAL?`<p class="muted" style="font-size:13px;margin-top:4px">${esc(COMMUNITY_MAP.filter(c=>P.community[c.id]).map(c=>c.name).join(" · "))}</p>`:""}
       <div class="progress" style="margin-top:14px"><i id="bf" style="width:0%"></i></div><p id="bf-t" class="muted" style="font-size:13px;margin-top:8px">Đang bắt đầu…</p>
       <div id="bf-done" hidden style="margin-top:14px"><p style="font-size:15px">${(n=>window.RIGHTLY_REAL?`<b>Tìm thấy ${n} công ty vừa có chuyện khớp với thứ bạn bán.</b> Mỗi công ty có sẵn lời mở đầu để bạn chọn.`:`<b>Tìm thấy ${n} người đang cần đúng thứ bạn bán.</b> Mỗi người có sẵn lời trả lời để bạn chọn.`)(queueRows().length || DECISIONS.filter(d=>d.verdict==="act").length)}</p><button class="btn primary" data-pact="setup-finish" style="margin-top:10px">${window.RIGHTLY_REAL?"Xem các cơ hội này":"Xem những người này"}</button></div></div>`;
   }
@@ -4329,7 +4334,7 @@ function renderSetup(){
 }
 function runBackfill(){
   let p = 0; const bar = $("#bf"), t = $("#bf-t");
-  const labels = window.RIGHTLY_REAL ? ["Đọc tin tuyển dụng, gọi vốn, ra mắt 30 ngày gần nhất…","Tìm công ty vừa có chuyện khớp thứ bạn bán…","Bỏ tin quá hạn, tin chỉ là thông cáo…","Soạn sẵn lời mở đầu…"] : ["Đọc bài và bình luận 30 ngày gần nhất…","Tìm người đang hỏi đúng thứ bạn bán…","Bỏ người bán hàng, đối thủ, người đã có câu trả lời…","Soạn sẵn lời trả lời…"];
+  const labels = window.RIGHTLY_REAL ? ["Đọc tin tuyển dụng, quảng cáo đang chạy, gọi vốn, ra mắt 30 ngày gần nhất…","Tìm công ty vừa có chuyện khớp thứ bạn bán…","Bỏ tin quá hạn, tin chỉ là thông cáo…","Soạn sẵn lời mở đầu…"] : ["Đọc bài và bình luận 30 ngày gần nhất…","Tìm người đang hỏi đúng thứ bạn bán…","Bỏ người bán hàng, đối thủ, người đã có câu trả lời…","Soạn sẵn lời trả lời…"];
   const tick = () => { if(!bar.isConnected) return; p += 7; bar.style.width = Math.min(100,p)+"%"; t.textContent = labels[Math.min(3, Math.floor(p/26))];
     if(p<100) setTimeout(tick, 120); else { t.textContent = "Xong."; $("#bf-done").hidden = false; } };
   tick();
@@ -4735,7 +4740,7 @@ renderSetup = function(){
   if(P.setupDone){ $("#main").innerHTML = settingsPageHTML(); return; }
   if(P.setupStep<4){ if(!P.setupStart){ P.setupStart = Date.now(); save(); } $("#main").innerHTML = quickSetupHTML(); return; }
   _setupHTML();
-  const h = $("#main .p-head"); if(h) h.innerHTML = window.RIGHTLY_REAL ? `<h1>Đang tìm cơ hội cho bạn</h1><p>Xem lại 30 ngày tin tuyển dụng, gọi vốn, ra mắt. Bạn không cần làm gì.</p>` : `<h1>Đang tìm người cho bạn</h1><p>Xem lại 30 ngày gần nhất ở các nơi công khai. Bạn không cần làm gì.</p>`;
+  const h = $("#main .p-head"); if(h) h.innerHTML = window.RIGHTLY_REAL ? `<h1>Đang tìm cơ hội cho bạn</h1><p>Xem lại 30 ngày tin tuyển dụng, quảng cáo đang chạy, gọi vốn, ra mắt. Bạn không cần làm gì.</p>` : `<h1>Đang tìm người cho bạn</h1><p>Xem lại 30 ngày gần nhất ở các nơi công khai. Bạn không cần làm gì.</p>`;
   $$("#main .steps").forEach(x=>x.remove());
 };
 document.addEventListener("click", e=>{
