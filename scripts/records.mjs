@@ -13,7 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, loadConfigs, loadSource, stableStringify } from "./lib/pipeline.mjs";
+import { ROOT, loadConfigs, loadSource, validate, stableStringify } from "./lib/pipeline.mjs";
 
 const say = (...a) => console.log(...a);
 const err = (...a) => console.error(...a);
@@ -39,8 +39,14 @@ function main() {
     if (!all.sources[src]) { err(`Không có cấu hình cho nguồn "${src}" (config/sources/).`); failed = true; continue; }
     const dir = path.join(ROOT, "data", src);
     const run = args.run || fs.readFileSync(path.join(dir, "latest.txt"), "utf8").trim();
-    const { envelopes, kind, note, log, records, events, quarantine } = loadSource(src, run, ROOT);
+    const { envelopes, kind, note, log, records, events, quarantine, schemas } = loadSource(src, run, ROOT);
     if (note) say(`  ! ${src}: ${note}`);
+
+    // Đối chiếu lại lần cuối với lược đồ trong schemas/: cổng ở pipeline.mjs đã kiểm, đây là
+    // phép khẳng định độc lập trên đúng những gì sắp ghi ra đĩa.
+    const schemaErrors = [];
+    for (const r of records) for (const e of validate(schemas.record, r)) schemaErrors.push(`bản ghi ${r.external_id}: ${e}`);
+    for (const ev of events) for (const e of validate(schemas.event, ev)) schemaErrors.push(`sự kiện ${ev.event_id}: ${e}`);
 
     fs.writeFileSync(path.join(dir, `records-${run}.json`), JSON.stringify(records, null, 1));
     fs.writeFileSync(path.join(dir, `events-${run}.json`), JSON.stringify(events, null, 1));
@@ -54,11 +60,14 @@ function main() {
     say(`${src}  ·  run ${run}  ·  phong bì ${kind}`);
     say(`  bản ghi  ${records.length}/${envelopes.length} qua cổng`);
     say(`  sự kiện  ${events.length} (${Object.entries(byType).map(([k, v]) => `${k} ${v}`).join(", ") || "không có"})`);
+    say(`  lược đồ  ${records.length}/${records.length} bản ghi ${records[0]?.schema_version || ""} · ${events.length}/${events.length} sự kiện ${events[0]?.schema_version || ""}${schemaErrors.length ? ` · ${schemaErrors.length} LỖI` : ""}`);
+    for (const e of schemaErrors.slice(0, 8)) err(`  ✗ ${e}`);
     if (quarantine.length) say(`  cách ly  ${quarantine.length} (${Object.entries(qByReason).map(([k, v]) => `${k} ${v}`).join(", ")})`);
     if (records.length && !events.length) say(`  ! không có sự kiện nào: kiểm điều kiện "when" trong config/sources/${src}.json`);
     say(`  ghi      data/${src}/records-${run}.json, events-${run}.json, quarantine-${run}.json`);
     if (!args.quiet) say(`  nhật ký  ${log.actor || ""} ${log.finished || ""} | ${stableStringify(log.input || {}).slice(0, 160)}`);
     if (!records.length) failed = true;
+    if (schemaErrors.length) failed = true;
   }
   if (failed) { err("Có nguồn không sinh được bản ghi — xem hàng cách ly ở trên."); process.exit(1); }
 }

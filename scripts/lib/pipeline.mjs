@@ -110,7 +110,8 @@ export const STEPS = {
     .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim(),
   trim: (v) => String(v).trim(),
   collapse_ws: (v) => String(v).replace(/\s+/g, " ").trim(),
-  cut300: (v) => { const t = String(v); return t.length > 300 ? t.slice(0, 299) + "…" : t; },
+  // Cắt câu trích ở ranh giới từ để không cụt chữ; dấu "…" cho biết đã cắt
+  cut300: (v) => { const t = String(v); if (t.length <= 300) return t; const cut = t.slice(0, 299); const sp = cut.lastIndexOf(" "); return (sp > 200 ? cut.slice(0, sp) : cut) + "…"; },
   slice800: (v) => String(v).slice(0, 800),
   slice2000: (v) => String(v).slice(0, 2000),
   to_iso: (v) => {
