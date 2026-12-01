@@ -12,6 +12,7 @@
 | Làm tầng 01 | [`kien-truc/02-radar.md`](kien-truc/02-radar.md) + [`prd/01-radar.md`](prd/01-radar.md) |
 | Làm tầng 02–03 | [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) + [`prd/02-lens.md`](prd/02-lens.md) + [`prd/03-pipeline.md`](prd/03-pipeline.md) |
 | Vận hành / chi phí | §5 tài liệu này + [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §7 |
+| Thêm nguồn, đổi nhà cung cấp, sửa feed (đề xuất, chờ duyệt) | [`kien-truc/04-du-lieu-da-nguon.md`](kien-truc/04-du-lieu-da-nguon.md) + [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) + [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) |
 
 ---
 
@@ -143,3 +144,4 @@ Nguồn: [`research/R04`](research/R04-nguon-du-lieu-va-phap-ly.md).
 | [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) | xương sống, schema corpus, thu thập, enrichment, chi phí, triển khai, multi-tenancy, API nền tảng, di trú |
 | [`kien-truc/02-radar.md`](kien-truc/02-radar.md) | mô hình `entity`/`occurrence`/`card`, thu thập theo làn, feed, digest, SEO, API của tầng 01 |
 | [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) | bảng riêng tenant, phán đoán, NBA, soạn lời, outcome, vòng học, API sản phẩm (tầng 02–03) |
+| [`kien-truc/04-du-lieu-da-nguon.md`](kien-truc/04-du-lieu-da-nguon.md) | hợp đồng dữ liệu đa nguồn (đề xuất 0.1): 5 lớp phong bì thô → bản ghi → sự kiện → thực thể → câu chuyện, ánh xạ là dữ liệu, danh mục có phiên bản, ghi đè, chạy lại, dấu vết, cổng chất lượng |

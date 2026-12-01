@@ -9,7 +9,7 @@
 ## Cách đọc
 
 1. Đọc tài liệu này để hiểu **sản phẩm là gì và vì sao nó là một sản phẩm** (không phải ba tool ghép).
-2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md). Hai hợp đồng gắn vào hai tầng: [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội + Hỏi RIGHTLY) · [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) (trang quản trị, sổ nguồn).
+2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md). Hai hợp đồng gắn vào hai tầng: [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội + Hỏi RIGHTLY) · [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) (trang quản trị, sổ nguồn) · [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) (feed, kiểu sự kiện, gói trường hợp dùng; đề xuất).
 3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 137 yêu cầu.
 4. Muốn biết **cài thế nào**: [`KIEN-TRUC.md`](KIEN-TRUC.md).
 

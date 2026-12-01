@@ -132,4 +132,4 @@ Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bả
 
 - Giữ `capabilities()`, Query Registry cho nguồn theo truy vấn, quy tắc trần chi phí §5.6, rào chắn Xám §5.7, vòng đời dữ liệu §5.5, `provider_cleanup`.
 - Thêm tầng bản khai, thư viện kiểu kết nối lớn dần, code kết nối do agent sinh (sandbox + duyệt).
-- Sau prototype: cập nhật §5.2 cho bản khai và thư viện kết nối; đưa PLT-029 (chỉ dùng actor `limited permissions`) từ `research/R04` vào sổ yêu cầu.
+- Sau prototype: cập nhật §5.2 cho bản khai và thư viện kết nối; đưa yêu cầu "chỉ dùng actor `limited permissions`" (đề xuất trong `research/R04`) vào sổ yêu cầu thành một mục PLT mới.
