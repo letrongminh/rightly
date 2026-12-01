@@ -130,7 +130,7 @@ async function main(){
     provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset trên Apify" : "có dataset chưa xoá được",
   };
   const cleanRaw = items.map((x) => maskPayload(x));
-  const envs = envelopes("x", id, cleanRaw, { kind: "apify_actor", ref: `${ACTOR}@${BUILD}`, request: log.input, fetchedAt: log.finished });
+  const envs = envelopes("x", id, cleanRaw, { kind: "apify_actor", ref: `${ACTOR}@${BUILD}`, log, fetchedAt: log.finished });
   fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
   fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(dedup, null, 1));

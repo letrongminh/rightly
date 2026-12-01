@@ -62,7 +62,16 @@ for (const src of list) {
     out.note = src === "g2"
       ? "G2 không lên feed (điều #2: link chưa mở kiểm được). Chỉ dùng cho nghiên cứu định vị nội bộ."
       : "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể.";
-    out.entries = curated.map((c) => {
+    // Gộp các mục cùng thực thể thành một mục (một chủ thể một thẻ): nối ids, giữ lane/opp của mục đầu
+    const merged = [];
+    for (const c of curated) {
+      const prev = merged.find((m) => m.entity === c.entity);
+      if (!prev) { merged.push({ ...c, ids: [...(c.ids || [c.external_id])] }); continue; }
+      prev.ids.push(...(c.ids || [c.external_id]));
+      if (c.extra) prev.extra = [...(prev.extra || []), ...c.extra];
+      if (!prev.opp && c.opp) prev.opp = c.opp;
+    }
+    out.entries = merged.map((c) => {
       const ids = (c.ids || [c.external_id]).map((id) => { checkId(id); return String(id); });   // X: mỗi mục một tweet (external_id)
       const entry = { entity: c.entity, name: c.name, lane: c.lane || all.sources[src].source.lane, ids, tags: tagsFor(c.entity) };
       if (c.extra?.length) {

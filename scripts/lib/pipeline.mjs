@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { PII, maskPayload } from "./apify.mjs";
+import { PII, maskPayload, sha256 as _sha256, stable as _stable, envelopeRequest } from "./apify.mjs";
 export { maskPayload };
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -29,7 +29,7 @@ export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2", "x"];
 export const COLORS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#BE123C", "#0369A1", "#4D7C0F"];
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
-export const sha256 = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
+export const sha256 = _sha256;   // một bản ở apify.mjs
 
 // ---------- tiện ích ----------
 
@@ -120,11 +120,7 @@ function setPath(obj, p, v) {
   o[keys[keys.length - 1]] = v;
 }
 
-function stable(v) {
-  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
-  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
-  return JSON.stringify(v);
-}
+const stable = _stable;   // một bản ở apify.mjs (băm phong bì phải giống hệt)
 export const stableStringify = stable;
 
 /** bước biến đổi có sẵn cho ánh xạ — danh sách đóng, không viết code trong bản khai */
@@ -164,13 +160,6 @@ export function applySteps(value, steps = []) {
 
 // maskPayload: một bản duy nhất ở scripts/lib/apify.mjs (dùng chung cho script fetch và toEnvelopes)
 
-function deepPII(v, depth = 0) {
-  if (depth > 12) return v;
-  if (typeof v === "string") return PII(v);
-  if (Array.isArray(v)) return v.map((x) => deepPII(x, depth + 1));
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepPII(x, depth + 1)]));
-  return v;
-}
 
 // ---------- cấu hình ----------
 
@@ -296,10 +285,6 @@ export function cond(c, obj) {
 
 // ---------- L0: phong bì ----------
 
-function envelopeRequest(log, kind) {
-  if (kind === "legacy_normalized") return log.input ?? null;
-  return { queries: log.input?.queries ?? log.input?.keywords ?? log.input?.products ?? null, country: log.input?.country ?? null, per_query: log.input?.perQuery ?? log.input?.perProduct ?? null, build: log.build ?? null, actor: log.actor ?? null };
-}
 
 export function toEnvelopes(src, run, root = ROOT) {
   const cfg = readJson(path.join(root, `config/sources/${src}.json`));
@@ -824,7 +809,7 @@ export function renderCard(story, ctx) {
     facts,
     event_type: lead.event_type,
     // Biến của mẫu: trang quản trị dựng lại tiêu đề từ đây khi sửa mẫu (render lại, không lấy lại dữ liệu)
-    vars: Object.fromEntries(Object.entries(vars).filter(([, v]) => v != null && v !== "" && (typeof v !== "string" || v.length <= 300))),
+    vars: Object.fromEntries(Object.entries(vars).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, typeof v === "string" ? clipWord(v, 300) : v])),
     matched: matched.map((m) => m.label),
     records: records.map((r) => r.record_id),
     story: { id: story.story_id, n_events: story.n_events },

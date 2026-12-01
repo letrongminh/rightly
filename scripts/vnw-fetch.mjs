@@ -81,7 +81,7 @@ async function main(){
     input: { queries: QUERIES, industry: INDUSTRY, functions: String(FUNCTIONS), max_age_days: MAX_AGE_DAYS }, runs,
     fetched: all.length, unique: seen.size, valid: kept.length, duplicates: all.length - seen.size, filtered: seen.size - kept.length, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
   const cleanRaw = raw.map((x) => maskPayload(x));
-  const envs = envelopes("vnw", id, cleanRaw, { request: log.input, fetchedAt: log.finished });
+  const envs = envelopes("vnw", id, cleanRaw, { log, fetchedAt: log.finished });
   fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(cleanRaw, null, 1));
   fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(kept, null, 1));

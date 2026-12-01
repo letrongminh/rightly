@@ -10,28 +10,8 @@
    "name": "ChatGPT for Sales",
    "lane": "product",
    "ids": [
-    "2126528234770837950"
-   ],
-   "tags": [
-    "product:competitor-tool"
-   ]
-  },
-  {
-   "entity": "chatgpt-for-sales",
-   "name": "ChatGPT for Sales",
-   "lane": "product",
-   "ids": [
-    "2126556705232498751"
-   ],
-   "tags": [
-    "product:competitor-tool"
-   ]
-  },
-  {
-   "entity": "chatgpt-for-sales",
-   "name": "ChatGPT for Sales",
-   "lane": "event",
-   "ids": [
+    "2126528234770837950",
+    "2126556705232498751",
     "2126149024231080347"
    ],
    "tags": [

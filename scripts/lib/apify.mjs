@@ -57,8 +57,8 @@ export const PII = s => String(s || "")
 
 // ---------- L0: phong bì thô ----------
 
-const sha256 = s => crypto.createHash("sha256").update(String(s)).digest("hex");
-const stable = v => {
+export const sha256 = s => crypto.createHash("sha256").update(String(s)).digest("hex");
+export const stable = v => {
   if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
   if (v && typeof v === "object") return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
   return JSON.stringify(v);
@@ -75,7 +75,7 @@ const getPath = (obj, p) => {
 };
 
 // Che PII trên payload L0 (kien-truc/04 §2.1), trừ trường khoá: mã, link, hash;
-// chuỗi toàn số ≥ 13 chữ số là mã, không phải SĐT. Bản sao của pipeline.mjs: hàm thuần, giữ khớp từng dòng.
+// chuỗi toàn số ≥ 13 chữ số là mã, không phải SĐT. Bản duy nhất; pipeline.mjs import từ đây.
 const KEY_FIELD = /(^id$|_id$|Id$|ID$|^ids$|url|Url|URL|uri|Uri|_no$|_ver$|code|Code|hash|slug)/;
 export function maskPayload(v, depth = 0, key = ""){
   if (depth > 12) return v;
@@ -97,11 +97,18 @@ function sourceConfig(src){
  * payload đã che PII, payload_hash = sha256(JSON khoá sắp xếp), expires_at = fetched_at + 30 ngày.
  * kind/ref lấy từ bản khai nguồn; tham số chỉ dùng khi nguồn chưa có bản khai.
  */
-export function envelopes(src, runId, items, { kind, ref, request = null, fetchedAt } = {}){
+/** request của phong bì: một hình dạng cho mọi nơi dựng phong bì (script fetch và pipeline.toEnvelopes) */
+export function envelopeRequest(log, kind){
+  if (kind === "legacy_normalized") return log?.input ?? null;
+  return { queries: log?.input?.queries ?? log?.input?.keywords ?? log?.input?.products ?? log?.input?.searchTerms ?? null, country: log?.input?.country ?? null, per_query: log?.input?.perQuery ?? log?.input?.perProduct ?? log?.input?.maxItemsPerQuery ?? null, build: log?.build ?? null, actor: log?.actor ?? null };
+}
+
+export function envelopes(src, runId, items, { kind, ref, log = null, fetchedAt } = {}){
   const cfg = sourceConfig(src);
   const extSpec = cfg?.mapping?.record?.external_id ?? { paths: ["$.id"] };
   const k = kind ?? cfg?.mapping?.provider?.kind ?? "manual";
   const r = ref ?? cfg?.mapping?.provider?.ref ?? "";
+  const request = envelopeRequest(log, k);
   const fetched_at = new Date(fetchedAt ?? Date.now()).toISOString();
   const expires_at = new Date(new Date(fetched_at).getTime() + 30 * 864e5).toISOString();
   return (Array.isArray(items) ? items : []).map((item, i) => {
@@ -129,7 +136,7 @@ export function save(src, id, raw, norm, log){
   const dir = path.join(ROOT, "data", src); fs.mkdirSync(dir, { recursive: true });
   // Bản thô và phong bì đều đã che PII trước khi ghi (điều #4 prd/06, kiến trúc 04 §2.1)
   const clean = raw ? raw.map(x => maskPayload(x)) : null;
-  const envs = envelopes(src, id, clean ?? [], { request: log?.input ?? null, fetchedAt: log?.finished });
+  const envs = envelopes(src, id, clean ?? [], { log, fetchedAt: log?.finished });
   if (clean) fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(clean, null, 1));
   fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(norm, null, 1));

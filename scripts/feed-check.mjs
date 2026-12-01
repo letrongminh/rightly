@@ -8,7 +8,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, SNAP, loadSource, loadConfigs } from "./lib/pipeline.mjs";
+import vm from "node:vm";
+import { ROOT, SNAP, SOURCES, loadSource, loadConfigs } from "./lib/pipeline.mjs";
 let nDeadlineOk = 0;
 
 const html = fs.readFileSync(path.join(ROOT, "prototype/rightly.html"), "utf8");
@@ -20,7 +21,14 @@ const reg = regM ? JSON.parse(regM[1]) : null;
 const all = loadConfigs(ROOT);
 const banned = all.voiceLint.banned_phrases;
 
-const textOutCache = {};
+// Bộ nhớ chung cho mọi nguồn: thẻ chéo nguồn trỏ tới bản ghi, sự kiện của nhiều nguồn (kien-truc/04 §2.5)
+const ALL = { recordsById: new Map(), events: [] };
+for (const src of SOURCES) {
+  const run = fs.readFileSync(path.join(ROOT, `data/${src}/latest.txt`), "utf8").trim();
+  const L = loadSource(src, run, ROOT);
+  for (const [k, v] of L.recordsById) ALL.recordsById.set(k, v);
+  ALL.events.push(...L.events);
+}
 const fails = [];
 const note = (ok, label, detail) => {
   console.log(`${ok ? "✓" : "✗"} ${label}${detail ? " — " + detail : ""}`);
@@ -54,9 +62,7 @@ for (const [src, block] of Object.entries(ext)) {
     // Con số trên thẻ phải có trong bản ghi hoặc trường sự kiện
     const hay = new Set();
     {
-      const run = block.run?.id || latestRun(src);
-      if (!textOutCache[src]) textOutCache[src] = loadSource(src, run, ROOT);
-      const cache = textOutCache[src];
+      const cache = ALL;
       for (const rid of it.records) {
         const rec = cache.recordsById.get(rid);
         if (!rec) { fails.push(`${it.id}: records trỏ vào ${rid} không có trong lần chạy`); continue; }
@@ -89,7 +95,7 @@ for (const [src, block] of Object.entries(ext)) {
     textOut.push(...(d.drafts || []).map((x) => x.text), d.role || "", d.fitWhy || "");
     // Tính lại hạn độc lập: ngày có kiểu của bản ghi + luật kiểu sự kiện + cửa sổ của gói; phải khớp số feed-build ghi
     {
-      const cache = textOutCache[src] || (textOutCache[src] = loadSource(src, block.run?.id || latestRun(src), ROOT));
+      const cache = ALL;
       const ev = cache.events.find((e) => e.event_id === d.event_id);
       const item = block.items.find((i) => i.opp === d.id);
       if (!ev || !item) { fails.push(`${d.id}: không truy được sự kiện hoặc thẻ`); continue; }
@@ -122,15 +128,11 @@ note(nQuotes > 0 && maxQuote <= 300, "câu trích ≤ 300 ký tự", `${nQuotes}
 
 // Không có trường suy luận nào lọt vào khối dữ liệu
 const inferred = [];
-for (const [src, b] of Object.entries(ext)) {
-  const run = b.run?.id || latestRun(src);
-  const cache = textOutCache[src] || loadSource(src, run, ROOT);
-  for (const ev of cache.events) for (const [k, f] of Object.entries(ev.fields)) if (f.origin === "inferred") inferred.push(`${ev.event_id}.${k}`);
-}
+for (const ev of ALL.events) for (const [k, f] of Object.entries(ev.fields)) if (f.origin === "inferred") inferred.push(`${ev.event_id}.${k}`);
 // Trường suy luận được phép nếu thẻ gắn "Suy ra" (kien-truc/04 §2.3); đếm tỷ lệ cho chỉ số prd/07 §10
 const unlabelled = [];
 for (const [src, b] of Object.entries(ext)) for (const it of b.items) {
-  const cache = textOutCache[src]; if (!cache) continue;
+  const cache = ALL;
   const evs = cache.events.filter((e) => it.records?.some((rid) => e.evidence.some((x) => x.record_id === rid)));
   for (const e of evs) for (const [k, f] of Object.entries(e.fields)) if (f.origin === "inferred") {
     const label = all.eventTypes.types[e.event_type].field_labels?.[k];
@@ -140,6 +142,26 @@ for (const [src, b] of Object.entries(ext)) for (const it of b.items) {
 }
 note(unlabelled.length === 0, "mọi trường suy luận trên thẻ có nhãn \"Suy ra\"", `${inferred.length} giá trị inferred trong sự kiện nguồn`);
 note(nOpp === nDeadlineOk, "hạn Cơ hội tính lại khớp", `${nDeadlineOk}/${nOpp}`);
+
+// Trình duyệt dựng tiêu đề khớp Node (trang Mẫu tiêu đề dựng lại từ item.vars bằng window.RIGHTLY_TPL trong rightly.html)
+{
+  const m = html.match(/window\.RIGHTLY_TPL = \(\(\)=>\{[\s\S]*?\n\}\)\(\);/);
+  if (!m) note(false, "trình duyệt dựng tiêu đề khớp Node", "không thấy window.RIGHTLY_TPL trong rightly.html");
+  else {
+    const ctx = { window: {}, localStorage: { getItem: () => null, setItem() {} } };
+    vm.runInNewContext(m[0], ctx);
+    const TPL = ctx.window.RIGHTLY_TPL, diff = [];
+    let n = 0;
+    for (const b of Object.values(ext)) for (const it of b.items) {
+      if (!it.vars || !it.event_type) continue; n++;
+      const parts = all.eventTypes.types[it.event_type].template;
+      let got;
+      try { got = TPL.clip(TPL.render(parts, it.vars)); } catch (e) { got = `LỖI: ${e.message}`; }
+      if (got !== it.what) diff.push(`${it.id}: trình duyệt “${got}” ≠ Node “${it.what}”`);
+    }
+    note(diff.length === 0, "trình duyệt dựng tiêu đề khớp Node", diff.length ? diff.slice(0, 3).join(" | ") : `${n}/${n} thẻ`);
+  }
+}
 
 console.log(`\nTổng: ${nItems} thẻ, ${nQuotes} câu trích, ${nOpp} Cơ hội, ${nLinks} link.`);
 if (fails.length) {

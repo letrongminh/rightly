@@ -17,9 +17,53 @@
  ],
  "spec": {
   "id": "s-x",
+  "name": "X (Twitter): đối thủ, startup Việt, người bán B2B",
+  "lane": "Sản phẩm, Sự kiện",
+  "family": "conversation",
+  "connector": "apify_actor",
   "tier": "grey",
-  "admin": false,
-  "note": "Bản khai s-x trong trang quản trị do prototype dựng (xSpec), không sinh từ đây."
+  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "capDay": 0.25,
+  "capMonth": 5,
+  "dedupe": "external_id = id tweet",
+  "params": [
+   [
+    "Actor",
+    "kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest (LIMITED_PERMISSIONS, không có trường đăng nhập; xác minh qua API ngày 01/12/2026)"
+   ],
+   [
+    "Bản build ghim",
+    "{{build}}"
+   ],
+   [
+    "Số tweet tối đa mỗi truy vấn",
+    "{{input.maxItemsPerQuery}}"
+   ],
+   [
+    "Giá",
+    "$0,14 / 1.000 tweet; gói Free không giới hạn số tweet"
+   ],
+   [
+    "Mỗi truy vấn chạy riêng",
+    "Có (actor dùng chung trần cho mọi truy vấn)"
+   ],
+   [
+    "Truy vấn",
+    "{{input.searchTerms|join:\" | \"}}"
+   ],
+   [
+    "Token",
+    "Kho bí mật phía server: apify"
+   ]
+  ],
+  "legal": {
+   "terms": "Tweet công khai; truy cập qua actor không đăng nhập",
+   "purpose": "Phát hiện ra mắt, thay đổi của đối thủ và tín hiệu thị trường từ tweet công khai; chỉ giữ câu trích ≤ 300 ký tự đã che SĐT/email, link, tác giả công khai",
+   "pii": "Tên, handle công khai của tác giả; che SĐT/email trong nội dung",
+   "abroad": "Có: Apify (EU), X (Mỹ)"
+  },
+  "backups": "Đường 2: actor apidojo/tweet-scraper ($0,40/1.000, gói Free chỉ trả 10 tweet nên cần gói trả phí). Đường 3: X API chính thức (gói trả phí)",
+  "notesExtra": "Câu chuyện cùng thực thể gộp một thẻ (vd 3 tweet về ChatGPT for Sales)."
  },
  "mapping": {
   "version": "x@2026-12-01",

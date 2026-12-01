@@ -78,7 +78,11 @@ for (const src of SOURCES) (S[src].sel.entries || []).forEach((entry, k) => {
 });
 
 let colorIdx = 0;
-for (const [slug, members] of groups) {
+for (const [slug, allMembers] of groups) {
+  // Nguồn không lên feed (vd G2: link chưa kiểm được) không được đi nhờ thẻ của nguồn lên feed (điều #2)
+  const onFeed = allMembers.filter((m) => S[m.src].cfg.feed !== false);
+  const members = onFeed.length ? onFeed : allMembers;
+  for (const m of allMembers.filter((x) => !members.includes(x))) q(m.src, { stage: "feed", entity: slug, reasons: [`bản ghi ${m.entry.ids.join(", ")} thuộc nguồn không lên feed, không gộp vào thẻ ${slug}`] });
   const srcOfEvent = new Map(), srcOfRecord = new Map();
   const recs = [], evMap = new Map();
   for (const m of members) {
@@ -102,6 +106,8 @@ for (const [slug, members] of groups) {
     tier: S[first.src].cfg.spec.tier, relevanceOf: (ch) => (matchedFor(ch).length ? 1 : 0) });
   const story = stories[0];
   const storyEvents = evs.filter((e) => story.occurrence_ids.includes(e.event_id));
+  // Một chủ thể một thẻ: các câu chuyện khác của cùng thực thể (cách xa quá cửa sổ gom) không lên feed — ghi lý do, không bỏ im lặng
+  for (const other of stories.slice(1)) q(srcOfEvent.get(other.lead_occurrence_id), { stage: "feed", entity: slug, reasons: [`câu chuyện ${other.story_id} (${other.n_events} sự kiện) không phải câu chuyện mạnh nhất của ${slug}; chỉ hiện một thẻ`] });
   const lead = storyEvents.find((e) => e.event_id === story.lead_occurrence_id);
   const leadSrc = srcOfEvent.get(lead.event_id);
   const owner = members.find((m) => m.src === leadSrc) || first;
@@ -180,7 +186,7 @@ const ext = {};
 const summary = [];
 for (const src of SOURCES) {
   const st = S[src], cfg = st.cfg, log = st.log;
-  const spec = cfg.spec && cfg.spec.admin !== false ? { ...cfg.spec, params: resolveParams(cfg.spec.params, log) } : null;   // spec null: bản khai do prototype tự dựng (vd X: xSpec)
+  const spec = cfg.spec && cfg.spec.admin !== false ? { ...cfg.spec, params: resolveParams(cfg.spec.params, log) } : null;   // bản khai quản trị sinh từ config/sources/<nguồn>.json
   ext[src] = {
     asOf: vnDate(log.finished),
     run: { id: log.run_id, actor: log.actor || null, build: log.build || null, origin: log.origin || null, finished: log.finished, fetched: log.fetched, valid: log.valid, duplicates: log.duplicates, cost_usd: log.cost_usd, cleanup: log.provider_cleanup },
