@@ -36,13 +36,16 @@ Hai cấp ở bản đầu: **người** (đang hỏi công khai) và **công ty
 
 - **Mang đi** = sao chép lời và mở bài gốc, hoặc gửi sang Zalo của chính người dùng. Xuất Sheet / CRM để sau.
 - **Bỏ qua** cần một lý do một chạm, dùng để học.
-- Không có cột Đang chờ / Xong, không có bảng pipeline, không có số việc phải làm.
+- **Để sau** (CPO duyệt 01/12/2026, `prd/08` Q2): ẩn thẻ tới sáng mai hoặc tới ngày chọn trước hạn. Đây là hẹn lại, không thành cột hay trạng thái hiển thị.
+- Không có cột Đang chờ / Xong, không có bảng pipeline, không có số việc phải làm. Tab Cơ hội chỉ có một chấm khi có Cơ hội mới, không có số (CPO duyệt 01/12/2026, `prd/08` Q6).
 
 ### 2.4. Trạng thái tự suy ra, giấu khỏi giao diện
 
 - Hệ thống vẫn ghi `mang_di`, `da_dang`, `ho_phan_hoi`, `khong_phan_hoi_14_ngay`. Ưu tiên tự phát hiện, tự khai là phương án dự phòng.
 - Người dùng chỉ thấy **một dòng lịch sử** trên thẻ hoặc trang người đó, ví dụ "Bạn đã tiếp cận 3 ngày trước · họ đã trả lời".
 - Lý do phải giữ: PIP-005 (chỉ gợi ý nhắn riêng sau khi họ phản hồi) và chống tiếp cận lặp.
+- **Tự khai sau 3 ngày** (CPO duyệt 01/12/2026, `prd/08` Q3): thẻ đã Mang đi hiện một dòng "Họ trả lời chưa? Có · Chưa", bỏ qua được. Đây là đường dự phòng khi chưa tự phát hiện được.
+- **Chặn liên hệ lặp** (CPO duyệt 01/12/2026, `prd/08` Q7): công ty đã Mang đi trong 14 ngày không vào lại hàng Cơ hội, chỉ hiện dòng lịch sử. 14 ngày là mặc định cấu hình được.
 
 ### 2.5. RIGHTLY đã học được
 

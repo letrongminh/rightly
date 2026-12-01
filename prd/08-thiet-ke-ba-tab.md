@@ -1,6 +1,6 @@
 # Thiết kế lại: Hỏi RIGHTLY, Cơ hội, Theo dõi
 
-**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đề xuất, đã qua outside voice (§9), chờ CPO chốt các quyết định ở §6. Chưa làm vào prototype.
+**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đã qua outside voice (§9), CPO đã chốt §6 ngày 01/12/2026. Đang làm vào prototype theo §8.
 **Bằng chứng:** [`../research/R09-ux-ba-tab.md`](../research/R09-ux-ba-tab.md) (đối thủ, hành vi người dùng, hiện trạng).
 **Liên quan:** [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) (hợp đồng Cơ hội và Hỏi RIGHTLY; tài liệu này **không đổi** các luật trong đó, trừ các điểm ghi ở §6) · [`07-feed-va-goi-su-dung.md`](07-feed-va-goi-su-dung.md) §9 (Hỏi RIGHTLY, Đào sâu, Theo dõi dùng chung dữ liệu) · [`00-brand.md`](00-brand.md) (giọng, không đổi).
 
@@ -179,6 +179,12 @@ Biết ngay khi đối thủ, công ty hay giả thuyết mình quan tâm có th
 | T7 | **Trần báo là mặc định cấu hình được** (`prd/06`): bản tin 1 lần/ngày; Zalo tối đa 3 lần/ngày; giả thuyết 1 lần/tuần | Không tự đặt giới hạn cứng ngoài 10 điều không thể thương lượng |
 
 ## 6. Quyết định cần CPO chốt
+
+**CPO đã chốt ngày 01/12/2026:**
+- Q1: giữ 4 tab.
+- Q2, Q3, Q6, Q7: duyệt cả bốn; `prd/05` §2.3–2.4 đã sửa theo.
+- Q4: đếm nguồn mỗi phía.
+- Q5: **để sau**. Đợt này Theo dõi chỉ làm "Thay đổi từ lần trước" và bản tin; T4 chỉ còn phần bản tin.
 
 | # | Câu hỏi | Đề xuất | Đụng tới |
 |---|---|---|---|
