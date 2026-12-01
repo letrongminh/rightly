@@ -1,6 +1,6 @@
 # ROADMAP — RIGHTLY
 
-**Phiên bản:** 1.0 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 1.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Đây là gì:** tài liệu trả lời **"đang ở đâu và khi nào mở giai đoạn tiếp theo"**. Nó là **nguồn duy nhất** cho trạng thái yêu cầu và cho quyết định chờ.
 **Không chứa:** nội dung yêu cầu (→ [`PRD.md`](PRD.md) và `prd/`), cách xây (→ [`KIEN-TRUC.md`](KIEN-TRUC.md)).
 
@@ -63,11 +63,11 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 <!-- docs-sync:summary:start -->
 | Tầng / lớp | Prefix | Tài liệu | Yêu cầu | chưa có | một phần | đã có | đã kiểm | hoãn | bỏ |
 |---|---|---|---|---|---|---|---|---|---|
-| Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 56 | 52 | 4 | 0 | 0 | 0 | 0 |
+| Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 57 | 52 | 5 | 0 | 0 | 0 | 0 |
 | Lens | `LEN` | [`prd/02-lens.md`](prd/02-lens.md) | 19 | 8 | 10 | 1 | 0 | 0 | 0 |
 | Pipeline | `PIP` | [`prd/03-pipeline.md`](prd/03-pipeline.md) | 36 | 29 | 6 | 1 | 0 | 0 | 0 |
 | Nền tảng | `PLT` | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | 25 | 15 | 7 | 3 | 0 | 0 | 0 |
-| **Tổng** | — | — | **136** | **104** | **27** | **5** | **0** | **0** | **0** |
+| **Tổng** | — | — | **137** | **104** | **28** | **5** | **0** | **0** | **0** |
 <!-- docs-sync:summary:end -->
 
 Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa tay.
@@ -143,6 +143,7 @@ Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa ta
 | RAD-054 | Google Trends Việt Nam làm nguồn kiểm chứng | prd/01-radar.md | J | GĐ2 | chưa có | — | — |
 | RAD-055 | Doanh nghiệp nhận trang sản phẩm/công ty — cầu nối thứ hai sang Pipeline | prd/01-radar.md | J | GĐ2 | chưa có | — | — |
 | RAD-056 | Bộ mẫu chấm chất lượng ~100 thẻ, ≥ 80% đạt mới mở feed công khai | prd/01-radar.md | J | GĐ1 | chưa có | — | — |
+| RAD-057 | Chủ đề nỗi đau dựng từ một lần chụp: chỉ hiện số đếm thật, không hiện chuỗi 8 tuần hay "N người đang hỏi", tách khỏi chủ đề minh hoạ, tắt nguồn thì ẩn | prd/01-radar.md | K | GĐ2 | một phần | `prototype/rightly.html` (01/12/2026) | Prototype |
 | LEN-001 | Gộp bình luận theo người trong cùng nền tảng | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
 | LEN-002 | Vai trò và tổ chức chỉ khi người đó tự nêu | prd/02-lens.md | A | P0 | một phần | `conversation-worker/` | Prototype (worker) |
 | LEN-003 | Tổ chức là một loại đối tượng (cùng bảng với người, kind = person \| organization): tên, website,… | prd/02-lens.md | A | **P0** | chưa có | — | Chưa có |
@@ -302,7 +303,7 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | ~~D8~~ | ~~Thêm bộ mẫu chấm tay ~100 thẻ~~ — **đã chốt 30/11/2026, thành RAD-056** | Xong |
 | D9 | Đổi chỉ số vận hành "≥ 20 occurrence mới/ngày" thành "thẻ có điểm mỗi làn mỗi ngày" (kiến trúc ước tính ~300 entity mới/ngày, nên 20 gần như luôn đạt) | Trước khi đo cổng mở GĐ2 |
 | D10 | Google Trends API (alpha): có được cấp quyền không, và lượng tìm ở Việt Nam cho từ khoá B2B ngách có đủ để kiểm chứng không. Nộp đơn ngay; nếu không được cấp hoặc dữ liệu bằng 0 thì RAD-054 chuyển `hoãn` và bỏ nhóm `search` khỏi điều kiện vòng đời | Trước khối "Corpus cầu" của GĐ2 |
-| ~~D11~~ | ~~Radar và Pipeline là một ứng dụng hay hai?~~ — **đã chốt 30/11/2026 (CPO): một ứng dụng, "tín hiệu chính là việc"** (theo mô hình Reddit Pro, bằng chứng [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md)). Không có sản phẩm hay app Pipeline riêng: gói trả phí biến chủ đề/thực thể trên Radar thành việc (người khớp offer, lời soạn sẵn, nút "Theo đuổi") và thêm mục "Việc của tôi" (hàng đợi · pipeline · hiệu quả · thiết lập). Người dùng miễn phí chỉ thấy số người, không thấy danh tính. Việc "Trả lời ngay" đẩy qua Zalo. Khung điều hướng GĐ1 phải chừa chỗ cho mục này để GĐ3 không phải chuyển đổi | Xong |
+| ~~D11~~ | ~~Radar và Pipeline là một ứng dụng hay hai?~~ — **đã chốt 30/11/2026 (CPO): một ứng dụng, "tín hiệu chính là việc"** (theo mô hình Reddit Pro, bằng chứng [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md)). Không có sản phẩm hay app Pipeline riêng. ~~Gói trả phí biến chủ đề/thực thể trên Radar thành việc (người khớp offer, lời soạn sẵn, nút "Theo đuổi") và thêm mục "Việc của tôi" (hàng đợi · pipeline · hiệu quả · thiết lập).~~ — thay bằng (01/12/2026): giao diện là tab **Cơ hội** (thẻ 5 câu, Mang đi / Bỏ qua, trạng thái tự suy ra và giấu khỏi màn hình) và **Hỏi RIGHTLY**, theo [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md). Người dùng miễn phí thấy một thẻ ví dụ và số đếm, không thấy danh tính. Điều hướng 4 tab đã chừa chỗ cho Cơ hội để GĐ3 không phải chuyển đổi | Xong |
 
 ### 6.2. Tiêu chí dừng (kill criteria)
 

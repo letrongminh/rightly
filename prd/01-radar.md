@@ -1,9 +1,9 @@
 # PRD 01 — Radar (tầng 01, GĐ1–2)
 
-**Phiên bản:** 4.4 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.5 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
-**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ.
+**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ.
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
 > 1. **Thứ tự mới:** xây **Radar miễn phí** (feed tình báo thị trường) làm phễu trước; **Pipeline trả phí** (hàng đợi + NBA của 3.2) làm sau, bán cho tệp người đọc trung thành.
@@ -113,6 +113,14 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 8. **Ra mắt sớm, lặp nhanh.** Phát hành từng phần khi chạy được; chuyển giai đoạn theo cổng chỉ số (§12), không theo thời hạn.
 9. **LLM gán nhãn và viết tóm tắt, code tính điểm.** Đổi model không đổi thang điểm.
 
+### 4.1. Chế độ dữ liệu thật (01/12/2026)
+
+Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu minh hoạ đổi được ở nút **Prototype › Dữ liệu** (lưu trong localStorage `rightly-data-mode=real`).
+
+- Persona là chính RIGHTLY: bán cho công ty tư vấn AI/automation và đội bán, growth của SaaS B2B ở Việt Nam.
+- Mỗi tin có **link kiểm được** và **ngày**; không bịa dữ kiện. Tính năng cần nguồn chưa có thì ẩn kèm ghi chú thật, không giả lập.
+- Băng đầu trang ghi: *"Dữ liệu thật chụp ngày 30/11/2026; 33 tin, chủ đề từ 6 nguồn chạy thử ngày 1/12/2026 (X, Báo Đấu thầu, VietnamWorks, Reddit, G2, Thư viện quảng cáo Meta), không tự cập nhật"*. Feed có tổng 50 tin.
+
 ---
 
 ## 5. Mục tiêu và chỉ số
@@ -154,6 +162,13 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 
 ## 6. Luồng người dùng
 
+### 6.0. Điều hướng và thẻ hiện tại (01/12/2026)
+
+- Bốn tab: **Hôm nay · Hỏi RIGHTLY (`#search`) · Cơ hội (`#viec`) · Theo dõi (`#watch`)**. Công cụ mô phỏng gom sau một nút **Prototype**; trang quản trị là `#qt`.
+- Tab "Khám phá" cũ và tab "Việc / Việc của tôi" không còn trong giao diện (01/12/2026).
+- **Hôm nay** có 4 làn (Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường · Nỗi đau đang lên), khối **"Liên quan tới bạn"** với nhãn *Đối thủ · Khách tiềm năng · Chi phí của bạn · Bạn theo dõi · Than phiền · Thị trường · Nền tảng bạn dùng*, và dải **"N cơ hội mới cho bạn"** dẫn sang Cơ hội.
+- **Sheet tin** có 4 khối: **Chuyện gì · Liên quan tới bạn · Nên làm gì · Bằng chứng**; điểm số gập trong "Cách RIGHTLY chọn tin này". Khối "Chuyện gì" hiện **câu trích gốc** (tweet gốc, thông báo gốc, mô tả công việc gốc, đánh giá gốc, quảng cáo gốc) kèm link tới nguồn. Thông báo mời thầu không có link riêng từng tin nên link ghi "Mở trang tra cứu, gõ mã IB…" và thẻ dẫn mã IB.
+
 **1. Lần đầu (không cần tài khoản).** Vào thẳng feed "Nổi bật", đọc ngay. Sau 3 thẻ, gợi ý nhẹ: *"Chọn ngách bạn quan tâm để Radar ưu tiên"* (chọn 1–3 ngách và vài đối thủ). Hồ sơ khách lưu 30 ngày.
 
 **2. Đăng ký đúng lúc sắp mất.** Khi người dùng lưu thẻ, tạo watchlist hoặc bật digest: *"Đăng nhập bằng Zalo/Google để giữ watchlist và nhận tin mỗi sáng. Hồ sơ khách sẽ mất sau 30 ngày."* Lịch sử khách được chuyển sang tài khoản.
@@ -171,7 +186,7 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 
 **7. Chia sẻ.** Mỗi thẻ có trang riêng và ảnh chia sẻ riêng; nút "Chia sẻ" lên Zalo, Facebook, LinkedIn, hoặc sao chép link.
 
-**8. Cầu nối sang Pipeline (từ GĐ2).** Trên thẻ nỗi đau: **"Xem N người đang hỏi"** → *"Tính năng đang mở dần. Để lại thông tin, bạn sẽ là người dùng đầu tiên."* → danh sách chờ: bắt buộc 2 câu (bạn bán gì, cho ai), thêm một màn tuỳ chọn ≤ 30 giây (công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp).
+**8. ~~Cầu nối sang Pipeline (từ GĐ2).~~ — thay bằng (01/12/2026): cầu nối là tab **Cơ hội** và **Hỏi RIGHTLY** ([`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md)). Nút "Xem N người đang hỏi" không còn trên thẻ nỗi đau; danh sách chờ chỉ còn là luồng tăng trưởng.**
 
 ---
 
@@ -289,6 +304,12 @@ Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/
 | RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | chưa có |
 | RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với VN?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
 
+### K. Chế độ dữ liệu thật (thêm 01/12/2026)
+
+| ID | Yêu cầu | Ưu tiên | Trạng thái |
+|---|---|---|---|
+| RAD-057 | **Chủ đề nỗi đau dựng từ một lần chụp:** mỗi câu trích dịch sang tiếng Việt, không tên tác giả, có link bài gốc và câu gốc gập lại; chỉ hiện số đếm thật (bài, bình luận, upvote, subreddit); **không** hiện chuỗi 8 tuần hay "N người đang hỏi" vì một lần chụp không đo được, trang phải nói rõ; tách khỏi chủ đề minh hoạ để Hỏi RIGHTLY, báo cáo giả thuyết và Cơ hội không suy ra tăng trưởng; tắt nguồn trong quản trị thì ẩn cả tin lẫn chủ đề | GĐ2 | một phần |
+
 ---
 
 ## 8. Chấm điểm
@@ -385,6 +406,16 @@ Huy hiệu ví dụ: `↑3,1× tuần này · 47 người · 6 nhóm · 40% đan
 - Đối thủ/sản phẩm hay được nhắc trong chủ đề.
 - Nút: **Theo dõi** · **Đào sâu** (giả thuyết) · **Xem N người đang hỏi** (RAD-042).
 
+### 9.4. Nỗi đau ở chế độ dữ liệu thật (01/12/2026)
+
+Ba chủ đề dựng từ **8 bài Reddit công khai** do người chọn tay, mỗi chủ đề có trang riêng `#rt-<slug>`:
+
+- Mỗi câu trích **dịch sang tiếng Việt**, không nêu tên tác giả, có link bài gốc; bản gốc gập dưới "Câu gốc".
+- Chỉ hiện **số đếm thật**: bài, bình luận, upvote, subreddit.
+- **Không có chuỗi 8 tuần và không có "N người đang hỏi"**: một lần chụp không đo được, trang ghi rõ điều đó.
+- Chủ đề thật **tách khỏi chủ đề minh hoạ** để Hỏi RIGHTLY, báo cáo giả thuyết và Cơ hội không suy ra tăng trưởng từ chúng.
+- Tắt nguồn trong quản trị thì ẩn cả tin lẫn chủ đề.
+
 ---
 
 ## 10. Nguồn dữ liệu (giai đoạn 1–2)
@@ -399,6 +430,21 @@ Huy hiệu ví dụ: `↑3,1× tuần này · 47 người · 6 nhóm · 40% đan
 | Sản phẩm mới | Hugging Face (RAD-053) | API công khai | 1 |
 | Kiểm chứng, mọi làn | Google Trends Việt Nam (RAD-054) | API chính thức, đang alpha — nộp đơn xin quyền ngay | 2 |
 | Sự kiện | GDELT | API công khai — thử khi chốt danh sách RSS (`kien-truc/02-radar.md` §17 #1) | 1 (thử) |
+
+### 10.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
+
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** (chờ duyệt pháp lý, [`04-nen-tang.md`](04-nen-tang.md) §5). Tổng chi phí Apify ≈ $0,85; dataset trên Apify xoá sau mỗi lần chạy; bản thô nằm trong `data/<nguồn>/` (đã gitignore).
+
+| Nguồn | Tầng | Cách lấy | Lấy về → lên prototype | Chi phí | Ghi chú |
+|---|---|---|---|---|---|
+| X | 🟠 Xám | Apify `kaitoeasyapi/twitter-x-data-tweet-scraper-pay-per-result-cheapest` build 1.1.178, 6 truy vấn | 100 tweet → 9 tin | $0,014 | ~60% nhiễu; `apidojo/tweet-scraper` chỉ trả 10 tweet ở gói Free |
+| Báo Đấu thầu | 🟢 Xanh | Trang tìm kiếm công khai `thongtindauthau.com.vn`, tìm theo tên gói thầu, 8 từ khoá | 120 (116 không trùng) → 5 tin | $0 | `muasamcong.mof.gov.vn` bắt buộc reCAPTCHA → không tự động |
+| VietnamWorks | 🟢 Xanh | API tìm việc công khai, ngành IT Software/SaaS, nhóm Sales/Marketing, ≤ 30 ngày | 253 → giữ 48 → 7 tin, 5 cơ hội | $0 | ITviec 403; TopCV, Glints chặn trình duyệt tự động |
+| Reddit | 🟠 Xám | Apify `apify/reddit-scraper` build 0.0.27, 6 truy vấn | 84 bài → 3 chủ đề (8 bài) | $0,348 | JSON công khai trả 403; nhiều nhiễu |
+| G2 | 🟠 Xám | Apify `azzouzana/g2-scraper` build 0.0.41, 4 sản phẩm, ≤ 3 sao, 180 ngày | 30 đánh giá → 3 tin | $0,05 | Link dựng theo mẫu URL G2, chưa mở kiểm được; Clay 0 đánh giá |
+| Meta Ad Library | 🟢 Xanh | Apify `apify/facebook-ads-scraper` build 0.0.416, 5 từ khoá, VN, đang chạy | 73 quảng cáo → 6 tin, 3 cơ hội | $0,435 | Không lấy trang "Giới thiệu"; nhiều nhiễu |
+
+**Bài học:** nguồn hội thoại (X, Reddit, tìm quảng cáo theo từ khoá) nhiễu nhiều, cần bước lọc bằng AI trước khi chạy theo lịch; nguồn có cấu trúc (đấu thầu, tin tuyển dụng) gần như sạch. Có một tín hiệu chéo: Sunteco vừa chạy quảng cáo Cloud GPU, vừa đăng 2 tin tuyển sales Cloud ngày 13/11.
 
 Kiến trúc thu thập (adapter, provider sau adapter, dedupe, chi phí theo nguồn) dùng lại [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5. Phần riêng của Radar (occurrence, chủ đề, watchlist, digest, trang SEO) nằm ở [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
 
