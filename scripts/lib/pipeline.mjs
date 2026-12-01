@@ -489,7 +489,9 @@ export function extractEvents(records, sourceCfg, eventTypes) {
       }
       if (broken) { fail(broken.reason, broken.detail); continue; }
 
-      const strength = (type.strength || []).find((s) => cond(s.when, fields));
+      // Luật độ mạnh so trên giá trị của trường, không trên đối tượng {value, origin}
+      const plain = Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f?.value]));
+      const strength = (type.strength || []).find((s) => cond(s.when, plain));
       const event = {
         schema_version: "event@1",
         event_id,
@@ -683,6 +685,7 @@ export function renderCard(story, ctx) {
   vars.stars_min = starVals.length ? starVals[0] : null;
   vars.stars_max = starVals.length ? starVals[starVals.length - 1] : null;
   vars.org = leadRec.org?.name ?? null;
+  vars.title = vars.title ?? leadRec.title ?? null;
   vars.observed_vn = vnDate(ctx.observedAt);
 
   const errors = [];

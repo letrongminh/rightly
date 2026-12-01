@@ -27,7 +27,8 @@ const note = (ok, label, detail) => {
 };
 const vn = (s) => { const d = new Date(s); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
 
-note(!!reg, "có khối RIGHTLY_REG", reg ? `${Object.keys(reg.sources).length} nguồn, lược đồ ${reg.schemas.event}` : "");
+note(!!reg, "có khối RIGHTLY_REG", reg ? `${Object.keys(reg.event_types).length} kiểu sự kiện, gói ${reg.pack}` : "");
+const latestRun = (src) => fs.readFileSync(path.join(ROOT, `data/${src}/latest.txt`), "utf8").trim();
 
 let nItems = 0, nLinks = 0, nQuotes = 0, maxQuote = 0, nNoDate = 0;
 const textOut = [];   // chữ RIGHTLY sinh ra (không gồm câu trích gốc)
@@ -52,7 +53,7 @@ for (const [src, block] of Object.entries(ext)) {
     // Con số trên thẻ phải có trong bản ghi hoặc trường sự kiện
     const hay = new Set();
     {
-      const run = reg?.sources?.[src]?.run?.id || fs.readFileSync(path.join(ROOT, `data/${src}/latest.txt`), "utf8").trim();
+      const run = block.run?.id || latestRun(src);
       if (!textOutCache[src]) textOutCache[src] = loadSource(src, run, ROOT);
       const cache = textOutCache[src];
       for (const rid of it.records) {
@@ -103,8 +104,7 @@ note(nQuotes > 0 && maxQuote <= 300, "câu trích ≤ 300 ký tự", `${nQuotes}
 // Không có trường suy luận nào lọt vào khối dữ liệu
 const inferred = [];
 for (const [src, b] of Object.entries(ext)) {
-  const run = reg?.sources?.[src]?.run?.id;
-  if (!run) continue;
+  const run = b.run?.id || latestRun(src);
   const cache = textOutCache[src] || loadSource(src, run, ROOT);
   for (const ev of cache.events) for (const [k, f] of Object.entries(ev.fields)) if (f.origin === "inferred") inferred.push(`${ev.event_id}.${k}`);
 }

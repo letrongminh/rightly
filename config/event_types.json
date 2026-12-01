@@ -23,10 +23,33 @@
       "op": "gte",
       "value": 2
      },
-     "value": 3
+     "value": 3,
+     "note": "tuyển từ 2 người cho một vị trí"
     },
     {
-     "value": 1
+     "when": {
+      "any": [
+       {
+        "field": "seniority",
+        "op": "in",
+        "value": [
+         "Manager",
+         "Director and above"
+        ]
+       },
+       {
+        "field": "role",
+        "op": "regex",
+        "value": "\\b([Mm]anager|MANAGER|[Dd]irector|[Ll]ead|[Hh]ead|[Ff]ounding)\\b|[Tt]rưởng|[Gg]iám đốc"
+       }
+      ]
+     },
+     "value": 3,
+     "note": "vị trí quản lý, trưởng nhóm, người bán đầu tiên"
+    },
+    {
+     "value": 2,
+     "note": "một vị trí sales, BD, growth (nguồn chỉ giữ nhóm chức năng này)"
     }
    ],
    "fields_schema": {

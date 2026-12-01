@@ -54,7 +54,7 @@ for (const src of SOURCES) {
       keepRecord(r);
       (evByRecord.get(r.record_id) || []).forEach((e) => usedEvents.set(e.event_id, e));
       const orig = [r.title, r.text].filter(Boolean).join(" — ");
-      return { text: x.text, origin: "translated", needType: x.needType, orig: cut(orig, 240), url: r.url, date: vnDate(r.dates.published_at), days: ageDays(r.dates.published_at),
+      return { text: x.text, origin: "translated", record_id: r.record_id, span: [0, Math.min(240, orig.length)], needType: x.needType, orig: cut(orig, 240), url: r.url, date: vnDate(r.dates.published_at), days: ageDays(r.dates.published_at),
         community: r.attrs?.community, upvotes: r.metrics?.upvotes, comments: r.metrics?.comments };
     });
     if (errs.length) { q({ stage: "feed", topic: t.slug, reasons: errs }); continue; }
@@ -90,9 +90,10 @@ for (const src of SOURCES) {
     recs.forEach(keepRecord);
     storyEvents.forEach((e) => usedEvents.set(e.event_id, e));
     const id = `${src}${k + 1}`;
-    Object.assign(item, { id, lane: entry.lane || item.lane });
+    Object.assign(item, { id, lane: entry.lane || item.lane, records: recs.map((r) => r.record_id) });
     items.push(item);
-    if (matched.length) rel.push({ id, kind: matched[0].kind, text: `Khớp: ${matched.map((m) => m.label).join(" · ")}`, rules: matched.map((m) => m.id) });
+    // Dòng "Liên quan tới bạn": chữ là tiêu đề mẫu; lý do là luật đã khớp (không viết văn)
+    if (matched.length) rel.push({ id, kind: matched[0].kind, text: item.what, match: `Khớp: ${matched.map((m) => m.label).join(" · ")}`, rules: matched.map((m) => m.id) });
 
     // Cơ hội: luật của kiểu sự kiện, gói chỉ được thu hẹp (tắt hoặc rút ngắn), người chỉ viết thư mời
     if (!entry.opp) return;
@@ -124,7 +125,7 @@ for (const src of SOURCES) {
     if (lint.length) { q({ stage: "decision", entity: entry.entity, reasons: lint }); return; }
     item.opp = `${src}o${k + 1}`;
     decisions.push({ id: item.opp, tier: cfg.spec.tier, eventSrc: d.event_source, platform: d.platform, eventDays, deadlineDays,
-      deadlineFrom: rule.deadline_from, offer: d.offer, offerHelp: true, triggerStrength: lead.strength, confidence: entry.opp.confidence ?? 0.6,
+      deadlineFrom: rule.deadline_from, offer: d.offer, offerHelp: true, triggerStrength: lead.strength, otherEvents: story.n_events - 1, confidence: entry.opp.confidence ?? 0.6,
       channel: d.channel, color, riskNote: d.risk_note, drafts: [{ style: "honest_pitch", k: null, text: entry.opp.draft }],
       who: entry.name, role, eventText: item.what, fit: entry.opp.fit, fitOrigin: entry.opp.fit_origin || "editor", fitWhy, rules: matched.map((m) => m.id), event_id: lead.event_id });
   });
