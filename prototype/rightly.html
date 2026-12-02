@@ -5070,30 +5070,46 @@ const vcDay = n => { const t = new Date(TODAY); t.setDate(t.getDate()-(n||0)); r
 // Hạn thật = hạn nằm trên chính bản ghi (tin tuyển dụng: dates.expires_at; gói thầu: dates.deadline_at;
 // thẻ CareerViet nhập tay: hạn nộp ghi trên tin). Hạn suy ra = cửa sổ 30 ngày tính từ lúc quảng cáo chạy
 // (dates.starts_at) hoặc từ ngày đăng (dates.published_at) — prd/05 §6. Chỉ hạn thật mới được gọi "gấp".
+// Ngày hiệu lực = ngày mô phỏng (P.day) + số ngày thật đã trôi kể từ ngày chụp. Để sau, chặn lặp, hỏi kết quả
+// sau 3 ngày và "còn N ngày" đều tính trên thang này, nên vẫn chạy khi người dùng mở lại vào ngày thật hôm sau
+// (ở chế độ dữ liệu thật P.day không tự tăng).
+function vcWall(){
+  const asOf = window.RIGHTLY_REAL ? vcParseVN(window.RIGHTLY_REAL.asOf) : null; if(!asOf) return 0;
+  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((d0 - asOf)/864e5));
+}
+const vcNow = () => P.day + vcWall();
+const vcLeft = d => exp(d) - 24*vcWall();
+const vcItemOf = d => (typeof ITEMS!=="undefined" ? ITEMS : []).find(i=>i.opp===d.id) || null;
 function vcDeadlineKind(d){
   const from = String(d.deadlineFrom||"");
   if(from) return /^dates\.(expires_at|deadline_at)$/.test(from) ? "real" : "derived";
-  return (d.platform==="job" || d.platform==="tender") && d.deadlineDays!=null ? "real" : "derived";
+  // Cơ hội nhập tay: chỉ "hạn thật" khi tin gốc có nhãn "Hạn dd/mm/yyyy" (feed-check đối chiếu số ngày với nhãn này)
+  const it = vcItemOf(d);
+  return it && (it.badges||[]).some(b=>/^Hạn \d{1,2}\/\d{1,2}\/\d{4}/.test(b[1])) ? "real" : "derived";
 }
 const vcRealDeadline = d => vcDeadlineKind(d)==="real";
-const vcDaysLeft = d => Math.max(0, Math.ceil(exp(d)/24));
-const vcIsSnoozed = (d, m) => ((m || vcSnoozes())[d.id] || 0) > P.day;
+const vcDaysLeft = d => Math.max(0, Math.ceil(vcLeft(d)/24));
+const vcIsSnoozed = (d, m) => ((m || vcSnoozes())[d.id] || 0) > vcNow();
 // C9: cùng một công ty đã Mang đi (hoặc bạn đã báo "Đã liên hệ") trong REPEAT_BLOCK_DAYS ngày
 // thì không vào lại hàng Cơ hội; vẫn còn dòng lịch sử "đã tiếp cận N ngày trước" ở cuối danh sách.
+// Khoá theo mã thực thể của tin làm bằng chứng (nguyên tắc 8); thiếu thì mới so tên đã chuẩn hoá.
+const vcKey = d => { const it = vcItemOf(d); return it ? "e:"+it.entity : "n:"+normalize(d.who); };
 function vcContactedDay(d){
-  const hit = mine().find(x => x.id!==d.id && normalize(x.who)===normalize(d.who) && (()=>{
+  const k = vcKey(d);
+  const hit = mine().find(x => x.id!==d.id && vcKey(x)===k && (()=>{
     const s = st(x.id), day = s.contactedDay ?? s.decidedDay;
-    return day!=null && P.day - day < REPEAT_BLOCK_DAYS && (["accepted","posted"].includes(s.state) || s.contactedDay!=null);
+    return day!=null && vcNow() - day < REPEAT_BLOCK_DAYS && (["accepted","posted"].includes(s.state) || s.contactedDay!=null);
   })());
   if(!hit) return null;
   const s = st(hit.id); return s.contactedDay ?? s.decidedDay;
 }
 const vcContacted = d => vcContactedDay(d)!=null;
 function vcDeadlineText(d){
-  const left = exp(d);
+  const left = vcLeft(d);
   if(left <= 0) return "đã quá hạn";
   const n = Math.max(1, Math.ceil(left/24));
-  if(d.lane!=="event") return `còn ${hrs(left)}`;
+  if(d.lane!=="event") return `cửa sổ gợi ý: còn ${hrs(left)}`;
   return vcRealDeadline(d) ? `hạn thật: còn ${n} ngày` : `cửa sổ gợi ý: còn ${n} ngày`;
 }
 function vcChannelShort(d){
@@ -5109,7 +5125,7 @@ function vcCard(d){
   const s = st(d.id), drafts = d.drafts || [];
   const sel = Math.max(0, Math.min(PU.sel[d.id] ?? 0, Math.max(0, drafts.length-1)));
   const text = drafts.length ? draftText(d, sel) : "";
-  const canTake = s.state==="new" && d.verdict==="act" && exp(d)>0;
+  const canTake = s.state==="new" && d.verdict==="act" && vcLeft(d)>0;
   const match = d.fitWhy || "";
   const why = d.lane==="event" ? (d.eventText || "") : (d.quote || "");
   const src = d.lane==="event" ? `${d.eventSrc || "RIGHTLY"} · ${vcDay(d.eventDays)}` : (d.community ? whereOf(d) : (PLATFORM[d.platform]||"Nguồn"));
@@ -5183,7 +5199,7 @@ function vcCorpus(){
     const r = E.run || {};
     out.push({name:(E.source?.name||"Nguồn").replace(/\s*\(.*\)$/,""), at:r.finished?new Date(r.finished):null,
       n:(E.items||[]).length, note:r.fetched?`${r.valid ?? r.fetched}/${r.fetched} tin dùng được`:"",
-      status: !r.finished ? (r.id || r.started ? "lỗi, dừng giữa" : "chưa chạy")
+      status: !r.finished ? (r.id || r.started ? "chưa ghi lúc chạy xong" : "chưa chạy")
         : live ? "đã đọc" : "đã đọc, chưa đưa vào hàng đợi" }); });
   if(window.RIGHTLY_X?.items?.length && !ext.x)
     out.push({name:"X", at:window.RIGHTLY_X.run?.finished?new Date(window.RIGHTLY_X.run.finished):null, n:window.RIGHTLY_X.items.length, note:"", status:"đã đọc"});
@@ -5220,13 +5236,13 @@ function vcEmpty(handledToday, waitN, blocked){
   else if(handledToday)
     head = `<h3>Đã xem hết Cơ hội${esc(snap)}</h3><p>Bạn đã quyết ${handledToday} thẻ hôm nay${summary?` · ${esc(summary)}`:""}. RIGHTLY không độn thêm thẻ yếu cho đủ số.</p>`;
   else
-    head = `<h3>Không có Cơ hội nào khớp hôm nay</h3><p>RIGHTLY đã đọc hết ảnh chụp và không thấy ai khớp nhóm khách bạn khai. Đây là kết quả bình thường, không phải lỗi.${waitN?` ${waitN} tín hiệu thấy được nhưng dưới ngưỡng hành động.`:""}</p>`;
+    head = `<h3>Không có Cơ hội nào khớp${window.RIGHTLY_REAL?` trong ảnh chụp ${esc(window.RIGHTLY_REAL.asOf)}`:" hôm nay"}</h3><p>RIGHTLY đã đọc hết ảnh chụp và không thấy ai khớp nhóm khách bạn khai. Đây là kết quả bình thường, không phải lỗi.${waitN?` ${waitN} tín hiệu thấy được nhưng dưới ngưỡng hành động.`:""}</p>`;
   return `<div class="oc-done">${head}<div>${vcSourceTable()}</div>
     <div class="pl-empty-act"><button class="btn sm" data-pact="capture">${PI.plus} Dán link bài bạn thấy</button><a class="btn sm ghost" href="#watch">Xem nguồn đang theo dõi</a></div></div>`;
 }
 function vcSnoozedBlock(list){
   return `<details class="collapse"><summary>Để sau (${list.length})</summary><div class="ocq" style="margin-top:8px">${list.map(d=>{
-    const until = vcSnoozes()[d.id] || (P.day+1), inDays = Math.max(1, until - P.day);
+    const until = vcSnoozes()[d.id] || (vcNow()+1), inDays = Math.max(1, until - vcNow());
     return `<div class="oc-snoozed"><span class="grow"><b>${esc(d.who)}</b> · ${esc(vcDeadlineText(d))} · <span class="muted">hẹn hiện lại sau ${inDays} ngày</span></span><button class="btn sm" data-vunsnooze="${d.id}">Hiện lại</button></div>`;
   }).join("")}</div></details>`;
 }
@@ -5236,7 +5252,7 @@ function vcTakenRow(x){
   if(!d) return row;
   const s = st(d.id);
   const answered = s.outcomes.some(o=>["replied","wrong","noreply"].includes(o[0])) || s.selfReport==="no";
-  const since = P.day - (s.decidedDay ?? s.postedDay ?? P.day);
+  const since = vcNow() - (s.contactedDay ?? s.decidedDay ?? s.postedDay ?? vcNow());
   if(answered || since < 3) return row;
   return row + `<div class="u-hist-ask"><span>Họ trả lời chưa?</span><button class="btn sm" data-vreply="yes" data-ocid="${d.id}">Có</button><button class="btn sm ghost" data-vreply="no" data-ocid="${d.id}">Chưa</button></div>`;
 }
@@ -5248,23 +5264,24 @@ function vcTaken(){
 function vcTake(id){
   const d = byId(id); if(!d) return;
   const s = st(d.id);
-  if(s.state!=="new" || d.verdict!=="act" || exp(d)<=0) return;
+  if(s.state!=="new" || d.verdict!=="act" || vcLeft(d)<=0) return;
   if(!(d.drafts||[]).length){ PU.open = d.id; renderDetail(); toast("Thẻ này chưa có lời soạn sẵn. Xem lại rồi tự viết."); return; }
   if(d.needsReview && !PU.reviewed[d.id]){ PU.open=d.id; renderDetail(); toast("Thẻ này cần xem kỹ trước khi mang đi."); return; }
   if(d.nba==="warm_outreach" && P.warmToday>=5){ toast("Đã dùng hết 5 lượt tiếp cận có lý do hôm nay. Mai làm tiếp."); return; }
   const sel = PU.sel[d.id] ?? 0;
   if(checks(draftText(d, sel), d.nba).some(c=>c[0]==="bad")){ PU.open=d.id; renderDetail(); toast("Sửa lời theo cảnh báo đỏ trước khi mang đi."); return; }
-  accept(d, true); plog("takeaway", d.id); s.contactedDay = P.day; save();
+  accept(d, true); plog("takeaway", d.id); s.contactedDay = vcNow(); save();
   PU.extPosted=false; PU.extFrom=d.id; openExternal(d);
 }
+accept = (base => function(d){ const r = base.apply(this, arguments); try{ const s = st(d.id); if(s.contactedDay==null && ["accepted","posted"].includes(s.state)){ s.contactedDay = vcNow(); save(); } }catch(e){} return r; })(accept);
 // C3: "Để sau" là hẹn lại (prd/05 §2.3, Q2) — tới mai, tới ba ngày nữa, hoặc tới sát hạn. Không có ngày nào
 // vượt quá hạn của thẻ, nên không bao giờ "để sau" xong rồi lỡ hạn.
 function vcSnoozeOptions(d){
   const n = vcDaysLeft(d), seen = new Set();
-  const raw = [["Mai", P.day+1]];
-  if(n >= 5) raw.push(["Ba ngày nữa", P.day+3]);
-  if(n >= 4) raw.push(["Tới sát hạn", P.day+n-1]);
-  const opts = raw.filter(([,v]) => { if(v >= P.day + n || seen.has(v)) return false; seen.add(v); return true; });
+  const E = vcNow(), raw = [["Mai", E+1]];
+  if(n >= 5) raw.push(["Ba ngày nữa", E+3]);
+  if(n >= 4) raw.push(["Tới sát hạn", E+n-1]);
+  const opts = raw.filter(([,v]) => { if(v >= E + n || seen.has(v)) return false; seen.add(v); return true; });
   return `<p class="u-hint" style="flex-basis:100%;margin:0 0 2px">Hẹn hiện lại:</p>` +
     opts.map(([l,v])=>`<button type="button" class="chip" data-vsnooze-until="${v}" data-ocid="${d.id}">${esc(l)}</button>`).join("");
 }
@@ -5272,15 +5289,15 @@ function vcSnooze(id, until){
   const d = byId(id); if(!d) return;
   const n = vcDaysLeft(d);
   if(n <= 1){ toast("Còn dưới hai ngày: RIGHTLY không để sau được, sợ lỡ hạn. Mang đi hoặc bỏ qua."); return; }
-  const day = Math.min(until || P.day+1, P.day + n - 1);
+  const E = vcNow(), day = Math.min(until || E+1, E + n - 1);
   const m = vcSnoozes(); m[id] = day; vcSet(VC_SNOOZE_KEY, m);
   plog("snoozed", id, {untilDay:day});
-  toast(`Đã để sau ${day-P.day} ngày. RIGHTLY tự hiện lại trước hạn.`); route(true);
+  toast(`Đã để sau ${day-E} ngày. RIGHTLY tự hiện lại trước hạn.`); route(true);
 }
 function vcSkip(id, reason){
   const d = byId(id); if(!d) return;
   const s = st(d.id); s.state="skipped"; s.decidedDay=P.day; s.skipReason=reason;
-  if(reason==="Đã liên hệ") s.contactedDay = P.day;    // cũng tính là một lần chạm, chặn lặp 14 ngày
+  if(reason==="Đã liên hệ") s.contactedDay = vcNow();    // cũng tính là một lần chạm, chặn lặp 14 ngày
   plog("skipped", d.id, {reason}); save(); toast(`Đã bỏ qua · ${reason}`); route(true);
 }
 function vcReply(id, val){
@@ -5330,13 +5347,14 @@ renderQueue = function(){
   const snoozed = all.filter(d=>!vcContacted(d) && vcIsSnoozed(d, snoozes));
   // Chỉ ghi "served" cho thẻ người dùng thật sự thấy: thẻ đang Để sau hay bị chặn lặp không được tính.
   rows.forEach((d,i)=>{ if(!P.served[d.id]){ P.served[d.id]=Date.now(); plog("served", d.id, {rank:i+1, lane:d.lane}); } });
-  const label = d => VC_SRC[d.platform] || PLATFORM[d.platform] || "Nguồn khác";
-  const byKind = {}; rows.forEach(d => { const k = label(d); (byKind[k] = byKind[k] || new Set()).add(d.platform); });
-  const kinds = Object.keys(byKind);
+  // C8: lọc theo loại tín hiệu (việc công ty đang làm), không theo tên nguồn
+  const SIGNAL = {job:"Đang tuyển đội bán", ads:"Đang chạy quảng cáo", tender:"Đang mở thầu", news:"Gọi vốn, ra mắt"};
+  const label = d => SIGNAL[d.platform] || (d.lane==="event" ? "Sự kiện khác" : "Đang hỏi công khai");
+  const kinds = [...new Set(rows.map(label))];
   if(PU.filter!=="all" && !kinds.includes(PU.filter)) PU.filter = "all";
   const shown = PU.filter==="all" ? rows : rows.filter(d=>label(d)===PU.filter);
   const handled = mine().filter(d=>visibleDay(d) && ["accepted","posted","skipped"].includes(st(d.id).state));
-  const handledToday = handled.filter(d=>(st(d.id).decidedDay ?? P.day)===P.day).length;
+  const handledToday = handled.filter(d=>st(d.id).decidedDay!=null && st(d.id).decidedDay===P.day).length;
   const waitList = DECISIONS.filter(d=>d.verdict!=="act" && inScope(d));
   const expired = simEmpty() ? [] : expiredRows();
   const attempts = Object.values(STYLE_HIST).reduce((n,v)=>n+v[0],0) + mine().filter(d=>st(d.id).outcomes.some(o=>o[0]==="posted")).length;
@@ -5376,7 +5394,7 @@ renderQueue = function(){
 };
 updateBadge = function(){
   const seen = vcSeen();
-  const fresh = queueRows().filter(d=>!vcContacted(d) && !vcIsSnoozed(d)).some(d=>!seen.has(d.id));
+  const fresh = hasPlan() && P.setupDone && queueRows().filter(d=>!vcContacted(d) && !vcIsSnoozed(d)).some(d=>!seen.has(d.id));
   const show = fresh && !/^#viec/.test(location.hash||"");
   $$(".nav-count[data-viec-count]").forEach(b=>{
     b.classList.add("dot"); b.textContent = ""; b.hidden = !show;
@@ -5387,7 +5405,7 @@ updateBadge = function(){
 renderSetup = (base => function(){
   if(!P.setupDone && P.setupStep>=4){
     P.setupDone = true; P.setupEnd = P.setupEnd || Date.now();
-    plog("setup_done", "fast"); save();
+    plog("setup_done", "", {path:"bo_hoat_canh"}); save();
     if(location.hash!=="#viec") location.hash = "viec";
     else { route(true); const back = document.querySelector("#main > .pl-back"); if(back) back.remove(); }
     return;
@@ -6432,7 +6450,7 @@ const ASK = (()=>{
     else if(mode==="hypo") conclusion = `Chưa đủ dữ liệu để Ủng hộ hay Bác bỏ. Có ${its.length} tin báo chí, tuyển dụng liên quan (bên dưới), nhưng chưa có dữ liệu từ người mua nói họ cần gì. Tin sự kiện chỉ cho biết “vì sao bây giờ”, không chứng minh nhu cầu.`;
     else if(mode==="rival" && ctx.ent) conclusion = `${ctx.ent.name} vừa có thay đổi đáng chú ý (${its.find(i=>i.entity===ctx.ent.entity)?.badges[0]?.[1]||"gần đây"}). Chưa có dữ liệu than phiền của người dùng để biết họ yếu ở đâu; theo dõi thêm, hoặc bật nguồn cộng đồng.`;
     else conclusion = `Có ${its.length} sự kiện thật liên quan${opp?`, trong đó ${opp} công ty đang là cơ hội`:""}. Đây là tín hiệu “vì sao bây giờ”, nhưng chưa có dữ liệu người đang hỏi nên chưa thể nói nhu cầu đã đủ lớn.`;
-    return {findings:F, against, wrong, verdict, conclusion, conf: "Thấp", ownShare: 0, ownN: 0, secN: its.length, webN: 0, webSkipped: true,
+    return {findings:F, against, wrong, verdict, conclusion, conf: "Thấp", ownShare: 0, ownN: 0, secN: its.length, socN: its.filter(i=>(i.src||[]).includes("x")).length, webN: 0, webSkipped: true,
       more:["Bật nguồn cộng đồng (nhóm, diễn đàn) khi qua cổng pháp lý để biết người dùng đang nói gì", "Theo dõi các công ty này để RIGHTLY báo khi có sự kiện tiếp theo", "Dán link bài bạn thấy khách hỏi về chuyện này"],
       opps: opp, topics:[], ent: ctx.ent?.entity||null};
   }
@@ -6518,7 +6536,7 @@ const ASK = (()=>{
     $("#main").innerHTML = `<section class="u-viec a-report"><a class="u-crumb" href="#search">← Hỏi RIGHTLY</a>
       <div class="label">${esc(MODES[x.mode].label)}</div><h1>${esc(x.q)}</h1>
       <div class="a-verdict ${v[1]}"><span class="pill ${v[1]}">${v[0]}</span><p>${esc(r.conclusion)}</p><span class="muted">Lượng dữ liệu: ${({Cao:"nhiều",Vừa:"vừa",Thấp:"ít"})[r.conf]}</span></div>
-      <div class="a-ratio" aria-label="Tỷ lệ nguồn">${r.secN!=null?`<span><b>0%</b> từ người thật trên RIGHTLY (chưa bật nguồn cộng đồng) · ${r.secN} ý từ tin báo chí, tuyển dụng RIGHTLY đã thu · 0 ý chỉ có web${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`:(r.ownN+r.webN)===0?`<span>Chưa có ý nào để tính tỷ lệ nguồn${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`:`<div class="a-ratio-bar"><i style="width:${r.ownShare}%"></i></div><span><b>${r.ownShare}%</b> từ dữ liệu RIGHTLY (${r.ownN} ý) · ${100-r.ownShare}% chỉ có web (${r.webN} ý)${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`}</div>
+      <div class="a-ratio" aria-label="Tỷ lệ nguồn">${r.secN!=null?`<span>${r.socN?`<b>${r.socN}/${r.secN}</b> ý từ người thật trên mạng xã hội RIGHTLY đã thu (X) · ${r.secN-r.socN} ý từ tin báo chí, tuyển dụng, trang của hãng`:`<b>0%</b> từ người thật trên RIGHTLY (chưa có tin mạng xã hội cho câu này) · ${r.secN} ý từ tin báo chí, tuyển dụng RIGHTLY đã thu`} · 0 ý chỉ có web${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`:(r.ownN+r.webN)===0?`<span>Chưa có ý nào để tính tỷ lệ nguồn${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`:`<div class="a-ratio-bar"><i style="width:${r.ownShare}%"></i></div><span><b>${r.ownShare}%</b> từ dữ liệu RIGHTLY (${r.ownN} ý) · ${100-r.ownShare}% chỉ có web (${r.webN} ý)${r.webSkipped?" · bước tìm web chưa chạy trong bản demo":""}</span>`}</div>
       <section class="a-sec"><h2>Bằng chứng</h2>${r.findings.length?`<ul class="a-finds">${r.findings.map(f=>`<li class="${f.webOnly?"web":""}"><p>${esc(f.text)}</p><span class="a-src">${f.src.map(s=>`<span class="a-k ${s.k==="sec"?"own":s.k}">${s.k==="own"?"RIGHTLY":s.k==="sec"?"Tin đã thu":"Chỉ có web"}</span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`:esc(s.label)}`).join(" ")}</span></li>`).join("")}</ul>`:'<p class="muted">Không có bằng chứng nào.</p>'}</section>
       ${r.against.length?`<section class="a-sec"><h2>Bằng chứng ngược chiều</h2><ul class="a-plain">${r.against.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>`:""}
       ${r.wrong.length?`<section class="a-sec"><h2>Điều gì làm kết luận này sai</h2><ul class="a-plain">${r.wrong.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></section>`:""}
@@ -6684,7 +6702,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
   }
   function sampleHTML(){
     if(!REAL) return `<a class="a2-sample" href="#hoi-mau"><span class="a2-sample-tag">Bản mẫu</span><b>Một bản phân tích trông thế nào</b><span class="muted">Dựng từ dữ liệu minh hoạ, chưa dùng lượt nào.</span></a>`;
-    return `<a class="a2-sample" href="#hoi-mau"><span class="a2-sample-tag">Bản mẫu</span><b>ChatGPT for Sales có cạnh tranh với RIGHTLY không?</b><span class="muted">Dựng từ bài ra mắt 17/11/2026 và 3 tweet 27–28/11/2026. Không dùng lượt nào.</span></a>`;
+    return `<a class="a2-sample" href="#hoi-mau"><span class="a2-sample-tag">Bản mẫu</span><b>ChatGPT for Sales có cạnh tranh với RIGHTLY không?</b><span class="muted">${(()=>{ const d=sampleData(); if(!d.launch) return "Chưa đủ dữ liệu để dựng bản mẫu."; const td=d.tweets.map(t=>badgeDate(t)).filter(Boolean); return `Dựng từ bài ra mắt ${esc(badgeDate(d.launch)||"")}${d.tweets.length?` và ${d.tweets.length} tweet${td.length?` ${esc([...new Set(td)].join(", "))}`:""}`:""}. Không dùng lượt nào.`; })()}</span></a>`;
   }
   function libRow(x){
     let st=["Xong","neutral"];
@@ -6721,8 +6739,11 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
   }
   ASK.page = (base => function(){ base(); enhancePage(); })(ASK.page);
 
+  // Đếm nguồn (link hoặc nhãn nguồn khác nhau), không đếm số ý: 4 ý cùng dựa trên 1 tweet là 1 nguồn
   function countsHTML(r){
-    const n = r.secN!=null ? r.secN : (r.findings||[]).length;
+    const keys = new Set(); (r.findings||[]).forEach(f=>(f.src||[]).forEach(x=>keys.add(x.url || x.label || "")));
+    keys.delete("");
+    const n = keys.size || (r.secN!=null ? r.secN : (r.findings||[]).length);
     let up=0,down=0,unclear=0;
     if(r.verdict==="support"){ up=n; down=(r.against||[]).length; }
     else if(r.verdict==="against"){ down=n; }
@@ -6794,7 +6815,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
   let sampleQ="ChatGPT for Sales có cạnh tranh với tôi không?";
   function sampleData(){
     if(REAL){
-      const launch=(ITEMS||[]).find(i=>i.entity==="chatgpt-for-sales")||(ITEMS||[])[0];
+      const launch=(ITEMS||[]).find(i=>i.entity==="chatgpt-for-sales")||null;   // không có thì không mượn tin khác
       const tweets=((window.RIGHTLY_X&&window.RIGHTLY_X.items)||[]).filter(i=>i.entity==="chatgpt-for-sales").slice(0,3);
       return {name:"ChatGPT for Sales", launch, tweets, q:"ChatGPT for Sales có cạnh tranh với RIGHTLY không?", entity:"chatgpt-for-sales"};
     }
@@ -7810,16 +7831,19 @@ syncPlanUI(); renderNotice(); route(true);
   let session = null;   // {through:Date, first:bool} của lần mở #watch trong trang này
 
   const storedThrough = () => { const o = read(SEEN_KEY, null); return o && typeof o === "object" ? parseISO(o.through) : null; };
+  function hypSigs(){ let h = []; try { h = ASK.watched(); } catch(e){ h = []; } return h.map(x => x.id+"|"+(x.lastCheck||"")); }
   function windowFromStore(){
-    const t = storedThrough();
-    if(t) return {through:t, first:false};
+    const t = storedThrough(), o = read(SEEN_KEY, null), hyp = (o && Array.isArray(o.hyp)) ? o.hyp : [];
+    if(t) return {through:t, first:false, hyp};
     const d = new Date(ASOF); d.setDate(d.getDate() - 6);   // lần đầu: 7 ngày gần nhất của ảnh chụp
     return {through:d, first:true};
   }
   function openWindow(){
     if(session) return session;
     session = windowFromStore();
-    write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now()});
+    // Giả thuyết không có ngày từng tin: nhớ dấu "id|lần kiểm lại" đã xem để không báo lại mãi
+    const prev = read(SEEN_KEY, null); session.hyp = (prev && Array.isArray(prev.hyp)) ? prev.hyp : [];
+    write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now(), hyp:hypSigs()});
     return session;
   }
   const inWindow = (days, win) => { const d = dayDate(days); return win.first ? d >= win.through : d > win.through; };
@@ -7906,6 +7930,7 @@ syncPlanUI(); renderNotice(); route(true);
     hyps.forEach(x => {
       const lc = x.lastCheck || "";
       if(!/thêm\s+\d+\s+nguồn/i.test(lc)) return;      // prd/05 §3.4: chỉ báo khi đổi đáng kể
+      if((win.hyp||[]).includes(x.id+"|"+lc)) return;   // đã xem lần kiểm lại này
       rows.push({type:"hypo", slug:x.id, name:x.q, kind:"giả thuyết", href:`#hoi-${x.id}`, why:"giả thuyết bạn lưu",
         pieces:[{days:0, what:lc, outlet:"Bản phân tích của bạn", links:[{label:"Mở bản phân tích", url:`#hoi-${x.id}`}], quote:null, src:"", noDate:true}],
         noLink:0, newest:0, note:"RIGHTLY chưa ghi ngày của lần kiểm lại này."});
@@ -7967,7 +7992,7 @@ syncPlanUI(); renderNotice(); route(true);
         piecesOf(w.slug).some(p => p.links.length && inWindow(p.days, win))).length;
       return `<section class="box w2-chg" aria-label="Thay đổi từ lần trước">
         <div class="w2-chg-head"><h2>Thay đổi từ lần trước</h2></div>
-        <p class="w2-chg-empty">Không có gì đổi từ ${dmy(win.through)}.<span class="w2-sub">RIGHTLY đã đọc ${ledInWindow(win)} tin mới trong ảnh chụp.${mutedN ? ` ${mutedN} mục đang tắt tiếng.` : ""}</span></p>
+        <p class="w2-chg-empty">Không có gì đổi từ ${dmy(win.through)}.<span class="w2-sub">Ảnh chụp ngày ${dmy(ASOF)} có ${ITEMS.filter(enabled).reduce((n,i)=>n+1+(i.members||[]).length,0)} tin; ${ledInWindow(win) ? `${ledInWindow(win)} tin mới hơn lần bạn xem trước nhưng không thuộc thứ bạn theo dõi` : "không tin nào mới hơn lần bạn xem trước"}.${mutedN ? ` ${mutedN} mục đang tắt tiếng.` : ""}</span></p>
       </section>`;
     }
     return `<section class="box w2-chg" aria-label="Thay đổi từ lần trước">
@@ -8003,8 +8028,9 @@ syncPlanUI(); renderNotice(); route(true);
         <div class="w2-acts">${muteButtons("e", w.slug)}${remove}</div>
       </li>`;
     }).join("");
+    const rivalLabel = slug => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(slug) ? slug.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ") : slug;
     const noNews = rivalWithoutNews().map(slug => `<li class="w2-row">
-        <span class="w2-plain"><b>${esc(slug)}</b><span class="w2-row-kind">đối thủ · từ hồ sơ của bạn · chưa có tin nào về ${esc(slug)}</span></span>
+        <span class="w2-plain"><b>${esc(rivalLabel(slug))}</b><span class="w2-row-kind">đối thủ · từ hồ sơ của bạn · RIGHTLY chưa có tin nào về đối thủ này</span></span>
         <div class="w2-acts"><button class="btn sm ghost" data-w2-rival-off="${esc(slug)}" title="Bỏ khỏi danh sách này, vẫn giữ trong hồ sơ">Bỏ</button></div>
       </li>`).join("");
     const topicRows = topics.map(t => {
@@ -8027,7 +8053,7 @@ syncPlanUI(); renderNotice(); route(true);
     const freq = d.freq === "weekly" ? "1 lần/tuần" : "1 lần/ngày";
     return `<a class="box w2-notify" href="#digest">
         <span><b>Báo cho tôi</b><span class="w2-sub">Bản tin sáng ${esc(d.hour || "07:00")} · ${freq}${d.on ? "" : " · chưa bật"}</span>
-          <span class="w2-sub">Báo Zalo theo loại sự kiện: sắp có. Trần báo là mặc định cấu hình được, không phải giới hạn cứng.</span></span>
+          <span class="w2-sub">Báo Zalo theo loại sự kiện: chưa có. Trần báo là mặc định cấu hình được, không phải giới hạn cứng.</span></span>
         <span class="w2-chev" aria-hidden="true">›</span></a>`;
   };
   const meLineHTML = () => `<button type="button" class="w2-me" data-me-edit title="${esc(S.me && S.me.sell || "")}">
@@ -8093,8 +8119,8 @@ syncPlanUI(); renderNotice(); route(true);
   document.addEventListener("click", e => {
     const t = e.target; if(!t || !t.closest) return;
     if(t.closest("[data-w2-seen]")){
-      session = {through:ASOF, first:false};
-      write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now()});
+      session = {through:ASOF, first:false, hyp:hypSigs()};
+      write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now(), hyp:session.hyp});
       log("watch_seen", "");
       rerender(); return;
     }

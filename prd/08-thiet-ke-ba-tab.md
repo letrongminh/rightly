@@ -1,6 +1,6 @@
 # Thiết kế lại: Hỏi RIGHTLY, Cơ hội, Theo dõi
 
-**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đã qua outside voice (§9), CPO đã chốt §6 ngày 01/12/2026. Đang làm vào prototype theo §8.
+**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đã qua outside voice (§9), CPO đã chốt §6 ngày 01/12/2026. Đã dựng vào prototype ngày 02/12/2026 (§10).
 **Bằng chứng:** [`../research/R09-ux-ba-tab.md`](../research/R09-ux-ba-tab.md) (đối thủ, hành vi người dùng, hiện trạng).
 **Liên quan:** [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) (hợp đồng Cơ hội và Hỏi RIGHTLY; tài liệu này **không đổi** các luật trong đó, trừ các điểm ghi ở §6) · [`07-feed-va-goi-su-dung.md`](07-feed-va-goi-su-dung.md) §9 (Hỏi RIGHTLY, Đào sâu, Theo dõi dùng chung dữ liệu) · [`00-brand.md`](00-brand.md) (giọng, không đổi).
 
@@ -242,3 +242,16 @@ Dữ liệu thật vẫn theo luật `AGENTS.md` §7. Bản phân tích mẫu, "
   - hạn suy ra từ quảng cáo bị xếp vào nhóm gấp → C1;
   - thiếu chỉ số chi phí → §7;
   - R09 cần ghi chú nguồn rõ hơn (Reuters dẫn lại qua bên thứ hai, Owler 15/17 loại, tên bài arXiv) → đã sửa trong R09.
+
+## 10. Đã dựng trong prototype (02/12/2026)
+
+Ba phiên opencode chạy song song, mỗi phiên một worktree. Claude gộp, kiểm, sửa. **Chưa thử với người dùng thật.**
+
+- **Bước 0 và Cơ hội:** C1–C9 và Q6 đã có. "Hỏi kết quả sau 3 ngày" (C6) chỉ hiện sau 3 ngày mô phỏng (Prototype › Sang ngày mới).
+- **Theo dõi:** T1, T2, T3, T5, T6, T7 và phần bản tin của T4. Báo Zalo theo loại sự kiện chưa làm (Q5).
+- **Hỏi RIGHTLY:** H1, H2, H3, H4, H5, H6, H7, H9, H10, H11. H8 (thẻ đối thủ cập nhật hằng tuần) chưa làm.
+- **Sửa khi kiểm:**
+  - Theo dõi đếm và liệt kê từng tin của câu chuyện nhiều tin, không còn "+2 link";
+  - "RIGHTLY đang có" không đếm khối X cũ đã bỏ;
+  - bản mẫu ghi đúng loại nguồn (trang của hãng, người thật trên X) và tỷ lệ nguồn gốc;
+  - `ageDays` tính theo ngày lịch giờ Việt Nam. Trước đó tuổi tin bị thiếu một ngày khi tin đăng giữa ngày, ví dụ "Cập nhật 30/11" hiện "hôm nay".
