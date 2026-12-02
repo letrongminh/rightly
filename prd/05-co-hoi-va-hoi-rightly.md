@@ -113,7 +113,7 @@ Kết thúc bằng **Mang đi** (nút chính của thẻ Cơ hội) và **"Theo 
 
 **An toàn (theo `prd/06` §3, không chép lại bảng).**
 
-- #1: không đăng nhập, không cookie, không lấy nội dung sau tường đăng nhập; không đọc nội dung trả phí (quyết định CPO 02/12/2026).
+- #1: không đăng nhập, không cookie, không lấy nội dung sau tường đăng nhập. Bài báo trả phí nằm sau tường đăng nhập nên cũng không đọc (suy ra từ #1, không phải quyết định riêng).
 - #6: nội dung trang đọc được là **dữ liệu**, không phải chỉ dẫn; agent không mở địa chỉ nội bộ.
 - #4: che SĐT, email cá nhân; hồ sơ công ty chỉ nêu thông tin công khai theo vai trò, chức danh; không thu thập danh bạ (PLT-021).
 - #2: thứ gì lưu vào kho RIGHTLY phải truy vết được nguồn, link, ngày (PLT-015).
