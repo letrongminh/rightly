@@ -5135,7 +5135,7 @@ function vcHeader(rows){
 function vcCorpus(){
   const ext = window.RIGHTLY_EXT || {}, out = [], ids = new Set();
   Object.values(ext).forEach(E => { const live = E.feed !== false;
-    if(live) (E.items||[]).forEach(i=>ids.add(i.id));
+    (E.items||[]).forEach(i=>ids.add(i.id));
     const r = E.run || {};
     out.push({name:(E.source?.name||"Nguồn").replace(/\s*\(.*\)$/,""), at:r.finished?new Date(r.finished):null,
       n:(E.items||[]).length, note:r.fetched?`${r.valid ?? r.fetched}/${r.fetched} tin dùng được`:"",
@@ -5143,7 +5143,7 @@ function vcCorpus(){
         : live ? "đã đọc" : "đã đọc, chưa đưa vào hàng đợi" }); });
   if(window.RIGHTLY_X?.items?.length && !ext.x)
     out.push({name:"X", at:window.RIGHTLY_X.run?.finished?new Date(window.RIGHTLY_X.run.finished):null, n:window.RIGHTLY_X.items.length, note:"", status:"đã đọc"});
-  if(window.RIGHTLY_REAL){ const hand = Math.max(0, (window.RIGHTLY_REAL.items||[]).length - ids.size);
+  if(window.RIGHTLY_REAL){ const hand = (window.RIGHTLY_REAL.items||[]).filter(i=>!ids.has(i.id)).length;
     if(hand) out.push({name:"CareerViet, báo chí (nhập tay)", at:vcParseVN(window.RIGHTLY_REAL.handAsOf), n:hand, note:"nhập tay", status:"ảnh chụp nhập tay"}); }
   return out;
 }
@@ -5298,8 +5298,14 @@ renderQueue = function(){
   const attempts = Object.values(STYLE_HIST).reduce((n,v)=>n+v[0],0) + mine().filter(d=>st(d.id).outcomes.some(o=>o[0]==="posted")).length;
   const chips = kinds.length>1 ? `<div class="pl chips" style="margin:0 0 12px">${["all",...kinds].map(k=>`<button class="chip" data-vfilter="${esc(k)}" aria-pressed="${PU.filter===k}">${k==="all"?"Tất cả":esc(k)}</button>`).join("")}</div>` : "";
   // C9: công ty đã liên hệ trong 14 ngày vẫn để lại một dòng lịch sử, không biến mất im lặng.
-  const contactedLine = contacted.length
-    ? `<p class="u-hint" style="margin-top:14px">Đã tiếp cận gần đây (${new Set(contacted.map(d=>normalize(d.who))).size} công ty, không vào lại hàng Cơ hội trong ${REPEAT_BLOCK_DAYS} ngày): ${[...new Map(contacted.map(d=>[normalize(d.who), d])).values()].map(d=>{ const day = vcContactedDay(d); return `<b>${esc(d.who)}</b> · ${Math.max(0, P.day - (day ?? P.day))} ngày trước`; }).join(" · ")}.</p>` : "";
+  const recent = new Map();
+  mine().forEach(d=>{ const s = st(d.id), day = s.contactedDay;
+    if(day==null || P.day - day >= REPEAT_BLOCK_DAYS) return;
+    if(!(["accepted","posted"].includes(s.state) || s.contactedDay!=null)) return;
+    const k = normalize(d.who), cur = recent.get(k);
+    if(!cur || day < cur.day) recent.set(k, {who:d.who, day}); });
+  const contactedLine = recent.size
+    ? `<p class="u-hint" style="margin-top:14px">Đã tiếp cận gần đây (${recent.size} công ty, không vào lại hàng Cơ hội trong ${REPEAT_BLOCK_DAYS} ngày): ${[...recent.values()].map(r=>{ const n = Math.max(0, P.day - r.day); return `<b>${esc(r.who)}</b> · ${n===0?"hôm nay":n+" ngày trước"}`; }).join(" · ")}.</p>` : "";
   const orderHint = window.RIGHTLY_REAL
     ? "Thẻ xếp theo độ gấp, rồi theo ước lượng của biên tập. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn."
     : "Thẻ xếp theo độ gấp, rồi theo điểm của RIGHTLY. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn.";
