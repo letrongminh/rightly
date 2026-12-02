@@ -8049,15 +8049,14 @@ if(window.RIGHTLY_REAL){
   const headText = sec => sec.querySelector(".section-head h2")?.textContent || "";
   const cardIds = sec => new Set([...sec.querySelectorAll(".card")].map(c => c.dataset.id));
 
-  // Tuổi của ảnh chụp tính từ mốc mới nhất, cùng cách với tiêu đề Cơ hội (vcAgeLabel).
-  const parseDmy = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s||"")); return m ? new Date(+m[3], +m[2]-1, +m[1]) : null; };
+  // Mốc của Hôm nay là TODAY, đúng mốc mà mọi thẻ dùng để ghi "hôm nay", "N ngày trước".
+  // Lấy mốc chụp mới nhất ở đây sẽ làm tiêu đề lệch một ngày so với thẻ bên dưới.
+  // Đồng hồ máy chỉ dùng để biết mốc đó đã cũ chưa, cùng cách với tiêu đề Cơ hội (vcAgeLabel).
   const snapAge = () => {
-    const dates = (window.rightlySnapDates ? window.rightlySnapDates() : []).map(parseDmy).filter(Boolean);
-    if(!dates.length) return {days:0, phrase:"hôm nay", date:null};
-    const d = new Date(Math.max(...dates));
-    const today = new Date(), d0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const days = Math.round((d0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-    const phrase = days <= 0 ? "hôm nay" : days === 1 ? "từ hôm qua" : `từ ${d.getDate()}/${d.getMonth()+1} · ${days} ngày trước`;
+    const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+    const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((d0 - d) / 864e5);
+    const phrase = days <= 0 ? "hôm nay" : `ngày ${d.getDate()}/${d.getMonth()+1}`;
     return {days, phrase, date:d};
   };
 
