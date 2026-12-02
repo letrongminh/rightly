@@ -1,7 +1,7 @@
 {
  "source": "ph",
- "run": "ph-20261202T0449",
- "generated_from": "data/ph/normalized-ph-20261202T0449.json",
+ "run": "ph-20261202T0649",
+ "generated_from": "data/ph/normalized-ph-20261202T0649.json",
  "version": "selection@2026-12-02",
  "note": "Mỗi mục là một thẻ. Agent chọn theo hai trục của gói tu-van-ai (prd/09 §3): công cụ tìm khách, outbound, CRM có AI (đối thủ hoặc thay thế) và công cụ AI agent mới.",
  "entries": [

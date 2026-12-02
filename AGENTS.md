@@ -108,7 +108,7 @@ node scripts/records.mjs <nguồn>          # bản ghi nguồn + sự kiện c�
 node scripts/feed-build.mjs --dry && node scripts/feed-build.mjs && node scripts/feed-check.mjs
 ```
 
-- Nguồn hiện có: `tender`, `vnw`, `reddit`, `g2`, `ads`, `x`, `hn`, `github`, `ph` (X lấy bằng `x-apify-fetch.mjs`, nhập như các nguồn khác; `x-import.mjs` chỉ còn nuôi bản khai `s-x` cũ, không dùng).
+- Nguồn hiện có: `tender`, `vnw`, `reddit`, `g2`, `ads`, `x`, `hn`, `github`, `ph`, `unikorn` (X lấy bằng `x-apify-fetch.mjs`, nhập như các nguồn khác; `x-import.mjs` chỉ còn nuôi bản khai `s-x` cũ, không dùng).
 - Actor Apify: ghim build, đặt trần USD mỗi lần chạy, xoá dataset sau khi chạy (đã có sẵn trong `scripts/lib/apify.mjs`).
 - Nguồn mới = một file `config/sources/<nguồn>.json` (bản khai, pháp lý, đường dự phòng, ánh xạ bản ghi → sự kiện, dòng thẻ) + thêm vào `SOURCES` trong `scripts/lib/pipeline.mjs`. Kiểu sự kiện mới = một mục trong `config/event_types.json`. Câu chữ thẻ sửa ở mẫu, rồi chạy lại `feed-build` (không lấy lại dữ liệu). `ext-import.mjs` đã bị thay, không dùng.
 

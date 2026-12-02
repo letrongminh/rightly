@@ -26,8 +26,9 @@ export async function api(p, opt = {}, tok){
 }
 
 // Chạy một actor đã ghim build, có trần chi phí và trần số kết quả; trả về {items, run}
-export async function runActor({ actor, build, input, maxUsd, maxItems, label }, tok){
+export async function runActor({ actor, build, input, maxUsd, maxItems, label, timeoutSecs }, tok){
   const qs = new URLSearchParams({ build, maxTotalChargeUsd: String(maxUsd) });
+  if (timeoutSecs) qs.set("timeout", String(timeoutSecs));   // mặc định của actor có thể quá ngắn (Product Hunt: TIMED-OUT sau 48/67 ngày 02/12/2026)
   if (maxItems) qs.set("maxItems", String(maxItems));
   const run = (await api(`/acts/${actor}/runs?${qs}`, { method: "POST", body: JSON.stringify(input) }, tok)).data;
   let st = run;

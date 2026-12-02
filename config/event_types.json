@@ -741,21 +741,39 @@
    "strength": [
     {
      "when": {
-      "field": "points",
-      "op": "gte",
-      "value": 100
+      "any": [
+       {
+        "field": "points",
+        "op": "gte",
+        "value": 100
+       },
+       {
+        "field": "votes",
+        "op": "gte",
+        "value": 200
+       }
+      ]
      },
      "value": 3,
-     "note": "≥ 100 điểm trên nơi ra mắt"
+     "note": "≥ 100 điểm HN hoặc ≥ 200 bình chọn PH"
     },
     {
      "when": {
-      "field": "points",
-      "op": "gte",
-      "value": 20
+      "any": [
+       {
+        "field": "points",
+        "op": "gte",
+        "value": 20
+       },
+       {
+        "field": "votes",
+        "op": "gte",
+        "value": 50
+       }
+      ]
      },
      "value": 2,
-     "note": "≥ 20 điểm"
+     "note": "≥ 20 điểm HN hoặc ≥ 50 bình chọn PH"
     },
     {
      "value": 1
@@ -784,6 +802,14 @@
      "comments": {
       "type": "integer",
       "minimum": 0
+     },
+     "votes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "day_rank": {
+      "type": "integer",
+      "minimum": 1
      }
     }
    },
@@ -792,7 +818,9 @@
     "feature": "Tính năng",
     "platform": "Nơi ra mắt",
     "points": "Điểm",
-    "comments": "Bình luận"
+    "comments": "Bình luận",
+    "votes": "Bình chọn lúc chụp",
+    "day_rank": "Hạng trong ngày"
    },
    "template": [
     {
@@ -814,6 +842,36 @@
       "op": "exists"
      },
      "text": " ({points} điểm, {comments} bình luận)"
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "field": "votes",
+        "op": "exists"
+       },
+       {
+        "field": "day_rank",
+        "op": "exists"
+       }
+      ]
+     },
+     "text": " ({votes} bình chọn, hạng {day_rank} trong ngày)"
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "field": "votes",
+        "op": "exists"
+       },
+       {
+        "field": "day_rank",
+        "op": "empty"
+       }
+      ]
+     },
+     "text": " ({votes} bình chọn)"
     },
     {
      "when": {
@@ -844,6 +902,16 @@
     {
      "key": "comments",
      "label": "Bình luận",
+     "format": "number"
+    },
+    {
+     "key": "votes",
+     "label": "Bình chọn lúc chụp",
+     "format": "number"
+    },
+    {
+     "key": "day_rank",
+     "label": "Hạng trong ngày",
      "format": "number"
     },
     {
@@ -1329,6 +1397,13 @@
      },
      "topics": {
       "type": "string"
+     },
+     "stars_delta": {
+      "type": "integer"
+     },
+     "delta_days": {
+      "type": "integer",
+      "minimum": 1
      }
     }
    },
@@ -1337,7 +1412,9 @@
     "stars": "Sao",
     "age_days": "Số ngày từ lúc tạo",
     "language": "Ngôn ngữ",
-    "topics": "Chủ đề gắn trên repo"
+    "topics": "Chủ đề gắn trên repo",
+    "stars_delta": "Sao tăng giữa hai lần chụp",
+    "delta_days": "Số ngày giữa hai lần chụp"
    },
    "template": [
     {
@@ -1362,6 +1439,22 @@
     },
     {
      "text": " ngày (đếm ngày {observed_vn})"
+    },
+    {
+     "when": {
+      "all": [
+       {
+        "field": "stars_delta",
+        "op": "gt",
+        "value": 0
+       },
+       {
+        "field": "delta_days",
+        "op": "exists"
+       }
+      ]
+     },
+     "text": ", tăng {stars_delta} sao trong {delta_days} ngày"
     }
    ],
    "facts": [
@@ -1386,6 +1479,16 @@
     {
      "key": "topics",
      "label": "Chủ đề gắn trên repo"
+    },
+    {
+     "key": "stars_delta",
+     "label": "Sao tăng giữa hai lần chụp",
+     "format": "number"
+    },
+    {
+     "key": "delta_days",
+     "label": "Số ngày giữa hai lần chụp",
+     "format": "number"
     },
     {
      "key": "published_at",

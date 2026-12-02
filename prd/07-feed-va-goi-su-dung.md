@@ -197,7 +197,7 @@ Người đọc tin không đi tuyến tính. Họ lướt, thấy một cụm �
   - nhà cung cấp `token-api.fpt.ai` (BYOK), embedding `multilingual-e5-large`, rerank `bge-reranker-v2-m3`;
   - LLM `gemma-4-31B-it` đặt tên chủ đề ngay từ đầu;
   - tin khác nguồn cùng nội dung thì gom luôn, không cần tách khối riêng;
-  - trừ thẻ có Cơ hội: không gộp theo nghĩa, để bằng chứng của Cơ hội chỉ là tin của chính công ty đó (outside voice 02/12); nút tách thẻ gộp chưa có trong prototype;
+  - trừ thẻ có Cơ hội: không gộp theo nghĩa, để bằng chứng của Cơ hội chỉ là tin của chính công ty đó (outside voice 02/12); người đọc tách được từng tin khỏi thẻ gộp và gộp lại (khoá `rightly-split-v1`, từ 02/12);
   - tên và câu tóm tắt chủ đề không được mang số không có trong tiêu đề các tin;
   - gợi ý và chủ đề theo hành vi đọc của người, không đòi lý do kiểm chứng cho từng gợi ý.
 - **Làm bước 1–4 của `kien-truc/04` §10 trong prototype.**

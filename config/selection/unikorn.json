@@ -1,0 +1,119 @@
+{
+ "source": "unikorn",
+ "run": "unikorn-20261202T0658",
+ "generated_from": "data/unikorn/normalized-unikorn-20261202T0658.json",
+ "version": "selection@2026-12-02",
+ "note": "Mỗi mục là một thẻ. Sản phẩm Việt trên Unikorn theo hai trục của gói tu-van-ai (prd/09 §3): công cụ bán hàng, CSKH, tìm hiểu đối thủ (đối thủ hoặc thay thế của RIGHTLY) và hạ tầng AI cho đội tư vấn.",
+ "entries": [
+  {
+   "entity": "deskquant",
+   "name": "DeskQuant",
+   "lane": "product",
+   "ids": [
+    "69ac2736-84a5-4ae6-b049-57a4e8506de8"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "ads-spy-tool",
+   "name": "Ads Spy Tool",
+   "lane": "product",
+   "ids": [
+    "60bfc74b-39b2-4516-8382-f3733124f4e2"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "trolypage",
+   "name": "TrolyPage",
+   "lane": "product",
+   "ids": [
+    "3815678f-54a3-4e0e-b7f3-5e890d052387"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "sellora",
+   "name": "Sellora",
+   "lane": "product",
+   "ids": [
+    "d6fc6abc-b7be-47d2-9bd3-b8cf22c891ab"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "swich",
+   "name": "Swich",
+   "lane": "product",
+   "ids": [
+    "d4545320-908e-4dc0-bf48-25f5d60f093b"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "heilo",
+   "name": "Heilo",
+   "lane": "product",
+   "ids": [
+    "02abdfd6-a0f9-4e31-b3f5-189f7abe495b"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "firetell",
+   "name": "Firetell",
+   "lane": "product",
+   "ids": [
+    "cd166f95-1ab2-4112-8306-da62900fe9cc"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "broker-crm",
+   "name": "Broker CRM",
+   "lane": "product",
+   "ids": [
+    "989d1e03-4295-4642-a71e-af23d776d320"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "kit-viet",
+   "name": "Kit Việt",
+   "lane": "product",
+   "ids": [
+    "69595ea4-b8da-4578-b06d-d75c598e4224"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "apiz",
+   "name": "APIZ",
+   "lane": "product",
+   "ids": [
+    "983f0914-038a-4a71-86ea-dcf02c9aec13"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  }
+ ]
+}

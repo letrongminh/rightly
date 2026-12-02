@@ -1,0 +1,246 @@
+{
+ "id": "unikorn",
+ "source": {
+  "id": "unikorn",
+  "name": "Unikorn (sản phẩm Việt mới ra mắt)",
+  "lane": "product",
+  "tier": "Trang công khai · chạy thử",
+  "cost": "$0",
+  "family": "launch",
+  "credibility": 0.6
+ },
+ "feed": true,
+ "vn": [
+  "yes",
+  "Sản phẩm đăng trên Unikorn, nền tảng chia sẻ sản phẩm công nghệ do người Việt xây dựng."
+ ],
+ "spec": {
+  "id": "s-unikorn",
+  "name": "Unikorn: sản phẩm công nghệ Việt mới ra mắt (B2B, AI)",
+  "lane": "Sản phẩm",
+  "family": "launch",
+  "connector": "html_list_detail",
+  "tier": "grey",
+  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = id sản phẩm",
+  "params": [
+   [
+    "Trang đọc",
+    "{{input.pages|join:\" | \"}}"
+   ],
+   [
+    "Tuổi tối đa",
+    "{{input.max_age_days}} ngày"
+   ],
+   [
+    "Nghỉ giữa hai trang",
+    "{{input.pause_ms|div:1000}} giây"
+   ]
+  ],
+  "legal": {
+   "terms": "Trang công khai; robots.txt cho phép (chặn /api/*, /login, /profile). Điều khoản cấm sao chép hàng loạt vượt API/MCP và yêu cầu ghi nguồn, link về trang gốc: đọc ≤ 12 trang mỗi lần, link thẻ là trang sản phẩm Unikorn. API/MCP cần tài khoản: không dùng",
+   "purpose": "Phát hiện sản phẩm công nghệ Việt mới ra mắt: đối thủ, đối tác hoặc khách tiềm năng của khách hàng RIGHTLY",
+   "pii": "Không giữ tên, ảnh người làm sản phẩm",
+   "abroad": "Không"
+  },
+  "backups": "Đường 2: API/MCP chính thức của Unikorn (cần tài khoản và ứng dụng kết nối; hỏi CPO trước). Đường 3: sitemap sản phẩm (chỉ có ngày cập nhật, không có ngày ra mắt).",
+  "notesExtra": "Số vỗ tay (upvotes) và bình luận lúc chụp."
+ },
+ "mapping": {
+  "version": "unikorn@2026-12-02",
+  "provider": {
+   "kind": "html_list_detail",
+   "ref": "unikorn.vn/leaderboard, /categories"
+  },
+  "provenance": {
+   "origin": "unikorn.vn (trang công khai: bảng xếp hạng, danh mục)",
+   "license_note": "Trang sản phẩm công khai trên Unikorn; chạy thử một lần do người bấm; ghi nguồn và link về trang gốc theo điều khoản Unikorn",
+   "source_tier": "grey"
+  },
+  "record": {
+   "record_type": {
+    "const": "launch"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "vi"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice2000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "attrs.kind": {
+    "path": "$.kind"
+   },
+   "attrs.product": {
+    "path": "$.product"
+   },
+   "attrs.tagline": {
+    "path": "$.tagline"
+   },
+   "attrs.platform": {
+    "path": "$.platform"
+   },
+   "attrs.query": {
+    "path": "$.query"
+   },
+   "attrs.axis": {
+    "path": "$.axis"
+   },
+   "metrics.votes": {
+    "path": "$.votes",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.comments": {
+    "path": "$.comments",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.category": {
+    "path": "$.category"
+   },
+   "attrs.website": {
+    "path": "$.website"
+   },
+   "attrs.month_rank": {
+    "path": "$.month_rank",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.unikorn_points": {
+    "path": "$.unikorn_points",
+    "steps": [
+     "number"
+    ]
+   }
+  },
+  "events": [
+   {
+    "event_type": "launch",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.product",
+     "prefix": "product:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "product": {
+      "from": "attrs.product",
+      "origin": "extracted"
+     },
+     "feature": {
+      "from": "attrs.tagline",
+      "origin": "extracted"
+     },
+     "platform": {
+      "from": "attrs.platform",
+      "origin": "extracted"
+     },
+     "votes": {
+      "from": "metrics.votes",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "comments": {
+      "from": "metrics.comments",
+      "origin": "copied",
+      "kind": "number"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days",
+     "value": 30
+    },
+    "reason": "older_than_30d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "Unikorn",
+  "link_label": "Unikorn · {product}",
+  "quote_label": "Mô tả của người ra mắt",
+  "quote_foot": "Unikorn · ra mắt {published_vn}",
+  "quote_link_label": "Mở trên Unikorn",
+  "badges": [
+   [
+    {
+     "text": "Ra mắt {published_vn}"
+    }
+   ],
+   [
+    {
+     "when": {
+      "field": "votes",
+      "op": "exists"
+     },
+     "text": "▲ {votes} bình chọn"
+    }
+   ]
+  ]
+ }
+}

@@ -41,6 +41,10 @@
    [
     "Tạo từ ngày",
     "{{input.created_since}}"
+   ],
+   [
+    "Đà tăng",
+    "So sánh số sao với lần chụp trước khi hai lần cách ≥ 1 ngày; một lần chụp không ghi \"tăng\""
    ]
   ],
   "legal": {
@@ -53,7 +57,7 @@
   "notesExtra": "Số sao là của thời điểm chụp; thẻ ghi rõ \"sau N ngày từ lúc tạo\"."
  },
  "mapping": {
-  "version": "github@2026-12-02",
+  "version": "github@2026-12-02b",
   "provider": {
    "kind": "http_json",
    "ref": "api.github.com/search/repositories"
@@ -167,6 +171,18 @@
    },
    "attrs.axis": {
     "path": "$.axis"
+   },
+   "attrs.stars_delta": {
+    "path": "$.stars_delta",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.delta_days": {
+    "path": "$.delta_days",
+    "steps": [
+     "number"
+    ]
    }
   },
   "events": [
@@ -201,6 +217,16 @@
      "topics": {
       "from": "attrs.topics",
       "origin": "extracted"
+     },
+     "stars_delta": {
+      "from": "attrs.stars_delta",
+      "origin": "extracted",
+      "kind": "number"
+     },
+     "delta_days": {
+      "from": "attrs.delta_days",
+      "origin": "extracted",
+      "kind": "number"
      }
     }
    }

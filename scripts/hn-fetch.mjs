@@ -29,7 +29,7 @@ const QUERIES = [
     .map((q) => ({ q, axis: "sales", min: { show_hn: 5, story: 30 } })),
   ...["\"agent\"", "\"agents\"", "\"MCP\""].map((q) => ({ q, axis: "ai", min: { show_hn: 50, story: 150 } })),
 ];
-const PER_QUERY = 50, MAX_AGE_DAYS = 30;
+const PER_QUERY = 50, MAX_PAGES = 3, MAX_AGE_DAYS = 30;
 
 const plain = (s) => String(s || "").replace(/<p>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, "\"").replace(/&#x2F;/g, "/").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 
@@ -42,8 +42,8 @@ function parseTitle(t) {
   return { kind: m[1].toLowerCase() === "show" ? "show_hn" : "launch_hn", product: (cut ? cut[1] : rest).trim(), tagline: cut ? cut[2].trim() : null };
 }
 
-async function search({ q, min }, tag, since) {
-  const url = `${API}?query=${encodeURIComponent(q)}&tags=${tag}&hitsPerPage=${PER_QUERY}&restrictSearchableAttributes=title,story_text&typoTolerance=false&advancedSyntax=true&numericFilters=${encodeURIComponent(`created_at_i>${since},points>=${min[tag === "show_hn" ? "show_hn" : "story"]}`)}`;
+async function search({ q, min }, tag, since, page = 0) {
+  const url = `${API}?query=${encodeURIComponent(q)}&tags=${tag}&hitsPerPage=${PER_QUERY}&page=${page}&restrictSearchableAttributes=title,story_text&typoTolerance=false&advancedSyntax=true&numericFilters=${encodeURIComponent(`created_at_i>${since},points>=${min[tag === "show_hn" ? "show_hn" : "story"]}`)}`;
   const r = await fetch(url, { headers: { "User-Agent": UA } });
   if (!r.ok) throw new Error(`${q} (${tag}) → ${r.status}`);
   return r.json();
@@ -67,11 +67,13 @@ async function main() {
   if (DRY) { QUERIES.forEach((x) => console.log(`  ${x.axis.padEnd(5)} ${x.q} · Show HN ≥ ${x.min.show_hn} điểm, bài ≥ ${x.min.story} điểm`)); return; }
   const start = Date.now(), all = [], runs = [];
   for (const x of QUERIES) for (const tag of ["show_hn", "story"]) {
-    const d = await search(x, tag, since);
-    (d.hits || []).forEach((h) => all.push(normalize(h, x, tag)));
-    runs.push({ truncated: (d.nbHits ?? 0) > (d.hits || []).length, query: x.q, axis: x.axis, min_points: x.min[tag === "show_hn" ? "show_hn" : "story"], tag, hits: d.nbHits ?? 0, fetched: (d.hits || []).length });
-    console.log(`  ${(d.hits || []).length}/${d.nbHits ?? 0} · ${tag} · ${x.q}`);
-    if ((d.nbHits ?? 0) > (d.hits || []).length) console.log(`    ! chỉ lấy ${(d.hits || []).length}/${d.nbHits}: kết quả bị cắt (chưa phân trang)`);
+    // phân trang tới MAX_PAGES trang; còn thiếu thì ghi truncated trong nhật ký
+    let d = await search(x, tag, since), hits = [...(d.hits || [])];
+    for (let p = 1; p < Math.min(d.nbPages ?? 1, MAX_PAGES); p++) { await new Promise((r) => setTimeout(r, 400)); hits = hits.concat((await search(x, tag, since, p)).hits || []); }
+    hits.forEach((h) => all.push(normalize(h, x, tag)));
+    runs.push({ truncated: (d.nbHits ?? 0) > hits.length, query: x.q, axis: x.axis, min_points: x.min[tag === "show_hn" ? "show_hn" : "story"], tag, hits: d.nbHits ?? 0, fetched: hits.length });
+    console.log(`  ${hits.length}/${d.nbHits ?? 0} · ${tag} · ${x.q}`);
+    if ((d.nbHits ?? 0) > hits.length) console.log(`    ! chỉ lấy ${hits.length}/${d.nbHits}: kết quả bị cắt (quá ${MAX_PAGES} trang)`);
     await new Promise((r) => setTimeout(r, 400));
   }
   const seen = new Set();

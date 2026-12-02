@@ -4,8 +4,8 @@
   "id": "ph",
   "name": "Product Hunt (sản phẩm mới ra mắt)",
   "lane": "product",
-  "tier": "Feed công khai · chạy thử",
-  "cost": "$0",
+  "tier": "Feed công khai + actor Apify (Xám) · chạy thử",
+  "cost": "$0,0034/sản phẩm (số bình chọn)",
   "family": "launch",
   "credibility": 0.6
  },
@@ -19,8 +19,8 @@
   "name": "Product Hunt: sản phẩm mới quanh bán hàng B2B, CRM, marketing tự động, AI",
   "lane": "Sản phẩm",
   "family": "launch",
-  "connector": "rss",
-  "tier": "green",
+  "connector": "rss + apify_actor",
+  "tier": "grey",
   "schedule": "Chưa chạy theo lịch (chạy thử tay)",
   "capDay": 0,
   "capMonth": 0,
@@ -40,28 +40,32 @@
    ],
    [
     "Số bình chọn",
-    "Không có trong feed; cần API (xin phép dùng thương mại) hoặc actor đọc trang"
+    "actor {{votes.actor}} build {{votes.build}} (LIMITED_PERMISSIONS, không trường đăng nhập): gắn {{votes.attached}}/{{valid}}, lệch lần ra mắt {{votes.mismatch}}"
+   ],
+   [
+    "Token",
+    "Kho bí mật phía server: apify"
    ]
   ],
   "legal": {
-   "terms": "Feed công khai do Product Hunt phát; robots.txt không chặn /feed. API GraphQL mặc định cấm dùng thương mại nếu chưa xin phép: chưa dùng",
+   "terms": "Feed công khai do Product Hunt phát; robots.txt không chặn /feed. Số bình chọn đọc trang qua actor Apify (Xám). API GraphQL mặc định cấm dùng thương mại nếu chưa xin phép: chưa dùng",
    "purpose": "Phát hiện sản phẩm mới ra mắt cạnh tranh hoặc bổ sung cho công cụ bán hàng B2B, và công cụ AI mới",
    "pii": "Không giữ tên người ra mắt",
-   "abroad": "Có: Product Hunt (Mỹ)"
+   "abroad": "Có: Product Hunt (Mỹ), Apify (EU)"
   },
-  "backups": "Đường 2: API GraphQL v2 với token nhà phát triển (có số bình chọn; cần xin phép hello@producthunt.com cho mục đích thương mại). Đường 3: actor Apify đọc trang (Xám, có phí).",
-  "notesExtra": "Feed không có số bình chọn: thẻ chỉ ghi ngày ra mắt và mô tả của người ra mắt."
+  "backups": "Đường 2: API GraphQL v2 với token nhà phát triển (cần xin phép hello@producthunt.com cho mục đích thương mại). Đường 3: chỉ feed, không số bình chọn.",
+  "notesExtra": "Số bình chọn chỉ gắn khi ngày ra mắt actor trả về khớp ngày bài trên feed (±1 ngày)."
  },
  "mapping": {
-  "version": "ph@2026-12-02",
+  "version": "ph@2026-12-02b",
   "provider": {
    "kind": "rss",
    "ref": "www.producthunt.com/feed"
   },
   "provenance": {
    "origin": "www.producthunt.com/feed (feed Atom công khai theo danh mục)",
-   "license_note": "Feed công khai của Product Hunt; chạy thử một lần do người bấm; không có số bình chọn",
-   "source_tier": "green"
+   "license_note": "Feed công khai của Product Hunt; số bình chọn đọc qua actor Apify (Xám); chạy thử một lần do người bấm",
+   "source_tier": "grey"
   },
   "record": {
    "record_type": {
@@ -143,6 +147,24 @@
     "steps": [
      "join_comma"
     ]
+   },
+   "metrics.votes": {
+    "path": "$.votes",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.comments": {
+    "path": "$.comments",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.day_rank": {
+    "path": "$.day_rank",
+    "steps": [
+     "number"
+    ]
    }
   },
   "events": [
@@ -167,6 +189,21 @@
      "platform": {
       "from": "attrs.platform",
       "origin": "extracted"
+     },
+     "votes": {
+      "from": "metrics.votes",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "day_rank": {
+      "from": "attrs.day_rank",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "comments": {
+      "from": "metrics.comments",
+      "origin": "copied",
+      "kind": "number"
      }
     }
    }
@@ -206,6 +243,15 @@
    [
     {
      "text": "Ra mắt {published_vn}"
+    }
+   ],
+   [
+    {
+     "when": {
+      "field": "votes",
+      "op": "exists"
+     },
+     "text": "▲ {votes} bình chọn"
     }
    ]
   ]
