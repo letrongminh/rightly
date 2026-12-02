@@ -5924,7 +5924,7 @@ renderDigest = function(){
   renderNotice = function(){ baseNotice(); $("#notice").hidden = true; document.body.classList.add("notice-off"); };
   // Nút "Prototype" trên thanh đầu: gom mọi công cụ mô phỏng vào một chỗ
   $("#account").insertAdjacentHTML("beforebegin", `<button class="proto-btn" id="proto-btn" type="button" aria-label="Mở bảng điều khiển prototype">Prototype</button>`);
-  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1"];
+  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1","rightly-watch-seen-v1","rightly-watch-mute-v1","rightly-watch-auto-v1"];
   function openProto(){
     const solo = PL.hasPlan(), st = PL.state();
     modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Bảng điều khiển prototype</h2>
@@ -7361,6 +7361,423 @@ if(window.RIGHTLY_REAL){
 }
 
 syncPlanUI(); renderNotice(); route(true);
+</script>
+<style>
+/* ===================== THEO DÕI V2 (prd/08 §5) ===================== */
+.w2-chg{margin-bottom:18px}
+.w2-chg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.w2-chg-head h2{font-size:17px}
+.w2-chg-empty{margin-top:6px;font-size:14px;line-height:1.5;color:var(--ink)}
+.w2-chg-empty .w2-sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.w2-rows{margin-top:8px}
+.w2-chg-row{border-top:1px solid var(--line)}
+.w2-chg-row>summary{list-style:none;cursor:pointer;display:grid;gap:3px;padding:12px 0;min-height:56px;align-content:center}
+.w2-chg-row>summary::-webkit-details-marker{display:none}
+.w2-chg-row>summary:hover .w2-chg-name b{color:var(--accent)}
+.w2-chg-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.w2-chg-name b{font-size:14.5px;font-weight:600;transition:color .12s}
+.w2-kind{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.w2-kind.rival{background:var(--bad-soft);color:var(--bad)}
+.w2-chg-headline{font-size:13px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2-chg-meta{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.w2-chev{font-size:15px;line-height:1;transition:transform .15s}
+.w2-chg-row[open] .w2-chev{transform:rotate(90deg)}
+.w2-why{font-size:11.5px;color:var(--muted)}
+.w2-items{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}
+.w2-item{border-left:2px solid var(--line);padding:2px 0 2px 12px;min-width:0}
+.w2-item-what{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.w2-quote{margin:7px 0 0;padding:6px 0 6px 10px;border-left:2px solid var(--accent-soft);font-size:13px;line-height:1.5;color:var(--ink)}
+.w2-quote cite{display:block;margin-top:4px;font-style:normal;font-size:11.5px;color:var(--muted)}
+.w2-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.w2-item-meta a{font-weight:600;display:inline-flex;align-items:center;min-height:34px}
+.w2-src{padding:1px 8px;border-radius:999px;background:var(--surface-2);font-weight:600}
+.w2-note{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.w2-row-foot{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.w2-row-foot a{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;min-height:40px}
+.w2-list{list-style:none;margin:6px 0 0;padding:0}
+.w2-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.w2-row:first-child{border-top:0}
+.w2-main{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0;color:var(--ink);text-decoration:none}
+.w2-main b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2-main .w2-row-kind{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.w2-plain{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.w2-plain b{font-size:14px}
+.w2-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.w2-muted{font-size:11.5px;font-weight:600;color:var(--warn)}
+.w2-notify{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:var(--ink);text-decoration:none;min-height:48px}
+.w2-notify>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.w2-notify b{font-size:14px}
+.w2-notify .w2-sub{font-size:12.5px;color:var(--muted)}
+.w2-me{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer;min-height:48px}
+.w2-me:hover{border-color:var(--accent)}
+.w2-me-k{font-weight:600;white-space:nowrap}
+.w2-me-v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.w2-toast{display:flex;align-items:center;gap:12px;text-align:left}
+.w2-toast button{border:0;background:none;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer;padding:4px 2px;min-height:28px}
+@media(max-width:520px){.w2-row .w2-acts{width:100%}}
+</style>
+<script>
+/* ===================== THEO DÕI V2 (prd/08 §5 · T1–T7) =====================
+   Lớp cuối, bọc renderWatch đã có. Mọi thứ ở đây là của riêng màn Theo dõi:
+   T1 "Thay đổi từ lần trước", T2 trạng thái "không đổi", T3 đối thủ từ hồ sơ,
+   T4 một dòng "Báo cho tôi", T5 tắt tiếng có hoàn tác, T6 hồ sơ thu một dòng,
+   T7 tóm tắt "Đang theo dõi (N)", cộng chấm trên tab khi có thay đổi chưa xem. */
+(() => {
+  /* ---------- ngày của ảnh chụp (mọi mốc tính theo TODAY, không dùng đồng hồ máy) ---------- */
+  const ASOF = (() => { const d = new Date(TODAY); d.setHours(0,0,0,0); return d; })();
+  const pad = n => String(n).padStart(2,"0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const dmy = d => `${d.getDate()}/${d.getMonth()+1}`;
+  const dmyLong = d => (ASOF - d) > 90*86400000 ? `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}` : dmy(d);
+  const parseISO = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||"")); if(!m) return null;
+    const d = new Date(+m[1], +m[2]-1, +m[3]); d.setHours(0,0,0,0); return d; };
+  const dayDate = days => { const d = new Date(ASOF); d.setDate(d.getDate() - (Number(days)||0)); return d; };
+  const clip = (s, n) => { const t = String(s||"").replace(/\s+/g," ").trim(); if(t.length<=n) return t;
+    const c = t.slice(0, n-1), sp = c.lastIndexOf(" "); return (sp > n*0.6 ? c.slice(0,sp) : c).replace(/\s+$/,"") + "…"; };
+
+  /* ---------- khoá mới ---------- */
+  const SEEN_KEY = "rightly-watch-seen-v1";   // {through:"YYYY-MM-DD", seenAt}
+  const MUTE_KEY = "rightly-watch-mute-v1";   // {"e:slug"|"t:slug": {mode:"forever"|"until", until}}
+  const AUTO_KEY = "rightly-watch-auto-v1";   // {removed:[slug], followedAt:{slug:"YYYY-MM-DD"}}
+  const read = (k, d0) => { try { const v = localStorage.getItem(k); return v==null ? d0 : JSON.parse(v); } catch(e){ return d0; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+
+  let session = null;   // {through:Date, first:bool} của lần mở #watch trong trang này
+
+  const storedThrough = () => { const o = read(SEEN_KEY, null); return o && typeof o === "object" ? parseISO(o.through) : null; };
+  function windowFromStore(){
+    const t = storedThrough();
+    if(t) return {through:t, first:false};
+    const d = new Date(ASOF); d.setDate(d.getDate() - 6);   // lần đầu: 7 ngày gần nhất của ảnh chụp
+    return {through:d, first:true};
+  }
+  function openWindow(){
+    if(session) return session;
+    session = windowFromStore();
+    write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now()});
+    return session;
+  }
+  const inWindow = (days, win) => { const d = dayDate(days); return win.first ? d >= win.through : d > win.through; };
+
+  /* ---------- tắt tiếng ---------- */
+  const mutes = () => { const o = read(MUTE_KEY, null); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; };
+  function muteInfo(kind, slug){
+    const m = mutes()[kind+":"+slug]; if(!m) return null;
+    if(m.mode === "forever") return {mode:"forever", label:"đã tắt hẳn"};
+    const d = parseISO(m.until); if(!d || d < ASOF) return null;
+    return {mode:"until", until:d, label:`đã tắt tiếng tới ${dmy(d)}`};
+  }
+  const isMuted = (kind, slug) => !!muteInfo(kind, slug);
+
+  /* ---------- đối thủ khai trong hồ sơ (T3) ---------- */
+  const auto = () => { const o = read(AUTO_KEY, null) || {};
+    return {removed:Array.isArray(o.removed)?o.removed:[], followedAt:(o.followedAt && typeof o.followedAt==="object")?o.followedAt:{}}; };
+  const profileRivals = () => [...new Set((S.me && Array.isArray(S.me.rivals)) ? S.me.rivals : [])];
+  const rivalSlugs = () => profileRivals().filter(s => ITEMS.some(i => i.entity === s));
+  const rivalWithoutNews = () => { const rm = auto().removed; return profileRivals().filter(s => !rm.includes(s) && !ITEMS.some(i => i.entity === s)); };
+
+  function watchList(){
+    const rivals = new Set(rivalSlugs()), rm = new Set(auto().removed), out = [], seen = new Set();
+    const push = (slug, from) => {
+      if(!slug || seen.has(slug)) return;
+      const it = ITEMS.find(i => i.entity === slug); if(!it) return;
+      seen.add(slug);
+      out.push({slug, name:it.name, kind: rivals.has(slug) ? "đối thủ" : "công ty", from});
+    };
+    (S.watch.entities||[]).forEach(s => push(s, "bạn"));   // bấm tay: "bạn theo dõi", kể cả khi cũng là đối thủ trong hồ sơ
+    rivalSlugs().forEach(s => { if(!rm.has(s)) push(s, "hồ sơ"); });
+    return out;
+  }
+  const kindClass = k => k === "đối thủ" ? "w2-kind rival" : "w2-kind";
+  const kindRank = k => ({"đối thủ":0,"công ty":1,"chủ đề":2,"giả thuyết":3})[k] ?? 4;
+
+  /* ---------- tin của một thực thể, gồm tin đã gộp (mỗi tin giữ link riêng) ---------- */
+  // Ngày của chính tin: ưu tiên ngày ghi trong nhãn/câu trích gốc, thiếu thì lấy tuổi tin (days).
+  const DATE_RE = /(\d{1,2})\/(\d{1,2})\/(\d{4})/;
+  function exactDays(){
+    for(let i=0;i<arguments.length;i++){
+      const m = DATE_RE.exec(String(arguments[i]||"")); if(!m) continue;
+      const d = new Date(+m[3], +m[2]-1, +m[1]); if(isNaN(d)) continue; d.setHours(0,0,0,0);
+      const n = Math.round((ASOF - d) / 86400000);
+      if(n >= 0 && n <= 4000) return n;
+    }
+    return null;
+  }
+  function piecesOf(slug){
+    const out = [];
+    ITEMS.filter(i => i.entity === slug && enabled(i)).forEach(i => {
+      const lq = (i.quote && i.quote.text) ? i.quote : null;
+      const ld = exactDays((i.badges||[]).map(b => b[1]).join(" · "), lq && lq.foot);
+      out.push({days: ld != null ? ld : (Number(i.leadDays ?? i.days)||0), what:i.what||"", outlet:i.outlet||"",
+        links:(i.links||[]).filter(l => l && l.url), quote:lq, src:(i.src||[])[0]||""});
+      (i.members||[]).forEach(m => {
+        const mq = (m.quote && m.quote.text) ? m.quote : null;
+        const md = exactDays(m.badge, mq && mq.foot);
+        out.push({days: md != null ? md : (Number(m.days)||0), what:m.what||"", outlet:m.outlet||"",
+          links:(m.links||[]).filter(l => l && l.url), quote:mq, src:""});
+      });
+    });
+    return out;
+  }
+  const srcName = p => p.outlet || (SRC[p.src] && SRC[p.src].name) || "nguồn";
+
+  /* ---------- dựng danh sách thay đổi ---------- */
+  function buildChanges(win){
+    const rows = [];
+    watchList().forEach(w => {
+      if(isMuted("e", w.slug)) return;
+      const fresh = piecesOf(w.slug).filter(p => inWindow(p.days, win));
+      const withLink = fresh.filter(p => p.links.length).sort((a,b) => a.days - b.days);
+      if(!withLink.length) return;
+      const fa = auto().followedAt[w.slug], fd = fa ? parseISO(fa) : null;
+      rows.push({type:"entity", slug:w.slug, name:w.name, kind:w.kind, href:`#e-${w.slug}`,
+        why: w.from === "hồ sơ" ? "đối thủ bạn đã khai" : `bạn bấm Theo dõi${fd ? " ngày "+dmy(fd) : ""}`,
+        pieces:withLink, noLink:fresh.length - withLink.length, newest:withLink[0].days});
+    });
+    // Chủ đề không vào danh sách thay đổi: số theo tuần của ảnh chụp không có ngày từng tin,
+    // đưa vào đây là bịa ra một "thay đổi" không kiểm chứng được. Chủ đề vẫn nằm ở mục Đang theo dõi.
+    let hyps = []; try { hyps = ASK.watched(); } catch(e){ hyps = []; }
+    hyps.forEach(x => {
+      const lc = x.lastCheck || "";
+      if(!/thêm\s+\d+\s+nguồn/i.test(lc)) return;      // prd/05 §3.4: chỉ báo khi đổi đáng kể
+      rows.push({type:"hypo", slug:x.id, name:x.q, kind:"giả thuyết", href:`#hoi-${x.id}`, why:"giả thuyết bạn lưu",
+        pieces:[{days:0, what:lc, outlet:"Bản phân tích của bạn", links:[{label:"Mở bản phân tích", url:`#hoi-${x.id}`}], quote:null, src:"", noDate:true}],
+        noLink:0, newest:0, note:"RIGHTLY chưa ghi ngày của lần kiểm lại này."});
+    });
+    return rows.sort((a,b) => b.newest - a.newest || kindRank(a.kind) - kindRank(b.kind) || a.name.localeCompare(b.name,"vi"));
+  }
+  const changesCount = rows => rows.reduce((n,r) => n + r.pieces.length, 0);
+
+  /* ---------- HTML: từng tin ---------- */
+  function itemHTML(p){
+    const l = p.links[0], extra = p.links.length - 1;
+    const external = l && !/^#/.test(l.url);
+    const dayTxt = p.noDate ? "chưa ghi ngày" : dmy(dayDate(p.days));
+    const src = srcName(p);
+    const dupSrc = l && l.label && String(l.label).toLowerCase().startsWith(String(src).toLowerCase());
+    return `<li class="w2-item">
+      <p class="w2-item-what">${esc(p.what)}</p>
+      ${p.quote ? `<blockquote class="w2-quote">“${esc(p.quote.text)}”${p.quote.foot ? `<cite>${esc(p.quote.foot)}</cite>` : ""}</blockquote>` : ""}
+      <div class="w2-item-meta">${dupSrc ? "" : `<span class="w2-src">${esc(src)}</span>`}<span>${dayTxt}</span>
+        <a href="${esc(l.url)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(l.label || "Mở nguồn")}</a>
+        ${extra > 0 ? `<span>+${extra} link</span>` : ""}</div>
+    </li>`;
+  }
+
+  function changeRowHTML(r){
+    const n = r.pieces.length;
+    const meta = r.type === "hypo" ? "kiểm lại tuần này"
+      : `${n} tin mới · mới nhất ${dmy(dayDate(r.newest))}`;
+    return `<details class="w2-chg-row">
+      <summary>
+        <span class="w2-chg-name"><b>${esc(r.name)}</b><span class="${kindClass(r.kind)}">${r.kind}</span></span>
+        <span class="w2-chg-headline">${esc(clip(r.pieces[0].what, 150))}</span>
+        <span class="w2-chg-meta">${meta} <span class="w2-chev" aria-hidden="true">›</span></span>
+        <span class="w2-why">Vì sao báo: ${esc(r.why)}</span>
+      </summary>
+      <ol class="w2-items">${r.pieces.map(itemHTML).join("")}</ol>
+      ${r.note ? `<p class="w2-note">${esc(r.note)}</p>` : ""}
+      ${r.noLink ? `<p class="w2-note">${r.noLink} tin chưa có link kiểm chứng nên không hiện.</p>` : ""}
+      <div class="w2-row-foot"><a href="${esc(r.href)}">Mở ${r.type === "entity" ? "trang" : "bản phân tích"} ${esc(clip(r.name, 42))} ›</a></div>
+    </details>`;
+  }
+
+  function ledInWindow(win){
+    let n = 0;
+    ITEMS.filter(enabled).forEach(i => {
+      if(inWindow(Number(i.leadDays ?? i.days)||0, win)) n++;
+      (i.members||[]).forEach(m => { if(inWindow(Number(m.days)||0, win)) n++; });
+    });
+    return n;
+  }
+  function changesHTML(){
+    const win = openWindow();
+    const rows = buildChanges(win);
+    const n = changesCount(rows);
+    if(!n){
+      // T2: "không đổi" là trạng thái hợp lệ, không phải lỗi (prd/05 §3.4)
+      const mutedN = watchList().filter(w => isMuted("e", w.slug) &&
+        piecesOf(w.slug).some(p => p.links.length && inWindow(p.days, win))).length;
+      return `<section class="box w2-chg" aria-label="Thay đổi từ lần trước">
+        <div class="w2-chg-head"><h2>Thay đổi từ lần trước</h2></div>
+        <p class="w2-chg-empty">Không có gì đổi từ ${dmy(win.through)}.<span class="w2-sub">RIGHTLY đã đọc ${ledInWindow(win)} tin mới trong ảnh chụp.${mutedN ? ` ${mutedN} mục đang tắt tiếng.` : ""}</span></p>
+      </section>`;
+    }
+    return `<section class="box w2-chg" aria-label="Thay đổi từ lần trước">
+      <div class="w2-chg-head"><h2>${n} thay đổi từ ${dmy(win.through)}</h2><button class="btn sm" data-w2-seen>Đã xem</button></div>
+      <div class="w2-rows">${rows.map(changeRowHTML).join("")}</div>
+    </section>`;
+  }
+
+  /* ---------- HTML: "Đang theo dõi (N)" (T7) + tắt tiếng (T5) ---------- */
+  function muteButtons(kind, slug){
+    const m = muteInfo(kind, slug);
+    if(m) return `<span class="w2-muted">${esc(m.label)}</span><button class="btn sm ghost" data-w2-unmute="${kind}:${slug}">Bật lại</button>`;
+    return `<button class="btn sm" data-w2-mute="${kind}:${slug}:7">Tắt tiếng 7 ngày</button><button class="btn sm ghost" data-w2-mute="${kind}:${slug}:forever">Tắt hẳn</button>`;
+  }
+  function trackedHTML(){
+    const list = watchList();
+    const topics = (S.watch.topics||[]).map(topicBySlug).filter(Boolean);
+    let hyps = []; try { hyps = ASK.watched(); } catch(e){ hyps = []; }
+    const nRival = list.filter(w => w.kind === "đối thủ").length, nCo = list.length - nRival;
+    const counts = [["Đối thủ",nRival],["Công ty",nCo],["Chủ đề",topics.length],["Giả thuyết",hyps.length]]
+      .filter(([,v]) => v > 0).map(([k,v]) => `${k} ${v}`).join(" · ");
+    const total = list.length + topics.length + hyps.length;
+    const rows = list.map(w => {
+      const it = ITEMS.find(i => i.entity === w.slug) || {};
+      const ps = piecesOf(w.slug);
+      const last = ps.length ? Math.min(...ps.map(p => p.days)) : null;   // ngày thật của tin mới nhất
+      const sub = [w.kind, w.from === "hồ sơ" ? "từ hồ sơ của bạn" : "bạn theo dõi", last != null ? `mới nhất ${dmyLong(dayDate(last))}` : "chưa có tin"].join(" · ");
+      const remove = (w.kind === "đối thủ")
+        ? `<button class="btn sm ghost" data-w2-rival-off="${w.slug}" title="Bỏ khỏi danh sách này, vẫn giữ trong hồ sơ">Bỏ</button>`
+        : `<button class="btn sm ghost" data-unwatch="${w.slug}">Bỏ theo dõi</button>`;
+      return `<li class="w2-row">
+        <a class="w2-main" href="#e-${w.slug}"><b>${esc(it.name || w.name)}</b><span class="w2-row-kind">${esc(sub)}</span></a>
+        <div class="w2-acts">${muteButtons("e", w.slug)}${remove}</div>
+      </li>`;
+    }).join("");
+    const noNews = rivalWithoutNews().map(slug => `<li class="w2-row">
+        <span class="w2-plain"><b>${esc(slug)}</b><span class="w2-row-kind">đối thủ · từ hồ sơ của bạn · chưa có tin nào về ${esc(slug)}</span></span>
+        <div class="w2-acts"><button class="btn sm ghost" data-w2-rival-off="${esc(slug)}" title="Bỏ khỏi danh sách này, vẫn giữ trong hồ sơ">Bỏ</button></div>
+      </li>`).join("");
+    const topicRows = topics.map(t => {
+      const sub = t.visible ? `chủ đề · ${t.thisWeek} người tuần này` : "chủ đề · dữ liệu cộng đồng chưa bật nên chưa có số";
+      const main = t.visible ? `<a class="w2-main" href="#t-${t.slug}"><b>${esc(t.name)}</b><span class="w2-row-kind">${esc(sub)}</span></a>`
+        : `<span class="w2-plain"><b>${esc(t.name)}</b><span class="w2-row-kind">${esc(sub)}</span></span>`;
+      return `<li class="w2-row">${main}<div class="w2-acts">${muteButtons("t", t.slug)}</div></li>`;
+    }).join("");
+    const hypRows = hyps.map(x => `<li class="w2-row">
+        <a class="w2-main" href="#hoi-${x.id}"><b>${esc(clip(x.q, 90))}</b><span class="w2-row-kind">giả thuyết · ${esc(x.lastCheck || "kiểm lại mỗi tuần")}</span></a>
+      </li>`).join("");
+    return `<div class="u-wl-head"><h2 class="u-wl-title">Đang theo dõi${total?` (${total})`:""}</h2>
+        <span class="muted">${total ? esc(counts) : "Chưa theo dõi gì. Bấm Theo dõi trên bất kỳ thẻ tin hoặc chủ đề nào."}</span></div>
+      ${total ? `<ul class="w2-list">${rows}${noNews}${topicRows}${hypRows}</ul>` : ""}`;
+  }
+
+  /* ---------- HTML: "Báo cho tôi" (T4) + hồ sơ một dòng (T6) ---------- */
+  const notifyHTML = () => {
+    const d = S.digest || {};
+    const freq = d.freq === "weekly" ? "1 lần/tuần" : "1 lần/ngày";
+    return `<a class="box w2-notify" href="#digest">
+        <span><b>Báo cho tôi</b><span class="w2-sub">Bản tin sáng ${esc(d.hour || "07:00")} · ${freq}${d.on ? "" : " · chưa bật"}</span>
+          <span class="w2-sub">Báo Zalo theo loại sự kiện: sắp có. Trần báo là mặc định cấu hình được, không phải giới hạn cứng.</span></span>
+        <span class="w2-chev" aria-hidden="true">›</span></a>`;
+  };
+  const meLineHTML = () => `<button type="button" class="w2-me" data-me-edit title="${esc(S.me && S.me.sell || "")}">
+      <span class="w2-me-k">Sản phẩm của bạn:</span><span class="w2-me-v">${esc(S.me && S.me.sell || "chưa khai")}</span><span class="w2-chev" aria-hidden="true">›</span></button>`;
+
+  /* ---------- lớp bọc renderWatch ---------- */
+  renderWatch = (base => function(){
+    base();
+    if(S.phase === "gd1") return;
+    const main = $("#main"); if(!main) return;
+    const head = main.querySelector(".page-head");
+    const box = main.querySelector(".u-watch-main > .box");
+    if(!head || !box) return;
+
+    const oldTop = main.querySelector(".u-watch-top"); if(oldTop) oldTop.remove();   // T6/T4 thay bằng dòng riêng
+    const oldSug = box.querySelector(".u-suggest");
+    const oldHyp = main.querySelector(".a-watched");
+    const guest = box.querySelector(".guest-banner");   // nhắc đăng nhập để giữ danh sách: vẫn phải còn
+
+    head.insertAdjacentHTML("afterend", changesHTML());
+    box.innerHTML = trackedHTML();
+    if(guest) box.insertBefore(guest, box.firstChild);
+    if(oldSug) box.appendChild(oldSug);
+    main.insertAdjacentHTML("beforeend", notifyHTML() + meLineHTML());
+    const notifyEl = main.querySelector(".w2-notify");
+    if(oldHyp && notifyEl) main.insertBefore(oldHyp, notifyEl);   // giả thuyết đứng trên dòng "Báo cho tôi"
+    updateWatchDot();
+  })(renderWatch);
+
+  /* ---------- tắt tiếng: hoàn tác ---------- */
+  function toastUndo(msg, undo){
+    const el = document.createElement("div");
+    el.className = "toast w2-toast"; el.setAttribute("role","status");
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button">Hoàn tác</button>`;
+    el.querySelector("button").onclick = () => { undo(); el.remove(); };
+    $("#toast-root").appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  }
+  function setMute(kind, slug, mode){
+    const m = mutes(), key = kind+":"+slug, prev = m[key];
+    if(mode === "forever") m[key] = {mode:"forever"};
+    else { const d = new Date(ASOF); d.setDate(d.getDate()+7); m[key] = {mode:"until", until:iso(d)}; }
+    write(MUTE_KEY, m);
+    const restore = () => { const mm = mutes(); if(prev) mm[key] = prev; else delete mm[key]; write(MUTE_KEY, mm); rerender(); };
+    return restore;
+  }
+
+  /* ---------- chấm trên tab (dot only) ---------- */
+  function ensureWatchDot(){
+    $$('[data-nav="watch"]').forEach(a => { if(!a.querySelector("[data-watch-dot]")) a.insertAdjacentHTML("beforeend", `<span class="nav-count" data-watch-dot></span>`); });
+  }
+  function updateWatchDot(){
+    ensureWatchDot();
+    const n = changesCount(buildChanges(windowFromStore()));
+    const show = n > 0 && !/^#watch/.test(location.hash || "");
+    $$(".nav-count[data-watch-dot]").forEach(b => {
+      b.classList.add("dot"); b.textContent = ""; b.hidden = !show;
+      if(show) b.title = "Có thay đổi mới"; else b.removeAttribute("title");
+    });
+  }
+
+  /* ---------- sự kiện ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target; if(!t || !t.closest) return;
+    if(t.closest("[data-w2-seen]")){
+      session = {through:ASOF, first:false};
+      write(SEEN_KEY, {through:iso(ASOF), seenAt:Date.now()});
+      log("watch_seen", "");
+      rerender(); return;
+    }
+    const mu = t.closest("[data-w2-mute]");
+    if(mu){
+      const [kind, slug, mode] = mu.dataset.w2Mute.split(":");
+      const name = (kind === "e" ? (ITEMS.find(i => i.entity === slug) || {}).name : (topicBySlug(slug) || {}).name) || slug;
+      const restore = setMute(kind, slug, mode);
+      log("watch_mute", `${kind}:${slug}:${mode}`);
+      toastUndo(`${mode === "forever" ? "Đã tắt hẳn" : "Đã tắt tiếng 7 ngày"}: ${name}`, restore);
+      rerender(); return;
+    }
+    const un = t.closest("[data-w2-unmute]");
+    if(un){
+      const [kind, slug] = un.dataset.w2Unmute.split(":");
+      const m = mutes(); delete m[kind+":"+slug]; write(MUTE_KEY, m);
+      log("watch_unmute", `${kind}:${slug}`); rerender(); return;
+    }
+    const off = t.closest("[data-w2-rival-off]");
+    if(off){
+      const a = auto(), slug = off.dataset.w2RivalOff;
+      if(!a.removed.includes(slug)) a.removed.push(slug);
+      write(AUTO_KEY, a);
+      if((S.watch.entities||[]).includes(slug)){              // bỏ cả theo dõi tay nếu có
+        S.watch.entities = S.watch.entities.filter(x => x !== slug); save(); log("unwatch", slug);
+      }
+      log("watch_rival_off", slug); rerender(); return;
+    }
+  });
+
+  /* ghi ngày bấm Theo dõi để dòng "Vì sao báo" có ngày thật */
+  act = (base => function(kind, it){
+    const r = base(kind, it);
+    if(kind === "watch" && it && (S.watch.entities||[]).includes(it.entity)){
+      try { const a = auto(); if(!a.followedAt[it.entity]){ a.followedAt[it.entity] = iso(ASOF); write(AUTO_KEY, a); } } catch(e){}
+    }
+    return r;
+  })(act);
+
+  /* chấm cập nhật theo route: ẩn khi đang ở #watch */
+  route = (base => function(keep){
+    const r = base(keep);
+    if(!/^#watch/.test(location.hash || "")) session = null;   // rời màn thì lần sau tính lại từ mốc đã lưu
+    updateWatchDot();
+    return r;
+  })(route);
+
+  updateWatchDot();
+  if(/^#watch/.test(location.hash || "")) rerender();
+})();
 </script>
 </body>
 </html>
