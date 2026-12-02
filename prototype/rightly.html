@@ -381,8 +381,8 @@ tr:last-child td{border-bottom:0}
 .source-list{display:flex;flex-direction:column;gap:2px}
 .source-list a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--accent);font-size:12px}
 .source-list .ico{width:16px;height:16px}
-.detail-actions{display:grid;grid-template-columns:repeat(4,44px) minmax(92px,1fr);gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
-.detail-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:9px}
+.detail-actions{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(96px,1.2fr);gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+.detail-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:11px;line-height:1.15;text-align:center}
 .detail-action .ico{width:17px;height:17px}
 .detail-action[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .detail-watch{min-height:48px;padding:7px 10px;font-size:11px}
@@ -462,11 +462,11 @@ tr:last-child td{border-bottom:0}
   .modal{width:100%;max-width:none;max-height:92dvh;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0}
   .action-modal{max-width:none}
   .profile-modal{position:fixed!important;left:auto!important;right:12px!important;top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important;width:240px!important;border-radius:16px!important}
-  .detail-action{font-size:0}
+  .detail-action{font-size:11px}
   .detail-action .ico{width:19px;height:19px}
 }
 @media (max-width:479px){
-  .detail-actions{grid-template-columns:repeat(4,44px) minmax(88px,1fr);gap:5px;padding-inline:10px}
+  .detail-actions{grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(96px,1.2fr);gap:5px;padding-inline:10px}
   .signup-form .btn{padding-inline:11px}
 }
 @media (max-width:359px){
@@ -515,7 +515,7 @@ tr:last-child td{border-bottom:0}
   .pick-rail{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding-bottom:0}
   .signup-form{grid-template-columns:minmax(0,1fr) auto}
   .side-card .signup-form{grid-template-columns:minmax(0,1fr)}
-  .detail-action{font-size:9px}
+  .detail-action{font-size:11px}
   .action-modal{position:fixed;width:250px;max-width:250px;padding:12px}
   .action-modal h2{padding-right:0;font-size:15px}
   .profile-modal{position:fixed;width:250px;max-width:250px}
@@ -2453,10 +2453,10 @@ function renderDetail(){
       <section class="detail-section"><a class="btn" href="#e-${it.entity}">Mở trang riêng ${I.arrow}</a></section>
     </div>
     <div class="detail-actions">
-      <button class="detail-action" data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu">${I.bookmark}<span>Lưu</span></button>
-      <button class="detail-action" data-act="like" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="like"}" aria-label="Thú vị">${I.up}<span>Thú vị</span></button>
-      <button class="detail-action" data-act="dislike" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="dislike"}" aria-label="Không thú vị">${I.down}<span>Không thú vị</span></button>
-      <button class="detail-action" data-act="share" data-id="${it.id}" aria-label="Chia sẻ">${I.share}<span>Chia sẻ</span></button>
+      <button class="detail-action" data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu" title="Lưu">${I.bookmark}<span>Lưu</span></button>
+      <button class="detail-action" data-act="like" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="like"}" aria-label="Thú vị" title="Thú vị">${I.up}<span>Thích</span></button>
+      <button class="detail-action" data-act="dislike" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="dislike"}" aria-label="Không thú vị" title="Không thú vị">${I.down}<span>Không thích</span></button>
+      <button class="detail-action" data-act="share" data-id="${it.id}" aria-label="Chia sẻ" title="Chia sẻ">${I.share}<span>Chia sẻ</span></button>
       <button class="btn primary detail-watch" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${I.eye} ${watched?"Đang theo dõi":"Theo dõi"}</button>
     </div>
   </section></div>`;
@@ -7990,8 +7990,8 @@ if(window.RIGHTLY_SEM){
     const html = `<section class="detail-section u-next"><h2>Đọc tiếp</h2>
       ${tps.length?`<p class="u-next-topics">Thuộc chủ đề ${tps.map(t=>`<a href="#c-${t.id}">${esc(t.name)}</a>`).join(", ")}</p>`:""}
       ${sugg.length?`<p class="u-match">Gợi ý theo nội dung. Bấm × nếu không liên quan.</p><ul class="u-next-list">${sugg.slice(0,5).map(row).join("")}</ul>`:""}</section>`;
-    const anchor = body.querySelector(".u-members") || [...body.querySelectorAll(":scope > .detail-section")].find(el=>el.querySelector("h2")?.textContent==="Chuyện gì");
-    if(anchor) anchor.insertAdjacentHTML("afterend", html); else body.insertAdjacentHTML("beforeend", html);
+    // "Đọc tiếp" xuống cuối sheet, sau các khối quyết định (Liên quan, Nên làm gì, Bằng chứng, Nguồn).
+    body.insertAdjacentHTML("beforeend", html);
   })(renderDetail);
 
   document.addEventListener("click", e=>{
