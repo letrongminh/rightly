@@ -25,7 +25,7 @@ const UA = "RIGHTLY-prototype/0.1 (public-source test run)";
 //  · "ai": công cụ AI agent đang nổi (thứ khách tư vấn AI sẽ được hỏi tới) — ngưỡng cao để chỉ giữ bài thật sự được chú ý.
 // Cụm trong ngoặc kép: khớp nguyên cụm (advancedSyntax).
 const QUERIES = [
-  ...["\"sales\"", "\"CRM\"", "\"lead generation\"", "\"outbound\"", "\"prospecting\"", "\"cold email\"", "\"B2B\"", "\"go-to-market\"", "\"SDR\"", "\"sales agent\"", "\"Vietnam\""]
+  ...["\"sales\"", "\"CRM\"", "\"lead generation\"", "\"outbound\"", "\"prospecting\"", "\"cold email\"", "\"B2B\"", "\"go-to-market\"", "\"SDR\"", "\"sales agent\""]
     .map((q) => ({ q, axis: "sales", min: { show_hn: 5, story: 30 } })),
   ...["\"agent\"", "\"agents\"", "\"MCP\""].map((q) => ({ q, axis: "ai", min: { show_hn: 50, story: 150 } })),
 ];
@@ -69,8 +69,9 @@ async function main() {
   for (const x of QUERIES) for (const tag of ["show_hn", "story"]) {
     const d = await search(x, tag, since);
     (d.hits || []).forEach((h) => all.push(normalize(h, x, tag)));
-    runs.push({ query: x.q, axis: x.axis, min_points: x.min[tag === "show_hn" ? "show_hn" : "story"], tag, hits: d.nbHits ?? 0, fetched: (d.hits || []).length });
+    runs.push({ truncated: (d.nbHits ?? 0) > (d.hits || []).length, query: x.q, axis: x.axis, min_points: x.min[tag === "show_hn" ? "show_hn" : "story"], tag, hits: d.nbHits ?? 0, fetched: (d.hits || []).length });
     console.log(`  ${(d.hits || []).length}/${d.nbHits ?? 0} · ${tag} · ${x.q}`);
+    if ((d.nbHits ?? 0) > (d.hits || []).length) console.log(`    ! chỉ lấy ${(d.hits || []).length}/${d.nbHits}: kết quả bị cắt (chưa phân trang)`);
     await new Promise((r) => setTimeout(r, 400));
   }
   const seen = new Set();

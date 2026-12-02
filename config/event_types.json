@@ -1156,7 +1156,7 @@
    "evidence_class": "secondary",
    "reason": {
     "code": "duoc_ban",
-    "label": "Được bàn nhiều"
+    "label": "Được chú ý"
    },
    "occurred_at": {
     "from": "dates.published_at",
@@ -1361,7 +1361,7 @@
      "format": "number"
     },
     {
-     "text": " ngày"
+     "text": " ngày (đếm ngày {observed_vn})"
     }
    ],
    "facts": [

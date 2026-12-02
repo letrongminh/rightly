@@ -1,5 +1,5 @@
 {
- "version": "packs@2026-12-01",
+ "version": "packs@2026-12-02",
  "default": "tu-van-ai",
  "note": "Gói trường hợp dùng (prd/07 §7). Gói chọn kiểu sự kiện bật, khai luật liên quan (mỗi luật có id, nhãn tiếng Việt, điều kiện trên event_type + nhãn thực thể/đối thủ), và CHỈ được thu hẹp luật Cơ hội của kiểu sự kiện: tắt, hoặc rút ngắn hạn. Gói không đặt hạn mới. window_days_from_event: cửa sổ hành động tính từ ngày sự kiện (vd 14 → sự kiện 8 ngày trước còn 6 ngày); null = theo luật của kiểu sự kiện. Thiếu require_subject_tags_any thì gói không tạo Cơ hội.",
  "packs": {
@@ -120,8 +120,7 @@
      "when": {
       "event_type": [
        "launch",
-       "repo_launch",
-       "attention"
+       "repo_launch"
       ],
       "subject_tags_any": [
        "product:competitor-tool"

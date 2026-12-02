@@ -28,7 +28,12 @@ const PER_QUERY = 30, MAX_AGE_DAYS = 30;
 
 async function search({ t, min }, since) {
   const q = `topic:${t} created:>=${since} stars:>=${min}`;
-  const r = await fetch(`${API}?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=${PER_QUERY}`, { headers: { "User-Agent": UA, Accept: "application/vnd.github+json" } });
+  let r;
+  for (let attempt = 1; attempt <= 3; attempt++) {   // hết hạn mức (403/429): chờ 65 giây rồi thử lại, tối đa 3 lần
+    r = await fetch(`${API}?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=${PER_QUERY}`, { headers: { "User-Agent": UA, Accept: "application/vnd.github+json" } });
+    if (r.status !== 403 && r.status !== 429) break;
+    console.log(`    ! ${r.status} (hạn mức), chờ 65 giây, lần ${attempt}`); await new Promise((res) => setTimeout(res, 65000));
+  }
   if (!r.ok) throw new Error(`${q} → ${r.status} ${(await r.text()).slice(0, 120)}`);
   return { q, ...(await r.json()) };
 }
@@ -41,7 +46,7 @@ function normalize(x, { t: topic, axis }, fetchedAt) {
     title: x.full_name, text: x.description || null, owner: x.owner?.login || null, owner_type: x.owner?.type || null,
     stars: Number(x.stargazers_count) || 0, forks: Number(x.forks_count) || 0, language: x.language || null,
     topics: x.topics || [], homepage: x.homepage || null, license: x.license?.spdx_id || null,
-    age_days: Math.max(1, Math.round((fetchedAt - Date.parse(x.created_at)) / 864e5)),   // số ngày từ lúc tạo tới lúc chụp
+    age_days: Math.max(0, Math.floor((fetchedAt - Date.parse(x.created_at)) / 864e5)),   // số ngày từ lúc tạo tới lúc chụp
     query: topic, axis,
   };
 }
@@ -57,6 +62,7 @@ async function main() {
     (d.items || []).forEach((it) => all.push(normalize(it, x, start)));
     runs.push({ query: d.q, axis: x.axis, hits: d.total_count ?? 0, fetched: (d.items || []).length });
     console.log(`  ${(d.items || []).length}/${d.total_count ?? 0} · topic:${x.t}`);
+    if ((d.total_count ?? 0) > (d.items || []).length) console.log(`    ! chỉ lấy ${(d.items || []).length}/${d.total_count}: kết quả bị cắt (chưa phân trang)`);
   }
   const seen = new Set();
   const kept = all.filter((r) => !seen.has(r.external_id) && seen.add(r.external_id));

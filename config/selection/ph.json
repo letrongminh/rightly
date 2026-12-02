@@ -103,17 +103,6 @@
    "tags": [
     "topic:ai-tooling"
    ]
-  },
-  {
-   "entity": "aws-quick-docs",
-   "name": "AWS Quick Docs, Sheets & Slides",
-   "lane": "product",
-   "ids": [
-    "1337958"
-   ],
-   "tags": [
-    "topic:ai-tooling"
-   ]
   }
  ]
 }

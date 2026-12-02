@@ -3,7 +3,7 @@
  "run": "hn-20261202T0436",
  "generated_from": "data/hn/normalized-hn-20261202T0436.json",
  "version": "selection@2026-12-02",
- "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể. Agent chọn theo hai trục của gói tu-van-ai: công cụ bán hàng/tìm khách (đối thủ, thay thế) và công cụ AI agent đang được chú ý.",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể. Agent chọn theo hai trục của gói tu-van-ai: công cụ bán hàng/tìm khách (đối thủ, thay thế) và công cụ AI agent đang được chú ý. Bài được bàn (attention) mang nhãn theo bài, không theo công ty được nhắc trong tiêu đề, để không gộp nhầm với tin khác của công ty đó.",
  "entries": [
   {
    "entity": "yogurt",
@@ -50,19 +50,8 @@
    ]
   },
   {
-   "entity": "gomodel",
-   "name": "GoModel",
-   "lane": "product",
-   "ids": [
-    "50715415"
-   ],
-   "tags": [
-    "topic:ai-tooling"
-   ]
-  },
-  {
-   "entity": "ai-agent-loi-ich-nguoi-dung",
-   "name": "AI agent làm việc cho ai",
+   "entity": "hn-50627340",
+   "name": "AI agent và quyền lợi người dùng",
    "lane": "event",
    "ids": [
     "50627340"
@@ -72,8 +61,8 @@
    ]
   },
   {
-   "entity": "united-airlines",
-   "name": "United Airlines",
+   "entity": "hn-50458900",
+   "name": "AI agent đặt vé máy bay",
    "lane": "event",
    "ids": [
     "50458900"
@@ -83,8 +72,8 @@
    ]
   },
   {
-   "entity": "kpmg",
-   "name": "KPMG",
+   "entity": "hn-50547777",
+   "name": "AI agent trong kiểm toán",
    "lane": "event",
    "ids": [
     "50547777"

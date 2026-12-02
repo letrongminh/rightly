@@ -74,12 +74,13 @@ Không sửa code giao diện: thẻ, câu chuyện, chủ đề, Đọc tiếp,
 
 ## 8. Lần chạy đầu (02/12/2026)
 
-- **Hacker News:** lấy 92, trùng 30, giữ 62 (32 ra mắt, 30 bài); chọn 8.
+- **Hacker News:** lấy 92, trùng 30, giữ 62 (32 Show/Launch HN, 30 bài); chọn 7 (bỏ GoModel: bài Show HN ngày 1/12 là bài cập nhật, sản phẩm ra mắt từ tháng 4).
 - **GitHub:** lấy 48, trùng 9, giữ 39; 1 repo cách ly vì tạo quá 30 ngày; chọn 5, thành 4 thẻ vì Yogurt gom với thẻ HN.
-- **Product Hunt:** 5 danh mục hợp lệ (sales, crm, marketing-automation, email-marketing, artificial-intelligence), lấy 250, trùng 10, quá 30 ngày 173, giữ 67; chọn 10.
-- Hôm nay từ 44 lên 66 thẻ.
-- Lớp ý nghĩa: 10 chủ đề, thêm "Các công cụ AI agent cho B2B" (8 thẻ Product Hunt và 1 tweet), "Tác động của AI agent trong vận hành" (3 bài HN), "Các dự án AI Agent mã nguồn mở" (HN + GitHub); Đọc tiếp 63/66 thẻ.
-- Lần chạy đầu với từ khoá lỏng cho 404 bài HN, phần lớn lạc đề ("CRM" ra cả game, đồng hồ): đã siết như §6.
+- **Product Hunt:** 5 danh mục hợp lệ (sales, crm, marketing-automation, email-marketing, artificial-intelligence); lấy 250, trùng 10, loại 173 (quá 30 ngày hoặc thiếu link/tên; lần chạy này chưa tách hai lý do), giữ 67; chọn 9.
+- Hôm nay từ 44 lên 64 tin (20 tin nhập tay, còn lại từ nguồn). Ba nguồn mới chụp ngày 2/12, các nguồn cũ ngày 1/12: dải ngày chụp trên app ghi cả hai mốc; tiêu đề repo ghi ngày đếm sao.
+- Lớp ý nghĩa: 10 chủ đề, có "Các công cụ AI agent cho B2B" (8 tin Product Hunt và 1 tweet), "Các kho mã nguồn mở mới" (3 repo GitHub), "Ứng dụng và tranh cãi về AI agent" (3 bài HN); Đọc tiếp 61/64 tin.
+- Lần chạy thử đầu với từ khoá lỏng ra phần lớn bài HN lạc đề ("CRM" ra cả game, đồng hồ); dữ liệu lần đó đã xoá, đã siết như §6.
+- Bài được bàn mang nhãn theo bài ("AI agent trong kiểm toán"), không theo công ty được nhắc trong tiêu đề, để không gộp nhầm với tin khác của công ty đó.
 
 ## 9. Chưa làm
 

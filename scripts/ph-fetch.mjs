@@ -78,13 +78,13 @@ async function main() {
   const dir = path.join(ROOT, "data/ph"); fs.mkdirSync(dir, { recursive: true });
   const log = { run_id: id, connector: "rss", origin: FEED, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { categories: CATEGORIES.map((x) => `${x.c} (${x.axis})`), max_age_days: MAX_AGE_DAYS }, runs,
-    fetched: all.length, unique: unique.length, valid: kept.length, duplicates: all.length - unique.length, filtered: unique.length - kept.length, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
+    fetched: all.length, unique: unique.length, valid: kept.length, duplicates: all.length - unique.length, filtered: unique.length - kept.length, filtered_reasons: { older_than_days: unique.filter((e) => !(Date.parse(e.published) >= cutoff)).length, missing_link_or_name: unique.filter((e) => !e.url || !e.name).length }, cost_usd: 0, provider_cleanup: "Không dùng bên trung gian" };
   const envs = envelopes("ph", id, kept, { log, fetchedAt: log.finished });
   fs.writeFileSync(path.join(dir, `raw-${id}.json`), JSON.stringify(kept.map((x) => maskPayload(x)), null, 1));
   fs.writeFileSync(path.join(dir, `envelopes-${id}.json`), JSON.stringify(envs, null, 1));
   fs.writeFileSync(path.join(dir, `normalized-${id}.json`), JSON.stringify(kept, null, 1));
   fs.writeFileSync(path.join(dir, `run-${id}.json`), JSON.stringify(log, null, 1));
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
-  console.log(`Lấy ${log.fetched} · trùng ${log.duplicates} · quá ${MAX_AGE_DAYS} ngày ${log.filtered} · giữ ${log.valid} · ${envs.length} phong bì · data/ph/`);
+  console.log(`Lấy ${log.fetched} · trùng ${log.duplicates} · loại ${log.filtered} (quá ${MAX_AGE_DAYS} ngày ${log.filtered_reasons.older_than_days}, thiếu link/tên ${log.filtered_reasons.missing_link_or_name}) · giữ ${log.valid} · ${envs.length} phong bì · data/ph/`);
 }
 main().catch((e) => { console.error("Lỗi:", e.message); process.exit(1); });

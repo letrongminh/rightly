@@ -1,5 +1,5 @@
 {
-  "version": "feed@2026-12-01",
+  "version": "feed@2026-12-02",
   "story_window_days": 30,
   "note": "Cửa sổ gom câu chuyện: event_type.story_window_days nếu có, không thì dùng story_window_days ở đây (quyết định CPO 01/12/2026: cả hai). Điểm thẻ = tổ hợp có trọng số của độ mới, strength, mức liên quan, độ tin của nguồn và số nguồn độc lập. Code chỉ cài phép tính, con số nằm ở đây.",
   "ranking": {
