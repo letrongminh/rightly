@@ -8447,7 +8447,7 @@ syncPlanUI(); renderNotice(); route(true);
     const freq = d.freq === "weekly" ? "1 lần/tuần" : "1 lần/ngày";
     return `<a class="box w2-notify" href="#digest">
         <span><b>Báo cho tôi</b><span class="w2-sub">Bản tin sáng ${esc(d.hour || "07:00")} · ${freq}${d.on ? "" : " · chưa bật"}</span>
-          <span class="w2-sub">Báo Zalo theo loại sự kiện: chưa có. Trần báo là mặc định cấu hình được, không phải giới hạn cứng.</span></span>
+          <span class="w2-sub">Báo Zalo theo loại sự kiện: chưa có.</span></span>
         <span class="w2-chev" aria-hidden="true">›</span></a>`;
   };
   const meLineHTML = () => `<button type="button" class="w2-me" data-me-edit title="${esc(S.me && S.me.sell || "")}">
