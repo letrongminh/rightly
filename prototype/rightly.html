@@ -472,6 +472,8 @@ tr:last-child td{border-bottom:0}
   .signup-form .btn{padding-inline:11px}
 }
 @media (max-width:359px){
+  .detail-actions{grid-template-columns:repeat(4,minmax(36px,1fr)) minmax(92px,1.6fr);gap:4px;padding-inline:8px}
+  .detail-action{font-size:10px}
   .brand-word{display:none}
   .account-label{display:none}
   .account-button{padding:0 7px}
@@ -1937,9 +1939,12 @@ function eventTypeOf(it){
   if(src.includes("funding")) return "funding";
   return "";
 }
+// Tin nhập tay (blog, báo, thông cáo) không có kiểu sự kiện: ghi loại nguồn, không mượn tên làn.
+const SOURCE_KIND_LABEL = {news:"Tin báo", blog:"Bài blog", pr:"Thông cáo"};
 function eventTypeLabel(it){
   const et = eventTypeOf(it);
-  return (et && (EVENT_TYPE_LABEL[et] || window.RIGHTLY_REG?.event_types?.[et]?.reason?.label)) || LANES[it?.lane]?.label || "Tin";
+  const kind = (it?.src || []).map(x => SOURCE_KIND_LABEL[x]).find(Boolean);
+  return (et && (EVENT_TYPE_LABEL[et] || window.RIGHTLY_REG?.event_types?.[et]?.reason?.label)) || kind || LANES[it?.lane]?.label || "Tin";
 }
 const LIFECYCLE_STEPS = ["detected","emerging","validated","established"];
 const LIFECYCLE_LABEL = {detected:"Mới phát hiện", emerging:"Đang nổi", validated:"Đã xác nhận chéo", established:"Đã thành thị trường"};
@@ -2456,8 +2461,8 @@ function renderDetail(){
     </div>
     <div class="detail-actions">
       <button class="detail-action" data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu" title="Lưu">${I.bookmark}<span>Lưu</span></button>
-      <button class="detail-action" data-act="like" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="like"}" aria-label="Thú vị" title="Thú vị">${I.up}<span>Thích</span></button>
-      <button class="detail-action" data-act="dislike" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="dislike"}" aria-label="Không thú vị" title="Không thú vị">${I.down}<span>Không thích</span></button>
+      <button class="detail-action" data-act="like" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="like"}" aria-label="Thích" title="Thích">${I.up}<span>Thích</span></button>
+      <button class="detail-action" data-act="dislike" data-id="${it.id}" aria-pressed="${S.reacts[it.id]==="dislike"}" aria-label="Không thích" title="Không thích">${I.down}<span>Không thích</span></button>
       <button class="detail-action" data-act="share" data-id="${it.id}" aria-label="Chia sẻ" title="Chia sẻ">${I.share}<span>Chia sẻ</span></button>
       <button class="btn primary detail-watch" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${I.eye} ${watched?"Đang theo dõi":"Theo dõi"}</button>
     </div>
@@ -8114,7 +8119,7 @@ if(window.RIGHTLY_REAL){
       });
       cleanDayHeads(list);
       const hidden = cards.length - shown;
-      if(hidden > 0) list.insertAdjacentHTML("beforeend", `<a class="btn u-more-lane" href="#lane-${lane}" data-lane-open="${lane}" data-sort-open="new">Xem thêm ${hidden} tin ${I.arrow}</a>`);
+      if(hidden > 0) list.insertAdjacentHTML("beforeend", `<a class="btn u-more-lane" href="#lane-${lane}" data-lane-open="${lane}" data-sort-open="new">Xem cả ${cards.length} tin ${I.arrow}</a>`);
       else if(!shown) sec.remove();
     });
   };
