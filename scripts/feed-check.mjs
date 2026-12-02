@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { ROOT, SNAP, SOURCES, loadSource, loadConfigs } from "./lib/pipeline.mjs";
+import { ROOT, SNAP, SOURCES, loadSource, loadConfigs, voiceLint } from "./lib/pipeline.mjs";
 let nDeadlineOk = 0;
 
 // --html <file>: kiểm một bản khác (dùng để thử với bản sai cố ý); mặc định prototype/rightly.html
@@ -257,6 +257,52 @@ let nHand = 0;
     const lost = D.decisions.filter((d) => !D.items.some((i) => i.opp === d.id)).map((d) => d.id);
     if (lost.length) mbad.push(`Cơ hội mất tin làm bằng chứng sau khi gộp: ${lost.join(", ")}`);
     note(mbad.length === 0, "Tin cùng thực thể trong cửa sổ câu chuyện đã gộp thành một thẻ, giữ link và Cơ hội", mbad.length ? mbad.slice(0, 4).join(" | ") : `${nMerged} thẻ gộp, ${D.items.length} tin`);
+  }
+}
+
+// ---------- Số đếm cho sơ đồ dữ liệu (#qt-he-thong) và lớp ý nghĩa (RIGHTLY_SEM) ----------
+{
+  const sbad = [];
+  for (const [src, E] of Object.entries(ext)) {
+    const st = E.stats;
+    if (!st) { sbad.push(`${src}: thiếu stats (chạy lại scripts/feed-build.mjs)`); continue; }
+    if (st.items !== (E.items || []).length || st.topics !== (E.topics || []).length || st.decisions !== (E.decisions || []).length) sbad.push(`${src}: stats lệch số thẻ/chủ đề/Cơ hội trong khối`);
+    if (!(st.envelopes >= st.records && st.records >= 0 && st.events >= 0)) sbad.push(`${src}: phong bì ${st.envelopes} < bản ghi ${st.records}`);
+    if (E.run?.fetched != null && st.envelopes > E.run.fetched) sbad.push(`${src}: phong bì ${st.envelopes} > lấy về ${E.run.fetched}`);
+  }
+  note(sbad.length === 0, "Số đếm từng tầng của sơ đồ dữ liệu khớp khối RIGHTLY_EXT", sbad.length ? sbad.slice(0, 4).join(" | ") : `${Object.keys(ext).length} nguồn`);
+
+  const semM = html.match(/\/\*RIGHTLY_SEM_START\*\/window\.RIGHTLY_SEM = ([\s\S]*?);\/\*RIGHTLY_SEM_END\*\//);
+  if (!semM) note(true, "Lớp ý nghĩa: chưa chạy scripts/semantic.mjs (không có Chủ đề, Đọc tiếp)");
+  else {
+    const SEM = JSON.parse(semM[1]);
+    const dataScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0]?.[1] || "";
+    const store = {}, ls = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+    const ctx = { window: { localStorage: ls }, localStorage: ls, console: { log() {}, warn() {}, error() {} } };
+    vm.runInNewContext(dataScript, ctx, { timeout: 5000 });
+    const D = ctx.window.RIGHTLY_REAL;
+    // id của lớp ý nghĩa là id thẻ trước khi gộp ngữ nghĩa: có trên feed, hoặc là tin đã gộp vào một thẻ
+    const byId = new Map();
+    for (const i of D.items) { byId.set(i.id, i); for (const m of i.members || []) if (!byId.has(m.id)) byId.set(m.id, i); }
+    const vbad = [];
+    const ok = (id, where) => { const i = byId.get(id); if (!i) { vbad.push(`${where}: ${id} không có trên feed`); return; }
+      if (!i.links?.length || i.links.some((l) => !/^https?:\/\//.test(l.url || ""))) vbad.push(`${where}: ${id} thiếu link`);
+      if (!Number.isFinite(i.days)) vbad.push(`${where}: ${id} thiếu ngày`); };
+    if (SEM.n_items !== D.items.length) vbad.push(`lớp ý nghĩa dựng cho ${SEM.n_items} thẻ, feed có ${D.items.length} (chạy lại scripts/semantic.mjs)`);
+    for (const [id, list] of Object.entries(SEM.next || {})) { ok(id, "Đọc tiếp"); list.forEach(([to]) => ok(to, `Đọc tiếp của ${id}`)); }
+    (SEM.same || []).forEach((g) => g.forEach((id) => ok(id, "Cùng chuyện")));
+    const { voiceLint: vcfg } = loadConfigs(ROOT);
+    for (const t of SEM.topics || []) {
+      t.ids.forEach((id) => ok(id, `Chủ đề ${t.id}`));
+      if (t.ids.length < (SEM.params?.topic_min_size || 2)) vbad.push(`Chủ đề ${t.id}: ${t.ids.length} tin`);
+      if (new Set(t.ids.map((id) => byId.get(id)?.entity)).size < 2) vbad.push(`Chủ đề ${t.id}: chỉ một công ty`);
+      const lint = [...voiceLint(t.name, vcfg), ...(t.why ? voiceLint(t.why, vcfg) : [])];
+      if (lint.length) vbad.push(`Chủ đề ${t.id} “${t.name}”: ${lint.join("; ")}`);
+    }
+    const nextCards = Object.values(SEM.next || {}).filter((x) => x.length).length;
+    if (SEM.stats && SEM.stats.next_cards !== nextCards) vbad.push(`stats.next_cards ${SEM.stats.next_cards} ≠ ${nextCards}`);
+    note(vbad.length === 0, "Lớp ý nghĩa: mọi gợi ý, chủ đề, nhóm gộp trỏ tới tin có link và ngày; tên chủ đề qua bộ kiểm giọng",
+      vbad.length ? vbad.slice(0, 4).join(" | ") : `${(SEM.topics || []).length} chủ đề · ${nextCards}/${D.items.length} thẻ có Đọc tiếp · ${(SEM.same || []).length} nhóm gộp`);
   }
 }
 

@@ -23,8 +23,9 @@ const M = { embed: "multilingual-e5-large", rerank: "bge-reranker-v2-m3", llm: "
 const P = {
   candidates: 20,        // số ứng viên kNN đưa vào rerank
   next_max: 5,           // tối đa số tin "Đọc tiếp"
-  next_min_score: 0.2,   // điểm rerank tối thiểu để gợi ý đọc tiếp
-  topic_cos: 0.86,       // cosine trung bình tối thiểu giữa các tin trong một chủ đề (gom liên kết trung bình)
+  next_min_score: 0.05,  // điểm rerank tối thiểu để gợi ý đọc tiếp (đo 02/12: p90 0,12, p99 0,68)
+  next_min_cos: 0.83,    // hoặc cosine đủ gần (e5 nén cosine: trung vị 0,795, top 1% 0,868)
+  topic_cos: 0.84,       // cosine trung bình tối thiểu giữa các tin trong một chủ đề (gom liên kết trung bình)
   topic_min_size: 3,     // chủ đề cần ít nhất 3 tin
   same_cos: 0.93,        // cosine tối thiểu để coi hai tin khác nguồn là cùng chuyện
   same_rerank: 0.85,     // và điểm rerank tối thiểu
@@ -61,11 +62,11 @@ function corpus() {
 // ---------- gọi API (OpenAI-compatible), có cache ----------
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, "utf8")) : { embed: {}, rerank: {}, llm: {} };
 const saveCache = () => { fs.mkdirSync(CACHE_DIR, { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify(cache)); };
-let calls = 0, tokens = 0;
+let calls = 0, tokens = 0; const byEndpoint = {};
 async function post(endpoint, body, key) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     const r = await fetch(`${API}/${endpoint}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });
-    calls++;
+    calls++; byEndpoint[endpoint] = (byEndpoint[endpoint] || 0) + 1;
     if (r.ok) { const j = await r.json(); tokens += j.usage?.total_tokens || j.usage?.prompt_tokens || 0; return j; }
     const t = (await r.text()).slice(0, 200);
     if (r.status === 401 || r.status === 403) throw new Error(`${endpoint}: ${r.status} (key không hợp lệ hoặc không có quyền)`);
@@ -142,7 +143,7 @@ async function main() {
       .map((o) => ({ o, c: cos(it.id, o.id) })).sort((a, b) => b.c - a.c || a.o.id.localeCompare(b.o.id)).slice(0, P.candidates);
     const sc = await rerank(it.text, cand.map((x) => x.o.text), key);
     const ranked = cand.map((x, k) => ({ id: x.o.id, c: x.c, r: sc[k] })).sort((a, b) => b.r - a.r || a.id.localeCompare(b.id));
-    next[it.id] = ranked.filter((x) => x.r >= P.next_min_score).slice(0, P.next_max).map((x) => [x.id, x.r, Math.round(x.c * 1000) / 1000]);
+    next[it.id] = ranked.filter((x) => x.r >= P.next_min_score || x.c >= P.next_min_cos).slice(0, P.next_max).map((x) => [x.id, x.r, Math.round(x.c * 1000) / 1000]);
     ranked.forEach((x) => pairs.push([it.id, x.id, x.c, x.r]));
   }
 
@@ -160,7 +161,7 @@ async function main() {
   const topics = [];
   for (const g of groups) {
     const members = g.map((id) => items[idx[id]]).sort((a, b) => a.days - b.days);
-    const prompt = `Bạn đặt tên chủ đề cho một nhóm tin thị trường B2B ở Việt Nam. Dưới đây là tiêu đề các tin trong nhóm.\n${members.map((m) => `- ${m.name}: ${m.what}`).join("\n")}\n\nTrả về đúng một dòng JSON: {"name": "...", "why": "..."}.\n- name: tiếng Việt, 3–8 từ, nói chủ đề chung (ví dụ "AI agent làm thay việc tìm khách"), không dùng tên một công ty.\n- why: một câu ngắn (dưới 20 từ) nói các tin này chung điều gì, chỉ dựa trên tiêu đề ở trên, không thêm số liệu hay sự kiện mới.\nKhông dùng các cụm: ${vcfg.banned_phrases.join(", ")}. Không dùng dấu chấm than.`;
+    const prompt = `Bạn đặt tên chủ đề cho một nhóm tin thị trường B2B ở Việt Nam. Dưới đây là tiêu đề các tin trong nhóm.\n${members.map((m) => `- ${m.name}: ${m.what}`).join("\n")}\n\nTrả về đúng một dòng JSON: {"name": "...", "why": "..."}.\n- name: tiếng Việt, 3–8 từ, nói chủ đề chung (ví dụ "AI agent làm thay việc tìm khách"), không dùng tên một công ty.\n- why: một câu ngắn (dưới 20 từ) nói các tin này chung điều gì, chỉ dựa trên tiêu đề ở trên, không thêm số liệu hay sự kiện mới.\nKhông dùng các cụm: ${vcfg.banned_phrases.join(", ")}. Không dùng dấu chấm than. Không bắt đầu bằng "Theo dõi" hay "Xu hướng" (trùng tên mục trong app).`;
     let name = "", why = "";
     try { const raw = await chat(prompt, key); const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); name = String(j.name || "").trim(); why = String(j.why || "").trim(); } catch { /* tên dự phòng ở dưới */ }
     const bad = [...voiceLint(name, vcfg), ...voiceLint(why, vcfg)];
@@ -170,7 +171,16 @@ async function main() {
   }
   topics.sort((a, b) => a.newest - b.newest || b.ids.length - a.ids.length || a.id.localeCompare(b.id));
 
-  const SEM = { version: "sem@2026-12-02", provider: "token-api.fpt.ai", models: M, params: P, n_items: items.length, next, same: sameGroups, topics };
+  const rs = pairs.map((p) => p[3]).sort((a, b) => a - b), q = (f) => rs[Math.floor(f * (rs.length - 1))] ?? 0;
+  const r3 = (x) => Math.round(x * 1000) / 1000;
+  // Số đếm của lần chạy, cho sơ đồ dữ liệu ở trang quản trị (#qt-he-thong). Gọi API = lần chạy này; phần đã có trong cache không gọi lại.
+  const stats = { at: new Date().toISOString(), calls, tokens, by_endpoint: byEndpoint,
+    cache: { embed: Object.keys(cache.embed).length, rerank: Object.keys(cache.rerank).length, llm: Object.keys(cache.llm).length },
+    entities: new Set(items.map((i) => i.entity)).size, pairs: pairs.length,
+    rerank: { p50: r3(q(0.5)), p90: r3(q(0.9)), p99: r3(q(0.99)), max: r3(q(1)) },
+    next_cards: Object.values(next).filter((x) => x.length).length, next_links: Object.values(next).reduce((n, x) => n + x.length, 0),
+    same_edges: sameEdges.length, clusters: groups.length };
+  const SEM = { version: "sem@2026-12-02", provider: "token-api.fpt.ai", models: M, params: P, n_items: items.length, stats, next, same: sameGroups, topics };
   const html = path.join(ROOT, "prototype/rightly.html");
   let s = fs.readFileSync(html, "utf8");
   const block = `/*RIGHTLY_SEM_START*/window.RIGHTLY_SEM = ${JSON.stringify(SEM)};/*RIGHTLY_SEM_END*/`;
@@ -178,7 +188,6 @@ async function main() {
   s = re.test(s) ? s.replace(re, () => block) : s.replace("/*RIGHTLY_REG_END*/", () => `/*RIGHTLY_REG_END*/\n${block}`);
   fs.writeFileSync(html, s);
 
-  const rs = pairs.map((p) => p[3]).sort((a, b) => a - b), q = (f) => rs[Math.floor(f * (rs.length - 1))] ?? 0;
   console.log(`Gọi API: ${calls} lần · ${tokens} token (cache: ${Object.keys(cache.embed).length} vector, ${Object.keys(cache.rerank).length} rerank, ${Object.keys(cache.llm).length} LLM)`);
   console.log(`Điểm rerank ứng viên: p50 ${q(0.5)} · p90 ${q(0.9)} · p99 ${q(0.99)} · max ${q(1)}`);
   console.log(`Đọc tiếp: ${Object.values(next).filter((x) => x.length).length}/${items.length} thẻ có gợi ý, trung bình ${(Object.values(next).reduce((n, x) => n + x.length, 0) / items.length).toFixed(1)}`);

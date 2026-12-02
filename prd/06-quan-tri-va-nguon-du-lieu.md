@@ -93,6 +93,7 @@ Agent làm được mọi việc của người tích hợp, trừ những gì �
 | Mục | Có gì |
 |---|---|
 | Tổng quan | Sức khoẻ nguồn, chi phí ngày/tháng, phụ thuộc nguồn Xám, cảnh báo, việc chờ duyệt |
+| Sơ đồ dữ liệu | Đường đi từ nguồn tới màn người dùng (lấy về → phong bì → bản ghi → sự kiện → người chọn → câu chuyện và thẻ → lớp ý nghĩa), số đếm từng tầng của lần chạy gần nhất, cách ly theo lý do, bảng theo nguồn, mô hình và ngưỡng của lớp ý nghĩa. Chỉ đọc; mọi số lấy từ khối dữ liệu, không ước lượng |
 | **Nguồn dữ liệu** | Sổ nguồn, bản khai, chạy thử, ba công tắc, phiên bản và diff, lịch sử chạy, agent tích hợp |
 | Thư viện kết nối | Kiểu kết nối có sẵn và do agent sinh; trạng thái duyệt; nguồn nào đang dùng |
 | Công ty | Hàng chờ công ty mới, alias, quan hệ mẹ/con, gộp có hoàn tác |

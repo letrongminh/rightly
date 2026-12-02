@@ -193,6 +193,10 @@ for (const src of SOURCES) {
     source: cfg.source, spec, feed: cfg.feed !== false, pack: PACK_ID, items: st.items, rel: st.rel, topics: st.topics, decisions: st.decisions,
     events: [...st.usedEvents.values()].map((e) => ({ event_id: e.event_id, event_type: e.event_type, subject: e.subject, occurred_at: e.occurred_at, strength: e.strength, fields: e.fields, evidence: e.evidence.map((x) => ({ record_id: x.record_id, span: x.span })) })),
     records: Object.fromEntries(st.usedRecords),
+    // Số đếm từng tầng cho sơ đồ dữ liệu ở trang quản trị (#qt-he-thong): chỉ đếm, không thêm dữ liệu mới
+    stats: { envelopes: st.envelopes.length, records: st.records.length, events: st.events.length, selected: (st.sel.entries || []).length + (st.sel.topics || []).length,
+      items: st.items.length, topics: st.topics.length, decisions: st.decisions.length,
+      quarantine: Object.entries(quarantineAll.filter((x) => x.source === src).reduce((a, x) => { const k = `${x.layer || x.stage}·${x.reason || "voice_lint"}`; a[k] = (a[k] || 0) + 1; return a; }, {})).map(([k, n]) => ({ k, n })) },
   };
   summary.push(`${src.padEnd(7)} bản ghi ${st.records.length} · sự kiện ${st.events.length} · thẻ ${st.items.length} · chủ đề ${st.topics.length} · Cơ hội ${st.decisions.length} · cách ly (thẻ) ${quarantineAll.filter((x) => x.source === src && x.stage !== "records").length}`);
 }
