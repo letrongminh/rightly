@@ -55,6 +55,7 @@ function normalize(x, { t: topic, axis }, fetchedAt) {
 export function trendFrom(prev, rows, now) {
   if (!prev) return { compared_with: null, note: "chưa có lần chụp trước" };
   const days = Math.floor((now - Date.parse(prev.at)) / 864e5);
+  if (!Number.isFinite(days)) return { compared_with: prev.id, note: "lần chụp trước không có giờ chạy hợp lệ: không tính đà tăng" };
   if (days < 1) return { compared_with: prev.id, days, note: "lần chụp trước cách chưa tới 1 ngày: không tính đà tăng" };
   const before = new Map(prev.rows.map((r) => [r.external_id, r.stars]));
   let n = 0;

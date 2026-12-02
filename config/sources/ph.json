@@ -54,7 +54,7 @@
    "abroad": "Có: Product Hunt (Mỹ), Apify (EU)"
   },
   "backups": "Đường 2: API GraphQL v2 với token nhà phát triển (cần xin phép hello@producthunt.com cho mục đích thương mại). Đường 3: chỉ feed, không số bình chọn.",
-  "notesExtra": "Số bình chọn chỉ gắn khi ngày ra mắt actor trả về khớp ngày bài trên feed (±1 ngày)."
+  "notesExtra": "Ngày ra mắt lấy của actor. Chỉ nhận khi lần ra mắt rơi vào [ngày đăng bài − 1, + 30], đã diễn ra trước lúc chạy, và là lần ra mắt mới nhất của sản phẩm; không đạt thì bỏ khỏi lần chạy. Số bình chọn là số lúc chụp."
  },
  "mapping": {
   "version": "ph@2026-12-02b",
@@ -251,7 +251,7 @@
       "field": "votes",
       "op": "exists"
      },
-     "text": "▲ {votes} bình chọn"
+     "text": "▲ {votes} bình chọn đến {observed_vn}"
     }
    ]
   ]

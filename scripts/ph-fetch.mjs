@@ -7,7 +7,7 @@
 // hoặc actor Apify đọc trang. CPO chọn actor (02/12/2026, trần $0,5 mỗi lần thử): cờ --votes gọi maximedupre/product-hunt-scraper
 // (build ghim, LIMITED_PERMISSIONS, không trường đăng nhập, $0,0034 mỗi sản phẩm) cho ĐÚNG các link feed đã giữ, rồi xoá dataset.
 // Ngày trên feed là ngày ĐĂNG BÀI, thường trước ngày ra mắt vài ngày (Product Hunt cho hẹn lịch). Khi actor trả về, ngày ra mắt lấy của
-// actor; số bình chọn chỉ gắn khi lần ra mắt rơi vào [ngày đăng − 1, ngày đăng + 30]: sản phẩm nhiều lần ra mắt thì số của lần cũ không bị dán vào.
+// actor; xem luật "cùng một lần ra mắt" ở dưới. Sản phẩm không xác nhận được lần ra mắt bị bỏ khỏi lần chạy có --votes.
 //
 // Danh mục sai tên thì Product Hunt trả feed chung, không báo lỗi: script kiểm <id> của feed và bỏ danh mục đó.
 //
@@ -88,27 +88,36 @@ async function main() {
     const r = await runActor({ actor: VOTES_ACTOR, build: VOTES_BUILD, maxUsd: VOTES_MAX_USD, maxItems: kept.length, label: "số bình chọn", timeoutSecs: 900,
       input: { target: "pageUrls", productHuntPageUrls: kept.map((k) => ({ url: k.url })), maxNbItemsToScrape: kept.length } }, tok);
     const cost = await settleCosts([r.run], tok);
-    const bySlug = new Map(r.items.map((x) => [slug(x.url), x]));
+    const bySlug = new Map(r.items.filter((x) => slug(x.url)).map((x) => [slug(x.url), x]));
     const vnDay = (d) => Math.floor(Date.parse(d) / 864e5);
     let attached = 0, mismatch = 0, missing = 0;
+    const unverified = new Set();
     for (const k of kept) {
-      const x = bySlug.get(slug(k.url));
-      if (!x) { missing++; continue; }
-      // ngày ra mắt (giờ California) phải sau ngày đăng bài trên feed, tối đa 30 ngày: ngoài khoảng đó là lần ra mắt khác của cùng sản phẩm
+      const x = slug(k.url) && bySlug.get(slug(k.url));
+      if (!x) { missing++; unverified.add(k); continue; }
+      // Cùng một lần ra mắt khi: (1) ngày ra mắt (giờ California) sau ngày đăng bài trên feed, tối đa 30 ngày; (2) đã ra mắt trước lúc chạy
+      // (lịch hẹn trong tương lai thì chưa phải "ra mắt"); (3) bài là lần ra mắt mới nhất của sản phẩm (launchNumber = launchesCount),
+      // vì actor trả số của lần mới nhất. Không đạt thì bỏ khỏi lần chạy (lý do trong nhật ký), không giữ ngày đăng bài với nhãn "Ra mắt".
       const gap = x.launchDate ? vnDay(x.launchDate) - vnDay(k.date) : null;
-      if (gap == null || gap < -1 || gap > 30) { mismatch++; k.votes_note = `actor trả lần ra mắt ${x.launchDate || "không rõ"}, ngoài khoảng của bài đăng ${k.date.slice(0, 10)}`; continue; }
+      const why = gap == null ? "actor không trả ngày ra mắt"
+        : gap < -1 || gap > 30 ? `lần ra mắt ${x.launchDate} ngoài khoảng của bài đăng ${k.date.slice(0, 10)}`
+        : Date.parse(x.launchDate) > start ? `lịch ra mắt ${x.launchDate} chưa tới`
+        : x.launchNumber && x.launchesCount && x.launchNumber !== x.launchesCount ? `actor trả lần ra mắt thứ ${x.launchNumber}/${x.launchesCount}` : null;
+      if (why) { mismatch++; k.votes_note = why; unverified.add(k); continue; }
       Object.assign(k, { votes: x.upvotesCount ?? null, comments: x.commentsCount ?? null, day_rank: x.dayRank ?? null, launch_date: x.launchDate, posted: k.date, date: `${x.launchDate}T00:00:00-08:00` });
       attached++;
     }
+    const dropped = kept.filter((k) => unverified.has(k)).map((k) => ({ external_id: k.external_id, title: k.title, reason: k.votes_note || "actor không trả sản phẩm này" }));
+    for (let i = kept.length - 1; i >= 0; i--) if (unverified.has(kept[i])) kept.splice(i, 1);
     votesRaw = r.items.map((x) => maskPayload(x));
-    votes = { actor: VOTES_ACTOR, build: VOTES_BUILD, run_id: r.run.run_id, status: r.run.status, fetched: r.items.length, attached, mismatch, missing, cost_usd: cost, cleanup: r.run.cleanup, charged_events: r.run.charged_events };
-    console.log(`  số bình chọn: actor trả ${r.items.length} · gắn ${attached} · lệch lần ra mắt ${mismatch} · không thấy ${missing} · $${cost}`);
+    votes = { actor: VOTES_ACTOR, build: VOTES_BUILD, run_id: r.run.run_id, status: r.run.status, fetched: r.items.length, attached, mismatch, missing, dropped, cost_usd: cost, cleanup: r.run.cleanup, charged_events: r.run.charged_events };
+    console.log(`  số bình chọn: actor trả ${r.items.length} · gắn ${attached} · bỏ vì không xác nhận được lần ra mắt ${mismatch + missing} · $${cost}`);
   }
   const id = "ph-" + new Date(start).toISOString().replace(/[-:]/g, "").slice(0, 13);
   const dir = path.join(ROOT, "data/ph"); fs.mkdirSync(dir, { recursive: true });
   const log = { run_id: id, connector: "rss", origin: FEED, status: "SUCCEEDED", started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { categories: CATEGORIES.map((x) => `${x.c} (${x.axis})`), max_age_days: MAX_AGE_DAYS }, runs,
-    fetched: all.length, unique: unique.length, valid: kept.length, duplicates: all.length - unique.length, filtered: unique.length - kept.length, filtered_reasons: { older_than_days: unique.filter((e) => !(Date.parse(e.published) >= cutoff)).length, missing_link_or_name: unique.filter((e) => !e.url || !e.name).length }, cost_usd: votes?.cost_usd ?? 0, provider_cleanup: votes ? votes.cleanup : "Không dùng bên trung gian", votes,
+    fetched: all.length, unique: unique.length, valid: kept.length, duplicates: all.length - unique.length, filtered: unique.length - kept.length, filtered_reasons: { older_than_days: unique.filter((e) => !(Date.parse(e.published) >= cutoff)).length, missing_link_or_name: unique.filter((e) => !e.url || !e.name).length, launch_unverified: votes?.dropped?.length ?? 0 }, cost_usd: votes?.cost_usd ?? 0, provider_cleanup: votes ? votes.cleanup : "Không dùng bên trung gian", votes,
     actor: votes ? VOTES_ACTOR : null, build: votes ? VOTES_BUILD : null };
   const envs = envelopes("ph", id, kept, { log, fetchedAt: log.finished });
   if (votesRaw) fs.writeFileSync(path.join(dir, `votes-${id}.json`), JSON.stringify(votesRaw, null, 1));   // bản thô của actor (đã che), làm bằng chứng cho số bình chọn

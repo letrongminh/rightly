@@ -48,6 +48,7 @@ function objectAt(s, i) {
 }
 function products(html) {
   const s = rscText(html), out = [];
+  out.rscBytes = s.length;
   for (const m of s.matchAll(/\{"id":"[0-9a-f-]{36}","name":"/g)) {
     const raw = objectAt(s, m.index); if (!raw || !raw.includes("\"launchDate\"") || !raw.includes("\"slug\"")) continue;
     let o; try { o = JSON.parse(raw); } catch { continue; }
@@ -67,9 +68,12 @@ async function main() {
     if (!r.ok) { runs.push({ page: p.path, status: r.status, fetched: 0 }); console.log(`  ${r.status} · ${p.path}`); continue; }
     const items = products(await r.text());
     items.forEach((o) => all.push({ o, page: p.path, axis: p.axis }));
-    runs.push({ page: p.path, axis: p.axis, status: r.status, fetched: items.length });
+    runs.push({ page: p.path, axis: p.axis, status: r.status, fetched: items.length, rsc_bytes: items.rscBytes });
     console.log(`  ${items.length} · ${p.path}`);
+    // trang trả 200 mà không ra sản phẩm nào: nhiều khả năng cấu trúc trang đã đổi, không phải danh mục rỗng
+    if (!items.length) console.log(`    ! 0 sản phẩm (payload ${items.rscBytes} byte): kiểm lại bộ đọc`);
   }
+  if (!all.length) throw new Error("không đọc được sản phẩm nào ở mọi trang: cấu trúc trang Unikorn có thể đã đổi; không ghi lần chạy");
   const bySlug = new Map();
   for (const x of all) {
     const prev = bySlug.get(x.o.slug);

@@ -856,7 +856,7 @@
        }
       ]
      },
-     "text": " ({votes} bình chọn, hạng {day_rank} trong ngày)"
+     "text": " (hạng {day_rank} ngày ra mắt; {votes} bình chọn đến {observed_vn})"
     },
     {
      "when": {
@@ -871,7 +871,7 @@
        }
       ]
      },
-     "text": " ({votes} bình chọn)"
+     "text": " ({votes} bình chọn đến {observed_vn})"
     },
     {
      "when": {

@@ -238,7 +238,7 @@
       "field": "votes",
       "op": "exists"
      },
-     "text": "▲ {votes} bình chọn"
+     "text": "▲ {votes} bình chọn đến {observed_vn}"
     }
    ]
   ]
