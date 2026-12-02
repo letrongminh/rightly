@@ -1913,6 +1913,24 @@ const SRCNAME = Object.fromEntries(SOURCES.map(s=>[s.id,s.name]));
 const SRC = Object.fromEntries(SOURCES.map(s=>[s.id,s]));
 const FAMILY_LABEL = {event:"Sự kiện", launch:"Ra mắt", conversation:"Thảo luận", search:"Tìm kiếm", adoption:"Sử dụng", commercial:"Đầu tư"};
 const FAMILY_ORDER = ["event","launch","conversation","search","adoption","commercial"];
+// Nhãn loại sự kiện cho người đọc. Làn chỉ là chỗ xếp tin, không phải loại sự kiện:
+// một tin tuyển dụng nằm trong làn "Ai đang đầu tư" vẫn phải hiện "Đang tuyển".
+const EVENT_TYPE_LABEL = {hiring:"Đang tuyển", tender:"Mời thầu", tender_award:"Trúng thầu", funding:"Gọi vốn",
+  leadership_change:"Đổi lãnh đạo", ad_running:"Đang chạy quảng cáo", attention:"Được chú ý", launch:"Ra mắt",
+  repo_launch:"Mã nguồn mở mới", price_change:"Đổi giá", discussion:"Thảo luận", complaint:"Than phiền", social_post:"Bài trên X"};
+function eventTypeOf(it){
+  if(!it) return "";
+  if(it.event_type) return it.event_type;
+  const src = it.src || [];
+  if(src.includes("jobs") || src.includes("vnw")) return "hiring";
+  if(src.includes("tender")) return "tender";
+  if(src.includes("funding")) return "funding";
+  return "";
+}
+function eventTypeLabel(it){
+  const et = eventTypeOf(it);
+  return (et && (EVENT_TYPE_LABEL[et] || window.RIGHTLY_REG?.event_types?.[et]?.reason?.label)) || LANES[it?.lane]?.label || "Tin";
+}
 const LIFECYCLE_STEPS = ["detected","emerging","validated","established"];
 const LIFECYCLE_LABEL = {detected:"Mới phát hiện", emerging:"Đang nổi", validated:"Đã xác nhận chéo", established:"Đã thành thị trường"};
 const LIFECYCLE_CLASS = {detected:"lc-detected", emerging:"lc-emerging", validated:"lc-validated", established:"lc-established"};
@@ -2148,7 +2166,9 @@ function lifeStepsHTML(lc){
 }
 function evidenceBodyHTML(it){
   const ev=evidenceOf(it);
-  return `<div class="fam-list">${familyGroups(ev.rows).map(g=>`<div class="fam-row"><span class="fam-name">${g.label}</span><span class="fam-src">${esc(g.sources.join(", "))}</span></div>`).join("")}</div>
+  // Cho người đọc thấy nguồn cụ thể; "nhóm nguồn" (Sự kiện/Ra mắt/Đầu tư) là nhãn nội bộ, không hiện ở sheet.
+  const sources=[...new Set(ev.rows.map(r=>r.label).filter(Boolean))];
+  return `<div class="fam-list">${sources.map(s=>`<div class="fam-row"><span class="fam-src">${esc(s)}</span></div>`).join("")}</div>
     <p class="ev-explain"><b>Tin cậy ${CONF_LABEL[ev.conf].toLowerCase()}</b> · ${Math.round(ev.score*100)}/100. Độ tin cậy dựa trên số nhóm nguồn độc lập, độ tin của nguồn và độ phủ dữ liệu.</p>
     ${lifeStepsHTML(ev.lifecycle)}`;
 }
@@ -2407,7 +2427,7 @@ function renderDetail(){
     <button class="icon-btn detail-close" data-act="close" aria-label="Đóng chi tiết">${I.x}</button>
     <div class="drawer-body" id="detail-body">
       <header class="detail-hero">
-        <div class="detail-meta"><span class="dot" style="background:${LANES[it.lane].color}"></span><span>${LANES[it.lane].label}</span><span>·</span><span>${ago(it.days)}</span></div>
+        <div class="detail-meta"><span class="dot" style="background:${LANES[it.lane].color}"></span><span>${eventTypeLabel(it)}</span><span>·</span><span>${ago(it.days)}</span></div>
         <div class="detail-title-row"><div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div><h1 id="detail-title">${esc(it.name)}</h1></div>
         <div class="detail-badges">${hasOlder(it)?'<span class="mini-badge newdev">Có diễn biến mới</span>':""}${it.badges.map(b=>`<span class="evidence ${b[0]==="up"?"up":""}">${esc(b[1])}</span>`).join("")}</div>
         ${evidenceLineHTML(it)}
@@ -2599,7 +2619,7 @@ function searchResultsHTML(q){
   return html;
 }
 function searchResultHTML(it){
-  return `<a class="search-result" href="#e-${it.entity}" data-search-result data-query="${esc(it.name)}"><div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div><div class="search-result-main"><b>${esc(it.name)}</b><span>${LANES[it.lane].label} · ${esc(it.what)}</span></div>${I.arrow}</a>`;
+  return `<a class="search-result" href="#e-${it.entity}" data-search-result data-query="${esc(it.name)}"><div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div><div class="search-result-main"><b>${esc(it.name)}</b><span>${eventTypeLabel(it)} · ${esc(it.what)}</span></div>${I.arrow}</a>`;
 }
 function setupSearch(input){
   const results=input.closest(".search-panel,.search-page")?.querySelector("[data-search-results]")||$("[data-search-results]");
@@ -6337,7 +6357,7 @@ renderDigest = function(){
       <div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div>
       <div class="card-main">
         <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
-        <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${lane.label} · ${ago(it.days)}${hasOlder(it)?" · có diễn biến mới":""}</div>
+        <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${eventTypeLabel(it)} · ${ago(it.days)}${hasOlder(it)?" · có diễn biến mới":""}</div>
         <p class="u-what">${esc(rel ? rel.text : it.what)}</p>
         <div class="u-foot"><span class="u-trust">${esc(trustLine(it))}</span><button class="u-follow" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
       </div>
@@ -7786,7 +7806,7 @@ if(window.RIGHTLY_REAL){
       <div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div>
       <div class="card-main">
         <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
-        <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${lane.label} · ${ago(it.days)}</div>
+        <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${eventTypeLabel(it)} · ${ago(it.days)}</div>
         <p class="u-what">${esc(it.what)}</p>
         ${it.quote?.text?`<p class="u-evq">“${esc(it.quote.text)}”</p>`:""}
         <div class="u-foot"><span class="u-trust">${esc(foot)}</span><button class="u-follow" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
