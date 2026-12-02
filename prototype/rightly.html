@@ -6162,7 +6162,7 @@ renderDigest = function(){
   function relHTML(){
     const ls = relLines(); if(!ls.length) return "";
     const shown = relMore ? ls : ls.slice(0,3);
-    return `<section class="u-rel" aria-label="Liên quan tới bạn"><div class="u-rel-head"><h2>Liên quan tới bạn</h2>${S.me.set?`<a href="#watch" class="u-rel-anchor">Theo: ${esc(S.me.sell.length>38?S.me.sell.slice(0,38)+"…":S.me.sell)}</a>`:`<button class="u-rel-anchor u-rel-set" data-me-edit>Ví dụ · cho RIGHTLY biết bạn bán gì</button>`}</div>
+    return `<section class="u-rel" aria-label="Liên quan tới bạn"><div class="u-rel-head"><h2>Liên quan tới bạn</h2>${S.me.set?`<a href="#watch" class="u-rel-anchor">Theo hồ sơ của bạn · sửa</a>`:`<button class="u-rel-anchor u-rel-set" data-me-edit>Ví dụ · cho RIGHTLY biết bạn bán gì</button>`}</div>
       <ul class="u-rel-list">${shown.map(l=>`<li><button class="u-rel-line" data-rel="${l.id}"><span class="u-tag ${KIND[l.kind][1]}">${KIND[l.kind][0]}</span><span class="u-rel-text">${esc(l.text)}</span><span class="u-rel-day">${dayTxt(l.days)}</span></button></li>`).join("")}</ul>
       ${ls.length>3?`<button class="u-rel-more" data-rel-more>${relMore?"Thu gọn":`Xem thêm ${ls.length-3} tin liên quan`}</button>`:""}</section>`;
   }
