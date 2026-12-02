@@ -1436,6 +1436,50 @@ td .qt-kvrow{grid-template-columns:minmax(0,1fr) auto}
   .qt-kvrow .qt-in:first-child{grid-column:1/-1}
   .qt-head h1{font-size:21px}
 }
+/* ===== HỎI RIGHTLY v2 (prd/08 §4): khối CSS duy nhất cho lớp mới ===== */
+.a2-have{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px}
+.a2-have>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;list-style:none}
+.a2-have>summary::-webkit-details-marker{display:none}
+.a2-have>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px;flex:none}
+.a2-have[open]>summary::after{transform:rotate(-135deg)}
+.a2-have-list{list-style:none;margin:0;padding:2px 0 12px;display:grid;gap:6px}
+.a2-have-list li{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;border-top:1px solid var(--line);padding-top:6px}
+.a2-profile{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.a2-profile h2{font-size:14px}
+.a2-profile p{margin:4px 0 8px;font-size:12.5px}
+.a2-profile-row{display:flex;gap:8px;flex-wrap:wrap}
+.a2-profile-row input{flex:1 1 220px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;font-size:14px}
+.a2-starter b{font-weight:600}
+.a2-note{margin-top:8px;font-size:12px}
+.a2-sample{display:grid;gap:2px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface);text-decoration:none;color:inherit}
+.a2-sample b{font-size:14px}
+.a2-sample .muted{font-size:12px}
+.a2-sample-tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.a2-lib-row .pill{white-space:nowrap}
+.a2-quota0{margin-top:14px;border:1px solid var(--warn);border-radius:12px;background:var(--warn-soft);padding:12px 14px;font-size:13px}
+.a2-quota0 p{margin:4px 0 8px}
+.a2-counts{margin:8px 0 0;font-size:13px}
+.a2-counts b{font-family:var(--f-mono);font-size:15px}
+.a2-toc{display:flex;flex-wrap:wrap;gap:4px 10px;margin:12px 0 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.a2-toc .label{width:100%;margin-bottom:2px}
+.a2-toc button{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.a2-claim{margin:0 0 2px}
+.a2-orig{margin:6px 0;padding:8px 10px;border-left:3px solid var(--line);background:var(--surface);font-size:13px;color:var(--text)}
+.a2-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.a2-chip{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.a2-web{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+.a2-lineage{margin:2px 0 8px;font-size:12.5px}
+.a2-scope{margin:2px 0 8px;font-size:12.5px}
+.a2-scope-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.a2-scope-row label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.a2-scope-row select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:13.5px}
+.a2-scope-note{font-size:11.5px;margin-top:4px}
+.a2-plan-quota{margin-top:12px;font-size:13px;font-weight:600}
+.a2-plan-none{margin-top:8px;font-size:12.5px}
+.a2-follow{margin-top:18px}
+.a2-follow .a-box{margin-top:8px}
+.a2-badge-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.a2-sample-foot{font-size:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -5924,7 +5968,7 @@ renderDigest = function(){
   renderNotice = function(){ baseNotice(); $("#notice").hidden = true; document.body.classList.add("notice-off"); };
   // Nút "Prototype" trên thanh đầu: gom mọi công cụ mô phỏng vào một chỗ
   $("#account").insertAdjacentHTML("beforebegin", `<button class="proto-btn" id="proto-btn" type="button" aria-label="Mở bảng điều khiển prototype">Prototype</button>`);
-  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1","rightly-watch-seen-v1","rightly-watch-mute-v1","rightly-watch-auto-v1"];
+  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1","rightly-watch-seen-v1","rightly-watch-mute-v1","rightly-watch-auto-v1","rightly-ask-scope-v1","rightly-ask-links-v1"];
   function openProto(){
     const solo = PL.hasPlan(), st = PL.state();
     modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Bảng điều khiển prototype</h2>
@@ -6536,6 +6580,328 @@ renderDetail = (base => function(){ base(); askRelabel(); })(renderDetail);
 renderTopicDetail = (base => function(){ base(); askRelabel(); })(renderTopicDetail);
 renderTopicPage = (base => function(slug){ base(slug); askRelabel(); })(renderTopicPage);
 renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntity);
+
+/* ===================== HỎI RIGHTLY v2 · prd/08 §4 (H1–H11) =====================
+   Một lớp mới, chỉ bọc các hàm của lớp ASK ở trên. Không sửa lớp gốc.
+   H1 mẫu câu từ hồ sơ · H2 RIGHTLY đang có · H9 hạn mức ở modal kế hoạch
+   H7 thư viện bản phân tích · H3 bản mẫu từ dữ liệu thật · H5 khuôn báo cáo
+   H4 phạm vi trong modal · H11 ba trạng thái đầu · H6 hỏi tiếp · H10 hành động
+   Tab dot: bỏ qua vì thanh điều hướng không có ô đếm cho tab Hỏi RIGHTLY. */
+(()=>{
+  const REAL = !!window.RIGHTLY_REAL;
+  const KEY = REAL ? "rightly-ask-real-v1" : "rightly-ask-v1";
+  const SCOPE_KEY = "rightly-ask-scope-v1";
+  const LINKS_KEY = "rightly-ask-links-v1";
+  const month = (d=>d.getFullYear()+"-"+(d.getMonth()+1))(new Date());
+  const MODE_LABEL = {rival:"Phân tích đối thủ", segment:"Phân khúc này có đáng vào?", trend:"Trend thật hay ồn?", hypo:"Kiểm chứng giả thuyết"};
+  const SRC_LABEL = {blog:"Blog/changelog hãng", news:"Báo chí", pr:"Bài doanh nghiệp giới thiệu", jobs:"Tin tuyển dụng", x:"X (Twitter)", tender:"Báo Đấu thầu", vnw:"VietnamWorks", ads:"Thư viện quảng cáo Meta", reddit:"Reddit"};
+  const quota = () => PL.hasPlan() ? 30 : 3;
+  function readA(){
+    let a = {items:[], used:0, month};
+    try{ const o = JSON.parse(localStorage.getItem(KEY)||"{}"); if(o && Array.isArray(o.items)) a = Object.assign(a, o); }catch(e){}
+    if(a.month !== month){ a.used = 0; a.month = month; }
+    return a;
+  }
+  const writeA = a => { try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} };
+  const readLinks = () => { try{ const o=JSON.parse(localStorage.getItem(LINKS_KEY)||"{}"); return o&&typeof o==="object"&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } };
+  const writeLinks = o => { try{ localStorage.setItem(LINKS_KEY, JSON.stringify(o)); }catch(e){} };
+  const left = () => Math.max(0, quota() - readA().used);
+  const short = (s,n=48) => { s=String(s||"").trim(); if(s.length<=n) return s; const c=s.slice(0,n-1), sp=c.lastIndexOf(" "); return (sp>n/2?c.slice(0,sp):c).replace(/[\s,;:]+$/,"")+"…"; };
+  const modeLabel = m => MODE_LABEL[m] || "Phân tích";
+  const dateVN = t => { const d=new Date(t); return isNaN(d)?"":`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`; };
+  const firstSentence = s => { const t=String(s||"").replace(/\s+/g," ").trim(); const m=t.match(/^(.{16,220}?[.!?])(\s|$)/); return m?m[1]:short(t,220); };
+  const badgeDate = it => { for(const b of (it && it.badges)||[]){ const m=String((b&&b[1])||"").match(/(\d{1,2}\/\d{1,2}\/\d{4})/); if(m) return m[1]; } return ""; };
+  const srcType = it => { const s=(it&&it.src)||[]; if(s.includes("jobs")||s.includes("vnw")) return "Tin tuyển dụng"; if(s.includes("ads")) return "Quảng cáo"; if(s.some(k=>k==="news"||k==="blog"||k==="pr"||k==="tender")) return "Báo"; if(s.includes("x")||s.includes("reddit")) return "Người thật trên mạng xã hội"; return "Dữ liệu RIGHTLY"; };
+
+  function profile(){
+    const me = (typeof S!=="undefined" && S.me) || {};
+    return {set:!!me.set, sell:String(me.sell||"").trim(), buyer:String(me.buyer||"").trim(), rivals:Array.isArray(me.rivals)?me.rivals.filter(Boolean):[]};
+  }
+  function rivalName(r){ const it=(ITEMS||[]).find(i=>i.entity===r||i.id===r); return it?it.name:String(r); }
+  function saveProfileRival(v){
+    const val=String(v||"").trim();
+    if(val.length<2){ toast("Viết tên đối thủ hoặc sản phẩm khách đang dùng."); return; }
+    const it = (ITEMS||[]).find(i=>normalize(i.name)===normalize(val)) || (ITEMS||[]).find(i=>normalize(val).length>=4 && normalize(i.name).includes(normalize(val)));
+    const key = it ? it.entity : val;
+    if(typeof S==="undefined") return;
+    if(!S.me || typeof S.me!=="object") S.me = {};
+    const rs = Array.isArray(S.me.rivals) ? S.me.rivals.slice() : [];
+    if(!rs.includes(key)) rs.push(key);
+    S.me.rivals = rs; S.me.set = true;
+    save();
+    toast(it?`Đã lưu ${it.name}. Mẫu câu bên dưới đổi theo.`:"Đã lưu. RIGHTLY dùng tên này để điền mẫu câu.");
+  }
+
+  function dataFacts(){
+    const seen=new Set(), items=[];
+    const add=i=>{ if(!i) return; const k=String(i.id||"")+"|"+String(i.origin||""); if(seen.has(k)) return; seen.add(k); items.push(i); };
+    (ITEMS||[]).forEach(add);
+    ((window.RIGHTLY_X&&window.RIGHTLY_X.items)||[]).forEach(add);
+    const ext=Object.values(window.RIGHTLY_EXT||{}).filter(E=>E && E.feed!==false);
+    ext.forEach(E=>(E.items||[]).forEach(add));
+    const topics=(publicTopics()||[]).length + ext.reduce((n,E)=>n+((E.topics||[]).length),0);
+    const counts={}; items.forEach(i=>(i.src||[]).forEach(s=>{ counts[s]=(counts[s]||0)+1; }));
+    const srcs=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+    const date=(window.RIGHTLY_REAL&&window.RIGHTLY_REAL.asOf)||(window.RIGHTLY_X&&window.RIGHTLY_X.asOf)||"";
+    return {items:items.length, topics, srcs, counts, date};
+  }
+  function haveHTML(){
+    const f=dataFacts();
+    return `<details class="a2-have"><summary><span><b>RIGHTLY đang có</b> ${f.items} tin · ${f.topics} chủ đề · ${f.srcs.length} nguồn</span><span class="muted">chụp ngày ${esc(f.date||"—")}</span></summary>
+      <ul class="a2-have-list">${f.srcs.length?f.srcs.map(s=>`<li><span>${esc(SRC_LABEL[s]||SRCNAME[s]||s)}</span><span class="muted">${f.counts[s]} tin</span></li>`).join(""):'<li class="muted">Chưa có nguồn nào.</li>'}</ul></details>`;
+  }
+
+  const GEN = (()=>{
+    const r=(window.RIGHTLY_REAL&&window.RIGHTLY_REAL.ask)||{};
+    return {
+      rival:(r.rival||"Đối thủ {Docflow AI} đang mạnh và yếu ở đâu với khách của tôi?").replace(/[{}]/g,""),
+      segment:(r.segment||"Phân khúc {SME logistics cần số hoá chứng từ} có đáng để tôi tập trung không?").replace(/[{}]/g,""),
+      trend:(r.trend||"Nhu cầu {chatbot trả lời khách ngoài giờ} đang tăng thật hay chỉ ồn một tuần?").replace(/[{}]/g,""),
+      hypo:(r.hypo||"Giả thuyết: {chủ shop online sẵn sàng trả tiền cho chatbot Zalo trả lời ngoài giờ}").replace(/[{}]/g,"")
+    };
+  })();
+  const trendInner = q => { const m=String(q).match(/Nhu cầu (.+?) đang tăng/); return m?m[1]:q; };
+  function starters(){
+    const p=profile(), out=[];
+    if(!p.set) return [["rival","Đối thủ",GEN.rival],["segment","Phân khúc",GEN.segment],["trend","Trend",GEN.trend],["hypo","Giả thuyết",GEN.hypo]].map(([mode,label,q])=>({mode,label,q}));
+    p.rivals.slice(0,3).forEach(r=>out.push({mode:"rival", label:"Đối thủ · "+short(rivalName(r),36), q:`Đối thủ ${rivalName(r)} đang mạnh và yếu ở đâu với khách của tôi?`}));
+    if(!out.some(x=>x.mode==="rival")) out.push({mode:"rival",label:"Đối thủ",q:GEN.rival});
+    if(p.buyer) out.push({mode:"segment",label:"Khách · "+short(p.buyer,40), q:`Phân khúc “${p.buyer}” có đáng để tôi tập trung không?`});
+    else out.push({mode:"segment",label:"Phân khúc",q:GEN.segment});
+    const tp=(publicTopics()||[])[0];
+    out.push({mode:"trend",label:"Trend · "+short(tp?tp.name:trendInner(GEN.trend),40), q:tp?`Nhu cầu “${tp.name}” đang tăng thật hay chỉ ồn một tuần?`:GEN.trend});
+    out.push({mode:"hypo",label:"Giả thuyết",q:GEN.hypo});
+    return out;
+  }
+  function startersHTML(){ return starters().map(s=>`<button class="chip a2-starter" data-a2-q="${esc(s.q)}" title="${esc(s.q)}"><b>${esc(s.label)}</b></button>`).join(""); }
+
+  function profileHTML(){
+    const names=[...new Set((ITEMS||[]).map(i=>i.name))].slice(0,30);
+    return `<section class="a2-profile"><h2>Bạn đang cạnh tranh với ai?</h2><p class="muted">Khai một ô ngay tại đây. RIGHTLY dùng câu trả lời để điền mẫu câu, không đẩy sang Cơ hội.</p>
+      <div class="a2-profile-row"><input id="a2-rival" list="a2-rival-list" aria-label="Tên đối thủ hoặc sản phẩm khách đang dùng" placeholder="Tên đối thủ hoặc sản phẩm khách đang dùng"><datalist id="a2-rival-list">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><button class="btn primary sm" data-a2-save-rival>Lưu</button></div></section>`;
+  }
+  function quota0HTML(){
+    return `<section class="a2-quota0"><b>Bạn đã dùng hết ${quota()} lượt tháng này.</b><p>Bản phân tích cũ, giả thuyết đang theo dõi và bản mẫu vẫn mở. Lượt mới mở lại tháng sau.</p>${PL.hasPlan()?"":'<button class="btn sm" data-plan="solo">Xem gói Solo · 30 lượt/tháng</button>'}</section>`;
+  }
+  function sampleHTML(){
+    if(!REAL) return `<a class="a2-sample" href="#hoi-mau"><span class="a2-sample-tag">Bản mẫu</span><b>Một bản phân tích trông thế nào</b><span class="muted">Dựng từ dữ liệu minh hoạ, chưa dùng lượt nào.</span></a>`;
+    return `<a class="a2-sample" href="#hoi-mau"><span class="a2-sample-tag">Bản mẫu</span><b>ChatGPT for Sales có cạnh tranh với RIGHTLY không?</b><span class="muted">Dựng từ bài ra mắt 17/11/2026 và 3 tweet 27–28/11/2026. Không dùng lượt nào.</span></a>`;
+  }
+  function libRow(x){
+    let st=["Xong","neutral"];
+    if(x.status==="running") st=["Đang chạy","warn"];
+    else if(x.watch) st=["Đang theo dõi","good"];
+    let v=null; try{ v=(x.status==="done"&&x.r)?ASK.vOf(x):null; }catch(e){}
+    return `<a class="a-item a2-lib-row" href="#hoi-${esc(x.id)}"><span class="a-item-main"><b>${esc(x.q)}</b><span>${esc(modeLabel(x.mode))} · ${esc(dateVN(x.at))}${v?" · "+esc(v[0]):""}</span></span><span class="pill ${st[1]}">${st[0]}</span></a>`;
+  }
+  function libHTML(){
+    const a=readA(); if(!a.items.length) return "";
+    return `<section class="a-list a2-lib"><h2>Bản phân tích của bạn <span class="muted">${a.items.length}</span></h2>${a.items.map(libRow).join("")}</section>`;
+  }
+
+  function enhancePage(){
+    const pg=document.querySelector("#main .search-page"); if(!pg || pg.querySelector(".a2-have")) return;
+    pg.querySelectorAll(".a-box-foot .muted").forEach(e=>e.remove()); // H9: hạn mức rời màn đầu
+    const head=pg.querySelector(".page-head");
+    const p=profile();
+    if(head) head.insertAdjacentHTML("afterend", haveHTML() + (!p.set?profileHTML():""));
+    const tpls=pg.querySelector(".a-tpls"); if(tpls) tpls.innerHTML=startersHTML();
+    const box=pg.querySelector(".a-box");
+    if(box) box.insertAdjacentHTML("afterend", `<p class="a2-note muted">RIGHTLY chỉ trả lời trong dữ liệu đã thu. Câu ngoài phạm vi sẽ trả về “Chưa đủ dữ liệu”, kèm cách lấy thêm.</p>`);
+    if(!left()){
+      if(box) box.insertAdjacentHTML("beforebegin", quota0HTML());
+      const ta=pg.querySelector("#a-q"); if(ta) ta.disabled=true;
+      const go=pg.querySelector("[data-a-go]"); if(go){ go.disabled=true; go.textContent="Hết lượt"; }
+      pg.querySelectorAll(".a2-starter").forEach(b=>b.disabled=true);
+    }
+    const list=pg.querySelector(".a-list"), empty=pg.querySelector(".a-empty");
+    const anchor=list||empty;
+    if(anchor) anchor.insertAdjacentHTML("beforebegin", sampleHTML());
+    if(list && list.querySelector("h2")){ const h=libHTML(); if(h) list.outerHTML=h; }
+    else if(!list){ const h=libHTML(); if(h){ const b=pg.querySelector(".a-browse"); if(b) b.insertAdjacentHTML("beforebegin", h); } }
+  }
+  ASK.page = (base => function(){ base(); enhancePage(); })(ASK.page);
+
+  function countsHTML(r){
+    const n = r.secN!=null ? r.secN : (r.findings||[]).length;
+    let up=0,down=0,unclear=0;
+    if(r.verdict==="support"){ up=n; down=(r.against||[]).length; }
+    else if(r.verdict==="against"){ down=n; }
+    else { unclear=n; }
+    return `<p class="a2-counts"><b>${up}</b> nguồn ủng hộ · <b>${down}</b> ngược · <b>${unclear}</b> chưa rõ</p>`;
+  }
+  function claimHTML(f){
+    const head=String(f.text||"").replace(/^([^:：]{2,60})[:：]\s*/,"$1");
+    const it=(ITEMS||[]).find(i=>i.name===head)||(ITEMS||[]).find(i=>f.text.startsWith(i.name+": ")||f.text.startsWith(i.name+" "));
+    const s0=(f.src&&f.src[0])||{};
+    let type = f.webOnly||s0.k==="web" ? "Web" : it ? srcType(it) : s0.k==="sec" ? "Tin đã thu" : "Dữ liệu RIGHTLY";
+    const date=it?badgeDate(it):"";
+    const link=it?(it.links&&it.links[0]):null;
+    const label=it?(link?link.label:it.outlet):(s0.label||"");
+    const url=it?(link?link.url:""):(s0.url||"");
+    const orig=it?((it.quote&&it.quote.text)||(it.tweet&&it.tweet.text)||null):null;
+    return `<p class="a2-claim">${esc(f.text)}</p>${orig?`<blockquote class="a2-orig">“${esc(firstSentence(orig))}”</blockquote>`:""}
+      <span class="a2-meta"><span class="a2-chip">${esc(type)}</span>${date?`<span>${esc(date)}</span>`:""}${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(short(label,52))}</a>`:`<span>${esc(short(label,52))}</span>`}${f.webOnly||s0.k==="web"?'<span class="a2-web">chỉ có web</span>':""}${it&&!orig?'<span class="muted">Nguồn không lưu câu gốc; mở link để đọc.</span>':""}</span>`;
+  }
+  function addTOC(root){
+    const secs=[...root.querySelectorAll("section.a-sec")].filter(s=>s.querySelector("h2"));
+    if(secs.length<3 || root.querySelector(".a2-toc")) return;
+    const items=secs.map((s,i)=>{ const id="a2-sec-"+i; s.id=id; return `<button type="button" data-a2-jump="${id}">${esc(s.querySelector("h2").textContent)}</button>`; }).join("");
+    const anchor=root.querySelector(".a-ratio")||root.querySelector(".a-verdict");
+    if(anchor) anchor.insertAdjacentHTML("afterend", `<nav class="a2-toc" aria-label="Mục lục"><span class="label">Mục lục</span>${items}</nav>`);
+  }
+  function fixActions(root,r){
+    const acts=root.querySelector(".a-acts"); if(!acts) return;
+    const link=acts.querySelector('a.btn[href="#viec"]');
+    if(!link) return;
+    if(r.verdict!=="support" || !r.opps) link.remove();
+    else link.textContent=`Xem ${r.opps} Cơ hội khớp`;
+  }
+  function addFollow(root,x){
+    if(root.querySelector(".a2-follow")) return;
+    const n=left();
+    const html=`<section class="a-sec a2-follow"><h2>Hỏi tiếp trong luồng này</h2><p class="muted">Câu mới giữ ngữ cảnh của bản này. Mỗi lần hỏi tiếp tính một lượt.</p>
+      <div class="a-box"><textarea data-a2-follow-q rows="2" placeholder="Hỏi tiếp về bằng chứng, đối thủ, hoặc nhóm khách này…" aria-label="Hỏi tiếp"></textarea>
+      <div class="a-box-foot"><span class="muted">${n?`Còn ${n} trong ${quota()} lượt tháng này`:"Hết lượt tháng này"}</span><button class="btn primary sm" data-a2-follow="${esc(x.id)}" ${n?"":"disabled"}>Hỏi tiếp · dùng 1 lượt</button></div></div></section>`;
+    const acts=root.querySelector(".a-acts");
+    if(acts) acts.insertAdjacentHTML("afterend", html); else root.insertAdjacentHTML("beforeend", html);
+  }
+  function enhanceReport(id){
+    const root=document.querySelector("#main .a-report"); if(!root || root.dataset.a2==="1") return;
+    const a=readA(), x=a.items.find(i=>i.id===id); if(!x || !x.r) return;
+    root.dataset.a2="1";
+    const r=x.r;
+    let scope={}; try{ scope=JSON.parse(localStorage.getItem(SCOPE_KEY)||"{}"); }catch(e){}
+    const h=root.querySelector("h1");
+    if(h) h.insertAdjacentHTML("beforebegin", `<p class="a2-scope muted">Phạm vi: ${esc(scope.market||"Việt Nam")} · ${esc(scope.buyer||profile().buyer||"khách trong hồ sơ")}</p>`);
+    const parentId=x.parent || (readLinks()[x.id]&&readLinks()[x.id].parent);
+    if(parentId){
+      const par=a.items.find(i=>i.id===parentId);
+      if(par && h) h.insertAdjacentHTML("afterend", `<p class="a2-lineage muted">Hỏi tiếp từ <a href="#hoi-${esc(par.id)}">“${esc(short(par.q,64))}”</a></p>`);
+    }
+    const vd=root.querySelector(".a-verdict");
+    if(vd){
+      const vp=vd.querySelector("p");
+      if(vp) vp.textContent=vp.textContent.replace(/đáng chú ý/gi,"mới");
+      if(!vd.querySelector(".a2-counts")) vd.insertAdjacentHTML("beforeend", countsHTML(r));
+    }
+    const lis=[...root.querySelectorAll(".a-finds li")];
+    lis.forEach((li,i)=>{ const f=(r.findings||[])[i]; if(f) li.innerHTML=claimHTML(f); });
+    addTOC(root);
+    fixActions(root,r);
+    addFollow(root,x);
+  }
+
+  let sampleQ="ChatGPT for Sales có cạnh tranh với tôi không?";
+  function sampleData(){
+    if(REAL){
+      const launch=(ITEMS||[]).find(i=>i.entity==="chatgpt-for-sales")||(ITEMS||[])[0];
+      const tweets=((window.RIGHTLY_X&&window.RIGHTLY_X.items)||[]).filter(i=>i.entity==="chatgpt-for-sales").slice(0,3);
+      return {name:"ChatGPT for Sales", launch, tweets, q:"ChatGPT for Sales có cạnh tranh với RIGHTLY không?", entity:"chatgpt-for-sales"};
+    }
+    const it=(ITEMS||[])[0];
+    return {name:it?it.name:"Chủ đề mẫu", launch:it, tweets:[], q:`${it?it.name:"Sản phẩm này"} có cạnh tranh với tôi không?`, entity:it?it.entity:""};
+  }
+  function renderSample(){
+    const d=sampleData(); sampleQ=d.q;
+    const ev=[];
+    if(d.launch) ev.push({claim:`${d.launch.name}: ${d.launch.what}`, type:"Báo", date:badgeDate(d.launch), label:d.launch.outlet, url:d.launch.links&&d.launch.links[0]?d.launch.links[0].url:"", orig:(d.launch.quote&&d.launch.quote.text)||null});
+    d.tweets.forEach(t=>ev.push({claim:`${t.outlet} nhắc tới ${d.name}.`, type:"Người thật trên mạng xã hội", date:badgeDate(t), label:t.outlet, url:t.links&&t.links[0]?t.links[0].url:"", orig:(t.tweet&&t.tweet.text)||null}));
+    const secs=[["ev","Bằng chứng"],["against","Bằng chứng ngược chiều"],["wrong","Điều gì làm kết luận này sai"],["more","Cách có thêm dữ liệu"],["acts","Làm gì tiếp"]];
+    const toc=`<nav class="a2-toc" aria-label="Mục lục"><span class="label">Mục lục</span>${secs.map(([k,l])=>`<button type="button" data-a2-jump="a2-mau-${k}">${l}</button>`).join("")}</nav>`;
+    document.querySelector("#main").innerHTML=`<section class="u-viec a-report a2-sample-report"><a class="u-crumb" href="#search">← Hỏi RIGHTLY</a>
+      <div class="a2-badge-row"><span class="pill neutral">Bản mẫu</span><span class="muted">Dựng từ dữ liệu thật, chụp ${esc((window.RIGHTLY_REAL&&window.RIGHTLY_REAL.asOf)||"—")}. Không dùng lượt nào.</span></div>
+      <div class="label">Phân tích đối thủ</div><h1>${esc(d.q)}</h1>
+      <p class="a2-scope muted">Phạm vi: Việt Nam · ${esc(profile().buyer||"khách trong hồ sơ")}</p>
+      <div class="a-verdict neutral"><span class="pill neutral">Chưa đủ dữ liệu</span><p>Có ${ev.length} nguồn công khai cho thấy ${esc(d.name)} đang tiến gần việc tìm khách và soạn lời chào. Nhưng RIGHTLY chưa có dữ liệu người mua Việt Nam nói họ cần gì, nên chưa thể nói sản phẩm này có cạnh tranh với bạn hay không.</p><span class="muted">Lượng dữ liệu: ít</span></div>
+      <p class="a2-counts"><b>0</b> nguồn ủng hộ · <b>0</b> ngược · <b>${ev.length}</b> chưa rõ</p>
+      <div class="a-ratio"><span><b>0%</b> từ người thật trên RIGHTLY (chưa bật nguồn cộng đồng) · ${ev.length} ý từ bài công khai trên web · 0 ý chỉ có web</span></div>
+      ${toc}
+      <section class="a-sec" id="a2-mau-ev"><h2>Bằng chứng</h2><ul class="a-finds">${ev.map(e=>`<li><p class="a2-claim">${esc(e.claim)}</p>${e.orig?`<blockquote class="a2-orig">“${esc(firstSentence(e.orig))}”</blockquote>`:""}<span class="a2-meta"><span class="a2-chip">${esc(e.type)}</span>${e.date?`<span>${esc(e.date)}</span>`:""}${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(short(e.label,52))}</a>`:""}</span></li>`).join("")}</ul></section>
+      <section class="a-sec" id="a2-mau-against"><h2>Bằng chứng ngược chiều</h2><ul class="a-plain"><li>Không có dữ liệu người mua Việt Nam. Bài ra mắt và tweet chỉ cho biết sản phẩm đã có, không cho biết ai sẽ trả tiền.</li><li>Ba tweet là người trong ngành chia sẻ lại, không phải khách đang tìm mua.</li></ul></section>
+      <section class="a-sec" id="a2-mau-wrong"><h2>Điều gì làm kết luận này sai</h2><ul class="a-plain"><li>Nếu đội bán Việt thử ChatGPT for Sales trong 2–4 tuần và thấy đủ tốt, cửa sổ cạnh tranh hẹp lại.</li><li>Nếu OpenAI chưa mở tính năng cho tài khoản Việt Nam, tác động lên khách của bạn còn xa.</li><li>Nếu tweet chỉ là người trong ngành chia sẻ lại thông cáo, không phải người dùng thật.</li></ul></section>
+      <section class="a-sec" id="a2-mau-more"><h2>Cách có thêm dữ liệu</h2><ul class="a-plain"><li>Bật nguồn cộng đồng (nhóm, diễn đàn) khi qua cổng pháp lý để biết đội bán Việt đang nói gì.</li><li>Dán link bài bạn thấy khách hỏi về sản phẩm này.</li><li>Theo dõi ${esc(d.name)} để RIGHTLY báo khi có sự kiện tiếp theo.</li></ul></section>
+      <section class="a-sec a-acts" id="a2-mau-acts"><h2>Làm gì tiếp</h2>${d.entity?`<a class="btn" href="#e-${esc(d.entity)}">Xem công ty trên RIGHTLY</a>`:""}<button class="btn" data-a2-ask-sample>Hỏi câu này</button><p class="muted a2-sample-foot">Bản mẫu không lưu vào thư viện và không dùng lượt.</p></section></section>`;
+    return "Bản mẫu · Hỏi RIGHTLY";
+  }
+
+  ASK.report = (base => function(id){
+    if(id==="mau") return renderSample();
+    const title=base(id);
+    try{ enhanceReport(id); }catch(e){}
+    return title;
+  })(ASK.report);
+
+  let pending=null;
+  ASK.start = (base => function(q, mode){
+    if(!left()){ toast(`Bạn đã dùng hết ${quota()} lượt tháng này. Bản phân tích cũ và bản mẫu vẫn mở.`); return; }
+    base(q, mode);
+    const mod=document.querySelector("#overlay .modal"); if(!mod) return;
+    const run=mod.querySelector("[data-a-run]");
+    if(run) run.textContent=`Chạy · dùng 1 trong ${left()} lượt còn lại`;
+    const btns=mod.querySelector(".u-me-btns");
+    if(btns && !mod.querySelector(".a2-plan-quota")) btns.insertAdjacentHTML("beforebegin", `<p class="a2-plan-quota">Lượt này dùng 1 trong ${left()} lượt còn lại tháng này.</p>`);
+    const pq=mod.querySelector(".a-plan-q");
+    if(pq && !mod.querySelector(".a2-scope-row")){
+      const p=profile(), buyer=p.buyer||"Khách trong hồ sơ";
+      const opts=[buyer,"Mọi nhóm khách trong hồ sơ"].filter((v,i,a)=>a.indexOf(v)===i);
+      pq.insertAdjacentHTML("afterend", `<div class="a2-scope-row"><label>Thị trường<select data-a2-market><option>Việt Nam</option></select></label><label>Khách<select data-a2-buyer>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label></div><p class="muted a2-scope-note">Phạm vi RIGHTLY đối chiếu. Dữ liệu hiện có chỉ ở Việt Nam.</p>`);
+      const saveScope=()=>{ const m=mod.querySelector("[data-a2-market]"), b=mod.querySelector("[data-a2-buyer]"); try{ localStorage.setItem(SCOPE_KEY, JSON.stringify({market:m?m.value:"Việt Nam",buyer:b?b.value:buyer})); }catch(e){} };
+      mod.querySelectorAll("[data-a2-market],[data-a2-buyer]").forEach(s=>s.addEventListener("change",saveScope));
+      saveScope();
+    }
+    if(!mod.querySelector(".a2-plan-none") && /Chưa thấy dữ liệu RIGHTLY nào sát câu hỏi/.test(mod.textContent||"")){
+      const steps=mod.querySelector(".a-steps");
+      if(steps) steps.insertAdjacentHTML("afterend", '<p class="a2-plan-none muted">RIGHTLY chưa có dữ liệu về chủ đề này. Bước tìm web chưa chạy trong bản demo, nên kết quả sẽ là “Chưa đủ dữ liệu”.</p>');
+    }
+  })(ASK.start);
+
+  // Mọi lối vào nghiên cứu đều đi qua ASK.start đã bọc ở trên.
+  window.addEventListener("click", e=>{
+    const t=e.target; if(!t || !t.closest) return;
+    const go=t.closest("[data-a-go]");
+    if(go){ e.preventDefault(); e.stopPropagation(); const ta=document.querySelector("#a-q"); ASK.start(ta?ta.value:""); return; }
+    const ask=t.closest("[data-ask]");
+    if(ask){ e.preventDefault(); e.stopPropagation(); try{ closeDetail(); closeTopicDetail(); PL.closeOverlay(); }catch(err){} location.hash="search"; setTimeout(()=>ASK.start(ask.dataset.ask),120); return; }
+    const nw=t.closest("[data-gt-new]");
+    if(nw){ e.preventDefault(); e.stopPropagation(); const [k,id]=nw.dataset.gtNew.split(":");
+      const tp=k==="topic"&&topicBySlug(id), it=k!=="topic"&&(ITEMS||[]).find(i=>i.id===id||i.entity===id);
+      const q=tp?`Phân khúc “${tp.name}” có đáng để tôi tập trung không?`:it?`${it.name} đang mạnh và yếu ở đâu với khách của tôi?`:"";
+      try{ closeDetail(); closeTopicDetail(); PL.closeOverlay(); }catch(err){} location.hash="search"; setTimeout(()=>ASK.start(q),120); return; }
+  }, true);
+  window.addEventListener("keydown", e=>{
+    if(e.target && e.target.id==="a-q" && e.key==="Enter" && (e.metaKey||e.ctrlKey)){ e.preventDefault(); e.stopPropagation(); ASK.start(e.target.value); }
+  }, true);
+  // H6: gắn bản hỏi tiếp vào bản trước sau khi kế hoạch chạy.
+  window.addEventListener("click", e=>{
+    const run=e.target && e.target.closest && e.target.closest("[data-a-run]");
+    if(!run || !pending) return;
+    const p=pending; pending=null;
+    const beforeId=(readA().items[0]||{}).id;
+    setTimeout(()=>{ const x=readA().items[0]; if(x && x.id!==beforeId && x.q===p.q){ const links=readLinks(); links[x.id]={parent:p.parent,at:Date.now()}; writeLinks(links); } },80);
+  }, true);
+
+  document.addEventListener("click", e=>{
+    const t=e.target; if(!t || !t.closest) return;
+    const st=t.closest("[data-a2-q]");
+    if(st){ const ta=document.querySelector("#a-q"); if(ta){ ta.value=st.dataset.a2Q; ta.dispatchEvent(new Event("input")); ta.focus(); } return; }
+    if(t.closest("[data-a2-save-rival]")){ const inp=document.querySelector("#a2-rival"); saveProfileRival(inp&&inp.value); ASK.page(); return; }
+    if(t.closest("[data-a2-ask-sample]")){ location.hash="search"; setTimeout(()=>{ const ta=document.querySelector("#a-q"); if(ta){ ta.value=sampleQ; ta.dispatchEvent(new Event("input")); ta.focus(); } },200); return; }
+    const fu=t.closest("[data-a2-follow]");
+    if(fu){ const ta=document.querySelector("[data-a2-follow-q]"); const q=ta?ta.value.trim():""; if(q.length<8){ toast("Viết câu hỏi rõ hơn một chút."); return; } if(!left()){ toast("Hết lượt tháng này. Bản cũ vẫn mở."); return; } pending={parent:fu.dataset.a2Follow,q}; ASK.start(q); return; }
+    const jump=t.closest("[data-a2-jump]");
+    if(jump){ const el=document.getElementById(jump.dataset.a2Jump); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  }, true);
+
+  // Lớp ASK gốc tự vẽ lại trang sau mỗi bước chạy, không đi qua hàm đã bọc.
+  // Quan sát #main để phủ lại phần H1/H2/H5/H6/H7/H9/H10 lên bản vừa vẽ.
+  const mainEl=document.getElementById("main");
+  if(mainEl) new MutationObserver(()=>{
+    enhancePage();
+    const h=(location.hash||"").slice(1);
+    if(h.startsWith("hoi-") && h!=="hoi-mau") enhanceReport(h.slice(4));
+  }).observe(mainEl, {childList:true, subtree:true});
+})();
 /* ===================== QUẢN TRỊ: trang quản trị toàn hệ thống (prd/06) ===================== */
 const QT = (()=>{
   const REAL = !!window.RIGHTLY_REAL;
