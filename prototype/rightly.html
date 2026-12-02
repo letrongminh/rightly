@@ -1168,6 +1168,15 @@ body.shot-mode .gt-paper{border-width:2px;box-shadow:0 20px 60px rgba(0,0,0,.08)
 .u-evq{margin:6px 0 0;padding-left:8px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .u-facts{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 0;font-size:13px}.u-facts th{text-align:left;font-weight:500;font-size:12.5px;line-height:1.4;font-family:inherit;text-transform:none;letter-spacing:0;background:none;color:var(--muted);padding:6px 10px 6px 0;vertical-align:top;white-space:normal;width:38%}.u-facts th,.u-facts td{border-bottom:0}.u-facts td{padding:6px 0;vertical-align:top;font-size:13px;overflow-wrap:anywhere;color:var(--ink);background:none}.u-facts tr+tr th,.u-facts tr+tr td{border-top:1px solid var(--line)}
 .u-match{font-size:13px;color:var(--muted);margin:6px 0 0}
+.u-topic-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.u-topic-row::-webkit-scrollbar{display:none}
+.u-topic-chip{flex:0 0 auto;max-width:260px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.u-topic-chip b{font-size:14px;line-height:1.35;white-space:normal}.u-topic-chip span{font-size:12px;color:var(--muted)}.u-topic-chip:hover{border-color:var(--accent)}
+.u-topic-head{margin:8px 0 6px}.u-topic-head h1{margin:4px 0 8px}.u-topic-why{font-size:15px;margin:0 0 6px}.u-topic-acts{margin-top:10px}
+.u-next-topics{font-size:13px;margin:6px 0 0}.u-next-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.u-next-row{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.u-next-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.u-next-open b{font-size:13.5px}.u-next-open span{font-size:13px;overflow-wrap:anywhere}.u-next-open .muted{font-size:12px}
+.u-next-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--muted);cursor:pointer}
 .u-member-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}.u-member{border-left:2px solid var(--line);padding-left:12px;min-width:0}.u-member p{margin:4px 0 0;font-size:13.5px;overflow-wrap:anywhere}.u-member-meta{font-size:12px;color:var(--muted)}.u-member .u-tweet{margin:8px 0 0}.u-member .source-list{margin-top:6px}
 .u-follow{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .u-follow[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
@@ -1795,24 +1804,35 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
     const byEnt = {};
     D.items.forEach(i=>{ (byEnt[i.entity] = byEnt[i.entity] || []).push(i); });
     const drop = new Set(), remap = {};
+    function mergeChain(c, how){
+      const lead = [...c].sort((a,b)=>!!b.opp-!!a.opp || b.score-a.score || a.days-b.days)[0], others = c.filter(i=>i!==lead).sort((a,b)=>a.days-b.days);
+      const asMember = o=>({id:o.id, what:o.what, outlet:o.outlet||"", days:o.days, badge:o.badges?.[0]?.[1]||"", auto:how==="sem",
+        name:o.name, quote:o.quote?.text ? o.quote : null, links:o.links||[], n_events:o.story?.n_events||1, matched:o.matched||[]});
+      lead.members = (lead.members||[]).concat(...others.map(o=>[asMember(o), ...(o.members||[])]));
+      if(lead.leadDays==null) lead.leadDays = lead.days;
+      lead.days = Math.min(...c.map(i=>i.days));
+      lead.src = [...new Set(c.flatMap(i=>i.src))];
+      const seen = new Set(); lead.links = (lead.links||[]).concat(...others.map(o=>o.links||[])).filter(l=>!seen.has(l.url) && seen.add(l.url));
+      lead.storyWindow = Math.max(lead.storyWindow||0, ...c.map(win));
+      lead.storyTotal = c.reduce((n,i)=>n+(i.storyTotal||i.story?.n_events||1), 0);
+      if(how==="sem") lead.autoMerged = true;
+      others.forEach(o=>{ drop.add(o.id); remap[o.id] = lead.id; Object.keys(remap).forEach(k=>{ if(remap[k]===o.id) remap[k] = lead.id; }); });
+    }
     Object.values(byEnt).filter(l=>l.length>1).forEach(list=>{
       const asc = [...list].sort((a,b)=>b.days-a.days), chains = [];   // cũ → mới
       asc.forEach(i=>{ const c = chains[chains.length-1], prev = c && c[c.length-1];
         if(c && prev.days - i.days <= Math.max(win(prev), win(i))) c.push(i); else chains.push([i]); });
       // tin có Cơ hội luôn làm thẻ dẫn (giữ đúng bằng chứng, ngày, link của Cơ hội); hai Cơ hội trong một chuỗi thì không gộp
-      chains.filter(c=>c.length>1 && c.filter(i=>i.opp).length<=1).forEach(c=>{
-        const lead = [...c].sort((a,b)=>!!b.opp-!!a.opp || b.score-a.score || a.days-b.days)[0], others = c.filter(i=>i!==lead).sort((a,b)=>a.days-b.days);
-        lead.members = others.map(o=>({id:o.id, what:o.what, outlet:o.outlet||"", days:o.days, badge:o.badges?.[0]?.[1]||"",
-          quote:o.quote?.text ? o.quote : null, links:o.links||[], n_events:o.story?.n_events||1, matched:o.matched||[]}));
-        lead.leadDays = lead.days;
-        lead.days = Math.min(...c.map(i=>i.days));
-        lead.src = [...new Set(c.flatMap(i=>i.src))];
-        const seen = new Set(); lead.links = (lead.links||[]).concat(...others.map(o=>o.links||[])).filter(l=>!seen.has(l.url) && seen.add(l.url));
-        lead.storyWindow = Math.max(...c.map(win));
-        lead.storyTotal = c.reduce((n,i)=>n+(i.story?.n_events||1), 0);
-        others.forEach(o=>{ drop.add(o.id); remap[o.id] = lead.id; });
-      });
+      chains.filter(c=>c.length>1 && c.filter(i=>i.opp).length<=1).forEach(c=>mergeChain(c, "entity"));
     });
+    // Lớp ý nghĩa (prd/07 §9a): tin khác nguồn cùng nội dung → gom luôn, ghi "RIGHTLY gom tự động".
+    // Nhóm do scripts/semantic.mjs tính trên thẻ sau bước gộp theo thực thể (khi dựng, RIGHTLY_SEM_OFF tắt bước này).
+    if(window.RIGHTLY_SEM && !window.RIGHTLY_SEM_OFF){
+      (window.RIGHTLY_SEM.same||[]).forEach(g=>{
+        const c = [...new Set(g.map(id=>remap[id]||id))].map(id=>D.items.find(i=>i.id===id && !drop.has(i.id))).filter(Boolean);
+        if(c.length>1 && c.filter(i=>i.opp).length<=1) mergeChain(c, "sem");
+      });
+    }
     if(drop.size){
       D.items = D.items.filter(i=>!drop.has(i.id));
       const hasRel = new Set(D.rel.filter(r=>!drop.has(r.id)).map(r=>r.id));
@@ -5986,7 +6006,7 @@ renderDigest = function(){
   renderNotice = function(){ baseNotice(); $("#notice").hidden = true; document.body.classList.add("notice-off"); };
   // Nút "Prototype" trên thanh đầu: gom mọi công cụ mô phỏng vào một chỗ
   $("#account").insertAdjacentHTML("beforebegin", `<button class="proto-btn" id="proto-btn" type="button" aria-label="Mở bảng điều khiển prototype">Prototype</button>`);
-  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1","rightly-watch-seen-v1","rightly-watch-mute-v1","rightly-watch-auto-v1","rightly-ask-scope-v1","rightly-ask-links-v1"];
+  const KEYS = ["rightly-radar-proto-v1","rightly-pipeline-proto-v3","rightly-hypothesis-proto-v1","rightly-ask-v1","rightly-ask-real-v1","rightly-admin-v1","rightly-admin-real-v1","rightly-radar-real-v1","rightly-pipeline-real-v1","rightly-tpl-real-v1","rightly-viec-seen-v1","rightly-viec-snooze-v1","rightly-watch-seen-v1","rightly-watch-mute-v1","rightly-watch-auto-v1","rightly-ask-scope-v1","rightly-ask-links-v1","rightly-sem-hide-v1"];
   function openProto(){
     const solo = PL.hasPlan(), st = PL.state();
     modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>Bảng điều khiển prototype</h2>
@@ -7668,12 +7688,12 @@ if(window.RIGHTLY_REAL){
     if(!it?.members?.length || !body || S.phase==="gd1" || body.querySelector(".u-members")) return;
     const secs = [...body.querySelectorAll(":scope > .detail-section")], what = secs.find(el=>el.querySelector("h2")?.textContent==="Chuyện gì");
     const rows = it.members.map(m=>`<li class="u-member">
-        <div class="u-member-meta">${esc(ago(m.days))}${m.outlet?` · ${esc(m.outlet)}`:""}${m.badge?` · ${esc(m.badge)}`:""}${m.n_events>1?` · ${m.n_events} tin`:""}</div>
+        <div class="u-member-meta">${m.auto&&m.name&&m.name!==it.name?`<b>${esc(m.name)}</b> · `:""}${esc(ago(m.days))}${m.outlet?` · ${esc(m.outlet)}`:""}${m.badge?` · ${esc(m.badge)}`:""}${m.n_events>1?` · ${m.n_events} tin`:""}</div>
         <p>${esc(m.what)}</p>
         ${m.quote?`<blockquote class="u-tweet"><p>${esc(m.quote.text)}</p>${m.quote.foot?`<footer>${esc(m.quote.foot)}</footer>`:""}</blockquote>`:""}
         <div class="source-list">${m.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${I.link} ${esc(l.label)}</a>`).join("")}</div>
       </li>`).join("");
-    const sec = `<section class="detail-section u-members"><h2>Diễn biến khác cùng chủ đề</h2><p class="u-match">Gộp vì cùng ${esc(it.name)} và các tin cách nhau không quá ${it.storyWindow ?? 30} ngày. Mỗi tin giữ link riêng để kiểm chứng.</p><ol class="u-member-list">${rows}</ol></section>`;
+    const sec = `<section class="detail-section u-members"><h2>${it.autoMerged?"Cùng chuyện, nguồn khác":"Diễn biến khác cùng chủ đề"}</h2><p class="u-match">${it.autoMerged?"RIGHTLY gom tự động các tin khác nguồn có nội dung chung.":`Gộp vì cùng ${esc(it.name)} và các tin cách nhau không quá ${it.storyWindow ?? 30} ngày.`} Mỗi tin giữ link riêng để kiểm chứng.</p><ol class="u-member-list">${rows}</ol></section>`;
     if(what) what.insertAdjacentHTML("afterend", sec); else body.insertAdjacentHTML("beforeend", sec);
   };
   // Tìm kiếm: ngoài tên, khớp cả nội dung tin (tiêu đề, câu trích, nhãn, dữ kiện, nhãn link như "X · @tài_khoản")
@@ -7715,6 +7735,77 @@ if(window.RIGHTLY_REAL){
       .concat((i.members||[]).map(m=>({days:m.days, what:m.what, tags:[m.outlet, m.n_events>1 ? `${m.n_events} tin, mới nhất ở mốc này` : m.badge].filter(Boolean)})))).sort((a,b)=>a.days-b.days);
     tl.innerHTML = rows.map(o=>`<div class="timeline-event"><div class="label">${fmtDay(o.days)}</div><p>${esc(o.what)}</p><div class="badges">${o.tags.map((t,k)=>`<span class="evidence ${o.up?.[k]?"up":""}">${esc(t)}</span>`).join("")}</div></div>`).join("");
   })(renderEntity);
+}
+
+// Lớp ý nghĩa (prd/07 §9a): "Chủ đề đang nóng" trên Hôm nay, trang chủ đề #c-<id>, "Đọc tiếp" trong sheet.
+// Dữ liệu do scripts/semantic.mjs dựng sẵn (RIGHTLY_SEM); thiếu khối này thì mọi phần dưới tự ẩn.
+// Đây là điều hướng: gợi ý đọc, không phải khẳng định. Người dùng bỏ được gợi ý (khoá rightly-sem-hide-v1).
+if(window.RIGHTLY_SEM){
+  const SEM = window.RIGHTLY_SEM, HIDE_KEY = "rightly-sem-hide-v1";
+  const hidden = () => { try{ return JSON.parse(localStorage.getItem(HIDE_KEY)||"{}"); }catch(e){ return {}; } };
+  const setHidden = h => { try{ localStorage.setItem(HIDE_KEY, JSON.stringify(h)); }catch(e){} };
+  // id trong SEM có thể đã gộp vào thẻ khác: ánh xạ về thẻ đang hiện
+  const owner = {}; ITEMS.forEach(i=>{ owner[i.id] = i.id; (i.members||[]).forEach(m=>{ owner[m.id] = i.id; }); });
+  const card = id => ITEMS.find(i=>i.id===owner[id]);
+  const topics = (SEM.topics||[]).map(t=>{ const ids = [...new Set(t.ids.map(id=>owner[id]).filter(Boolean))];
+    const its = ids.map(card).filter(Boolean); return Object.assign({}, t, {cards:its, newest:Math.min(...its.map(i=>i.days))}); }).filter(t=>t.cards.length>=2);
+  const topicsOf = id => topics.filter(t=>t.cards.some(c=>c.id===id));
+  const topicMeta = t => `${t.cards.length} tin · ${new Set(t.cards.flatMap(c=>c.src)).size} nguồn · mới nhất ${ago(t.newest)}`;
+  const chip = t => `<a class="u-topic-chip" href="#c-${t.id}"><b>${esc(t.name)}</b><span>${esc(topicMeta(t))}</span></a>`;
+
+  renderFeed = (base => function(){
+    base();
+    if(S.phase==="gd1" || !topics.length) return;
+    const anchor = $("#main .lane-scroll") || $("#main .greeting"); if(!anchor || $("#main .u-topics")) return;
+    anchor.insertAdjacentHTML("afterend", `<section class="section u-topics" aria-label="Chủ đề đang nóng"><div class="section-head"><h2>Chủ đề đang nóng</h2></div>
+      <p class="u-hint">RIGHTLY gom theo nội dung, không theo tên công ty.</p><div class="u-topic-row">${[...topics].sort((a,b)=>a.newest-b.newest||b.cards.length-a.cards.length).slice(0,6).map(chip).join("")}</div></section>`);
+  })(renderFeed);
+
+  function topicPage(t){
+    const cos = [...new Set(t.cards.map(c=>c.name))];
+    const list = [...t.cards].sort((a,b)=>a.days-b.days);
+    return `<div class="crumbs"><a href="#feed">Hôm nay</a><span>/</span><span>Chủ đề</span></div>
+      <section class="u-topic-head"><div class="label">Chủ đề · RIGHTLY gom tự động</div><h1>${esc(t.name)}</h1>
+        ${t.why?`<p class="u-topic-why">${esc(t.why)}<span class="muted"> · RIGHTLY tóm tắt từ tiêu đề các tin</span></p>`:""}
+        <p class="muted">${esc(topicMeta(t))} · ${cos.length} công ty, sản phẩm</p>
+        <div class="u-topic-acts"><a class="btn primary sm" href="#search" data-sem-ask="${esc(t.name)}">Đào sâu chủ đề này</a></div></section>
+      <section class="section"><div class="section-head"><h2>Các tin</h2></div><div class="feed-list">${list.map(i=>cardHTML(i)).join("")}</div></section>
+      <section class="section"><div class="section-head"><h2>Công ty, sản phẩm trong chủ đề</h2></div><div class="badges">${cos.map(n=>{ const it = t.cards.find(c=>c.name===n); return `<a class="evidence" href="#e-${esc(it.entity)}">${esc(n)}</a>`; }).join("")}</div></section>`;
+  }
+  route = (base => function(keep){ const h = (location.hash||"").slice(1);
+    if(h.startsWith("c-")){ const t = topics.find(x=>x.id===h.slice(2));
+      $("#main").innerHTML = t ? topicPage(t) : '<div class="empty">Không tìm thấy chủ đề này.</div>';
+      document.title = t ? `${t.name} · RIGHTLY` : "RIGHTLY"; if(!keep) window.scrollTo(0,0); if(typeof observeCards==="function") observeCards(); return; }
+    const r = base(keep);
+    if(h==="search"){ let q = null; try{ q = sessionStorage.getItem("rightly-sem-ask"); sessionStorage.removeItem("rightly-sem-ask"); }catch(e){}
+      const ta = q && $("#main .a-box textarea"); if(ta){ ta.value = q; ta.focus(); } }
+    return r; })(route);
+
+  renderDetail = (base => function(){
+    base();
+    const it = UI.open && ITEMS.find(i=>i.id===UI.open), body = $("#detail-body");
+    if(!it || !body || S.phase==="gd1" || body.querySelector(".u-next")) return;
+    const hid = hidden()[it.id] || [];
+    const sugg = [];
+    [it.id, ...(it.members||[]).map(m=>m.id)].forEach(src=>(SEM.next?.[src]||[]).forEach(([id])=>{ const c = card(id); if(c && c.id!==it.id && !hid.includes(c.id) && !sugg.includes(c)) sugg.push(c); }));
+    const tps = topicsOf(it.id);
+    if(!sugg.length && !tps.length) return;
+    const row = c => `<li class="u-next-row"><button class="u-next-open" data-sem-open="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.what)}</span><span class="muted">${esc([c.outlet, ago(c.days)].filter(Boolean).join(" · "))}</span></button><button class="u-next-x" data-sem-hide="${c.id}" aria-label="Không liên quan">${I.x||"×"}</button></li>`;
+    const html = `<section class="detail-section u-next"><h2>Đọc tiếp</h2>
+      ${tps.length?`<p class="u-next-topics">Thuộc chủ đề ${tps.map(t=>`<a href="#c-${t.id}">${esc(t.name)}</a>`).join(", ")}</p>`:""}
+      ${sugg.length?`<p class="u-match">Gợi ý theo nội dung. Bấm × nếu không liên quan.</p><ul class="u-next-list">${sugg.slice(0,5).map(row).join("")}</ul>`:""}</section>`;
+    const anchor = body.querySelector(".u-members") || [...body.querySelectorAll(":scope > .detail-section")].find(el=>el.querySelector("h2")?.textContent==="Chuyện gì");
+    if(anchor) anchor.insertAdjacentHTML("afterend", html); else body.insertAdjacentHTML("beforeend", html);
+  })(renderDetail);
+
+  document.addEventListener("click", e=>{
+    const o = e.target.closest && e.target.closest("[data-sem-open]");
+    if(o){ e.preventDefault(); openItem(o.dataset.semOpen); log("sem_next_open", o.dataset.semOpen); return; }
+    const x = e.target.closest && e.target.closest("[data-sem-hide]");
+    if(x){ e.preventDefault(); const h = hidden(), k = UI.open; (h[k] = h[k]||[]).push(x.dataset.semHide); setHidden(h); log("sem_next_hide", x.dataset.semHide); x.closest(".u-next-row")?.remove(); toast("Đã bỏ gợi ý này. RIGHTLY ghi lại để gợi ý sát hơn."); return; }
+    const a = e.target.closest && e.target.closest("[data-sem-ask]");
+    if(a){ try{ sessionStorage.setItem("rightly-sem-ask", `Chủ đề “${a.dataset.semAsk}” đang tăng thật hay chỉ ồn?`); }catch(err){} }
+  });
 }
 
 // Chế độ dữ liệu thật: ghi rõ đây là ảnh chụp, không tự cập nhật (các mốc "hôm nay", "còn N ngày" tính theo ngày chụp)

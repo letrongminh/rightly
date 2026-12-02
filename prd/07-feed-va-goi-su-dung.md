@@ -147,6 +147,33 @@ Khách chọn gói ở màn thiết lập 3 câu. Admin tạo gói mới bằng 
 - Đào sâu một Cơ hội mở dòng thời gian sự kiện của công ty đó.
 - Theo dõi đăng ký trên công ty, kiểu sự kiện hoặc truy vấn đã lưu.
 
+## 9a. Lớp ý nghĩa: chủ đề, đọc tiếp, gom cùng chuyện (CPO, 02/12/2026)
+
+Người đọc tin không đi tuyến tính. Họ lướt, thấy một cụm đang nóng, đào sâu một tin, rồi đọc thêm vài tin cùng chuyện. Lớp này phục vụ cách đọc đó.
+
+**Hai lớp, hai luật:**
+
+| Lớp | Gồm | Luật |
+|---|---|---|
+| **Điều hướng** | Chủ đề tự động, "Đọc tiếp", gom tin khác nguồn cùng nội dung | Lỏng và linh hoạt. Ghi rõ là RIGHTLY gom hoặc gợi ý. Người dùng sửa được (bỏ gợi ý, tách ra), và RIGHTLY học từ hành vi đọc. Không đòi lý do kiểm chứng cho từng gợi ý |
+| **Khẳng định** | Số, ngày, quan hệ ("A đầu tư vào B", "A là đối thủ của B"), lời chào hàng | Giữ nguyên `AGENTS.md` §7 và §4 ở trên. Lớp ý nghĩa **không sinh ra khẳng định nào** |
+
+**Cách làm (`scripts/semantic.mjs`):**
+- **Nhà cung cấp:** `token-api.fpt.ai`, key BYOK.
+- **Model:** embedding `multilingual-e5-large`; rerank `bge-reranker-v2-m3`; đặt tên chủ đề `gemma-4-31B-it`.
+- **Đọc tiếp:** lấy 20 thẻ gần nhất theo cosine, rerank, giữ tối đa 5. Bỏ thẻ cùng thực thể, vì những thẻ đó đã gộp ở lớp câu chuyện.
+- **Chủ đề:** gom liên kết trung bình trên cosine; chủ đề cần ít nhất 3 tin từ ít nhất 2 thực thể.
+  - LLM đặt tên chủ đề và viết một câu "chung điều gì", chỉ dựa trên tiêu đề các tin.
+  - Tên và câu tóm tắt phải qua bộ kiểm giọng. Không đạt thì dùng tên dự phòng theo luật.
+- **Cùng chuyện, khác nguồn:** cosine và rerank đều rất cao ở cả hai chiều. Khi đó gom thành một thẻ, ghi "RIGHTLY gom tự động"; mỗi tin trong thẻ giữ link và ngày riêng.
+- **Ngưỡng:** là mặc định cấu hình được (`prd/06`), in kèm phân bố điểm sau mỗi lần chạy để chỉnh.
+- **Cache:** theo sha256 của model và câu chữ, ở `data/semantic/`. Chạy lại không tốn tiền và cho cùng kết quả.
+- **Đầu ra:** khối `RIGHTLY_SEM` trong prototype.
+
+**Giữ nguyên:**
+- `story_id` vẫn là chủ thể chính cộng tuần (`kien-truc/04` §2.5). Chủ đề là một lớp riêng có id của nó.
+- Ghim, ẩn và gộp tay vẫn bám `story_id`.
+
 ## 10. Chỉ số (cổng chất lượng nội bộ, chỉ hiện ở quản trị)
 
 - **Tỷ lệ thẻ qua bộ kiểm giọng ngay lần đầu.** Dưới 90% nghĩa là mẫu hoặc ánh xạ có vấn đề.
@@ -162,8 +189,13 @@ Khách chọn gói ở màn thiết lập 3 câu. Admin tạo gói mới bằng 
 4. Gói thứ hai để chứng minh tuỳ biến mà không sửa code: chọn gói có đủ nguồn thật (Agency marketing: ad_running + hiring). Gói Bán vào khu vực công chờ connector kết quả thầu.
 5. Chụp màn hình so trước/sau, outside voice, rồi mới viết lại PRD và sổ yêu cầu.
 
-## 12. Đã quyết (CPO, 01/12/2026)
+## 12. Đã quyết (CPO, 01/12/2026; bổ sung 02/12/2026)
 
 - **Cửa sổ gom câu chuyện: cả hai.** Mặc định chung 30 ngày nằm trong công thức feed; kiểu sự kiện nào cần thì ghi đè cửa sổ riêng trong danh mục.
 - **Gói "Nhà đầu tư dò startup" thuộc D6** (`ROADMAP.md` §6), mở cùng D6.
+- **Lớp ý nghĩa (02/12/2026, §9a):**
+  - nhà cung cấp `token-api.fpt.ai` (BYOK), embedding `multilingual-e5-large`, rerank `bge-reranker-v2-m3`;
+  - LLM `gemma-4-31B-it` đặt tên chủ đề ngay từ đầu;
+  - tin khác nguồn cùng nội dung thì gom luôn, không cần tách khối riêng;
+  - gợi ý và chủ đề theo hành vi đọc của người, không đòi lý do kiểm chứng cho từng gợi ý.
 - **Làm bước 1–4 của `kien-truc/04` §10 trong prototype.**
