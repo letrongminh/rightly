@@ -324,6 +324,87 @@ let nHand = 0;
   }
 }
 
+// ---------- Hồ sơ công ty trước khi liên hệ (RIGHTLY_RES, scripts/research.mjs) ----------
+// Mỗi câu trích phải khớp nguyên văn trong trang đã lưu (data/research/) hoặc văn bản bằng chứng RIGHTLY
+// đã ghi trong khối; mỗi nguồn có URL http(s) và ngày đọc; không lộ email/SĐT chưa che.
+{
+  const resM = html.match(/\/\*RIGHTLY_RES_START\*\/window\.RIGHTLY_RES = ([\s\S]*?);\/\*RIGHTLY_RES_END\*\//);
+  if (!resM) note(true, "Hồ sơ công ty: chưa chạy scripts/research.mjs --build (không có RIGHTLY_RES)");
+  else {
+    const RES = JSON.parse(resM[1]);
+    const nrm = (s) => String(s ?? "").normalize("NFC").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    const emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+    const phoneRe = /(?:\+?84|0)(?:[\s.\-()]*\d){9,10}\b/;
+    const bad = [];
+    let nBrief = 0, nClaims = 0, nSources = 0;
+    for (const [opp, B] of Object.entries(RES.by_opp || {})) {
+      nBrief++;
+      const dir = path.join(ROOT, "data/research", opp);
+      let pages = [];
+      const pf = B.pages_file ? path.join(ROOT, B.pages_file) : null;
+      if (pf && fs.existsSync(pf)) pages = JSON.parse(fs.readFileSync(pf, "utf8"));
+      else if (fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir).filter((x) => /^pages-.*\.json$/.test(x)).sort();
+        if (files.length) pages = JSON.parse(fs.readFileSync(path.join(dir, files.at(-1)), "utf8"));
+      }
+      if (!pages.length) { bad.push(`${opp}: không có trang đã lưu để kiểm`); continue; }
+      const pageMap = new Map();
+      for (const p of pages) for (const k of [p.url, p.final_url]) if (k) { pageMap.set(k, p); pageMap.set(k.replace(/\/$/, ""), p); pageMap.set(k.replace(/\/$/, "") + "/", p); }
+      const find = (url) => {
+        for (const k of [url, url.replace(/\/$/, ""), url.replace(/\/$/, "") + "/"]) if (pageMap.has(k)) return pageMap.get(k);
+        return null;
+      };
+      const rightly = new Map((B.rightly_evidence || []).map((r) => [r.url, r]));
+      // Bằng chứng RIGHTLY lưu riêng trong data/research (evidence-*.json): câu trích từ tin tuyển dụng
+      // đã thu vẫn phải khớp nguyên văn một bản ghi đã lưu, không chỉ nằm trong khối prototype.
+      let evidence = [];
+      const ef = B.evidence_file ? path.join(ROOT, B.evidence_file) : null;
+      if (ef && fs.existsSync(ef)) evidence = JSON.parse(fs.readFileSync(ef, "utf8"));
+      else if (fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir).filter((x) => /^evidence-.*\.json$/.test(x)).sort();
+        if (files.length) evidence = JSON.parse(fs.readFileSync(path.join(dir, files.at(-1)), "utf8"));
+      }
+      const evMap = new Map(evidence.map((r) => [r.url, r]));
+      const links = new Set();
+      for (const sec of B.sections || []) {
+        for (const cl of sec.claims || []) {
+          nClaims++;
+          if (!cl.text || cl.text.includes("!")) bad.push(`${opp}/${sec.key}: câu chữ rỗng hoặc có "!"`);
+          if (emailRe.test(cl.text || "") || phoneRe.test(cl.text || "")) bad.push(`${opp}/${sec.key}: câu chữ còn email/SĐT chưa che`);
+          if (cl.only_web !== (cl.origin === "web")) bad.push(`${opp}/${sec.key}: cờ "chỉ có web" lệch gốc`);
+          if (!cl.sources?.length) bad.push(`${opp}/${sec.key}: khẳng định không có nguồn`);
+          {
+            const hay = nrm((cl.sources || []).map((s) => s.quote || "").join(" "));
+            for (const n of String(cl.text || "").match(/\d+(?:[.,]\d+)*/g) || []) {
+              const variants = [n, n.replace(/[.,]/g, ""), n.replace(/,/g, "."), n.replace(/\./g, ","), n.replace(/\s/g, "")];
+              if (!variants.some((x) => hay.includes(x))) bad.push(`${opp}/${sec.key}: số "${n}" không có trong câu trích`);
+            }
+          }
+          for (const s of cl.sources || []) {
+            nSources++;
+            links.add(s.url);
+            if (!/^https?:\/\//.test(s.url || "")) bad.push(`${opp}/${sec.key}: nguồn không phải http(s)`);
+            if (!s.fetched_at || Number.isNaN(Date.parse(s.fetched_at))) bad.push(`${opp}/${sec.key}: nguồn thiếu ngày đọc`);
+            const q = String(s.quote || "");
+            if (!q) { bad.push(`${opp}/${sec.key}: nguồn thiếu câu trích`); continue; }
+            if (emailRe.test(q) || phoneRe.test(q)) bad.push(`${opp}/${sec.key}: câu trích còn email/SĐT chưa che`);
+            const page = find(s.url), re = evMap.get(s.url) || rightly.get(s.url);
+            const inPage = page?.text && nrm(page.text).includes(nrm(q));
+            const inEvidence = re && nrm(re.text || re.evidence_text || "").includes(nrm(q));
+            if (!inPage && !inEvidence) bad.push(`${opp}/${sec.key}: câu trích không khớp nguyên văn trang đã lưu hoặc bằng chứng RIGHTLY đã lưu`);
+          }
+        }
+      }
+      const ratio = B.origin_ratio || {};
+      const rLinks = [...links].filter((u) => rightly.has(u)).length;
+      if (ratio.total_links !== links.size || ratio.rightly_links !== rLinks) bad.push(`${opp}: tỷ lệ nguồn gốc ghi ${ratio.rightly_links}/${ratio.total_links}, tính lại ${rLinks}/${links.size}`);
+    }
+    note(bad.length === 0, "Hồ sơ công ty: mỗi câu trích khớp nguyên văn trang đã lưu hoặc bằng chứng RIGHTLY; nguồn http(s), có ngày đọc, không lộ email/SĐT",
+      bad.length ? bad.slice(0, 4).join(" | ") : `${nBrief} công ty · ${nClaims} khẳng định · ${nSources} nguồn`);
+    if (bad.length > 4) bad.slice(4).forEach((b) => fails.push(b));
+  }
+}
+
 console.log(`\nTổng: ${nItems} thẻ, ${nQuotes} câu trích, ${nOpp} Cơ hội, ${nLinks} link.`);
 if (fails.length) {
   console.error(`\n${fails.length} lỗi:`);
