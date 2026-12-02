@@ -1624,6 +1624,12 @@ window.rightlySnapNote = () => { const by = {}; const add = (d, name, n) => { if
   const X = window.RIGHTLY_X; if(X?.items?.length && !window.RIGHTLY_EXT?.x) add(X.asOf, "X", X.items.length);
   Object.values(window.RIGHTLY_EXT||{}).filter(E=>E.feed!==false).forEach(E=>add(E.asOf, E.source.name.replace(/\s*\(.*\)$/,""), (E.items?.length||0)+(E.topics?.length||0)));
   return Object.entries(by).map(([d, v])=>`${v.n} tin, chủ đề từ ${v.names.length} nguồn chạy thử ngày ${d} (${v.names.join(", ")})`); };
+// Các mốc chụp dữ liệu, cùng một nguồn cho chip "dữ liệu chụp ngày…", dòng "RIGHTLY đang có" và tiêu đề Hôm nay.
+window.rightlySnapDates = () => { const seen = new Set();
+  [window.RIGHTLY_REAL?.asOf, ...Object.values(window.RIGHTLY_EXT||{}).filter(E=>E.feed!==false).map(E=>E.asOf)].forEach(d=>{ if(d) seen.add(d); });
+  const key = s => String(s).split("/").reverse().map(n=>n.padStart(2,"0")).join("");
+  return [...seen].sort((a,b)=>key(a).localeCompare(key(b))); };
+window.rightlySnapDateText = () => window.rightlySnapDates().join(" và ");
 window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
   const L = (label, url) => ({label, url});
   const D = {asOf:"30/11/2026"};
@@ -8044,6 +8050,18 @@ if(window.RIGHTLY_REAL){
   const headText = sec => sec.querySelector(".section-head h2")?.textContent || "";
   const cardIds = sec => new Set([...sec.querySelectorAll(".card")].map(c => c.dataset.id));
 
+  // Tuổi của ảnh chụp tính từ mốc mới nhất, cùng cách với tiêu đề Cơ hội (vcAgeLabel).
+  const parseDmy = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s||"")); return m ? new Date(+m[3], +m[2]-1, +m[1]) : null; };
+  const snapAge = () => {
+    const dates = (window.rightlySnapDates ? window.rightlySnapDates() : []).map(parseDmy).filter(Boolean);
+    if(!dates.length) return {days:0, phrase:"hôm nay", date:null};
+    const d = new Date(Math.max(...dates));
+    const today = new Date(), d0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const days = Math.round((d0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    const phrase = days <= 0 ? "hôm nay" : days === 1 ? "từ hôm qua" : `từ ${d.getDate()}/${d.getMonth()+1} · ${days} ngày trước`;
+    return {days, phrase, date:d};
+  };
+
   // Bỏ tiêu đề ngày đã rỗng sau khi lọc thẻ, để làn không còn một mốc ngày trơ trọi.
   function cleanDayHeads(list){
     [...list.querySelectorAll(".day-head")].forEach(h => {
@@ -8061,10 +8079,20 @@ if(window.RIGHTLY_REAL){
     baseFeed();
     if(S.phase === "gd1") return;
     const main = $("#main"); if(!main) return;
+    const age = snapAge();
+    // Tiêu đề ngày và câu đếm nói theo tuổi ảnh chụp, không gọi "hôm nay" khi ảnh chụp đã cũ.
+    const dateEl = main.querySelector(".greeting .date");
+    if(dateEl && age.date) dateEl.textContent = age.date.toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"});
+    const sub = main.querySelector(".greeting > p");
+    if(sub) sub.textContent = `${todayCount()} tin mới ${age.phrase}`;
+    const chipWord = age.days <= 0 ? "hôm nay" : "trong ảnh chụp";
+    main.querySelectorAll(".lane-chip .chip-count").forEach(el => { el.textContent = el.textContent.replace(/ hôm nay$/, ` ${chipWord}`); });
     const sections = [...main.querySelectorAll("section.section")];
     const featured = sections.find(sec => /^Nổi bật/.test(headText(sec)));
     let featuredIds = new Set();
     if(featured){
+      const title = featured.querySelector(".section-head h2");
+      if(title) title.textContent = `Nổi bật ${age.phrase}`;
       // Một tin đã ở "Nổi bật" thì không lặp lại ở làn bên dưới.
       featured.querySelectorAll(".card").forEach(c => { const it = itemOf(c); if(it && isOld(it)) c.remove(); });
       const kept = [...featured.querySelectorAll(".card")];
