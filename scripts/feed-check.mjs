@@ -267,7 +267,9 @@ let nHand = 0;
     const st = E.stats;
     if (!st) { sbad.push(`${src}: thiếu stats (chạy lại scripts/feed-build.mjs)`); continue; }
     if (st.items !== (E.items || []).length || st.topics !== (E.topics || []).length || st.decisions !== (E.decisions || []).length) sbad.push(`${src}: stats lệch số thẻ/chủ đề/Cơ hội trong khối`);
-    if (!(st.envelopes >= st.records && st.records >= 0 && st.events >= 0)) sbad.push(`${src}: phong bì ${st.envelopes} < bản ghi ${st.records}`);
+    const qRec = st.quarantine.filter((x) => /^L[01]·/.test(x.k)).reduce((a, x) => a + x.n, 0);
+    if (st.records + qRec !== st.envelopes) sbad.push(`${src}: bản ghi ${st.records} + cách ly ${qRec} ≠ phong bì ${st.envelopes}`);
+    if (st.events > st.records * 3) sbad.push(`${src}: ${st.events} sự kiện từ ${st.records} bản ghi`);
     if (E.run?.fetched != null && st.envelopes > E.run.fetched) sbad.push(`${src}: phong bì ${st.envelopes} > lấy về ${E.run.fetched}`);
   }
   note(sbad.length === 0, "Số đếm từng tầng của sơ đồ dữ liệu khớp khối RIGHTLY_EXT", sbad.length ? sbad.slice(0, 4).join(" | ") : `${Object.keys(ext).length} nguồn`);
@@ -288,7 +290,21 @@ let nHand = 0;
     const ok = (id, where) => { const i = byId.get(id); if (!i) { vbad.push(`${where}: ${id} không có trên feed`); return; }
       if (!i.links?.length || i.links.some((l) => !/^https?:\/\//.test(l.url || ""))) vbad.push(`${where}: ${id} thiếu link`);
       if (!Number.isFinite(i.days)) vbad.push(`${where}: ${id} thiếu ngày`); };
-    if (SEM.n_items !== D.items.length) vbad.push(`lớp ý nghĩa dựng cho ${SEM.n_items} thẻ, feed có ${D.items.length} (chạy lại scripts/semantic.mjs)`);
+    // semantic.mjs dựng trên feed trước bước gộp theo nghĩa (RIGHTLY_SEM_OFF): so với đúng feed đó
+    const ctx0 = { window: { localStorage: ls, RIGHTLY_SEM_OFF: true }, localStorage: ls, console: ctx.console };
+    vm.runInNewContext(dataScript, ctx0, { timeout: 5000 });
+    const D0 = ctx0.window.RIGHTLY_REAL, ent0 = new Map(D0.items.map((i) => [i.id, i.entity]));
+    if (SEM.n_items !== D0.items.length) vbad.push(`lớp ý nghĩa dựng cho ${SEM.n_items} thẻ, feed có ${D0.items.length} (chạy lại scripts/semantic.mjs)`);
+    const missing0 = Object.keys(SEM.next || {}).filter((id) => !ent0.has(id));
+    if (missing0.length) vbad.push(`lớp ý nghĩa có thẻ không còn trên feed: ${missing0.slice(0, 3).join(", ")} (chạy lại scripts/semantic.mjs)`);
+    for (const [id, list] of Object.entries(SEM.next || {})) {
+      if (list.length > (SEM.params?.next_max ?? 5)) vbad.push(`Đọc tiếp của ${id}: ${list.length} gợi ý > ${SEM.params?.next_max}`);
+      for (const [to] of list) if (ent0.get(to) === ent0.get(id)) vbad.push(`Đọc tiếp của ${id}: ${to} cùng công ty`);
+    }
+    for (const g of SEM.same || []) {
+      const srcs = new Set(g.flatMap((id) => D0.items.find((i) => i.id === id)?.src || []));
+      if (g.length < 2 || srcs.size < 2) vbad.push(`nhóm gộp ${g.join("+")}: cần ≥ 2 tin từ ≥ 2 nguồn`);
+    }
     for (const [id, list] of Object.entries(SEM.next || {})) { ok(id, "Đọc tiếp"); list.forEach(([to]) => ok(to, `Đọc tiếp của ${id}`)); }
     (SEM.same || []).forEach((g) => g.forEach((id) => ok(id, "Cùng chuyện")));
     const { voiceLint: vcfg } = loadConfigs(ROOT);
@@ -298,6 +314,8 @@ let nHand = 0;
       if (new Set(t.ids.map((id) => byId.get(id)?.entity)).size < 2) vbad.push(`Chủ đề ${t.id}: chỉ một công ty`);
       const lint = [...voiceLint(t.name, vcfg), ...(t.why ? voiceLint(t.why, vcfg) : [])];
       if (lint.length) vbad.push(`Chủ đề ${t.id} “${t.name}”: ${lint.join("; ")}`);
+      const titles = t.ids.map((id) => D0.items.find((i) => i.id === id)).filter(Boolean).map((i) => `${i.name} ${i.what}`).join(" ");
+      for (const n of `${t.name} ${t.why || ""}`.match(/\d+(?:[.,]\d+)*/g) || []) if (!titles.includes(n)) vbad.push(`Chủ đề ${t.id}: số ${n} không có trong tiêu đề các tin`);
     }
     const nextCards = Object.values(SEM.next || {}).filter((x) => x.length).length;
     if (SEM.stats && SEM.stats.next_cards !== nextCards) vbad.push(`stats.next_cards ${SEM.stats.next_cards} ≠ ${nextCards}`);

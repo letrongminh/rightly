@@ -79,7 +79,7 @@ async function embed(texts, key) {
   for (let i = 0; i < need.length; i += 16) {
     const batch = need.slice(i, i + 16);
     const j = await post("embeddings", { model: M.embed, input: batch.map((t) => "passage: " + t) }, key);
-    j.data.forEach((d, k) => { cache.embed[sha(M.embed + batch[k])] = d.embedding.map((x) => Math.round(x * 1e5) / 1e5); });
+    j.data.forEach((d, k) => { cache.embed[sha(M.embed + batch[d.index ?? k])] = d.embedding.map((x) => Math.round(x * 1e5) / 1e5); });
     saveCache();
   }
   return texts.map((t) => cache.embed[sha(M.embed + t)]);
@@ -165,6 +165,9 @@ async function main() {
     let name = "", why = "";
     try { const raw = await chat(prompt, key); const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); name = String(j.name || "").trim(); why = String(j.why || "").trim(); } catch { /* tên dự phòng ở dưới */ }
     const bad = [...voiceLint(name, vcfg), ...voiceLint(why, vcfg)];
+    // Tên và câu tóm tắt không được mang số không có trong tiêu đề các tin (LLM không thêm dữ kiện)
+    const titles = members.map((m) => `${m.name} ${m.what}`).join(" ");
+    for (const n of `${name} ${why}`.match(/\d+(?:[.,]\d+)*/g) || []) if (!titles.includes(n)) bad.push(`số ${n} không có trong tiêu đề`);
     if (!name || bad.length) { name = `Tin quanh ${[...new Set(members.map((m) => m.name))].slice(0, 2).join(", ")}`; why = ""; }
     topics.push({ id: "c" + sha(g.join(",")).slice(0, 8), name, why, origin: name.startsWith("Tin quanh") ? "rule" : "llm", ids: members.map((m) => m.id),
       entities: [...new Set(members.map((m) => m.entity))].length, sources: [...new Set(members.flatMap((m) => m.src))].length, newest: Math.min(...members.map((m) => m.days)) });
