@@ -6749,7 +6749,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
     const topics=(publicTopics()||[]).length + ext.reduce((n,E)=>n+((E.topics||[]).length),0);
     const counts={}; items.forEach(i=>(i.src||[]).forEach(s=>{ counts[s]=(counts[s]||0)+1; }));
     const srcs=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
-    const date=(window.RIGHTLY_REAL&&window.RIGHTLY_REAL.asOf)||"";
+    const date=(window.rightlySnapDateText&&window.rightlySnapDateText())||(window.RIGHTLY_REAL&&window.RIGHTLY_REAL.asOf)||"";
     return {items:n, topics, srcs, counts, date};
   }
   function haveHTML(){
@@ -8025,8 +8025,7 @@ if(window.RIGHTLY_REAL){
     const d = document.createElement("details");
     d.className = "snap-chip u-snap"; d.dataset.chip = "1";
     const s = document.createElement("summary");
-    const dates = [...new Set([window.RIGHTLY_REAL.asOf, ...Object.values(window.RIGHTLY_EXT||{}).filter(E=>E.feed!==false).map(E=>E.asOf)].filter(Boolean))]
-      .sort((x,y)=>{ const k = s=>s.split("/").reverse().map(n=>n.padStart(2,"0")).join(""); return k(x).localeCompare(k(y)); });
+    const dates = window.rightlySnapDates ? window.rightlySnapDates() : [...new Set([window.RIGHTLY_REAL.asOf, ...Object.values(window.RIGHTLY_EXT||{}).filter(E=>E.feed!==false).map(E=>E.asOf)].filter(Boolean))];
     s.textContent = `Dữ liệu chụp ngày ${dates.join(" và ")} · không tự cập nhật`;   // nguồn chạy khác ngày: ghi đủ các mốc, không chỉ ngày gốc
     const body = document.createElement("p"); body.textContent = p.textContent;
     d.appendChild(s); d.appendChild(body); p.replaceWith(d);
