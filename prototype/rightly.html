@@ -8335,14 +8335,14 @@ syncPlanUI(); renderNotice(); route(true);
   const changesCount = rows => rows.reduce((n,r) => n + piecesN(r), 0);
 
   /* ---------- HTML: từng tin ---------- */
-  function itemHTML(p){
+  function itemHTML(p, opts={}){
     const l = p.links[0];
     const external = l && !/^#/.test(l.url);
     const dayTxt = p.noDate ? "chưa ghi ngày" : (p.multi ? "mới nhất " : "") + dmy(dayDate(p.days));
     const src = srcName(p);
     const dupSrc = l && l.label && String(l.label).toLowerCase().startsWith(String(src).toLowerCase());
     return `<li class="w2-item">
-      <p class="w2-item-what">${esc(p.what)}</p>
+      ${p.what && !opts.hideWhat ? `<p class="w2-item-what">${esc(p.what)}</p>` : ""}
       ${p.quote ? `<blockquote class="w2-quote">“${esc(p.quote.text)}”${p.quote.foot ? `<cite>${esc(p.quote.foot)}</cite>` : ""}</blockquote>` : ""}
       <div class="w2-item-meta">${dupSrc ? "" : `<span class="w2-src">${esc(src)}</span>`}<span>${dayTxt}</span>
         ${p.links.map(x=>`<a href="${esc(x.url)}"${!/^#/.test(x.url) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(x.label || "Mở nguồn")}</a>`).join("")}</div>
@@ -8353,14 +8353,15 @@ syncPlanUI(); renderNotice(); route(true);
     const n = piecesN(r);
     const meta = r.type === "hypo" ? "kiểm lại tuần này"
       : `${n} tin mới · mới nhất ${dmy(dayDate(r.newest))}`;
+    const headline = clip(r.pieces[0].what, 150);
     return `<details class="w2-chg-row">
       <summary>
         <span class="w2-chg-name"><b>${esc(r.name)}</b><span class="${kindClass(r.kind)}">${r.kind}</span></span>
-        <span class="w2-chg-headline">${esc(clip(r.pieces[0].what, 150))}</span>
+        <span class="w2-chg-headline">${esc(headline)}</span>
         <span class="w2-chg-meta">${meta} <span class="w2-chev" aria-hidden="true">›</span></span>
         <span class="w2-why">Vì sao báo: ${esc(r.why)}</span>
       </summary>
-      <ol class="w2-items">${r.pieces.map(itemHTML).join("")}</ol>
+      <ol class="w2-items">${r.pieces.map((p,i)=>itemHTML(p,{hideWhat:i===0 && !!p.what && (p.what===r.pieces[0].what || clip(p.what,150)===headline)})).join("")}</ol>
       ${r.note ? `<p class="w2-note">${esc(r.note)}</p>` : ""}
       ${r.noLink ? `<p class="w2-note">${r.noLink} tin chưa có link kiểm chứng nên không hiện.</p>` : ""}
       <div class="w2-row-foot"><a href="${esc(r.href)}">Mở ${r.type === "entity" ? "trang" : "bản phân tích"} ${esc(clip(r.name, 42))} ›</a></div>
