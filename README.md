@@ -23,7 +23,7 @@
 | [`prd/02-lens.md`](prd/02-lens.md) | Lens — tầng 02, 19 yêu cầu `LEN` | PRD |
 | [`prd/03-pipeline.md`](prd/03-pipeline.md) | Pipeline — tầng 03, 36 yêu cầu `PIP` | PRD |
 | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | Nền tảng dùng chung, 25 yêu cầu `PLT` | PRD |
-| [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) | Hợp đồng hai trang: Việc → **Cơ hội** (thẻ 5 câu, Mang đi), Khám phá → **Hỏi RIGHTLY** (agent nghiên cứu có nguồn); không có North Star trong hệ thống | Hợp đồng |
+| [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) | Hợp đồng: **Cơ hội** (thẻ 5 câu, Mang đi, 10 thẻ/ngày chọn từ mọi sự kiện), **Agent RIGHTLY** (4 cửa vào, nghiên cứu web + dữ liệu riêng, mỗi ý có nguồn), **Theo dõi** (công ty mục tiêu, đối thủ, chủ đề, giả thuyết; chống quá tải báo); không có North Star | Hợp đồng |
 | [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) | Hợp đồng: trang quản trị, sổ nguồn cấu hình được (bản khai, chạy thử, ba công tắc), 10 điều không thể thương lượng | Hợp đồng |
 | [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) | Hợp đồng (đề xuất): feed lắp từ sự kiện có kiểu qua mẫu trình bày, chống giọng AI, danh mục kiểu sự kiện, công thức feed, gói trường hợp dùng | Hợp đồng |
 | [`prd/08-thiet-ke-ba-tab.md`](prd/08-thiet-ke-ba-tab.md) | Đề xuất thiết kế lại Hỏi RIGHTLY, Cơ hội, Theo dõi (nguyên tắc chung, khung 390px, thay đổi từng tab, 5 quyết định chờ CPO); bằng chứng ở `research/R09` | Đề xuất |

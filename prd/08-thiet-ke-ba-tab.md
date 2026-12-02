@@ -1,8 +1,8 @@
 # Thiết kế lại: Hỏi RIGHTLY, Cơ hội, Theo dõi
 
-**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đã qua outside voice (§9), CPO đã chốt §6 ngày 01/12/2026. Đã dựng vào prototype ngày 02/12/2026 (§10).
+**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đã qua outside voice (§9), CPO đã chốt §6 ngày 01/12/2026. Đã dựng vào prototype ngày 02/12/2026 (§10). `prd/05` v0.3 (02/12/2026) thay luật nguồn và nhãn hành động ở §4.1, H3, H5, H10, H11 của tài liệu này; Q4 giữ cách đếm nguồn, nhãn gốc theo `prd/05` §3.3.
 **Bằng chứng:** [`../research/R09-ux-ba-tab.md`](../research/R09-ux-ba-tab.md) (đối thủ, hành vi người dùng, hiện trạng).
-**Liên quan:** [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) (hợp đồng Cơ hội và Hỏi RIGHTLY; tài liệu này **không đổi** các luật trong đó, trừ các điểm ghi ở §6) · [`07-feed-va-goi-su-dung.md`](07-feed-va-goi-su-dung.md) §9 (Hỏi RIGHTLY, Đào sâu, Theo dõi dùng chung dữ liệu) · [`00-brand.md`](00-brand.md) (giọng, không đổi).
+**Liên quan:** [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) (hợp đồng Cơ hội, Agent RIGHTLY và Theo dõi; tài liệu này **không đổi** các luật trong đó, trừ các điểm ghi ở §6) · [`07-feed-va-goi-su-dung.md`](07-feed-va-goi-su-dung.md) §9 (Hỏi RIGHTLY, Đào sâu, Theo dõi dùng chung dữ liệu) · [`00-brand.md`](00-brand.md) (giọng, không đổi).
 
 Đây là đề xuất thiết kế, không phải PRD. Nó nói mỗi tab trả lời việc gì, màn đầu tiên trông thế nào, và cái gì phải đúng. Câu chữ trong khung vẽ là chữ minh hoạ, không phải dữ liệu thật.
 
@@ -20,7 +20,7 @@ Hôm nay đã có feed dựng từ sự kiện có kiểu, câu chuyện gộp v
    - Cơ hội: "Hôm nay nên liên hệ ai?"
    - Hỏi RIGHTLY: "Điều tôi đang nghĩ có đúng không?"
    - Theo dõi: "Có gì đổi ở thứ tôi quan tâm?"
-2. **Màn đầu tiên là nội dung, không phải giải thích.** Gộp băng "dữ liệu chụp ngày…" thành một chip một dòng, bấm vào thì mở chi tiết; nội dung băng giữ nguyên. **Không gọi là "Hôm nay" khi dữ liệu không phải của hôm nay:** tiêu đề nhóm lấy từ tuổi của ảnh chụp ("Hôm nay" chỉ khi chụp trong ngày, còn lại "Từ 1/12 · 3 ngày trước"). Gợi ý cài app chỉ hiện sau lần Mang đi đầu tiên (lúc đó mới có lý do), và không hiện trong màn đầu.
+2. **Màn đầu tiên là nội dung, không phải giải thích.** Gộp băng "dữ liệu chụp ngày…" thành một chip một dòng, bấm vào thì mở chi tiết; nội dung băng giữ nguyên. **Không gọi là "Hôm nay" khi dữ liệu không phải của hôm nay:** tiêu đề nhóm lấy từ tuổi của ảnh chụp ("Hôm nay" chỉ khi chụp trong ngày, còn lại "Từ 1/12 · 3 ngày trước"). Gợi ý cài app chỉ hiện sau lần Mang đi đầu tiên (lúc đó mới có lý do), và không hiện trong màn đầu. Các quy tắc theo tuổi ảnh chụp chỉ áp cho prototype; bản thật dùng dữ liệu liên tục.
 3. **Bằng chứng phải soi được, không chỉ để trấn an.** Người dùng tin link kể cả khi link sai và hiếm khi mở nguồn; khoảng 1/4 trích dẫn của công cụ AI không đỡ được câu đi kèm ([R09](../research/R09-ux-ba-tab.md) §3.2). Một đoạn trích đặt cạnh ý chỉ là **nhãn**, nó còn làm người đọc tin hơn, nên không được coi là đã kiểm chứng. Vì vậy mỗi bằng chứng phải có:
    - đoạn trích là **đúng câu gốc** chứa sự kiện, cụm kích hoạt được đánh dấu (không tóm tắt lại);
    - **chip loại nguồn** (tin tuyển dụng · quảng cáo · báo · người thật trên mạng xã hội) và ngày của chính nó;
@@ -42,7 +42,7 @@ Hôm nay đã có feed dựng từ sự kiện có kiểu, câu chuyện gộp v
 
 ### 3.1. Việc của người dùng
 
-Đọc lý do, chọn lời, mang đi gửi ở nơi của mình, nhanh. **Giả thuyết thiết kế** (chưa có số đo; R09 §3.4 chỉ cho thấy người bán thiếu thời gian, không cho con số mỗi thẻ): một thẻ quyết được trong khoảng 30 giây. Con số này phải đo ở buổi thử với founder-seller (`prd/05` §5 bước 3) bằng chỉ số "thời gian tới lần Mang đi đầu" ở §7. Hợp đồng [`05`](05-co-hoi-va-hoi-rightly.md) §2 giữ nguyên: thẻ 5 câu, Mang đi, trạng thái tự suy ra, không có bảng pipeline.
+Đọc lý do, chọn lời, mang đi gửi ở nơi của mình, nhanh. **Giả thuyết thiết kế** (chưa có số đo; R09 §3.4 chỉ cho thấy người bán thiếu thời gian, không cho con số mỗi thẻ): một thẻ quyết được trong khoảng 30 giây. Con số này phải đo ở buổi thử với founder-seller (`prd/05` §6.2 bước 5) bằng chỉ số "thời gian tới lần Mang đi đầu" ở §7. Hợp đồng [`05`](05-co-hoi-va-hoi-rightly.md) §2 giữ nguyên: thẻ 5 câu, Mang đi, trạng thái tự suy ra, không có bảng pipeline.
 
 ### 3.2. Màn đầu (390px)
 
@@ -75,7 +75,7 @@ Hôm nay đã có feed dựng từ sự kiện có kiểu, câu chuyện gộp v
 
 | # | Đổi | Vì sao |
 |---|---|---|
-| C1 | **Chia nhóm theo độ gấp, tách loại hạn:** "Sắp hết hạn (≤ 3 ngày)" **chỉ gồm hạn thật** (hạn tin tuyển dụng). Hạn suy ra (30 ngày từ quảng cáo mới nhất, `prd/05` §6) ghi "cửa sổ gợi ý", không vào nhóm gấp. Trong nhóm xếp theo điểm prototype đang dùng; điểm này dựa trên ước lượng của người biên tập, nên thẻ mang nhãn ước lượng | Hiện nay thẻ còn 2 ngày đứng sau thẻ còn 28 ngày; không được báo gấp bằng một hạn tự suy ra |
+| C1 | **Chia nhóm theo độ gấp, tách loại hạn:** "Sắp hết hạn (≤ 3 ngày)" **chỉ gồm hạn thật** (hạn tin tuyển dụng). Hạn suy ra (30 ngày từ quảng cáo mới nhất, `prd/07` §5) ghi "cửa sổ gợi ý", không vào nhóm gấp. Trong nhóm xếp theo điểm prototype đang dùng; điểm này dựa trên ước lượng của người biên tập, nên thẻ mang nhãn ước lượng | Hiện nay thẻ còn 2 ngày đứng sau thẻ còn 28 ngày; không được báo gấp bằng một hạn tự suy ra |
 | C2 | **Lời soạn nằm ngay trên thẻ** (lời đầu tiên, có nút chuyển 1/3). Mang đi được ngay từ danh sách. Thẻ trong danh sách phải có dòng **"Khớp: <đúng một điều bạn đã khai>"** (`prd/05` §2.2). Nút chính ghi kênh ("Mang đi → LinkedIn", lấy từ câu "Ở đâu"). **Bỏ qua** mở một chạm chọn lý do (không đúng khách · đã liên hệ · sai thời điểm · khác), như `prd/05` §2.3 | Bỏ một lần bấm cho việc chính mà vẫn giữ đủ hợp đồng. Chi tiết 5 câu vẫn mở được |
 | C3 | **Thêm "Để sau"** (ẩn thẻ tới sáng mai, hoặc chọn ngày trước hạn). "Để sau" không phải một cột hay trạng thái hiển thị | Superhuman: hôm nay, ngày khác, hay xong. **Cần CPO chốt (Q2)**, vì `prd/05` §2.3 chỉ có Mang đi và Bỏ qua |
 | C4 | **Trạng thái kết thúc:** quyết hết thì hiện "Đã xem hết Cơ hội từ ảnh chụp 1/12", kèm tóm tắt (đã mang đi 3, để sau 1). Không có thẻ nào thì hiện bảng trạng thái từng nguồn (§2 nguyên tắc 4), tách "đã đọc, không khớp" với "nguồn lỗi" | Có điểm kết thúc, và không che lỗi nguồn |
@@ -93,10 +93,7 @@ Không gửi hộ, không chuỗi gửi tự động, không bảng Kanban, khô
 
 ### 4.1. Việc của người dùng
 
-Kiểm một ý định bán (đối thủ, phân khúc, xu hướng, giả thuyết) bằng bằng chứng thật, rồi quyết có làm hay không. Luật của [`05`](05-co-hoi-va-hoi-rightly.md) §3 giữ nguyên:
-- dữ liệu riêng trước, web sau;
-- kết luận chỉ là Ủng hộ, Bác bỏ hoặc Chưa đủ dữ liệu;
-- không trả lời câu "nên bán gì".
+Kiểm một ý định bán (đối thủ, phân khúc, xu hướng, giả thuyết) bằng bằng chứng thật, rồi quyết có làm hay không. Luật nguồn, an toàn và kết luận của Agent RIGHTLY ở [`05`](05-co-hoi-va-hoi-rightly.md) §3; tài liệu này không chép lại. Tab Hỏi RIGHTLY là một cửa của cùng agent.
 
 ### 4.2. Màn đầu (390px)
 
@@ -124,15 +121,15 @@ Kiểm một ý định bán (đối thủ, phân khúc, xu hướng, giả thuy
 |---|---|---|
 | H1 | **Mẫu điền sẵn từ hồ sơ** (đối thủ đã khai, nhóm khách đã khai) thay cho 4 chip chung chung. Bốn loại mẫu giữ nguyên | Bắt đầu từ chính câu hỏi của người dùng |
 | H2 | **"RIGHTLY đang có":** một dòng đếm tin, chủ đề, nguồn, ngày chụp; bấm thì ra danh sách nguồn | Người dùng phải biết RIGHTLY biết gì trước khi hỏi |
-| H3 | **Bản phân tích mẫu** dựng từ dữ liệu thật hiện có, ghi nhãn "Bản mẫu". Phải tuân đủ luật `prd/05` §3.2–3.3; thiếu dữ liệu riêng thì bản mẫu ghi "Chưa đủ dữ liệu" | Cho thấy kết quả trông thế nào trước khi tiêu một lượt |
+| H3 | **Bản phân tích mẫu** dựng từ dữ liệu thật hiện có, ghi nhãn "Bản mẫu". Phải tuân đủ luật `prd/05` §3.3; thiếu dữ liệu riêng thì bản mẫu dựa vào web, mỗi ý gắn cờ "chỉ có web"; chỉ ghi "Chưa đủ dữ liệu" khi cả hai nguồn đều thiếu | Cho thấy kết quả trông thế nào trước khi tiêu một lượt |
 | H4 | **Làm rõ ngay trong modal kế hoạch**, không thêm màn: các điểm mơ hồ thành ô chọn có sẵn giá trị mặc định ("Thị trường: Việt Nam ▾ · Khách: SME ▾"), người dùng xác nhận một lần | ChatGPT deep research có thể hỏi lại trước khi chạy; trên điện thoại, thêm màn là thêm ma sát |
-| H5 | **Báo cáo theo khuôn cố định:**<ul><li>kết luận kèm **đếm nguồn mỗi phía** ("4 nguồn ủng hộ · 1 ngược · 2 chưa rõ"), **không hiện phần trăm đồng thuận**;</li><li>**giữ tỷ lệ nguồn gốc** "từ người thật trên RIGHTLY / từ web" mà `prd/05` §3.2 bắt buộc;</li><li>mỗi ý kèm đoạn trích đúng câu gốc, chip loại nguồn, ngày, cờ "chỉ có web";</li><li>có mục "điều gì làm kết luận này sai" và mục lục.</li></ul> | Consensus bị chê vì phần trăm đồng thuận che sắc thái và thiên lệch mẫu. Tỷ lệ nguồn gốc là cam kết trung thực của sản phẩm, phải giữ |
+| H5 | **Báo cáo theo khuôn cố định:**<ul><li>kết luận kèm **đếm nguồn mỗi phía** ("4 nguồn ủng hộ · 1 ngược · 2 chưa rõ"), **không hiện phần trăm đồng thuận**;</li><li>**giữ tỷ lệ nguồn gốc** Dữ liệu RIGHTLY / Web mà `prd/05` §3.3 bắt buộc;</li><li>mỗi ý kèm đoạn trích đúng câu gốc, chip loại nguồn, ngày, cờ "chỉ có web";</li><li>có mục "điều gì làm kết luận này sai" và mục lục.</li></ul> | Consensus bị chê vì phần trăm đồng thuận che sắc thái và thiên lệch mẫu. Tỷ lệ nguồn gốc là cam kết trung thực của sản phẩm, phải giữ |
 | H6 | **Hỏi tiếp trong cùng luồng** (giữ ngữ cảnh, mỗi lần hỏi tiếp tính một lượt) | Perplexity, ChatGPT |
 | H7 | **Thư viện "Bản phân tích của bạn":** danh sách các lần đã chạy, mỗi bản có trạng thái Đang chạy, Xong hoặc Đang theo dõi | Hiện không tìm lại được |
 | H8 | **Phân tích đối thủ ra thẻ đối thủ cố định** (đang làm gì, mạnh, yếu với khách của bạn, bằng chứng), lưu được và cập nhật hằng tuần qua Theo dõi | Battlecard của Klue/Crayon |
 | H9 | **Hạn mức hiện ở bước kế hoạch, không ở màn đầu** ("Lượt này dùng 1/3 lượt tháng này"). Hết lượt thì màn đầu nói rõ, và vẫn cho dùng thư viện, giả thuyết đã lưu, bản mẫu | Giá trị trước, giới hạn sau |
-| H11 | **Ba trạng thái đầu phải thiết kế riêng:**<ul><li>chưa khai hồ sơ: khai đối thủ ngay tại chỗ bằng một ô, không đẩy sang Cơ hội;</li><li>chưa có dữ liệu: nói rõ RIGHTLY chưa có gì về chủ đề này, chỉ còn web;</li><li>hết lượt: như H9</li></ul> | Hồ sơ hiện khai ở màn 3 câu của Cơ hội; người vào Hỏi RIGHTLY trước sẽ chỉ thấy mẫu chung |
-| H10 | **Ra hành động:** kết luận chỉ ra nhóm khách thì có nút "Xem N Cơ hội khớp". Giả thuyết đáng theo dõi thì có "Theo dõi giả thuyết này" | `prd/05` §3.2 bước 5 |
+| H11 | **Ba trạng thái đầu phải thiết kế riêng:**<ul><li>chưa khai hồ sơ: khai đối thủ ngay tại chỗ bằng một ô, không đẩy sang Cơ hội;</li><li>chưa có dữ liệu riêng: nói rõ RIGHTLY chưa có gì về chủ đề này; agent vẫn tìm web và gắn cờ "chỉ có web";</li><li>hết lượt: như H9</li></ul> | Hồ sơ hiện khai ở màn 3 câu của Cơ hội; người vào Hỏi RIGHTLY trước sẽ chỉ thấy mẫu chung |
+| H10 | **Ra hành động:** kết luận chỉ ra nhóm khách thì có nút "N công ty có thể thành Cơ hội". Giả thuyết đáng theo dõi thì có "Theo dõi giả thuyết này" | `prd/05` §3.3, mục "Ra hành động" |
 
 ## 5. Theo dõi — "Có gì đổi ở thứ tôi quan tâm?"
 
@@ -166,6 +163,8 @@ Biết ngay khi đối thủ, công ty hay giả thuyết mình quan tâm có th
 └──────────────────────────────────┘
 ```
 
+Khung trên là ví dụ; bản đầu chỉ có bản tin, Zalo để sau (Q5); chưa liệt kê đủ bốn loại đối tượng, đủ ở [`05`](05-co-hoi-va-hoi-rightly.md) §4.1.
+
 ### 5.3. Thay đổi so với bản đang có
 
 | # | Đổi | Vì sao |
@@ -173,7 +172,7 @@ Biết ngay khi đối thủ, công ty hay giả thuyết mình quan tâm có th
 | T1 | **Đầu trang là "Thay đổi từ lần trước"**, gộp theo thực thể (dùng câu chuyện gộp đã có). Mỗi dòng có "Vì sao báo". Con số gộp ("3 tin mới") luôn mở ra được thành từng tin, mỗi tin có link và ngày (`AGENTS.md` §7); không có con số nào không truy được | Owler Daily Snapshot. Hiện Theo dõi không trả lời câu này |
 | T2 | **Không có gì đổi là một trạng thái hợp lệ:** "Không có gì đổi từ thứ Hai. RIGHTLY đã đọc N tin mới" | `prd/05` §3.4: "Không đổi" là kết quả hợp lệ |
 | T3 | **Đối thủ đã khai tự vào danh sách theo dõi**, ghi nhãn "từ hồ sơ của bạn", bỏ được. Mặc định chỉ vào "Thay đổi từ lần trước" và bản tin, **không báo Zalo** | Hiện đối thủ đã khai không được theo dõi; tự theo dõi không được tự sinh thêm thông báo |
-| T4 | **Hai nhịp báo, một nút chỉnh chính:** bản tin (tóm tắt, mặc định 1 lần/ngày) và báo Zalo ngay. Báo Zalo **chỉ cho các loại sự kiện người dùng tích chọn** (danh sách lấy từ `config/event_types.json`); đây là chỗ duy nhất phải chọn theo loại | Owler: Daily Snapshot + Instant Insight cho 15 loại sự kiện (Wikipedia; blog Owler 2021 ghi 17). Founder không làm việc cấu hình trên điện thoại |
+| T4 | **Hai nhịp báo, một nút chỉnh chính:** bản tin (tóm tắt, mặc định 1 lần/ngày) và báo Zalo ngay (bản đầu: để sau, Q5). Báo Zalo **chỉ cho các loại sự kiện người dùng tích chọn** (danh sách lấy từ `config/event_types.json`); đây là chỗ duy nhất phải chọn theo loại | Owler: Daily Snapshot + Instant Insight cho 15 loại sự kiện (Wikipedia; blog Owler 2021 ghi 17). Founder không làm việc cấu hình trên điện thoại |
 | T5 | **Mỗi mục có Tắt tiếng (7 ngày hoặc hẳn)**, có nút hoàn tác ngay sau khi bấm và dòng "đã tắt tiếng tới 8/12" luôn hiện trên mục đó. Bỏ "Chỉ báo khi…" theo từng mục (gộp vào T4) | Feedly AI. Bằng chứng "báo nhiều thì bị tắt" đến từ tin tức và y tế, không phải phần mềm B2B ([R09](../research/R09-ux-ba-tab.md) §3.3), nên chỉ dùng làm định hướng |
 | T6 | **Hồ sơ "Sản phẩm của bạn" thu thành một dòng** ở cuối, mở ra để sửa. Hồ sơ vẫn là nguồn cho "Liên quan tới bạn" | Hiện hồ sơ chiếm màn đầu |
 | T7 | **Trần báo là mặc định cấu hình được** (`prd/06`): bản tin 1 lần/ngày; Zalo tối đa 3 lần/ngày; giả thuyết 1 lần/tuần | Không tự đặt giới hạn cứng ngoài 10 điều không thể thương lượng |
@@ -198,15 +197,15 @@ Biết ngay khi đối thủ, công ty hay giả thuyết mình quan tâm có th
 
 ## 7. Đo thế nào
 
-Không có North Star trong hệ thống ([`05`](05-co-hoi-va-hoi-rightly.md) §4). Các chỉ số dưới đây chỉ hiện ở console nội bộ:
+Không có North Star trong hệ thống ([`05`](05-co-hoi-va-hoi-rightly.md) §5). Các chỉ số dưới đây chỉ hiện ở console nội bộ:
 
 | Tab | Chỉ số | Dấu hiệu xấu |
 |---|---|---|
 | Cơ hội | % thẻ được quyết (Mang đi, Để sau, Bỏ qua) trong ngày; thời gian từ mở tab tới lần Mang đi đầu | Dưới 50% thẻ được quyết: thẻ chưa đủ rõ |
 | Cơ hội | % lần Mang đi có câu trả lời "Có/Chưa" sau 3 ngày | Dưới 30%: không học được |
-| Hỏi RIGHTLY | % bản phân tích được mở lại hoặc chuyển thành Theo dõi / Cơ hội trong 7 ngày | Trùng với cổng "Nghiên cứu → hành động" của `prd/05` §4 |
+| Hỏi RIGHTLY | % bản phân tích được mở lại hoặc chuyển thành Theo dõi / Cơ hội trong 7 ngày | Trùng với cổng "Nghiên cứu → hành động" của `prd/05` §5 |
 | Theo dõi | % thay đổi được xem; số lần Tắt tiếng trên 100 lần báo | Tắt tiếng nhiều: báo sai thứ |
-| Hỏi RIGHTLY | Chi phí mỗi lượt, gồm hỏi tiếp và bản mẫu; chi phí kiểm lại hằng tuần (giả thuyết, thẻ đối thủ) mỗi người dùng | `prd/05` §4 yêu cầu đo chi phí từ ngày đầu; hỏi tiếp và kiểm lại là hai thứ nhân chi phí lớn nhất |
+| Hỏi RIGHTLY | Chi phí mỗi lượt, gồm hỏi tiếp và bản mẫu; chi phí kiểm lại hằng tuần (giả thuyết, thẻ đối thủ) mỗi người dùng | `prd/05` §5 yêu cầu đo chi phí từ ngày đầu; hỏi tiếp và kiểm lại là hai thứ nhân chi phí lớn nhất |
 
 ## 8. Làm vào prototype theo thứ tự
 
