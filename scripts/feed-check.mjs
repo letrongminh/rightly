@@ -391,7 +391,9 @@ let nHand = 0;
             const page = find(s.url), re = evMap.get(s.url) || rightly.get(s.url);
             const inPage = page?.text && nrm(page.text).includes(nrm(q));
             const inEvidence = re && nrm(re.text || re.evidence_text || "").includes(nrm(q));
-            if (!inPage && !inEvidence) bad.push(`${opp}/${sec.key}: câu trích không khớp nguyên văn trang đã lưu hoặc bằng chứng RIGHTLY đã lưu`);
+            if (s.match === "page" && !inPage) bad.push(`${opp}/${sec.key}: nguồn ghi khớp trang nhưng câu trích không có trong trang đã lưu`);
+            else if (s.match === "rightly" && !inEvidence) bad.push(`${opp}/${sec.key}: nguồn ghi RIGHTLY nhưng câu trích không có trong bằng chứng RIGHTLY đã lưu`);
+            else if (s.match !== "page" && s.match !== "rightly" && !inPage && !inEvidence) bad.push(`${opp}/${sec.key}: câu trích không khớp nguyên văn trang đã lưu hoặc bằng chứng RIGHTLY đã lưu`);
           }
         }
       }
