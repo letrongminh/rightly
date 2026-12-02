@@ -1,0 +1,97 @@
+{
+ "source": "hn",
+ "run": "hn-20261202T0436",
+ "generated_from": "data/hn/normalized-hn-20261202T0436.json",
+ "version": "selection@2026-12-02",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể. Agent chọn theo hai trục của gói tu-van-ai: công cụ bán hàng/tìm khách (đối thủ, thay thế) và công cụ AI agent đang được chú ý.",
+ "entries": [
+  {
+   "entity": "yogurt",
+   "name": "Yogurt",
+   "lane": "product",
+   "ids": [
+    "50454625"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "hermit-crm",
+   "name": "Hermit CRM",
+   "lane": "product",
+   "ids": [
+    "50609708"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "agentrun",
+   "name": "AgentRun",
+   "lane": "product",
+   "ids": [
+    "50471650"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "opencomputer",
+   "name": "OpenComputer",
+   "lane": "product",
+   "ids": [
+    "50581403"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "gomodel",
+   "name": "GoModel",
+   "lane": "product",
+   "ids": [
+    "50715415"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "ai-agent-loi-ich-nguoi-dung",
+   "name": "AI agent làm việc cho ai",
+   "lane": "event",
+   "ids": [
+    "50627340"
+   ],
+   "tags": [
+    "topic:ai-adoption"
+   ]
+  },
+  {
+   "entity": "united-airlines",
+   "name": "United Airlines",
+   "lane": "event",
+   "ids": [
+    "50458900"
+   ],
+   "tags": [
+    "topic:ai-adoption"
+   ]
+  },
+  {
+   "entity": "kpmg",
+   "name": "KPMG",
+   "lane": "event",
+   "ids": [
+    "50547777"
+   ],
+   "tags": [
+    "topic:ai-adoption"
+   ]
+  }
+ ]
+}

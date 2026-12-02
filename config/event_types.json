@@ -1,5 +1,5 @@
 {
- "version": "event_types@2026-12-01",
+ "version": "event_types@2026-12-02",
  "updated": "2026-12-01",
  "note": "Danh mục kiểu sự kiện (kien-truc/04 §3.3). Mỗi mục sở hữu lược đồ fields, luật occurred_at, luật strength, cửa sổ gom, mẫu trình bày, bảng dữ kiện, luật Cơ hội, evidence_class và ánh xạ sang occurrence.reason. Mẫu trình bày là danh sách đoạn: {text} (có thể chứa {trường}), {field} (lấy giá trị trường), {when, text} (đoạn chỉ hiện khi điều kiện đúng). Không có đoạn văn tự do.",
  "fields_note": "Mọi giá trị đều có origin. Chỉ copied/translated mới được lấy từ văn bản và phải có span; giá trị lấy từ trường có cấu trúc của bản ghi (attrs, metrics, org, dates) là extracted/copied không span, bằng chứng là evidence.field. Con số chỉ được copied hoặc extracted.",
@@ -727,7 +727,7 @@
    }
   },
   "launch": {
-   "status": "chờ nguồn",
+   "status": "đang dùng",
    "evidence_class": "secondary",
    "reason": {
     "code": "ra_mat",
@@ -740,7 +740,25 @@
    "story_window_days": null,
    "strength": [
     {
-     "value": 2
+     "when": {
+      "field": "points",
+      "op": "gte",
+      "value": 100
+     },
+     "value": 3,
+     "note": "≥ 100 điểm trên nơi ra mắt"
+    },
+    {
+     "when": {
+      "field": "points",
+      "op": "gte",
+      "value": 20
+     },
+     "value": 2,
+     "note": "≥ 20 điểm"
+    },
+    {
+     "value": 1
     }
    ],
    "fields_schema": {
@@ -755,12 +773,26 @@
      },
      "feature": {
       "type": "string"
+     },
+     "platform": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "comments": {
+      "type": "integer",
+      "minimum": 0
      }
     }
    },
    "field_labels": {
     "product": "Sản phẩm",
-    "feature": "Tính năng"
+    "feature": "Tính năng",
+    "platform": "Nơi ra mắt",
+    "points": "Điểm",
+    "comments": "Bình luận"
    },
    "template": [
     {
@@ -768,6 +800,20 @@
     },
     {
      "field": "product"
+    },
+    {
+     "when": {
+      "field": "platform",
+      "op": "exists"
+     },
+     "text": " trên {platform}"
+    },
+    {
+     "when": {
+      "field": "points",
+      "op": "exists"
+     },
+     "text": " ({points} điểm, {comments} bình luận)"
     },
     {
      "when": {
@@ -784,7 +830,21 @@
     },
     {
      "key": "feature",
-     "label": "Tính năng"
+     "label": "Mô tả của người ra mắt"
+    },
+    {
+     "key": "platform",
+     "label": "Nơi ra mắt"
+    },
+    {
+     "key": "points",
+     "label": "Điểm",
+     "format": "number"
+    },
+    {
+     "key": "comments",
+     "label": "Bình luận",
+     "format": "number"
     },
     {
      "key": "published_at",
@@ -1084,6 +1144,252 @@
     {
      "key": "published_at",
      "label": "Đăng",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "attention": {
+   "status": "đang dùng",
+   "evidence_class": "secondary",
+   "reason": {
+    "code": "duoc_ban",
+    "label": "Được bàn nhiều"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "points",
+      "op": "gte",
+      "value": 300
+     },
+     "value": 3,
+     "note": "≥ 300 điểm"
+    },
+    {
+     "when": {
+      "field": "points",
+      "op": "gte",
+      "value": 100
+     },
+     "value": 2,
+     "note": "≥ 100 điểm"
+    },
+    {
+     "value": 1
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "headline",
+     "platform"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "headline": {
+      "type": "string"
+     },
+     "platform": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "comments": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "field_labels": {
+    "headline": "Tiêu đề bài",
+    "platform": "Nơi bàn",
+    "points": "Điểm",
+    "comments": "Bình luận"
+   },
+   "template": [
+    {
+     "text": "Được bàn trên "
+    },
+    {
+     "field": "platform"
+    },
+    {
+     "when": {
+      "field": "points",
+      "op": "exists"
+     },
+     "text": " ({points} điểm, {comments} bình luận)"
+    },
+    {
+     "text": ": “"
+    },
+    {
+     "field": "headline"
+    },
+    {
+     "text": "”"
+    }
+   ],
+   "facts": [
+    {
+     "key": "headline",
+     "label": "Tiêu đề bài"
+    },
+    {
+     "key": "platform",
+     "label": "Nơi bàn"
+    },
+    {
+     "key": "points",
+     "label": "Điểm",
+     "format": "number"
+    },
+    {
+     "key": "comments",
+     "label": "Bình luận",
+     "format": "number"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "repo_launch": {
+   "status": "đang dùng",
+   "evidence_class": "firsthand",
+   "reason": {
+    "code": "ma_nguon_mo_moi",
+    "label": "Mã nguồn mở mới"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "stars",
+      "op": "gte",
+      "value": 1000
+     },
+     "value": 3,
+     "note": "≥ 1.000 sao"
+    },
+    {
+     "when": {
+      "field": "stars",
+      "op": "gte",
+      "value": 200
+     },
+     "value": 2,
+     "note": "≥ 200 sao"
+    },
+    {
+     "value": 1
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "repo",
+     "stars",
+     "age_days"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "repo": {
+      "type": "string"
+     },
+     "stars": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "age_days": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "language": {
+      "type": "string"
+     },
+     "topics": {
+      "type": "string"
+     }
+    }
+   },
+   "field_labels": {
+    "repo": "Repo",
+    "stars": "Sao",
+    "age_days": "Số ngày từ lúc tạo",
+    "language": "Ngôn ngữ",
+    "topics": "Chủ đề gắn trên repo"
+   },
+   "template": [
+    {
+     "text": "Repo mã nguồn mở mới "
+    },
+    {
+     "field": "repo"
+    },
+    {
+     "text": ": "
+    },
+    {
+     "field": "stars",
+     "format": "number"
+    },
+    {
+     "text": " sao sau "
+    },
+    {
+     "field": "age_days",
+     "format": "number"
+    },
+    {
+     "text": " ngày"
+    }
+   ],
+   "facts": [
+    {
+     "key": "repo",
+     "label": "Repo"
+    },
+    {
+     "key": "stars",
+     "label": "Sao lúc chụp",
+     "format": "number"
+    },
+    {
+     "key": "age_days",
+     "label": "Số ngày từ lúc tạo",
+     "format": "number"
+    },
+    {
+     "key": "language",
+     "label": "Ngôn ngữ"
+    },
+    {
+     "key": "topics",
+     "label": "Chủ đề gắn trên repo"
+    },
+    {
+     "key": "published_at",
+     "label": "Tạo",
      "format": "vn_date"
     }
    ],

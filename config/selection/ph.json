@@ -1,0 +1,119 @@
+{
+ "source": "ph",
+ "run": "ph-20261202T0449",
+ "generated_from": "data/ph/normalized-ph-20261202T0449.json",
+ "version": "selection@2026-12-02",
+ "note": "Mỗi mục là một thẻ. Agent chọn theo hai trục của gói tu-van-ai (prd/09 §3): công cụ tìm khách, outbound, CRM có AI (đối thủ hoặc thay thế) và công cụ AI agent mới.",
+ "entries": [
+  {
+   "entity": "valley",
+   "name": "Valley",
+   "lane": "product",
+   "ids": [
+    "1327551"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "ploid",
+   "name": "Ploid",
+   "lane": "product",
+   "ids": [
+    "1332536"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "kata-send",
+   "name": "Kata Send",
+   "lane": "product",
+   "ids": [
+    "1305192"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "heyarlo",
+   "name": "HeyArlo",
+   "lane": "product",
+   "ids": [
+    "1334316"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "quickvoc",
+   "name": "QuickVOC",
+   "lane": "product",
+   "ids": [
+    "1331348"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "saas-toolkit-mcp",
+   "name": "SaaS Toolkit MCP",
+   "lane": "product",
+   "ids": [
+    "1315797"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "insight7",
+   "name": "Insight7",
+   "lane": "product",
+   "ids": [
+    "1312833"
+   ],
+   "tags": [
+    "topic:market"
+   ]
+  },
+  {
+   "entity": "orthogonal",
+   "name": "Orthogonal",
+   "lane": "product",
+   "ids": [
+    "1337964"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "inba",
+   "name": "Inba",
+   "lane": "product",
+   "ids": [
+    "1337804"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "aws-quick-docs",
+   "name": "AWS Quick Docs, Sheets & Slides",
+   "lane": "product",
+   "ids": [
+    "1337958"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  }
+ ]
+}

@@ -13,7 +13,10 @@
     "ad_running",
     "discussion",
     "complaint",
-    "social_post"
+    "social_post",
+    "launch",
+    "repo_launch",
+    "attention"
    ],
    "relevance": [
     {
@@ -107,6 +110,63 @@
       ],
       "subject_tags_any": [
        "topic:market"
+      ]
+     }
+    },
+    {
+     "id": "rival-launch",
+     "kind": "rival",
+     "label": "Công cụ tìm khách, bán hàng mới ra mắt (đối thủ hoặc thay thế)",
+     "when": {
+      "event_type": [
+       "launch",
+       "repo_launch",
+       "attention"
+      ],
+      "subject_tags_any": [
+       "product:competitor-tool"
+      ]
+     }
+    },
+    {
+     "id": "market-launch",
+     "kind": "market",
+     "label": "Thị trường công cụ bán hàng B2B",
+     "when": {
+      "event_type": [
+       "launch",
+       "repo_launch"
+      ],
+      "subject_tags_any": [
+       "topic:market"
+      ]
+     }
+    },
+    {
+     "id": "ai-tooling",
+     "kind": "market",
+     "label": "Công cụ AI agent đang được chú ý: thứ khách tư vấn AI sẽ hỏi tới",
+     "when": {
+      "event_type": [
+       "launch",
+       "repo_launch",
+       "attention"
+      ],
+      "subject_tags_any": [
+       "topic:ai-tooling"
+      ]
+     }
+    },
+    {
+     "id": "ai-adoption",
+     "kind": "market",
+     "label": "Doanh nghiệp và người dùng đang phản ứng với AI agent",
+     "when": {
+      "event_type": [
+       "attention"
+      ],
+      "subject_tags_any": [
+       "topic:ai-adoption"
       ]
      }
     }

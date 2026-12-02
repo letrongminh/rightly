@@ -1,0 +1,252 @@
+{
+ "id": "github",
+ "source": {
+  "id": "github",
+  "name": "GitHub (repo mã nguồn mở mới)",
+  "lane": "product",
+  "tier": "API công khai · chạy thử",
+  "cost": "$0",
+  "family": "adoption",
+  "credibility": 0.8
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Repo trên GitHub, người làm ở nhiều nước; chưa có dấu hiệu riêng cho Việt Nam."
+ ],
+ "spec": {
+  "id": "s-github",
+  "name": "GitHub: repo mới quanh bán hàng B2B, CRM, tìm khách đang được gắn sao",
+  "lane": "Sản phẩm",
+  "family": "adoption",
+  "connector": "http_json",
+  "tier": "green",
+  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = id repo",
+  "params": [
+   [
+    "Endpoint",
+    "api.github.com/search/repositories (REST API công khai, không token)"
+   ],
+   [
+    "Topic",
+    "{{input.topics|join:\" | \"}}"
+   ],
+   [
+    "Sao tối thiểu",
+    "{{input.thresholds|join:\" · \"}}"
+   ],
+   [
+    "Tạo từ ngày",
+    "{{input.created_since}}"
+   ]
+  ],
+  "legal": {
+   "terms": "REST API chính thức của GitHub, dữ liệu repo công khai; không đăng nhập",
+   "purpose": "Phát hiện công cụ mã nguồn mở mới thay thế hoặc bổ sung cho sản phẩm bán hàng B2B, đo mức quan tâm bằng số sao",
+   "pii": "Chỉ tên tài khoản chủ repo công khai",
+   "abroad": "Có: GitHub (Mỹ)"
+  },
+  "backups": "Đường 2: trang github.com/trending (không có API, cần đọc trang: chưa dùng). Đà tăng sao trong 7 ngày cần hai lần chụp.",
+  "notesExtra": "Số sao là của thời điểm chụp; thẻ ghi rõ \"sau N ngày từ lúc tạo\"."
+ },
+ "mapping": {
+  "version": "github@2026-12-02",
+  "provider": {
+   "kind": "http_json",
+   "ref": "api.github.com/search/repositories"
+  },
+  "provenance": {
+   "origin": "api.github.com/search/repositories (REST API công khai)",
+   "license_note": "Repo công khai trên GitHub; chạy thử một lần do người bấm",
+   "source_tier": "green"
+  },
+  "record": {
+   "record_type": {
+    "const": "repo"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "en"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice2000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "dates.updated_at": {
+    "path": "$.updated",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "metrics.stars": {
+    "path": "$.stars",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.forks": {
+    "path": "$.forks",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.repo": {
+    "path": "$.title"
+   },
+   "attrs.owner": {
+    "path": "$.owner"
+   },
+   "attrs.owner_type": {
+    "path": "$.owner_type"
+   },
+   "attrs.language": {
+    "path": "$.language"
+   },
+   "attrs.topics": {
+    "path": "$.topics",
+    "steps": [
+     "join_comma"
+    ]
+   },
+   "attrs.homepage": {
+    "path": "$.homepage"
+   },
+   "attrs.license": {
+    "path": "$.license"
+   },
+   "attrs.age_days": {
+    "path": "$.age_days",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.query": {
+    "path": "$.query"
+   },
+   "attrs.axis": {
+    "path": "$.axis"
+   }
+  },
+  "events": [
+   {
+    "event_type": "repo_launch",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.repo",
+     "prefix": "repo:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "repo": {
+      "from": "attrs.repo",
+      "origin": "extracted"
+     },
+     "stars": {
+      "from": "metrics.stars",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "age_days": {
+      "from": "attrs.age_days",
+      "origin": "extracted",
+      "kind": "number"
+     },
+     "language": {
+      "from": "attrs.language",
+      "origin": "extracted"
+     },
+     "topics": {
+      "from": "attrs.topics",
+      "origin": "extracted"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days",
+     "value": 30
+    },
+    "reason": "older_than_30d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "GitHub",
+  "link_label": "GitHub · {repo}",
+  "quote_label": "Mô tả repo",
+  "quote_foot": "{repo} · tạo {published_vn}",
+  "quote_link_label": "Mở repo trên GitHub",
+  "badges": [
+   [
+    {
+     "text": "Tạo {published_vn}"
+    }
+   ],
+   [
+    {
+     "text": "★ {stars} sao"
+    }
+   ]
+  ]
+ }
+}

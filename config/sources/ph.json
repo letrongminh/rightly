@@ -1,0 +1,213 @@
+{
+ "id": "ph",
+ "source": {
+  "id": "ph",
+  "name": "Product Hunt (sản phẩm mới ra mắt)",
+  "lane": "product",
+  "tier": "Feed công khai · chạy thử",
+  "cost": "$0",
+  "family": "launch",
+  "credibility": 0.6
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Sản phẩm ra mắt trên Product Hunt, thị trường quốc tế; chưa có dấu hiệu riêng cho Việt Nam."
+ ],
+ "spec": {
+  "id": "s-ph",
+  "name": "Product Hunt: sản phẩm mới quanh bán hàng B2B, CRM, marketing tự động, AI",
+  "lane": "Sản phẩm",
+  "family": "launch",
+  "connector": "rss",
+  "tier": "green",
+  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = id bài ra mắt (Post/…)",
+  "params": [
+   [
+    "Endpoint",
+    "www.producthunt.com/feed?category=… (feed Atom công khai, không token)"
+   ],
+   [
+    "Danh mục",
+    "{{input.categories|join:\" | \"}}"
+   ],
+   [
+    "Tuổi tối đa",
+    "{{input.max_age_days}} ngày"
+   ],
+   [
+    "Số bình chọn",
+    "Không có trong feed; cần API (xin phép dùng thương mại) hoặc actor đọc trang"
+   ]
+  ],
+  "legal": {
+   "terms": "Feed công khai do Product Hunt phát; robots.txt không chặn /feed. API GraphQL mặc định cấm dùng thương mại nếu chưa xin phép: chưa dùng",
+   "purpose": "Phát hiện sản phẩm mới ra mắt cạnh tranh hoặc bổ sung cho công cụ bán hàng B2B, và công cụ AI mới",
+   "pii": "Không giữ tên người ra mắt",
+   "abroad": "Có: Product Hunt (Mỹ)"
+  },
+  "backups": "Đường 2: API GraphQL v2 với token nhà phát triển (có số bình chọn; cần xin phép hello@producthunt.com cho mục đích thương mại). Đường 3: actor Apify đọc trang (Xám, có phí).",
+  "notesExtra": "Feed không có số bình chọn: thẻ chỉ ghi ngày ra mắt và mô tả của người ra mắt."
+ },
+ "mapping": {
+  "version": "ph@2026-12-02",
+  "provider": {
+   "kind": "rss",
+   "ref": "www.producthunt.com/feed"
+  },
+  "provenance": {
+   "origin": "www.producthunt.com/feed (feed Atom công khai theo danh mục)",
+   "license_note": "Feed công khai của Product Hunt; chạy thử một lần do người bấm; không có số bình chọn",
+   "source_tier": "green"
+  },
+  "record": {
+   "record_type": {
+    "const": "launch"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "en"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice2000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "attrs.kind": {
+    "path": "$.kind"
+   },
+   "attrs.product": {
+    "path": "$.product"
+   },
+   "attrs.tagline": {
+    "path": "$.tagline"
+   },
+   "attrs.platform": {
+    "path": "$.platform"
+   },
+   "attrs.query": {
+    "path": "$.query"
+   },
+   "attrs.axis": {
+    "path": "$.axis"
+   },
+   "dates.updated_at": {
+    "path": "$.updated",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "attrs.categories": {
+    "path": "$.categories",
+    "steps": [
+     "join_comma"
+    ]
+   }
+  },
+  "events": [
+   {
+    "event_type": "launch",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.product",
+     "prefix": "product:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "product": {
+      "from": "attrs.product",
+      "origin": "extracted"
+     },
+     "feature": {
+      "from": "attrs.tagline",
+      "origin": "extracted"
+     },
+     "platform": {
+      "from": "attrs.platform",
+      "origin": "extracted"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days",
+     "value": 30
+    },
+    "reason": "older_than_30d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "Product Hunt",
+  "link_label": "Product Hunt · {product}",
+  "quote_label": "Mô tả của người ra mắt",
+  "quote_foot": "Product Hunt · ra mắt {published_vn}",
+  "quote_link_label": "Mở trên Product Hunt",
+  "badges": [
+   [
+    {
+     "text": "Ra mắt {published_vn}"
+    }
+   ]
+  ]
+ }
+}

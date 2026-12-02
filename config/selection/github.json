@@ -1,0 +1,64 @@
+{
+ "source": "github",
+ "run": "github-20261202T0437",
+ "generated_from": "data/github/normalized-github-20261202T0437.json",
+ "version": "selection@2026-12-02",
+ "note": "Mỗi mục là một thẻ: gộp các bản ghi của cùng một thực thể. Agent chọn theo hai trục của gói tu-van-ai: công cụ bán hàng/tìm khách (đối thủ, thay thế) và công cụ AI agent đang được chú ý.",
+ "entries": [
+  {
+   "entity": "yogurt",
+   "name": "Yogurt",
+   "lane": "product",
+   "ids": [
+    "1453132706"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  },
+  {
+   "entity": "garimpo",
+   "name": "Garimpo",
+   "lane": "product",
+   "ids": [
+    "1471003006"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "octosift",
+   "name": "OctoSift",
+   "lane": "product",
+   "ids": [
+    "1463538330"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "firmable-gtm-skills",
+   "name": "Firmable GTM Skills",
+   "lane": "product",
+   "ids": [
+    "1469875735"
+   ],
+   "tags": [
+    "product:competitor-tool"
+   ]
+  },
+  {
+   "entity": "agentes-chat",
+   "name": "Agentes Chat",
+   "lane": "product",
+   "ids": [
+    "1450794567"
+   ],
+   "tags": [
+    "topic:ai-tooling"
+   ]
+  }
+ ]
+}

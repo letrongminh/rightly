@@ -21,9 +21,9 @@
     "max_per_company": 2
   },
   "lanes": [
-    { "id": "product", "label": "Sản phẩm mới", "event_types": ["launch", "price_change"] },
+    { "id": "product", "label": "Sản phẩm mới", "event_types": ["launch", "repo_launch", "price_change"] },
     { "id": "invest", "label": "Ai đang đầu tư", "event_types": ["hiring", "tender", "tender_award", "funding", "leadership_change"] },
-    { "id": "event", "label": "Sự kiện thị trường", "event_types": ["ad_running"] },
+    { "id": "event", "label": "Sự kiện thị trường", "event_types": ["ad_running", "attention"] },
     { "id": "demand", "label": "Nỗi đau", "event_types": ["discussion", "complaint"] }
   ]
 }

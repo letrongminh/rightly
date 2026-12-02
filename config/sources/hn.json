@@ -1,0 +1,277 @@
+{
+ "id": "hn",
+ "source": {
+  "id": "hn",
+  "name": "Hacker News (ra mắt, thảo luận)",
+  "lane": "product",
+  "tier": "API công khai · chạy thử",
+  "cost": "$0",
+  "family": "conversation",
+  "credibility": 0.7
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Bài trên Hacker News, cộng đồng công nghệ quốc tế; chưa có dấu hiệu riêng cho Việt Nam."
+ ],
+ "spec": {
+  "id": "s-hn",
+  "name": "Hacker News: sản phẩm ra mắt và bài được bàn quanh bán hàng B2B, AI agent",
+  "lane": "Sản phẩm, Sự kiện",
+  "family": "conversation",
+  "connector": "http_json",
+  "tier": "green",
+  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = objectID của bài HN",
+  "params": [
+   [
+    "Endpoint",
+    "hn.algolia.com/api/v1/search (API tìm kiếm công khai của HN, không key; chỉ tìm trong tiêu đề và nội dung, khớp nguyên cụm)"
+   ],
+   [
+    "Từ khoá",
+    "{{input.queries|join:\" | \"}}"
+   ],
+   [
+    "Điểm tối thiểu",
+    "{{input.thresholds|join:\" · \"}}"
+   ],
+   [
+    "Tuổi bài tối đa",
+    "{{input.max_age_days}} ngày"
+   ]
+  ],
+  "legal": {
+   "terms": "API công khai do HN và Algolia cung cấp cho mọi người; không đăng nhập",
+   "purpose": "Phát hiện sản phẩm mới ra mắt và chủ đề cộng đồng kỹ thuật đang bàn quanh bán hàng B2B, AI agent",
+   "pii": "Chỉ tên tài khoản HN công khai của người đăng",
+   "abroad": "Có: Algolia, HN (Mỹ)"
+  },
+  "backups": "Đường 2: API Firebase chính thức của HN (hacker-news.firebaseio.com), chỉ có top/new/show, không tìm theo từ khoá.",
+  "notesExtra": "Link thẻ là trang thảo luận HN; link bài gốc trong bản ghi (attrs.link)."
+ },
+ "mapping": {
+  "version": "hn@2026-12-02",
+  "provider": {
+   "kind": "http_json",
+   "ref": "hn.algolia.com/api/v1/search"
+  },
+  "provenance": {
+   "origin": "hn.algolia.com/api/v1 (API tìm kiếm công khai của Hacker News)",
+   "license_note": "Bài và điểm công khai trên Hacker News; chạy thử một lần do người bấm",
+   "source_tier": "green"
+  },
+  "record": {
+   "record_type": {
+    "const": "post"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "en"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice2000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "metrics.points": {
+    "path": "$.points",
+    "steps": [
+     "number"
+    ]
+   },
+   "metrics.comments": {
+    "path": "$.comments",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.kind": {
+    "path": "$.kind"
+   },
+   "attrs.product": {
+    "path": "$.product"
+   },
+   "attrs.tagline": {
+    "path": "$.tagline"
+   },
+   "attrs.platform": {
+    "path": "$.platform"
+   },
+   "attrs.link": {
+    "path": "$.link"
+   },
+   "attrs.author": {
+    "path": "$.author"
+   },
+   "attrs.query": {
+    "path": "$.query"
+   },
+   "attrs.axis": {
+    "path": "$.axis"
+   }
+  },
+  "events": [
+   {
+    "event_type": "launch",
+    "when": {
+     "field": "attrs.kind",
+     "op": "in",
+     "value": [
+      "show_hn",
+      "launch_hn"
+     ]
+    },
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.product",
+     "prefix": "product:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "product": {
+      "from": "attrs.product",
+      "origin": "extracted"
+     },
+     "feature": {
+      "from": "attrs.tagline",
+      "origin": "extracted"
+     },
+     "platform": {
+      "from": "attrs.platform",
+      "origin": "extracted"
+     },
+     "points": {
+      "from": "metrics.points",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "comments": {
+      "from": "metrics.comments",
+      "origin": "copied",
+      "kind": "number"
+     }
+    }
+   },
+   {
+    "event_type": "attention",
+    "when": {
+     "field": "attrs.kind",
+     "op": "eq",
+     "value": "story"
+    },
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "external_id",
+     "prefix": "hn:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "headline": {
+      "from": "title",
+      "origin": "copied"
+     },
+     "platform": {
+      "from": "attrs.platform",
+      "origin": "extracted"
+     },
+     "points": {
+      "from": "metrics.points",
+      "origin": "copied",
+      "kind": "number"
+     },
+     "comments": {
+      "from": "metrics.comments",
+      "origin": "copied",
+      "kind": "number"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days",
+     "value": 30
+    },
+    "reason": "older_than_30d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "Hacker News",
+  "link_label": "Hacker News · thảo luận",
+  "quote_label": "Bài gốc trên Hacker News",
+  "quote_foot": "Hacker News · đăng {published_vn}",
+  "quote_link_label": "Mở thảo luận trên Hacker News",
+  "badges": [
+   [
+    {
+     "text": "{published_vn}"
+    }
+   ],
+   [
+    {
+     "text": "▲ {points} điểm · {comments} bình luận"
+    }
+   ]
+  ]
+ }
+}

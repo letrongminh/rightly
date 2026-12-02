@@ -25,7 +25,7 @@ export { maskPayload };
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 export const SNAP = new Date(2026, 11, 1); // 1/12/2026 — ngày chụp của bản demo (TODAY trong prototype, chế độ dữ liệu thật), cùng ngày chạy các nguồn
 export const PIPE_VERSION = "pipeline@2026-12-01";
-export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2", "x"];
+export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2", "x", "hn", "github", "ph"];
 export const COLORS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#BE123C", "#0369A1", "#4D7C0F"];
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
