@@ -132,6 +132,8 @@ main{min-width:0}
 
 /* ===================== CARD ===================== */
 .feed-list{display:flex;flex-direction:column;gap:10px}
+.feed-list .u-more-lane{width:100%;margin-top:2px}
+.u-older{margin-top:6px}
 .card{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px 10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s;min-width:0}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
 .card.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 24%,transparent)}
@@ -8026,6 +8028,88 @@ if(window.RIGHTLY_REAL){
   route = (base => function(keep){ const r = base(keep); snapChip(); return r; })(route);
   new MutationObserver(snapChip).observe(document.getElementById("main"), {childList:true, subtree:true});
 }
+
+/* ===================== HÔM NAY: MỘT TRANG CÓ ĐIỂM DỪNG ===================== */
+(() => {
+  // N tin tối đa mỗi làn trên Hôm nay, và cửa sổ tin còn mới. Hai số này là mặc định cấu hình được,
+  // không phải giới hạn cứng: đổi ở đây là đổi cả trang. Kiểu sự kiện có story_window_days riêng thì theo mức đó.
+  const HOME_LANE_LIMIT = 5;
+  const HOME_MAX_AGE_DAYS = 30;
+  const homeWindow = it => {
+    const w = window.RIGHTLY_REG?.event_types?.[it?.event_type]?.story_window_days;
+    return Number.isFinite(w) ? w : HOME_MAX_AGE_DAYS;
+  };
+  const isOld = it => Number(it?.days || 0) > homeWindow(it);
+  const itemOf = card => ITEMS.find(i => i.id === card.dataset.id);
+  const headText = sec => sec.querySelector(".section-head h2")?.textContent || "";
+  const cardIds = sec => new Set([...sec.querySelectorAll(".card")].map(c => c.dataset.id));
+
+  // Bỏ tiêu đề ngày đã rỗng sau khi lọc thẻ, để làn không còn một mốc ngày trơ trọi.
+  function cleanDayHeads(list){
+    [...list.querySelectorAll(".day-head")].forEach(h => {
+      let n = h.nextElementSibling, has = false;
+      while(n && !n.classList.contains("day-head") && !n.classList.contains("u-older")){
+        if(n.classList.contains("card")){ has = true; break; }
+        n = n.nextElementSibling;
+      }
+      if(!has) h.remove();
+    });
+  }
+
+  const baseFeed = renderFeed;
+  renderFeed = function(){
+    baseFeed();
+    if(S.phase === "gd1") return;
+    const main = $("#main"); if(!main) return;
+    const sections = [...main.querySelectorAll("section.section")];
+    const featured = sections.find(sec => /^Nổi bật/.test(headText(sec)));
+    let featuredIds = new Set();
+    if(featured){
+      // Một tin đã ở "Nổi bật" thì không lặp lại ở làn bên dưới.
+      featured.querySelectorAll(".card").forEach(c => { const it = itemOf(c); if(it && isOld(it)) c.remove(); });
+      const kept = [...featured.querySelectorAll(".card")];
+      kept.forEach((c, i) => { const r = c.querySelector(".rank-number"); if(r) r.textContent = String(i + 1); });
+      featuredIds = cardIds(featured);
+    }
+    sections.forEach(sec => {
+      const link = sec.querySelector(".section-head a[data-lane-open]");
+      const lane = link?.dataset.laneOpen;
+      if(!["product","invest","event"].includes(lane)) return;
+      const list = sec.querySelector(".feed-list"); if(!list) return;
+      const cards = [...list.querySelectorAll(".card")];
+      let shown = 0;
+      cards.forEach(c => {
+        const it = itemOf(c);
+        // Bỏ trùng với Nổi bật, bỏ tin ngoài cửa sổ, và dừng ở N thẻ.
+        if(!it || featuredIds.has(it.id) || isOld(it) || shown >= HOME_LANE_LIMIT){ c.remove(); return; }
+        shown++;
+      });
+      cleanDayHeads(list);
+      const hidden = cards.length - shown;
+      if(hidden > 0) list.insertAdjacentHTML("beforeend", `<a class="btn u-more-lane" href="#lane-${lane}" data-lane-open="${lane}" data-sort-open="new">Xem thêm ${hidden} tin ${I.arrow}</a>`);
+      else if(!shown) sec.remove();
+    });
+  };
+
+  // Làn đầy đủ vẫn có mọi tin; tin ngoài cửa sổ xuống mục "Cũ hơn", không bị xoá.
+  const baseLane = renderLane;
+  renderLane = function(){
+    baseLane();
+    if(S.phase === "gd1") return;
+    const lane = (location.hash || "").replace(/^#lane-/, "");
+    if(!["all","product","invest","event"].includes(lane)) return;
+    const list = $("#main .feed-list"); if(!list) return;
+    const old = [...list.querySelectorAll(".card")].filter(c => { const it = itemOf(c); return it && isOld(it); });
+    if(!old.length) return;
+    cleanDayHeads(list);
+    old.forEach(c => c.remove());
+    cleanDayHeads(list);
+    const wrap = document.createElement("div"); wrap.className = "u-older";
+    wrap.innerHTML = `<div class="day-head"><span>Cũ hơn</span></div>`;
+    old.forEach(c => wrap.appendChild(c));
+    list.appendChild(wrap);
+  };
+})();
 
 syncPlanUI(); renderNotice(); route(true);
 </script>
