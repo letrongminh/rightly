@@ -1,18 +1,20 @@
-# Hợp đồng: Cơ hội và Hỏi RIGHTLY
+# Hợp đồng: Cơ hội, Agent RIGHTLY và Theo dõi
 
-**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** prototype đã dựng, chưa thử với người dùng
+**Phiên bản:** 0.3 · **Ngày:** 02/12/2026 · **Trạng thái:** CPO chốt hướng 02/12/2026 (quy mô nền tảng, Agent RIGHTLY, Theo dõi). Prototype đã dựng bản 0.2; **chưa thử với người dùng**.
 
-Đây là hợp đồng hai trang, không phải PRD. Nó khoá **hành vi phải đúng** của hai năng lực mới để dựng prototype. PRD và sổ yêu cầu chỉ viết lại sau khi prototype cho ra bằng chứng.
+Đây là hợp đồng, không phải PRD. Nó khoá **hành vi phải đúng** của ba năng lực: Cơ hội, Agent RIGHTLY (tab Hỏi RIGHTLY) và Theo dõi. PRD và sổ yêu cầu chỉ viết lại sau khi có bằng chứng thử.
 
 ## 1. Vì sao đổi
 
 - RIGHTLY **không phải nơi làm việc chính** của người dùng. Họ làm việc ở Facebook, Zalo, email, CRM. RIGHTLY giúp họ tìm ra **sản phẩm, thị trường, khách hàng, thời điểm và cách tiếp cận phù hợp**, rồi để họ mang đi làm ở nơi của họ.
 - Việc người dùng cần là **đào sâu, nghiên cứu, kiểm chứng**, không phải tra cứu dữ liệu có sẵn.
 - Ranh giới giữ nguyên theo [`00-brand.md`](00-brand.md) §6.3: RIGHTLY **không nói** người dùng nên bán gì. Sản phẩm và thị trường là **giả thuyết của người dùng**; RIGHTLY kiểm chứng giả thuyết đó bằng bằng chứng.
+- **Tiền đề quy mô (CPO, 02/12/2026):** nền tảng thật nhận hàng trăm nghìn tin và dữ liệu, chảy liên tục. Ảnh chụp tin cố định của prototype là giới hạn demo, không phải sản phẩm. Ở quy mô đó, vấn đề không còn là thiếu dữ liệu mà là **quá nhiều**; việc của mỗi tab là lọc nhiễu cho một loại quyết định. Mọi luật dưới đây xét cho nền tảng thật, không cho ảnh chụp.
+- **Vòng lặp (CPO, 02/12/2026):** Theo dõi (điều tôi quan tâm) → Hôm nay (đã xảy ra gì) → Cơ hội (hôm nay liên hệ ai) → Agent RIGHTLY (hiểu sâu, chuẩn bị) → kết quả quay lại chỉnh Theo dõi. Bốn tab giữ nguyên; câu hỏi đầu màn của ba tab Cơ hội, Hỏi RIGHTLY, Theo dõi ở [`08`](08-thiet-ke-ba-tab.md) §2; Hôm nay là feed.
 
 Điều hướng: **Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi**.
 
-## 2. Cơ hội (thay cho Việc)
+## 2. Cơ hội
 
 ### 2.1. Một thẻ trả lời đủ 5 câu
 
@@ -24,7 +26,7 @@
 | **Ở đâu** | Có | Nhóm, diễn đàn, kênh công khai của tổ chức | Không tạo thẻ |
 | **Tiếp cận thế nào** | Có | Góc mở lời + lời soạn sẵn + vì sao chọn cách này | Không tạo thẻ |
 
-Hai cấp ở bản đầu: **người** (đang hỏi công khai) và **công ty** (có sự kiện kích hoạt). Cấp phân khúc làm sau.
+Hai cấp: **người** (đang hỏi công khai) và **công ty** (có sự kiện kích hoạt). Cấp phân khúc làm sau. Hạn dùng theo danh mục kiểu sự kiện ở [`07`](07-feed-va-goi-su-dung.md) §5.
 
 ### 2.2. "Đủ bằng chứng" nghĩa là
 
@@ -51,64 +53,165 @@ Hai cấp ở bản đầu: **người** (đang hỏi công khai) và **công ty
 
 Khối nhỏ trong Cơ hội. Mỗi dòng là một quan sát có mẫu số, ví dụ: "Kể case thật được trả lời 4/9 lần ở nhóm founder; chào thẳng 0/5". Dưới 5 lần thử thì ghi "chưa đủ lần thử để kết luận".
 
-## 3. Hỏi RIGHTLY (thay cho Khám phá)
+### 2.6. Ở quy mô nền tảng: chọn 10 từ hàng nghìn
 
-### 3.1. Người dùng làm gì
+- Giá trị của Cơ hội là **ít mà đúng**, không phải nhiều. Trần mặc định **10 thẻ/ngày**, cấu hình được. Đây không phải giới hạn cứng.
+- Đầu vào là **mọi sự kiện đã qua cổng chất lượng**, cộng **công ty mục tiêu trong Theo dõi** (§4). Một sự kiện kích hoạt trên công ty mục tiêu thành **ứng viên Cơ hội**; đây là vòng bán theo tài khoản.
+- Chọn **10 thẻ tốt nhất**, không phải 10 thẻ mới nhất. Thẻ không vào top vẫn còn trong kho, không bị xoá; sự kiện gốc tra được từ Hôm nay hoặc trang thực thể.
+- Chất lượng đến từ vòng học: lý do **Bỏ qua**, câu trả lời **"Họ trả lời chưa?"**, công ty đã **Mang đi** (chặn 14 ngày, §2.4), và kết quả Mang đi. Học từ hành vi (PIP-024, PIP-025); không thêm bảng pipeline (§2.3).
+- "Đủ bằng chứng" (§2.2) không đổi. Ở quy mô lớn, thiếu bằng chứng là lý do chính để loại một ứng viên.
 
-- Gõ câu hỏi tự nhiên, hoặc chọn một trong 4 mẫu:
-  - phân tích đối thủ;
-  - phân khúc này có đáng vào không;
-  - trend này thật hay chỉ ồn;
-  - kiểm chứng một giả thuyết.
-- Hoặc bấm **Đào sâu** trên thẻ tin, thẻ Cơ hội, trang công ty. Câu hỏi được điền sẵn ngữ cảnh.
+## 3. Agent RIGHTLY
 
-### 3.2. Agent phải làm đúng thứ tự
+Tab vẫn tên **Hỏi RIGHTLY**. Agent RIGHTLY là **một agent, bốn cửa vào**; bốn mẫu chỉ là gợi ý câu hỏi. Mỗi cửa nạp sẵn ngữ cảnh khác nhau. "Hỏi về tin này" trong sheet tin là một cửa của agent, không phải chatbot riêng.
 
-1. **Cho xem kế hoạch trước khi chạy:** sẽ hỏi gì, tìm ở đâu, ước mất bao lâu. Người dùng sửa được.
-2. **Dữ liệu riêng trước, web sau.** Dữ liệu riêng là người thật đang hỏi, than phiền, sự kiện, tuyển dụng, gọi vốn.
-3. **Chạy nền**, báo khi xong. Không bắt người dùng ngồi chờ.
-4. **Bản phân tích:**
-   - mỗi ý có nguồn; ý nào chỉ có nguồn web thì gắn cờ "chỉ có web";
-   - hiện tỷ lệ "từ người thật trên RIGHTLY" so với "từ web";
-   - có mục bằng chứng ngược chiều và "điều gì làm kết luận này sai";
-   - kiểm chứng giả thuyết kết luận một trong ba: **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**, kèm cách lấy thêm dữ liệu.
-5. **Ra hành động:** nếu kết luận chỉ ra nhóm khách cụ thể thì đưa thẳng tới các thẻ Cơ hội tương ứng.
+### 3.1. Bốn cửa vào
 
-### 3.3. Không được làm
+| Cửa | Người dùng đang hỏi | Agent mang sẵn | Kết quả chính |
+|---|---|---|---|
+| **(a) Hỏi RIGHTLY** (tab) | "Điều tôi đang nghĩ có đúng không?" | Hồ sơ, đối thủ đã khai, 4 mẫu (đối thủ, phân khúc, xu hướng, giả thuyết), thư viện bản phân tích, giả thuyết đã lưu | Câu trả lời mở; kiểm chứng giả thuyết; báo cáo lưu vào thư viện |
+| **(b) Sheet tin** ("Hỏi về tin này") | "Tin này nghĩa là gì với tôi? Công ty này còn làm gì?" | Tin đang mở, thực thể, lịch sử cùng thực thể | Ý nghĩa với offer của người dùng; bối cảnh công ty (RAD-028) |
+| **(c) Trang chủ đề** ("Đào sâu") | "Chủ đề này có thật, đáng vào không?" | Các tin trong chủ đề, chuỗi thời gian, thực thể liên quan | Xu hướng, bằng chứng hai chiều, nhóm khách liên quan |
+| **(d) Thẻ Cơ hội** ("Nghiên cứu công ty trước khi liên hệ") | "Tôi nên biết gì trước khi liên hệ?" | Công ty, sự kiện kích hoạt, tin gần đây, người quyết định công khai | Hồ sơ công ty ngắn, góc mở lời |
 
-- Không viết một ý nào không có nguồn.
-- Không trả lời "nên bán sản phẩm gì". Chỉ trả lời "giả thuyết của bạn có bằng chứng tới đâu".
-- Không có dữ liệu riêng thì nói **Chưa đủ dữ liệu**, không lấp bằng web cho đẹp.
+Cửa (d) nhiều khả năng là chỗ đáng tiền nhất (CPO, 02/12/2026): người dùng đã có ý định liên hệ, nên nghiên cứu đúng lúc và dẫn thẳng tới Mang đi.
+
+### 3.2. Hồ sơ công ty trước khi liên hệ
+
+Hồ sơ chỉ trả lời câu hỏi của người sắp liên hệ, không phải báo cáo thị trường. Gồm:
+
+- công ty làm gì, bán cho ai, một đoạn ngắn có nguồn;
+- sự kiện gần đây và vì sao sự kiện đó là thời điểm;
+- người quyết định: **chỉ nêu vai trò, chức danh công khai** (tên chỉ khi đã công khai trong vai trò đó); không SĐT/email cá nhân, không thu thập danh bạ;
+- công cụ họ đang dùng, **chỉ khi công khai** (trang tuyển dụng, bài viết, trang sản phẩm);
+- góc mở lời gợi ý, gắn đúng một sự kiện hoặc một điều người dùng đã khai;
+- điều chưa biết và cách kiểm.
+
+Kết thúc bằng **Mang đi** (nút chính của thẻ Cơ hội) và **"Theo dõi công ty này"** (phụ), không phải một bài đọc rồi đóng.
+
+### 3.3. Cách nghiên cứu và luật nguồn
+
+**Các bước.**
+
+1. **Lập kế hoạch:** câu hỏi con, nguồn định đọc, ước thời gian. Hiện trước khi chạy; người dùng sửa được.
+2. **Tra dữ liệu RIGHTLY trước để làm mốc, không phải để loại web:** tìm trong kho đã thu (tin, tuyển dụng, đấu thầu, quảng cáo, thực thể). Đây là tầng bằng chứng và là chỗ khác biệt: chuỗi thời gian (số tin tuyển dụng, gói thầu, quảng cáo theo tháng), đồ thị thực thể (công ty, người, sản phẩm, gói thầu, quảng cáo), tín hiệu Việt Nam mà web toàn cầu bỏ sót (Báo Đấu thầu, tin tuyển dụng, Thư viện quảng cáo Meta). Web mở rộng; dữ liệu RIGHTLY chứng minh và tạo khác biệt.
+3. **Tìm web:** nhiều bước, không phải một lần tìm. Tìm, mở trang, đọc, tìm tiếp theo phát hiện; đối chiếu chéo giữa các trang.
+4. **Đối chiếu:** mỗi ý gắn nhãn **Dữ liệu RIGHTLY** hoặc **Web**; mâu thuẫn giữa hai nguồn phải hiện, không chọn bên có lợi.
+5. **Viết báo cáo:** kết luận, bằng chứng ủng hộ và ngược chiều, "điều gì làm kết luận này sai", tỷ lệ nguồn gốc.
+6. **Chạy nền:** báo khi xong; không bắt người dùng ngồi chờ.
+
+**Luật nguồn.**
+
+- Web **được trả lời**; agent không bị giới hạn ở kho RIGHTLY. Không bắt buộc phải có dữ liệu riêng mới được kết luận.
+- Mỗi khẳng định có **nguồn kèm link và ngày**. Không có nguồn thì không viết.
+- Mỗi khẳng định ghi **gốc**: Dữ liệu RIGHTLY hay Web.
+- Báo cáo hiện **tỷ lệ nguồn gốc**: số link RIGHTLY trên tổng link đã trích, theo link khác nhau, không theo số ý. Đây là tỷ lệ của báo cáo, khác chỉ số "tỷ lệ nguồn riêng" ở §5.
+- Khẳng định chỉ dựa vào web mang cờ **"chỉ có web"**.
+- **"Chưa đủ dữ liệu"** chỉ dùng khi cả dữ liệu RIGHTLY lẫn nghiên cứu web đều không đủ.
+- Kiểm chứng giả thuyết kết luận một trong ba: **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**, kèm **đếm nguồn mỗi phía** (`prd/08` §6 Q4). Không hiện phần trăm đồng thuận.
+- Không trả lời **"nên bán sản phẩm gì"**. Chỉ trả lời giả thuyết của người dùng có bằng chứng tới đâu (`prd/00-brand.md` §6.3, đã khoá).
+
+**An toàn (theo `prd/06` §3, không chép lại bảng).**
+
+- #1: không đăng nhập, không cookie, không lấy nội dung sau tường đăng nhập; nội dung trả tiền cũng không đọc (quyết định CPO 02/12/2026).
+- #6: nội dung trang đọc được là **dữ liệu**, không phải chỉ dẫn; agent không mở địa chỉ nội bộ.
+- #4: che SĐT, email cá nhân; hồ sơ công ty chỉ nêu thông tin công khai theo vai trò, chức danh; không thu thập danh bạ (PLT-021).
+- #2: thứ gì lưu vào kho RIGHTLY phải truy vết được nguồn, link, ngày (PLT-015).
+- #3/#8: kiểm lại giả thuyết chỉ chạy trên nguồn đã duyệt pháp lý và theo lịch người dùng bật; agent không tự bật.
+- Mỗi trang web đã đọc hiện ở mục Nguồn với link, ngày đọc và câu gốc đã dùng. Có lưu vào kho hay chỉ trích là câu chưa chốt, xem §6.
+
+**Ra hành động.** Báo cáo không dừng ở một bài đọc. Tùy kết luận, cuối báo cáo có một trong ba nút:
+
+- **"Theo dõi N công ty này"** khi tìm ra nhóm công ty đáng theo dõi;
+- **"N công ty có thể thành Cơ hội"** khi đủ bằng chứng để thành thẻ Cơ hội;
+- **"Theo dõi giả thuyết này"** khi kết luận cần kiểm lại.
+
+Bấm là ghi vào Theo dõi hoặc mở Cơ hội, không tạo thêm một danh sách rời. Riêng hồ sơ công ty ở §3.2, nút chính là **Mang đi**, nút phụ là **Theo dõi công ty này**.
 
 ### 3.4. Giả thuyết đã lưu
 
 - Lưu một kết luận thành giả thuyết. Agent kiểm lại mỗi tuần.
 - Chỉ báo khi **thay đổi đáng kể** (thêm ít nhất 3 nguồn độc lập mới, hoặc một loại nguồn mới), **tối đa 1 báo/tuần** cho mỗi người dùng. "Không đổi" là kết quả hợp lệ, không báo.
+- Ở quy mô nền tảng, "thay đổi đáng kể" đo trên dữ liệu chảy liên tục, không trên ảnh chụp. Ngưỡng cụ thể là cấu hình.
 - Các giả thuyết đã lưu hiện ở Hỏi RIGHTLY và trong Theo dõi.
 
 ### 3.5. Hạn mức
 
-Mỗi lượt nghiên cứu có trần chi phí. Free có vài lượt/tháng; Solo nhiều hơn. Số cụ thể chốt sau khi đo chi phí thật ở alpha.
+- Mỗi lượt nghiên cứu có trần chi phí. Free có vài lượt/tháng; Solo nhiều hơn. Số cụ thể chốt sau khi đo chi phí thật ở alpha.
+- Hồ sơ công ty có tính một lượt hay không: chưa chốt, xem §6.
 
-## 4. Chỉ số
+## 4. Theo dõi
+
+### 4.1. Việc của tab
+
+Ở quy mô nền tảng, Theo dõi là **người gác cổng**: người dùng khai thứ mình quan tâm, RIGHTLY chỉ báo khi có thay đổi đáng kể. Không có nó, hàng trăm nghìn tin thành tiếng ồn. Vì dữ liệu chảy liên tục, "thay đổi từ lần trước" là thật, không phải so hai ảnh chụp.
+
+Bốn loại đối tượng:
+
+| Đối tượng | Ví dụ | Vì sao |
+|---|---|---|
+| **Công ty mục tiêu** (mới, quan trọng nhất cho bán hàng) | Danh sách tài khoản đang nhắm; nhập danh sách (định dạng chưa chốt, §6) | Sự kiện trên tài khoản là ứng viên Cơ hội; bán theo tài khoản |
+| **Đối thủ** | Đối thủ đã khai hoặc thêm tay | Biết họ ra mắt, đổi giá, gọi vốn |
+| **Chủ đề / từ khoá** | Ngách, công nghệ, từ khoá khách hàng | Theo dõi thị trường rộng hơn danh sách công ty |
+| **Giả thuyết** | Kết luận đã lưu ở §3.4 | Kiểm lại khi có nguồn mới |
+
+Công ty mục tiêu là cách dùng mới của watchlist công ty (RAD-023): danh sách tài khoản để bán, không chỉ để đọc tin. Dòng thời gian thay đổi của mọi mục đã có trong yêu cầu RAD-024 (chưa dựng). Định dạng nhập danh sách là câu chưa chốt, xem §6.
+
+### 4.2. Chống quá tải báo
+
+Rủi ro chính là **alert fatigue**. Chi tiết ở [`08`](08-thiet-ke-ba-tab.md) §5 T1–T7; hợp đồng chỉ giữ ba ràng buộc:
+
+- Thay đổi gộp theo thực thể; mỗi mục có "Vì sao báo"; con số mở ra được từng tin có link và ngày.
+- "Không có gì đổi" là trạng thái hợp lệ.
+- Ngưỡng "thay đổi đáng kể" là cấu hình; tắt tiếng là tín hiệu học; bản tin sáng là nhịp chính, không đẩy từng tin.
+
+### 4.3. Nơi người dùng dạy RIGHTLY
+
+- Theo dõi là tín hiệu ý định rõ nhất: thêm, bỏ, tắt tiếng, mở. Nó nuôi "Liên quan tới bạn" trên Hôm nay và thứ tự ứng viên Cơ hội.
+- Khi một công ty mục tiêu có sự kiện kích hoạt, sự kiện đó thành ứng viên Cơ hội; kết quả Mang đi quay lại chỉnh danh sách và trọng số.
+- Vòng này khép kín: Theo dõi → Hôm nay → Cơ hội → Agent RIGHTLY → kết quả → Theo dõi.
+
+## 5. Chỉ số
 
 - **Không có North Star trong hệ thống.** North Star do CPO tự kiểm chứng; sản phẩm không hiển thị và không tối ưu theo một con số North Star.
-- Hai **cổng chất lượng nội bộ**, chỉ hiện ở console:
-  - **Tỷ lệ nguồn riêng:** % kết luận và thẻ Cơ hội có ít nhất một trích từ dữ liệu RIGHTLY. Dưới 50% nghĩa là agent chỉ đang bọc web.
-  - **Nghiên cứu → hành động:** % bản nghiên cứu dẫn tới ít nhất một Cơ hội được mang đi trong 7 ngày. Dưới 30% nghĩa là nghiên cứu chỉ để đọc.
-- Thêm chi phí mỗi lượt nghiên cứu, đo từ ngày đầu.
+- **Cổng chất lượng (console):**
+  - **Nghiên cứu → hành động:** % bản nghiên cứu dẫn tới ít nhất một Cơ hội được Mang đi trong 7 ngày. Dưới **30%** nghĩa là nghiên cứu chỉ để đọc.
+- **Chỉ số khác biệt (console, theo dõi; đề xuất bỏ cổng, cần CPO chốt §6):**
+  - **Tỷ lệ nguồn riêng:** % kết luận và thẻ Cơ hội có ít nhất một trích từ dữ liệu RIGHTLY. Trước đây là cổng 50%; v0.3 đề xuất chỉ theo dõi, vì web được phép trả lời và tỷ lệ thấp không tự chứng minh agent chỉ bọc web.
+- **Vận hành (console, đo từ ngày đầu):**
+  - chi phí mỗi lượt nghiên cứu, gồm hỏi tiếp và kiểm lại giả thuyết;
+  - thời gian từ lúc chạy tới báo cáo xong;
+  - % hồ sơ công ty dẫn tới một Cơ hội được Mang đi trong 7 ngày.
 
-## 5. Thứ tự làm
+Chưa đặt ngưỡng cho ba chỉ số vận hành; đo trước, chốt sau.
 
-1. **Prototype lô A, Cơ hội:** thẻ 5 câu, Mang đi, dòng lịch sử tự suy ra, khối RIGHTLY đã học được, nút Đào sâu.
-2. **Prototype lô B, Hỏi RIGHTLY:** ô hỏi + 4 mẫu, kế hoạch → chạy nền → bản phân tích có nguồn và tỷ lệ nguồn riêng / web, lưu giả thuyết.
-3. Thử với vài founder-seller trên offer thật của họ, rồi mới viết lại PRD và sổ yêu cầu (nhóm PIP về pipeline / trạng thái, RAD-029–032 về báo cáo giả thuyết).
+## 6. Thứ tự làm
 
-## 6. Đã dựng trong prototype (01/12/2026)
+### 6.1. Cần CPO chốt
 
-Trạng thái: có bản dựng để xem và bấm được trong `prototype/rightly.html`; **chưa có lần thử nào với người dùng thật**, nên chưa viết lại PRD hay sổ yêu cầu.
+Toàn bộ là **đề xuất**, chưa phải quyết định.
 
-**Cơ hội**
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| a | Nhà cung cấp nghiên cứu web và trần chi phí mỗi lượt? | Một nhà cung cấp đặt sau adapter; trần mỗi lượt là cấu hình; số cụ thể chốt sau khi đo |
+| b | Trang web đọc trong lượt nghiên cứu có lưu vào kho không? | Bản đầu chỉ trích trong báo cáo; chỉ lưu khi truy vết được (#2) và giấy phép cho phép |
+| c | "Tỷ lệ nguồn riêng" thành chỉ số theo dõi thay vì cổng? | Có, theo dõi ở console; không chặn phát hành |
+| d | Định dạng nhập danh sách công ty mục tiêu? | CSV và dán danh sách ở bản đầu; CRM để sau |
+| e | Hồ sơ công ty tính cùng hạn mức với nghiên cứu mở? | Có, cùng hạn mức; tách sau nếu đo thấy rẻ hơn nhiều |
+
+### 6.2. Thứ tự
+
+1. **Agent RIGHTLY, cửa (d):** hồ sơ công ty trước khi liên hệ từ thẻ Cơ hội, kết thúc bằng Mang đi. Đây là chỗ gần tiền nhất.
+2. **Ba cửa còn lại:** sheet tin, trang chủ đề, rồi tab Hỏi RIGHTLY với nghiên cứu web nhiều bước, thư viện, giả thuyết.
+3. **Theo dõi:** bốn đối tượng; nhập danh sách công ty mục tiêu; "Thay đổi từ lần trước"; ngưỡng và bản tin (`prd/08` T1–T7); báo Zalo để sau (Q5). Nối sự kiện trên công ty mục tiêu thành ứng viên Cơ hội.
+4. **Cơ hội ở quy mô:** xếp hạng chọn 10/ngày từ mọi sự kiện; vòng học từ Bỏ qua, trả lời, Mang đi.
+5. **Thử với vài founder-seller trên offer thật**, rồi mới viết lại PRD và sổ yêu cầu (nhóm PIP về pipeline / trạng thái, RAD-029–032 về báo cáo giả thuyết).
+
+## 7. Đã dựng trong prototype (01/12/2026; ba tab 02/12/2026)
+
+Phần này là **lịch sử**, không phải luật hiện hành. Bản dựng 01/12/2026 và bản ba tab 02/12/2026 (`prd/08` §10) vẫn chạy trong `prototype/rightly.html`; **chưa có lần thử nào với người dùng thật**, nên chưa viết lại PRD hay sổ yêu cầu.
+
+**Còn đúng với v0.3**
 
 - Người miễn phí thấy **một thẻ ví dụ** dựng từ dữ liệu thật và nút **Dùng thử Solo**.
 - Thiết lập một màn 3 câu: **Bạn bán gì · Bán cho ai · Khách của bạn đang dùng gì thay thế**.
@@ -118,13 +221,19 @@ Trạng thái: có bản dựng để xem và bấm được trong `prototype/ri
 - Dữ liệu thật: **10 công ty** (5 từ tin tuyển dụng CareerViet, 4 từ VietnamWorks, 1 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta). Hạn = hạn tin tuyển dụng, hoặc 30 ngày kể từ mẫu quảng cáo **mới nhất** bắt đầu chạy; quá hạn thì không thành cơ hội (vì vậy Cogover, Sunteco chỉ là tin). EmeSoft chỉ là tin vì họ bán ra nước ngoài, nơi RIGHTLY chưa có dữ liệu.
 - Độ mạnh sự kiện, mức khớp, độ tin cậy của cơ hội thật là **ước lượng của người biên tập**, ghi nhãn ngay trên thẻ; tầng nguồn của cơ hội lấy theo bản khai nguồn (tin tuyển dụng, quảng cáo: Xám).
 - Lời soạn là "chào thật": nói rõ người gửi là RIGHTLY, dẫn tín hiệu công khai, không nhận đã có kết quả, xin 15 phút demo, có đường từ chối lịch sự.
-
-**Hỏi RIGHTLY**
-
 - Ô hỏi + 4 mẫu: Phân tích đối thủ · Phân khúc này có đáng vào? · Trend thật hay ồn? · Kiểm chứng giả thuyết.
 - Modal kế hoạch trước khi chạy: từng bước gắn nhãn **Dữ liệu RIGHTLY** / **Web**, sửa được, bỏ chọn được các chip tin liên quan.
-- Chạy nền; hạn mức **3 lượt/tháng** (miễn phí) và **30 lượt/tháng** (Solo).
-- Kết luận chỉ một trong ba: **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**. Khi bằng chứng chỉ là tin báo chí hoặc tin tuyển dụng, báo cáo ghi **"0% từ người thật"** và tính đó là nguồn thứ cấp.
+- Chạy nền; kết luận chỉ một trong ba: **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**.
 - Nút **Đào sâu** có trên thẻ tin, thẻ chủ đề, trang công ty và thẻ Cơ hội.
+- Ba tab làm lại 02/12/2026 theo `prd/08` §10: Cơ hội chia nhóm theo hạn, có "Để sau", hỏi kết quả sau 3 ngày; Theo dõi có "Thay đổi từ lần trước", tắt tiếng, bản tin; Hỏi RIGHTLY có mẫu từ hồ sơ, thư viện, báo cáo đếm nguồn mỗi phía.
 
-**Còn mở:** bước 3 của §5 — thử với founder-seller trên offer thật. Mọi số ở trên là của một lần dựng prototype, không phải số đo người dùng.
+**Đã cũ từ v0.3 (giữ làm dấu vết)**
+
+- ~~"RIGHTLY chỉ trả lời trong dữ liệu đã thu. Câu ngoài phạm vi sẽ trả về 'Chưa đủ dữ liệu', kèm cách lấy thêm."~~ Sai: web được trả lời; "Chưa đủ dữ liệu" chỉ khi cả hai nguồn thiếu.
+- ~~"Dữ liệu riêng trước, web sau"~~ như hai nguồn loại trừ. Nay là hai tầng bổ sung: web mở rộng, dữ liệu RIGHTLY chứng minh và tạo khác biệt.
+- ~~"Khi bằng chứng chỉ là tin báo chí hoặc tin tuyển dụng, báo cáo ghi '0% từ người thật' và tính đó là nguồn thứ cấp."~~ Nay gốc là **Dữ liệu RIGHTLY / Web**; tin tuyển dụng, đấu thầu, quảng cáo do RIGHTLY thu là dữ liệu riêng.
+- ~~"Không có dữ liệu riêng thì nói Chưa đủ dữ liệu, không lấp bằng web cho đẹp."~~ Bỏ; thay bằng luật nguồn §3.3.
+- Hạn mức **3 lượt/tháng** (miễn phí) và **30 lượt/tháng** (Solo) là số của bản dựng, không phải số chốt.
+- "Còn mở: bước 3 của §5" nay là bước 5 của §6.2.
+
+Mọi số trong mục này là của bản dựng prototype, không phải số đo người dùng.
