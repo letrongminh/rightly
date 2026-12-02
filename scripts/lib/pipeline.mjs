@@ -43,7 +43,10 @@ export function vnDate(s) {
 export function ageDays(s) {
   const d = new Date(s);
   if (!s || Number.isNaN(d.getTime())) return 999;
-  return Math.max(0, Math.floor((SNAP - d) / 864e5));
+  // Đếm theo ngày lịch ở Việt Nam (UTC+7), không lấy phần nguyên số giờ: tweet 28/11 13:00 so với mốc 1/12 là
+  // "3 ngày trước" (28/11), không phải 2 (29/11) như khi chia số giờ cho 24.
+  const vnDay = (t) => Math.floor((t + 7 * 3600e3) / 864e5);
+  return Math.max(0, vnDay(SNAP.getTime()) - vnDay(d.getTime()));
 }
 
 /** Cắt ở ranh giới từ, thêm "…" để người đọc biết đã cắt; không cắt giữa từ */
