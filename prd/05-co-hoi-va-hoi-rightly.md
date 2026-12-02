@@ -113,11 +113,11 @@ Kết thúc bằng **Mang đi** (nút chính của thẻ Cơ hội) và **"Theo 
 
 **An toàn (theo `prd/06` §3, không chép lại bảng).**
 
-- #1: không đăng nhập, không cookie, không lấy nội dung sau tường đăng nhập; nội dung trả tiền cũng không đọc (quyết định CPO 02/12/2026).
+- #1: không đăng nhập, không cookie, không lấy nội dung sau tường đăng nhập. Bài báo trả phí nằm sau tường đăng nhập nên cũng không đọc.
 - #6: nội dung trang đọc được là **dữ liệu**, không phải chỉ dẫn; agent không mở địa chỉ nội bộ.
 - #4: che SĐT, email cá nhân; hồ sơ công ty chỉ nêu thông tin công khai theo vai trò, chức danh; không thu thập danh bạ (PLT-021).
 - #2: thứ gì lưu vào kho RIGHTLY phải truy vết được nguồn, link, ngày (PLT-015).
-- #3/#8: kiểm lại giả thuyết chỉ chạy trên nguồn đã duyệt pháp lý và theo lịch người dùng bật; agent không tự bật.
+- #3/#8: kiểm lại giả thuyết hằng tuần là việc chạy theo lịch, nên chỉ đọc kho RIGHTLY và các nguồn đã có người duyệt pháp lý cho chạy theo lịch. Agent không tự bật lịch cho nguồn nào, không tự duyệt pháp lý.
 - Mỗi trang web đã đọc hiện ở mục Nguồn với link, ngày đọc và câu gốc đã dùng. Có lưu vào kho hay chỉ trích là câu chưa chốt, xem §6.
 
 **Ra hành động.** Báo cáo không dừng ở một bài đọc. Tùy kết luận, cuối báo cáo có một trong ba nút:
@@ -218,7 +218,7 @@ Phần này là **lịch sử**, không phải luật hiện hành. Bản dựng
 - Danh sách tối đa **10 thẻ/ngày**, chia **Người đang hỏi** / **Công ty vừa có chuyện**. Chế độ dữ liệu thật chỉ có thẻ cấp công ty vì chưa có nguồn cộng đồng.
 - Thẻ = 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
 - Khối "RIGHTLY đã học được" ghi **"Chưa có lần thử nào"** cho tới khi có lần mang đi đầu tiên.
-- Dữ liệu thật: **10 công ty** (5 từ tin tuyển dụng CareerViet, 4 từ VietnamWorks, 1 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta). Hạn = hạn tin tuyển dụng, hoặc 30 ngày kể từ mẫu quảng cáo **mới nhất** bắt đầu chạy; quá hạn thì không thành cơ hội (vì vậy Cogover, Sunteco chỉ là tin). EmeSoft chỉ là tin vì họ bán ra nước ngoài, nơi RIGHTLY chưa có dữ liệu.
+- Dữ liệu thật: bản 01/12/2026 có **10 công ty** (5 từ tin tuyển dụng CareerViet, 4 từ VietnamWorks, 1 từ quảng cáo đang chạy trong Thư viện quảng cáo Meta); bản hiện tại có **8 công ty** (5 CareerViet, 3 VietnamWorks), xem dòng prototype trong [`README.md`](../README.md). Hạn = hạn tin tuyển dụng, hoặc 30 ngày kể từ mẫu quảng cáo **mới nhất** bắt đầu chạy; quá hạn thì không thành cơ hội (vì vậy Cogover, Sunteco chỉ là tin). EmeSoft chỉ là tin vì họ bán ra nước ngoài, nơi RIGHTLY chưa có dữ liệu.
 - Độ mạnh sự kiện, mức khớp, độ tin cậy của cơ hội thật là **ước lượng của người biên tập**, ghi nhãn ngay trên thẻ; tầng nguồn của cơ hội lấy theo bản khai nguồn (tin tuyển dụng, quảng cáo: Xám).
 - Lời soạn là "chào thật": nói rõ người gửi là RIGHTLY, dẫn tín hiệu công khai, không nhận đã có kết quả, xin 15 phút demo, có đường từ chối lịch sự.
 - Ô hỏi + 4 mẫu: Phân tích đối thủ · Phân khúc này có đáng vào? · Trend thật hay ồn? · Kiểm chứng giả thuyết.
