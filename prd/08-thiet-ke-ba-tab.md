@@ -190,7 +190,7 @@ Khung trên là ví dụ; bản đầu chỉ có bản tin, Zalo để sau (Q5);
 | Q1 | Giữ đủ 4 tab và tên tab hiện tại? | **Giữ.** Chỉ đổi nội dung bên trong | Quyết định UX ngày 30/11 (4 tab) |
 | Q2 | Thêm "Để sau" vào Cơ hội (C3)? | **Thêm**, dạng hẹn lại, không thành cột hay trạng thái hiển thị | `prd/05` §2.3 |
 | Q3 | Hỏi kết quả 3 ngày sau khi Mang đi (C6)? | **Có**, một dòng, bỏ qua được | `prd/05` §2.4 (tự khai là dự phòng) |
-| Q4 | Báo cáo Hỏi RIGHTLY hiện đếm nguồn mỗi phía, không hiện phần trăm đồng thuận (H5)? Tỷ lệ nguồn gốc "từ người thật / từ web" vẫn giữ | **Đếm nguồn**; không sửa câu nào của `prd/05` §3.2 | `prd/05` §3.2 (giữ nguyên) |
+| Q4 | Báo cáo Hỏi RIGHTLY hiện đếm nguồn mỗi phía, không hiện phần trăm đồng thuận (H5)? Tỷ lệ nguồn gốc "từ người thật / từ web" vẫn giữ | **Đếm nguồn**; không sửa câu nào của `prd/05` §3.2 (từ v0.3 là §3.3) | `prd/05` §3.2, nay §3.3 |
 | Q5 | Báo Zalo ngay theo loại sự kiện (T4) có nằm trong bản đầu không? | **Có trong prototype** (mô phỏng); bản thật cần Zalo OA và phụ thuộc D7 | `ROADMAP.md` §6 D7 |
 | Q6 | Bỏ số trên tab Cơ hội (prototype đang hiện số), chỉ còn một chấm "có mới"? | **Bỏ số**, đúng câu "không có số việc phải làm" của `prd/05` §2.3 | `prd/05` §2.3; prototype hiện tại |
 | Q7 | Công ty đã Mang đi trong 14 ngày không vào lại hàng Cơ hội (C9)? | **Có**, 14 ngày là mặc định cấu hình được | `prd/05` §2.4 |
