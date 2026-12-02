@@ -381,7 +381,7 @@ tr:last-child td{border-bottom:0}
 .source-list{display:flex;flex-direction:column;gap:2px}
 .source-list a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--accent);font-size:12px}
 .source-list .ico{width:16px;height:16px}
-.detail-actions{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(96px,1.2fr);gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+.detail-actions{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(112px,1.8fr);gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
 .detail-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:11px;line-height:1.15;text-align:center}
 .detail-action .ico{width:17px;height:17px}
 .detail-action[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
@@ -466,7 +466,9 @@ tr:last-child td{border-bottom:0}
   .detail-action .ico{width:19px;height:19px}
 }
 @media (max-width:479px){
-  .detail-actions{grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(96px,1.2fr);gap:5px;padding-inline:10px}
+  .detail-actions{grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(112px,1.8fr);gap:5px;padding-inline:10px}
+  .detail-watch{padding-inline:6px}
+  .detail-watch .ico{display:none}
   .signup-form .btn{padding-inline:11px}
 }
 @media (max-width:359px){
@@ -8083,7 +8085,7 @@ if(window.RIGHTLY_REAL){
     if(dateEl && age.date) dateEl.textContent = age.date.toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"});
     const sub = main.querySelector(".greeting > p");
     if(sub) sub.textContent = `${todayCount()} tin mới ${age.phrase}`;
-    const chipWord = age.days <= 0 ? "hôm nay" : "trong ảnh chụp";
+    const chipWord = age.phrase;
     main.querySelectorAll(".lane-chip .chip-count").forEach(el => { el.textContent = el.textContent.replace(/ hôm nay$/, ` ${chipWord}`); });
     const sections = [...main.querySelectorAll("section.section")];
     const featured = sections.find(sec => /^Nổi bật/.test(headText(sec)));
