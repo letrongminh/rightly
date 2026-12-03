@@ -18,10 +18,12 @@ Bản đồ repo và quy ước tài liệu: [`README.md`](README.md). Sản ph�
    Sau đó chạy `node scripts/docs-sync.mjs --check`.
 4. **Outside voice** khi việc thuộc §4. Sửa mọi phát hiện P1/P2 đúng, ghi lại phát hiện bị bác và lý do.
 5. **Commit và push lên `main`** khi mọi kiểm tra đã xanh (xem §5). Không cần hỏi.
-6. **Báo cáo ngắn** bằng tiếng Việt:
+6. **Dọn** mọi thứ việc này để lại (xem §10).
+7. **Báo cáo ngắn** bằng tiếng Việt:
    - làm gì, kiểm thế nào (số thật);
    - outside voice nói gì, đã sửa gì;
    - commit nào;
+   - đã dọn gì, còn gì chưa dọn (và vì sao);
    - còn gì chưa làm hoặc chưa kiểm được.
 
 ## 2. Ai làm gì
@@ -117,3 +119,21 @@ node scripts/feed-build.mjs --dry && node scripts/feed-build.mjs && node scripts
 - `prototype/rightly.html` là một file nhiều lớp script: Radar → Cơ hội (PL) → UX2/UX3 → Hỏi RIGHTLY (ASK) → Quản trị (QT) → Nỗi đau thật (RT) → băng dữ liệu thật → khởi động. Sửa hành vi bằng cách bọc hàm (`fn = (base => function(){…})(fn)`) ở lớp sau, không sửa lớp gốc nếu không cần.
 - Khối dữ liệu tự sinh: `RIGHTLY_X` và `RIGHTLY_EXT`. Không sửa tay; chạy script nhập.
 - Khoá localStorage: `rightly-data-mode` và các khoá `-real-v1` / bản minh hoạ. Thêm khoá mới thì thêm vào danh sách reset của nút Prototype.
+
+## 10. Dọn sau mỗi việc
+
+Một việc chỉ xong khi đã dọn. Dọn ngay khi việc xong, không để tới phiên sau. Bài học ngày 03/12/2026: sau ba đợt thử còn sót lại ba thư mục `../LeadGenTools-*`, một browse server chạy trong worktree đã xoá, khoảng 30 file rời trong `/tmp`, và 42 dataset Apify từ trước khi script có bước tự xoá.
+
+| Thứ cần dọn | Cách dọn | Kiểm bằng |
+|---|---|---|
+| Worktree và nhánh | Sau khi merge: `git worktree remove ../LeadGenTools-<việc>` rồi `git branch -d <nhánh>` | `git worktree list` chỉ còn repo chính; `git branch` chỉ còn `main` và nhánh đang làm |
+| Thư mục anh em `../LeadGenTools-*` | gstack browse ghi `.gstack/` vào thư mục nó được khởi động. Vì vậy luôn chạy browse từ gốc repo chính, chép HTML của worktree sang `/tmp` để mở. Chạy `$B stop` **trước** khi xoá worktree. Thư mục còn sót mà chỉ có `.gstack/` thì xoá được | `ls -d ../LeadGenTools-*` rỗng |
+| File tạm trong repo | Xoá `review-*.diff`, symlink `data` trong worktree, file nháp trước khi commit | `git status --short` chỉ còn file của việc |
+| Browse server | `$B stop` khi chụp xong | `ps -axo pid,command \| grep gstack/browse/src` không còn server của repo này (xem thư mục chạy bằng `lsof -a -p <pid> -d cwd`) |
+| Phiên opencode | Lần chạy xong tự dừng. CLI bị dừng giữa chừng thì phiên vẫn chạy trên `opencode serve`: chạy `opencode session list` rồi `opencode session delete <id>` | `ps -axo pid,etime,command \| grep "opencode run"` không còn lần chạy của repo này. **Không đụng** lần chạy của dự án khác (kiểm thư mục bằng `lsof`) |
+| File tạm ngoài repo | Mọi file tạm để trong `/tmp/rightly-ui/<việc>/`, xoá cả thư mục khi xong. Không để file rời `/tmp/rightly-*` | `ls -d /tmp/rightly* /tmp/*rightly*` chỉ còn thư mục của việc đang chạy |
+| Apify | Script xoá dataset sau khi chạy (`scripts/lib/apify.mjs`), nhưng **chưa xoá** kho key-value mặc định của run (chứa INPUT). Cuối mỗi phiên có chạy nguồn: kiểm qua API rằng không còn run `RUNNING`, không có schedule, không còn dataset chưa đặt tên do phiên tạo ra | API `/v2/actor-runs?status=RUNNING`, `/v2/schedules`, `/v2/datasets?unnamed=true`. Xoá dataset **cũ** hay của người khác thì hỏi trước (§6) |
+| Khoá localStorage mới | Thêm vào danh sách reset của nút Prototype (§9) | Bấm reset rồi xem `Object.keys(localStorage)` |
+
+Không xoá: `data/` (dữ liệu chạy thật, gitignore, cần cho `feed-check`), `.gstack/` trong repo chính (log browse, gitignore), lịch sử phiên opencode đã xong.
+
