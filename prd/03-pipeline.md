@@ -344,7 +344,7 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 |---|---|---|---|
 | PIP-026 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | P0 | một phần |
 | PIP-027 | **Bản đồ cộng đồng** tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-026) | chưa có |
-| PIP-028 | **Lấy bù dữ liệu 30 ngày** khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0); không đủ thì hiện trạng thái rỗng có hướng dẫn: thêm nguồn, kết nối fanpage, forward tin | P0 | một phần |
+| PIP-028 | **Lấy bù dữ liệu 30 ngày** khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0); không đủ thì hiện trạng thái rỗng có hướng dẫn: thêm nguồn, kết nối fanpage, forward tin | P0 | chưa có |
 | PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | P0 | chưa có |
 
 ### E. Thông báo và mobile

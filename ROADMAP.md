@@ -71,7 +71,7 @@ Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng
 | Mốc | chưa có | một phần | đã có | đã kiểm | hoãn | bỏ |
 |---|---|---|---|---|---|---|
 | Trước đợt này (§4.1 đầu ngày 03/12/2026) | 104 | 28 | 5 | 0 | 0 | 0 |
-| Sau đợt này (§4.1 do `docs-sync` sinh) | 41 | 90 | 5 | 0 | 1 | 0 |
+| Sau đợt này (§4.1 do `docs-sync` sinh) | 42 | 89 | 5 | 0 | 1 | 0 |
 
 ---
 
@@ -104,9 +104,9 @@ Chỉ mở nấc sau khi qua cổng trước. Không đặt thời hạn cho n�
 |---|---|---|---|---|---|---|---|---|---|
 | Radar | `RAD` | [`prd/01-radar.md`](prd/01-radar.md) | 57 | 8 | 48 | 0 | 0 | 1 | 0 |
 | Lens | `LEN` | [`prd/02-lens.md`](prd/02-lens.md) | 19 | 4 | 14 | 1 | 0 | 0 | 0 |
-| Pipeline | `PIP` | [`prd/03-pipeline.md`](prd/03-pipeline.md) | 36 | 20 | 15 | 1 | 0 | 0 | 0 |
+| Pipeline | `PIP` | [`prd/03-pipeline.md`](prd/03-pipeline.md) | 36 | 21 | 14 | 1 | 0 | 0 | 0 |
 | Nền tảng | `PLT` | [`prd/04-nen-tang.md`](prd/04-nen-tang.md) | 25 | 9 | 13 | 3 | 0 | 0 | 0 |
-| **Tổng** | — | — | **137** | **41** | **90** | **5** | **0** | **1** | **0** |
+| **Tổng** | — | — | **137** | **42** | **89** | **5** | **0** | **1** | **0** |
 <!-- docs-sync:summary:end -->
 
 Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa tay.
@@ -229,7 +229,7 @@ Bảng trên do `node scripts/docs-sync.mjs` sinh từ §4.3 — không sửa ta
 | PIP-025 | Hiển thị bằng chứng học ("kiểu mở lời X có tỷ lệ phản hồi gấp N lần Y ở nhóm Z") | prd/03-pipeline.md | C | P1 | một phần | Khối “RIGHTLY đã học được”, “chưa đủ lần thử” | Chưa có |
 | PIP-026 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | prd/03-pipeline.md | D | P0 | một phần | Thiết lập 3 câu trong prototype; chưa đo 10 phút | — |
 | PIP-027 | Bản đồ cộng đồng tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | prd/03-pipeline.md | D | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-026) | chưa có | — | — |
-| PIP-028 | Lấy bù dữ liệu 30 ngày khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0) | prd/03-pipeline.md | D | P0 | một phần | Ảnh chụp 30 ngày có sẵn khi thiết lập; chưa backfill theo hồ sơ | — |
+| PIP-028 | Lấy bù dữ liệu 30 ngày khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0) | prd/03-pipeline.md | D | P0 | chưa có | — (prototype chỉ hiện ảnh chụp sẵn có; chưa có code lấy bù 30 ngày khi thiết lập) | — |
 | PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | prd/03-pipeline.md | D | P0 | chưa có | — | — |
 | PIP-030 | Đẩy thông báo tín hiệu reply_now qua Zalo/Telegram/email, có giới hạn để không làm phiền | prd/03-pipeline.md | E | P0 | một phần | `openInstall`/`openPerm` mô phỏng PWA + thông báo | — |
 | PIP-031 | Hàng đợi dùng được trên điện thoại (web responsive / PWA) | prd/03-pipeline.md | E | P0 | một phần | Prototype responsive 390px; chưa có service worker | — |
