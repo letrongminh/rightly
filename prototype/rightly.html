@@ -406,6 +406,7 @@ tr:last-child td{border-bottom:0}
 .profile-item:hover{background:var(--surface-2)}
 .profile-item .ico{width:17px;height:17px;color:var(--muted)}
 .profile-item.danger{color:var(--bad)}
+.action-modal .profile-item{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:9px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 .og{overflow:hidden;margin:14px 0;border:1px solid var(--line);border-radius:14px}
 .og-art{display:flex;flex-direction:column;justify-content:space-between;min-height:150px;padding:18px;background:var(--accent);color:var(--on-accent)}
 .og-art small{font-family:var(--f-mono);font-size:9px;letter-spacing:.06em}
@@ -508,7 +509,7 @@ tr:last-child td{border-bottom:0}
   .what{font-size:13px}
   .watch-box{width:56px}
   .score{width:56px}
-  .row-menu{width:36px;height:36px;margin:-3px -4px -3px auto}
+  .row-menu{width:44px;height:44px;margin:-3px -4px -3px auto}
   .quick-actions{position:absolute;right:76px;bottom:12px;display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface);opacity:0;pointer-events:none;transform:translateY(3px);transition:opacity .15s,transform .15s}
   .card:hover .quick-actions,.card:focus-within .quick-actions{opacity:1;pointer-events:auto;transform:none}
   .quick-actions button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted)}
@@ -1159,9 +1160,10 @@ body.shot-mode .gt-paper{border-width:2px;box-shadow:0 20px 60px rgba(0,0,0,.08)
 /* ===== Thẻ gọn ===== */
 .u-card{grid-template-columns:36px minmax(0,1fr)!important;gap:6px 10px!important;padding:12px 12px 12px 12px!important}
 .u-card .card-logo{width:36px!important;height:36px!important;border-radius:10px!important;font-size:11px!important}
-.u-card .card-titleline{min-height:24px;flex-wrap:nowrap;padding-right:30px}
-.u-card .row-menu{position:absolute;top:8px;right:6px}
+.u-card .card-titleline{min-height:44px;flex-wrap:wrap;padding-right:48px}
+.u-card .row-menu{position:absolute;top:8px;right:4px;width:44px;height:44px}
 .u-card .card-titleline .u-tag,.u-card .card-titleline .mini-badge{flex:none}
+@media(max-width:600px){.u-card .card-titleline .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}}
 .u-card .u-spark{width:36px;height:36px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--lane-demand-soft)}
 .u-card .u-spark svg{width:32px;height:20px}
 .u-card.topic-card .card-titleline .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.3}
@@ -1170,7 +1172,7 @@ body.shot-mode .gt-paper{border-width:2px;box-shadow:0 20px 60px rgba(0,0,0,.08)
 .u-kind .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .u-what{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .u-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.u-trust{font-size:11.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-trust{font-size:11.5px;color:var(--muted);min-width:0;flex:1 1 auto;overflow-wrap:anywhere;white-space:normal}
 .u-evq{margin:6px 0 0;padding-left:8px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .u-facts{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 0;font-size:13px}.u-facts th{text-align:left;font-weight:500;font-size:12.5px;line-height:1.4;font-family:inherit;text-transform:none;letter-spacing:0;background:none;color:var(--muted);padding:6px 10px 6px 0;vertical-align:top;white-space:normal;width:38%}.u-facts th,.u-facts td{border-bottom:0}.u-facts td{padding:6px 0;vertical-align:top;font-size:13px;overflow-wrap:anywhere;color:var(--ink);background:none}.u-facts tr+tr th,.u-facts tr+tr td{border-top:1px solid var(--line)}
 .u-match{font-size:13px;color:var(--muted);margin:6px 0 0}
@@ -2585,7 +2587,9 @@ function openShare(it){
 }
 function openActions(it,anchor){
   const style=window.innerWidth>=1024?`left:${Math.max(12,Math.min(anchor.getBoundingClientRect().right-240,window.innerWidth-252))}px;top:${Math.max(12,Math.min(anchor.getBoundingClientRect().bottom+6,window.innerHeight-330))}px;`: "";
+  const watched=S.watch.entities.includes(it.entity);
   modal(`<h2>${esc(it.name)}</h2><div class="stack" style="margin-top:12px">
+    <button class="profile-item" data-act="watch" data-id="${it.id}">${I.eye} ${watched?"Bỏ theo dõi":"Theo dõi"}</button>
     <button class="profile-item" data-act="save" data-id="${it.id}">${I.bookmark} ${S.saved.includes(it.id)?"Bỏ lưu":"Lưu"}</button>
     <button class="profile-item" data-act="like" data-id="${it.id}">${I.up} Thú vị</button>
     <button class="profile-item" data-act="dislike" data-id="${it.id}">${I.down} Không thú vị</button>
@@ -6179,7 +6183,7 @@ renderDigest = function(){
     const ls = relLines(); if(!ls.length) return "";
     const shown = relMore ? ls : ls.slice(0,3);
     return `<section class="u-rel" aria-label="Liên quan tới bạn"><div class="u-rel-head"><h2>Liên quan tới bạn</h2>${S.me.set?`<a href="#watch" class="u-rel-anchor">Theo hồ sơ của bạn · sửa</a>`:`<button class="u-rel-anchor u-rel-set" data-me-edit>Ví dụ · cho RIGHTLY biết bạn bán gì</button>`}</div>
-      <ul class="u-rel-list">${shown.map(l=>`<li><button class="u-rel-line" data-rel="${l.id}"><span class="u-tag ${KIND[l.kind][1]}">${KIND[l.kind][0]}</span><span class="u-rel-text">${esc(l.text)}</span><span class="u-rel-day">${dayTxt(l.days)}</span></button></li>`).join("")}</ul>
+      <ul class="u-rel-list">${shown.map(l=>`<li><button class="u-rel-line" data-rel="${l.id}">${KIND[l.kind][0]!=="Thị trường"?`<span class="u-tag ${KIND[l.kind][1]}">${KIND[l.kind][0]}</span>`:""}<span class="u-rel-text">${esc(l.text)}</span><span class="u-rel-day">${dayTxt(l.days)}</span></button></li>`).join("")}</ul>
       ${ls.length>3?`<button class="u-rel-more" data-rel-more>${relMore?"Thu gọn":`Xem thêm ${ls.length-3} tin liên quan`}</button>`:""}</section>`;
   }
   function workStrip(){
@@ -6380,10 +6384,10 @@ renderDigest = function(){
     return `<article class="card u-card ${S.reads[it.id]?"isread":""} ${UI.open===it.id?"active":""} ${fresh?"fresh":""}" data-id="${it.id}" tabindex="0" role="button" aria-label="Mở chi tiết ${esc(it.name)}">
       <div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div>
       <div class="card-main">
-        <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
+        <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel && rel.label!=="Thị trường"?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
         <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${eventTypeLabel(it)} · ${ago(it.days)}${hasOlder(it)?" · có diễn biến mới":""}</div>
         <p class="u-what">${esc(rel ? rel.text : it.what)}</p>
-        <div class="u-foot"><span class="u-trust">${esc(trustLine(it))}</span><button class="u-follow" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
+        <div class="u-foot"><span class="u-trust">${esc(trustLine(it))}</span></div>
       </div>
       <div class="quick-actions" role="group" aria-label="Phản hồi nhanh">
         <button data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu">${I.bookmark}</button>
@@ -6402,7 +6406,7 @@ renderDigest = function(){
         <div class="card-titleline"><h3 class="name">${esc(t.name)}</h3>${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-topic-act="menu" data-id="${t.slug}" aria-label="Thêm hành động cho ${esc(t.name)}">${I.more}</button></div>
         <div class="u-kind"><span class="dot" style="background:var(--lane-demand)"></span>Nỗi đau · ↑${t.growth.toFixed(1).replace(".",",")}× tuần này${n?`<span class="u-tag buyer">${n} người cần bạn</span>`:""}</div>
         <p class="u-what">${esc(t.pain)}</p>
-        <div class="u-foot"><span class="u-trust">${t.thisWeek} người nhắc tuần này</span><button class="u-follow" data-topic-act="watch" data-id="${t.slug}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
+        <div class="u-foot"><span class="u-trust">${t.thisWeek} người nhắc tuần này</span></div>
       </div>
     </article>`;
   };
@@ -6423,7 +6427,7 @@ renderDigest = function(){
     // Khối 2: liên quan tới bạn
     const vnTxt = it.vn[0]==="yes" ? "Hợp với thị trường Việt Nam." : it.vn[0]==="maybe" ? "Có thể hợp với thị trường Việt Nam." : "";
     const relSec = document.createElement("section"); relSec.className = "detail-section u-relsec";
-    relSec.innerHTML = `<h2>Liên quan tới bạn</h2>${rel?`<p><span class="u-tag ${rel.cls}">${rel.label}</span></p><p>${esc(rel.text)}</p>`:""}${it.pain?`<p${rel?' class="muted"':""}>${esc(it.pain)}</p>`:""}${vnTxt||it.vn[1]?`<p class="muted">${esc([vnTxt, it.vn[1]].filter(Boolean).join(" "))}</p>`:""}`;
+    relSec.innerHTML = `<h2>Liên quan tới bạn</h2>${rel?`${rel.label!=="Thị trường"?`<p><span class="u-tag ${rel.cls}">${rel.label}</span></p>`:""}<p>${esc(rel.text)}</p>`:""}${it.pain?`<p${rel?' class="muted"':""}>${esc(it.pain)}</p>`:""}${vnTxt||it.vn[1]?`<p class="muted">${esc([vnTxt, it.vn[1]].filter(Boolean).join(" "))}</p>`:""}`;
     if(what) what.after(relSec);
     [why, vn].forEach(x=>x && x.remove());
     // Khối 3: nên làm gì
@@ -7820,6 +7824,11 @@ if(window.RIGHTLY_REAL){
 {
   const isEv = it => Array.isArray(it?.facts);
   const relOf = id => (window.RIGHTLY_REAL?.rel||[]).find(r=>r.id===id);
+  // Câu trích chỉ hiện khi nó thêm thông tin: chuẩn hoá chữ rồi so với tên và dòng tiêu đề của thẻ.
+  const lineKey = s => String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const repeatsCard = (q, ...lines) => { const qq = lineKey(q); if(!qq) return false;
+    return lines.some(l => { const ll = lineKey(l); if(!ll) return false;
+      return qq.includes(ll.slice(0,40)) || ll.includes(qq.slice(0,40)); }); };
   const evCard = cardHTML;
   cardHTML = function(it, opt={}){
     if(!isEv(it) || S.phase==="gd1") return evCard(it, opt);
@@ -7829,11 +7838,11 @@ if(window.RIGHTLY_REAL){
     return `<article class="card u-card ${S.reads[it.id]?"isread":""} ${UI.open===it.id?"active":""} ${fresh?"fresh":""}" data-id="${it.id}" tabindex="0" role="button" aria-label="Mở chi tiết ${esc(it.name)}">
       <div class="card-logo" style="background:${it.color}" aria-hidden="true">${esc(initials(it.name))}</div>
       <div class="card-main">
-        <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
+        <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel && rel.label!=="Thị trường"?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
         <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${eventTypeLabel(it)} · ${ago(it.days)}</div>
         <p class="u-what">${esc(it.what)}</p>
-        ${it.quote?.text?`<p class="u-evq">“${esc(it.quote.text)}”</p>`:""}
-        <div class="u-foot"><span class="u-trust">${esc(foot)}</span><button class="u-follow" data-act="watch" data-id="${it.id}" aria-pressed="${watched}">${watched?"Đang theo dõi":"Theo dõi"}</button></div>
+        ${it.quote?.text && !repeatsCard(it.quote.text, it.name, it.what)?`<p class="u-evq">“${esc(it.quote.text)}”</p>`:""}
+        <div class="u-foot"><span class="u-trust">${esc(foot)}</span></div>
       </div>
       <div class="quick-actions" role="group" aria-label="Phản hồi nhanh">
         <button data-act="save" data-id="${it.id}" aria-pressed="${S.saved.includes(it.id)}" aria-label="Lưu">${I.bookmark}</button>
