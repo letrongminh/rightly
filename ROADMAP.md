@@ -34,6 +34,45 @@ Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đ
 
 Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
 
+### 2.1. Checkpoint tiến độ 03/12/2026
+
+**a. Đang ở đâu.** GĐ1 — Radar cung. Sản phẩm đang ở **prototype + chạy dữ liệu thật một lần**: `prototype/rightly.html` bốn tab, 74 tin và 10 nguồn (10 nguồn trong `SOURCES` của `scripts/lib/pipeline.mjs`; 74 tin theo dòng prototype trong `README.md` và nhật ký 02/12/2026), pipeline bản ghi → sự kiện → thẻ chạy 01–02/12/2026. **Chưa có ứng dụng trên stack đích** (lát A0 chưa mở). **Alpha A0–A4 chưa bắt đầu**, đang chờ CPO duyệt prototype — §5.0: *"Làm **prototype app hoàn chỉnh có thể tương tác trước**; lát A0–A4 chỉ bắt đầu khi CPO duyệt prototype."* Prototype **chưa thử với người dùng**.
+
+**b. Cổng mở GĐ2**
+
+| Chỉ số cổng (§2) | Hiện tại | Vì sao / nguồn |
+|---|---|---|
+| 500 người đăng ký digest đã xác nhận | 0 | Chưa có digest gửi thật, chưa có người dùng; D7 (tên miền) còn pending |
+| Tỷ lệ bấm digest ≥ 10% | Chưa đo được | Chưa gửi digest nào; `renderDigest` trong prototype chỉ mô phỏng |
+| Thẻ có điểm ≥ 60% | Chưa đo được | `scripts/feed-build.mjs` gán điểm cho thẻ, nhưng chưa có sản phẩm thật để đo % theo phiên |
+| ≥ 20 occurrence mới/ngày | Chưa đo được | 10 nguồn mới chạy một lần 01–02/12/2026, chưa chạy theo lịch vì điều #3 (`prd/06` §3) |
+| Độ sâu phiên ≥ 5 | Chưa đo được | Chưa có người dùng thật; nhật ký sự kiện hàng đợi (PLT-024) chưa có |
+
+**c. Khối GĐ1 (§5.1)**
+
+| Khối | Đã có | Thiếu trên stack đích |
+|---|---|---|
+| **1. Hợp đồng dữ liệu** | `schemas/` 4 hợp đồng; `config/sources/`; `scripts/records.mjs` chạy 01–02/12/2026 | Bảng `entity`/`occurrence`/`card` trên Postgres; khoá idempotency ở DB |
+| **2. Nội dung** | 10 script fetch; `config/event_types.json`; `scripts/feed-build.mjs`; `scripts/semantic.mjs` 02/12/2026 | Adapter chạy lịch (chờ PLT-025); Hugging Face, RSS sự kiện/startup, D4; bộ mẫu RAD-056 |
+| **3. Đọc** | Prototype 4 tab, sheet tin, trang thực thể/chủ đề, quản trị `#qt` | SSR + sitemap + OG (D7); nhật ký sự kiện PLT-024; đăng nhập thật |
+| **4. Giữ chân** | Prototype Theo dõi, digest mô phỏng, Hỏi RIGHTLY, onboarding, chia sẻ; công tắc nguồn ở `#qt` | Auth thật (RAD-039); email digest + SPF/DKIM (D7); dashboard §5.2; kill switch chạy thật |
+
+**d. Đang chặn**
+
+- **D7 — tên miền pending** (CPO, 30/11/2026): chặn sitemap/OG ở production và digest email thật.
+- **D4 — Product Hunt cấm thương mại**: chưa chốt xin phép, đổi nguồn hay bỏ; chặn adapter Product Hunt thương mại.
+- **PLT-025 + điều #3** (`prd/06` §3): chưa có người duyệt pháp lý cho nguồn nào, nên **không nguồn nào chạy theo lịch**; 10 nguồn chỉ có lần chạy tay 01–02/12/2026.
+- **RAD-056**: chưa có bộ ~100 thẻ chấm tay đạt ≥ 80%, nên chưa được mở feed công khai.
+- **CPO duyệt prototype**: §5.0 ghi alpha "chưa triển khai"; A0–A4 chỉ bắt đầu sau khi CPO duyệt.
+- **Quyết định thị trường toàn cầu 03/12/2026** (`prd/05` §1) chưa lan ra ngoài `prd/05`: `PRD.md` §6 còn đối chiếu "đối thủ Việt Nam"; `prd/01` §2.4 và §14 ghi "Việt Nam, tiếng Việt" và loại thị trường ngoài Việt Nam; `prd/03` §2.2, §2.4, §12 đặt beachhead Việt Nam và loại thị trường ngoài VN; `prd/04` §5 #7 và `prd/06` §3 #4 dẫn Luật Bảo vệ dữ liệu cá nhân VN; `prd/08` H4 mặc định "Thị trường: Việt Nam". Đợt này **không sửa** các tài liệu đó.
+
+**e. Sổ trạng thái trước → sau**
+
+| Mốc | chưa có | một phần | đã có | đã kiểm | hoãn | bỏ |
+|---|---|---|---|---|---|---|
+| Trước đợt này (§4.1 đầu ngày 03/12/2026) | 104 | 28 | 5 | 0 | 0 | 0 |
+| Sau đợt này (§4.1 do `docs-sync` sinh) | 41 | 90 | 5 | 0 | 1 | 0 |
+
 ---
 
 ## 3. Cổng nội bộ của Pipeline
