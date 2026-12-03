@@ -1,0 +1,47 @@
+{
+  "id": "web_research",
+  "source": {
+    "id": "web_research",
+    "name": "Web công khai (hồ sơ công ty trước khi liên hệ)",
+    "lane": "invest",
+    "tier": "Tự đọc trang công khai · chạy thử",
+    "cost": "$0",
+    "family": "web",
+    "credibility": 0.6
+  },
+  "feed": false,
+  "spec": {
+    "id": "s-web-research",
+    "name": "Đọc trang công khai của công ty trong Cơ hội để viết hồ sơ trước khi liên hệ",
+    "lane": "Đầu tư",
+    "family": "web",
+    "connector": "html_research",
+    "tier": "grey",
+    "schedule": "Chưa chạy theo lịch (chạy thử tay); mỗi lượt do người dùng bấm",
+    "capDay": 0,
+    "capMonth": 0,
+    "dedupe": "url + ngày đọc",
+    "params": [
+      ["Tìm kiếm", "html.duckduckgo.com/html/?q= (robots.txt cho phép /)"],
+      ["Trang đọc", "trang chủ, giới thiệu, sản phẩm/giải pháp, khách hàng, tin, tuyển dụng"],
+      ["Trần mỗi công ty", "12 trang · độ sâu 2 · 210 giây (mặc định cấu hình được)"],
+      ["Nghỉ giữa hai lần đọc", "1,6 giây"]
+    ],
+    "legal": {
+      "terms": "Chỉ đọc trang công khai, GET, theo robots.txt từng host; không đăng nhập, không cookie, không vượt tường trả phí. Chưa có go/no-go PLT-025: đây là chạy thử.",
+      "purpose": "Viết hồ sơ công ty trước khi người dùng liên hệ: công ty làm gì, sự kiện gần đây, vai trò công khai, góc mở lời",
+      "pii": "Che email, SĐT cá nhân trước khi lưu; không lưu danh bạ; chỉ nêu tên khi trang công ty nêu tên kèm chức danh",
+      "abroad": "Có: đọc trang công khai ở mọi thị trường"
+    },
+    "backups": "Đường 2: SearXNG (triển khai sau, cùng adapter). Đường 3: người dùng dán link; không đọc sau tường đăng nhập.",
+    "notesExtra": "Bản ghi web_research không tính là nguồn riêng (prd/05 §5)."
+  },
+  "research": {
+    "kill_switch": false,
+    "blocked_domains": [],
+    "max_pages": 12,
+    "max_depth": 2,
+    "max_wall_ms": 210000,
+    "polite_delay_ms": 1600
+  }
+}

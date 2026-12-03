@@ -336,6 +336,7 @@ let nHand = 0;
     const emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
     const phoneRe = /(?:\+?84|0)(?:[\s.\-()]*\d){9,10}\b/;
     const bad = [];
+    const rootHostF = (u) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
     let nBrief = 0, nClaims = 0, nSources = 0;
     for (const [opp, B] of Object.entries(RES.by_opp || {})) {
       nBrief++;
@@ -365,6 +366,7 @@ let nHand = 0;
         if (files.length) evidence = JSON.parse(fs.readFileSync(path.join(dir, files.at(-1)), "utf8"));
       }
       const evMap = new Map(evidence.map((r) => [r.url, r]));
+      const official = (url) => (B.official_hosts || []).some((h) => { const x = String(h).toLowerCase(); return rootHostF(url) === x || rootHostF(url).endsWith("." + x); });
       const links = new Set();
       for (const sec of B.sections || []) {
         for (const cl of sec.claims || []) {
@@ -384,6 +386,8 @@ let nHand = 0;
             nSources++;
             links.add(s.url);
             if (!/^https?:\/\//.test(s.url || "")) bad.push(`${opp}/${sec.key}: nguồn không phải http(s)`);
+            if (cl.origin === "web" && !official(s.url)) bad.push(`${opp}/${sec.key}: nguồn web không thuộc tên miền chính thức của công ty`);
+            if (cl.origin === "rightly" && !rightly.has(s.url) && !evMap.has(s.url)) bad.push(`${opp}/${sec.key}: nguồn RIGHTLY không nằm trong bằng chứng của Cơ hội`);
             if (!s.fetched_at || Number.isNaN(Date.parse(s.fetched_at))) bad.push(`${opp}/${sec.key}: nguồn thiếu ngày đọc`);
             const q = String(s.quote || "");
             if (!q) { bad.push(`${opp}/${sec.key}: nguồn thiếu câu trích`); continue; }
@@ -397,6 +401,8 @@ let nHand = 0;
           }
         }
       }
+      for (const u of B.unknowns || []) if (emailRe.test(u) || phoneRe.test(u)) bad.push(`${opp}: điều chưa biết còn email/SĐT chưa che`);
+      if (B.opening_angle?.text && (emailRe.test(B.opening_angle.text) || phoneRe.test(B.opening_angle.text))) bad.push(`${opp}: góc mở lời còn email/SĐT chưa che`);
       const ratio = B.origin_ratio || {};
       const rLinks = [...links].filter((u) => rightly.has(u)).length;
       if (ratio.total_links !== links.size || ratio.rightly_links !== rLinks) bad.push(`${opp}: tỷ lệ nguồn gốc ghi ${ratio.rightly_links}/${ratio.total_links}, tính lại ${rLinks}/${links.size}`);

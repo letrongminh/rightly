@@ -46,6 +46,16 @@ const R = {
   pageOrigin: "web_research",
 };
 
+// Bản khai web_research trong sổ nguồn (prd/06): kill switch và danh sách tên miền bị chặn có hiệu lực
+// ngay ở lần chạy kế tiếp. Các trần khác cũng đọc từ bản khai, không viết cứng.
+const WR = (() => { try { return loadConfigs(ROOT).sources?.web_research?.research || {}; } catch { return {}; } })();
+if (WR.max_pages) R.maxPagesPerCompany = WR.max_pages;
+if (WR.max_depth) R.maxDepth = WR.max_depth;
+if (WR.max_wall_ms) R.maxWallMsPerCompany = WR.max_wall_ms;
+if (WR.polite_delay_ms) R.politeDelayMs = WR.polite_delay_ms;
+const BLOCKED_HOSTS = new Set((WR.blocked_domains || []).map((h) => String(h).toLowerCase().replace(/^www\./, "")));
+const hostBlocked = (host) => [...BLOCKED_HOSTS].some((h) => host === h || host.endsWith("." + h));
+
 const SECTIONS = [
   { key: "company", title: "Công ty làm gì, bán cho ai" },
   { key: "timing", title: "Sự kiện gần đây và vì sao là thời điểm" },
@@ -74,6 +84,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (s) => String(s ?? "").normalize("NFC").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
 const vnDate = (s) => { const d = new Date(s); return Number.isNaN(d.getTime()) ? "" : `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`; };
 const vnDateToIso = (s) => { const m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1], 12, 0, 0).toISOString() : null; };
+// Câu trích phải nằm gọn trong MỘT khối (dòng/đoạn) của văn bản, không được nối các ô bảng hoặc hai đoạn rời.
+function quoteInText(quote, text) {
+  const q = norm(quote);
+  if (!q) return false;
+  return String(text ?? "").split(/\n+/).map(norm).filter(Boolean).some((block) => block.includes(q));
+}
 const safeFile = (s) => String(s).replace(/[^a-z0-9._-]+/gi, "-");
 
 function apiKey() {
@@ -190,7 +206,8 @@ function ipv6Private(ip) {
   if (s === "::" || s === "::1") return true;
   if (s.startsWith("::ffff:")) { const v4 = s.slice(7); return net.isIP(v4) === 4 ? ipv4Private(v4) : true; }
   if (s.startsWith("fc") || s.startsWith("fd") || s.startsWith("fe8") || s.startsWith("fe9") || s.startsWith("fea") || s.startsWith("feb")) return true;
-  if (s.startsWith("ff") || s.startsWith("2001:db8")) return true;
+  if (s.startsWith("fec0") || s.startsWith("ff") || s.startsWith("2001:db8") || s.startsWith("2002") || s.startsWith("64:ff9b")) return true;
+  if (s === "::7f00:1" || s === "::ffff:0:0") return true;
   return false;
 }
 async function assertPublicHost(hostname) {
@@ -207,6 +224,7 @@ function assertHttpUrl(u) {
   if (!(u instanceof URL)) throw new Error("URL không hợp lệ");
   if (!/^https?:$/.test(u.protocol)) throw new Error(`bỏ qua giao thức ${u.protocol}`);
   if (u.username || u.password) throw new Error("URL có thông tin đăng nhập");
+  if (u.port && !((u.protocol === "http:" && u.port === "80") || (u.protocol === "https:" && u.port === "443"))) throw new Error(`cổng không được phép: ${u.port}`);
 }
 
 const robotsCache = new Map();
@@ -250,6 +268,7 @@ async function rawFetch(url, { checkRobots = false, accept = "text/html,applicat
   for (let hop = 0; hop <= R.maxRedirects; hop++) {
     const u = new URL(current);
     assertHttpUrl(u);
+    if (hostBlocked(u.hostname.replace(/^www\./, ""))) return { blocked: `tên miền bị chặn trong sổ nguồn: ${u.hostname}`, status: null, final_url: current };
     if (checkRobots) {
       const ok = await robotsAllows(u);
       if (!ok) return { blocked: `robots.txt không cho phép ${u.pathname}`, status: null, final_url: current };
@@ -281,11 +300,12 @@ async function robotsAllows(u) {
   if (!robotsCache.has(origin)) robotsCache.set(origin, (async () => {
     const ru = new URL("/robots.txt", origin).toString();
     const r = await rawFetch(ru, { checkRobots: false, accept: "text/plain,*/*" });
-    if (!r.res) return { groups: [], note: r.blocked || r.error || "không tải được robots.txt" };
+    const denyAll = (note) => ({ groups: [{ agents: ["*"], rules: [{ allow: false, path: "/" }] }], note });
+    if (!r.res) return denyAll(r.blocked || r.error || "không tải được robots.txt (chặn)");
     if (r.res.status === 404 || r.res.status === 410) return { groups: [], note: "robots.txt 404 (cho phép)" };
-    if (r.res.status === 401 || r.res.status === 403 || r.res.status >= 500) return { groups: [{ agents: ["*"], rules: [{ allow: false, path: "/" }] }], note: `robots.txt ${r.res.status} (chặn)` };
-    if (!r.res.ok) return { groups: [], note: `robots.txt ${r.res.status}` };
-    const txt = await r.res.text().catch(() => "");
+    if (r.res.status === 401 || r.res.status === 403 || r.res.status === 429 || r.res.status >= 500) return denyAll(`robots.txt ${r.res.status} (chặn)`);
+    if (!r.res.ok) return denyAll(`robots.txt ${r.res.status} (chặn)`);
+    const txt = await readCapped(r.res, 512 * 1024);
     return { groups: parseRobots(txt), note: `robots.txt ${r.res.status}` };
   })());
   const cache = await robotsCache.get(origin);
@@ -442,6 +462,7 @@ async function crawlCompany(c, log) {
     const key = u.toString().replace(/\/$/, "");
     if (seen.has(key)) return;
     const h = rootHost(u.toString());
+    if (hostBlocked(h)) return;
     if (!force && !allowedHosts.has(h)) return;
     if (!worthFollowing(u.toString()) && kind !== "job") return;
     seen.add(key); q.push({ url: u.toString(), kind, depth });
@@ -489,7 +510,9 @@ async function crawlCompany(c, log) {
       .slice(0, 40);
     for (const l of candidates) add(l.url, l.rank <= 7 ? "section" : "other", job.depth + 1, false);
   }
-  return { pages, searches, blocked, skipped, duration_ms: Date.now() - started };
+  const readNow = pages.filter((p) => p.text).length;
+  const stop = readNow >= R.maxPagesPerCompany ? "maxPages" : (Date.now() - started >= R.maxWallMsPerCompany ? "maxWall" : "queueEmpty");
+  return { pages, searches, blocked, skipped, duration_ms: Date.now() - started, stop, queue_left: q.length };
 }
 
 // ---------- gọi FPT AI, cache theo sha256(prompt) ----------
@@ -655,12 +678,12 @@ function validateSources(sources, ctx) {
     if (/[…\.]{3,}$/.test(quote) || quote.includes("…")) { dropped.push("câu trích có dấu lược"); continue; }
     const page = findPage(url, ctx.pageMap);
     const rightly = ctx.rightlyMap.get(url);
-    const pageHit = page?.text && norm(page.text).includes(quote);
-    const rightlyHit = rightly && norm(rightly.text || "").includes(quote);
+    const pageHit = page?.text && quoteInText(quote, page.text);
+    const rightlyHit = rightly && quoteInText(quote, rightly.text || "");
     if (!pageHit && !rightlyHit) { dropped.push("câu trích không khớp nguyên văn trang đã lưu hoặc bằng chứng RIGHTLY"); continue; }
     const match = pageHit ? "page" : "rightly";
     // Ngày đọc chỉ lấy từ trang thật; quote từ bản ghi RIGHTLY lấy ngày RIGHTLY thu, không giả làm ngày đọc web.
-    const fetched_at = match === "page" ? page.fetched_at : (rightly?.collected_at || rightly?.fetched_at || ctx.runIso);
+    const fetched_at = match === "page" ? page.fetched_at : (rightly?.collected_at || rightly?.fetched_at);
     if (!fetched_at) { dropped.push("nguồn thiếu ngày đọc"); continue; }
     kept.push({ url, quote, fetched_at, title: (match === "page" ? page.title : rightly?.title) || "", origin: rightly ? "rightly" : "web", match });
   }
@@ -681,11 +704,11 @@ function validateBrief(raw, ctx) {
       if (text.includes("!")) { dropped.push({ section: sec.key, reason: "có dấu chấm than" }); continue; }
       // Chỉ kiểm cụm bị cấm và dấu "!", không áp giới hạn độ dài câu của voiceLint: câu trích dẫn có thể dài.
       const bad = ctx.banned.filter((p) => text.toLowerCase().includes(p.toLowerCase()));
-      if (bad.length) { dropped.push({ section: sec.key, reason: `cụm bị cấm: ${bad.join(", ")}`, claim: text }); continue; }
+      if (bad.length) { dropped.push({ section: sec.key, reason: `cụm bị cấm: ${bad.join(", ")}`, claim: maskPII(text) }); continue; }
       const v = validateSources(cl?.sources, ctx);
-      if (!v.kept.length) { dropped.push({ section: sec.key, reason: v.dropped[0] || "không có nguồn hợp lệ", claim: text }); continue; }
+      if (!v.kept.length) { dropped.push({ section: sec.key, reason: v.dropped[0] || "không có nguồn hợp lệ", claim: maskPII(text) }); continue; }
       if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text) || /(?:\+?84|0)(?:[\s.\-()]*\d){9,10}\b/.test(text)) {
-        dropped.push({ section: sec.key, reason: "câu chứa email/SĐT chưa che", claim: text });
+        dropped.push({ section: sec.key, reason: "câu chứa email/SĐT chưa che", claim: maskPII(text) });
         continue;
       }
       // Mọi con số trong câu phải có trong ít nhất một câu trích (hoặc biến thể dấu phân cách).
@@ -694,12 +717,12 @@ function validateBrief(raw, ctx) {
         const variants = [n, n.replace(/[.,]/g, ""), n.replace(/,/g, "."), n.replace(/\./g, ","), n.replace(/\s/g, "")];
         return !variants.some((x) => quoteHay.includes(x));
       });
-      if (missingNum) { dropped.push({ section: sec.key, reason: `số ${missingNum} không có trong câu trích`, claim: text }); continue; }
+      if (missingNum) { dropped.push({ section: sec.key, reason: `số ${missingNum} không có trong câu trích`, claim: maskPII(text) }); continue; }
       const origin = v.kept.some((s) => s.origin === "rightly") ? "rightly" : "web";
       if (sec.key === "people") {
         // Bộ phận tuyển dụng/HR chỉ là đầu mối nộp đơn, không phải người quyết định.
         if (/\b(HR|nhân sự|tuyển dụng|recruiter|người liên hệ|contact)\b/i.test(text) && !DECISION_ROLE_RE.test(text)) {
-          dropped.push({ section: sec.key, reason: "chỉ là đầu mối tuyển dụng/HR, không phải người quyết định", claim: text });
+          dropped.push({ section: sec.key, reason: "chỉ là đầu mối tuyển dụng/HR, không phải người quyết định", claim: maskPII(text) });
           continue;
         }
         const names = personNames(text);
@@ -710,25 +733,27 @@ function validateBrief(raw, ctx) {
           const t = norm(page.text), i = t.indexOf(norm(s.quote)); if (i < 0) return false;
           return TESTI.test(t.slice(Math.max(0, i - 1500), i + norm(s.quote).length));
         });
-        if (names.length && inTestimonial) { dropped.push({ section: sec.key, reason: "người trong lời nhận xét của khách hàng/đối tác, không thuộc công ty này", claim: text }); continue; }
+        if (names.length && inTestimonial) { dropped.push({ section: sec.key, reason: "người trong lời nhận xét của khách hàng/đối tác, không thuộc công ty này", claim: maskPII(text) }); continue; }
         if (names.length) {
-          const quote = v.kept.map((s) => norm(s.quote)).join("\n");
           const company = norm(ctx.company || "").toLowerCase();
           const official = (url) => [...(ctx.officialHosts || [])].some((h) => rootHost(url) === h || rootHost(url).endsWith("." + h));
-          const contextOk = v.kept.some((s) => official(s.url) && (isLeadershipSource(s.url, s.title) || (company && norm(s.quote).toLowerCase().includes(company))));
           const badName = names.find((n) => {
+            const src = v.kept.find((s) => norm(s.quote).includes(n));
+            if (!src || !DECISION_ROLE_RE.test(text)) return true;
+            const quote = norm(src.quote);
             const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const nearRole = new RegExp(`${esc}.{0,100}${DECISION_ROLE_RE.source}|${DECISION_ROLE_RE.source}.{0,100}${esc}`, "iu");
-            return !DECISION_ROLE_RE.test(text) || !quote.includes(n) || !nearRole.test(quote) || !contextOk;
+            if (!official(src.url) || !nearRole.test(quote)) return true;
+            return !isLeadershipSource(src.url, src.title) && !(company && quote.toLowerCase().includes(company));
           });
           if (badName) {
-            dropped.push({ section: sec.key, reason: `tên ${badName} không phải vai trò quyết định công khai trên trang công ty`, claim: text });
+            dropped.push({ section: sec.key, reason: `tên ${badName} không phải vai trò quyết định công khai trên trang công ty`, claim: maskPII(text) });
             continue;
           }
         }
       }
       if (sec.key === "tools" && /(phát triển|cung cấp|ra mắt|sản phẩm (của|do)|giải pháp (của|do)|bán)/i.test(text)) {
-        dropped.push({ section: sec.key, reason: "sản phẩm của chính công ty, không phải công cụ họ dùng", claim: text });
+        dropped.push({ section: sec.key, reason: "sản phẩm của chính công ty, không phải công cụ họ dùng", claim: maskPII(text) });
         continue;
       }
       const claim = { text, origin, only_web: origin === "web", sources: v.kept };
@@ -748,6 +773,8 @@ function validateBrief(raw, ctx) {
       for (const n of opening.text.match(/\d+(?:[.,]\d+)*/g) || []) if (!hay.includes(n)) { opening = { text: "", based_on_claim_index: null }; break; }
     }
   }
+  // Nếu có claim bị bỏ, chỉ số phẳng của opening có thể lệch; để null thay vì trỏ sai.
+  if (dropped.length) opening.based_on_claim_index = null;
   const unknowns = (Array.isArray(raw?.unknowns) ? raw.unknowns : []).map(norm)
     .filter((x) => x && !x.includes("!") && !/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x) && !/(?:\+?84|0)(?:[\s.\-()]*\d){9,10}\b/.test(x))
     .slice(0, 8);
@@ -835,6 +862,8 @@ async function runCompany(c, key) {
         pages_file: path.relative(ROOT, pagesFile),
         evidence_file: path.relative(ROOT, evidenceFile),
         pages: { read: read.length, blocked, skipped, total: pages.length },
+        stop: crawled.stop,
+        queue_left: crawled.queue_left,
         searches: crawled.searches,
         sections: v.sections,
         unknowns: v.unknowns,
@@ -946,6 +975,9 @@ function build() {
       unknowns: brief.unknowns,
       opening_angle: brief.opening_angle,
       counts: brief.counts,
+      stop: brief.stop || null,
+      stop_label: brief.stop === "maxPages" ? `chạm trần ${brief.pages?.read || 0} trang` : brief.stop === "maxWall" ? "chạm trần thời gian" : "",
+      official_hosts: brief.official_hosts || [],
       pages_file: brief.pages_file,
       evidence_file: brief.evidence_file,
       rightly_evidence: (brief.rightly_evidence || []).map((r) => ({ url: r.url, title: r.title, fetched_at: r.fetched_at || r.collected_at, collected_at: r.collected_at, evidence_text: norm(c.evidence.text).slice(0, 6000) })),
@@ -973,6 +1005,7 @@ function build() {
 async function main() {
   if (DRY) { dry(); return; }
   if (BUILD) { build(); return; }
+  if (WR.kill_switch) { console.error("Kill switch của web_research đang bật trong config/sources/web_research.json: không chạy thu thập."); process.exit(3); }
   const list = companies();
   if (!list.length) { console.error("Không có công ty nào khớp --only."); process.exit(2); }
   const key = apiKey();
