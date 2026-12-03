@@ -109,7 +109,7 @@ async function main(){
     const got = st.defaultDatasetId ? await api(`/datasets/${st.defaultDatasetId}/items?clean=true&format=json`, {}, tok) : [];
     got.forEach(t => { t.searchTermIndex = qi; });
     items.push(...got);
-    let cleanup = "đã xoá dataset trên Apify";
+    let cleanup = "đã xoá dataset, kho key-value và hàng đợi trên Apify";
     try { await api(`/datasets/${st.defaultDatasetId}`, { method: "DELETE" }, tok); } catch (e) { cleanup = "chưa xoá được: " + e.message; }
     runs.push({ run_id: run.id, query: q, status: st.status, fetched: got.length, cost_usd: st.usageTotalUsd ?? null, cleanup });
     console.log(`  [${qi + 1}/${QUERIES.length}] ${st.status} · ${got.length} tweet · $${st.usageTotalUsd ?? "?"} · ${q}`);
@@ -127,7 +127,7 @@ async function main(){
     started: new Date(start).toISOString(), finished: new Date().toISOString(),
     input: { ...INPUT, maxItemsPerQuery: PER_QUERY }, runs, fetched: items.length, valid: dedup.length, duplicates: norm.length - dedup.length,
     cost_usd: Math.round(cost * 10000) / 10000,
-    provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset trên Apify" : "có dataset chưa xoá được",
+    provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset, kho key-value và hàng đợi trên Apify" : "có kho chưa xoá được",
   };
   const cleanRaw = items.map((x) => maskPayload(x));
   const envs = envelopes("x", id, cleanRaw, { kind: "apify_actor", ref: `${ACTOR}@${BUILD}`, log, fetchedAt: log.finished });

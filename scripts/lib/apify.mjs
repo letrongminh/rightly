@@ -36,10 +36,17 @@ export async function runActor({ actor, build, input, maxUsd, maxItems, label, t
     await new Promise(r => setTimeout(r, 5000));
     st = (await api(`/actor-runs/${run.id}`, {}, tok)).data;
   }
-  let items = [], cleanup = "đã xoá dataset trên Apify";
+  let items = [], cleanup = "đã xoá dataset, kho key-value và hàng đợi trên Apify";
   try { items = st.defaultDatasetId ? await api(`/datasets/${st.defaultDatasetId}/items?clean=true&format=json`, {}, tok) : []; }
-  finally {   // xoá dataset kể cả khi đọc lỗi (kiến trúc §5.5)
-    try { if (st.defaultDatasetId) await api(`/datasets/${st.defaultDatasetId}`, { method: "DELETE" }, tok); } catch (e) { cleanup = "chưa xoá được: " + e.message; console.error("  " + cleanup); }
+  finally {   // xoá mọi kho mặc định của run kể cả khi đọc lỗi (kiến trúc §5.5, AGENTS.md §10).
+    // Ta chỉ đọc dataset; INPUT đã nằm trong run-<id>.json (input_sent). Bản ghi run (chi phí) giữ lại cho settleCosts.
+    const fails = [];
+    for (const [kind, id] of [["datasets", st.defaultDatasetId], ["key-value-stores", st.defaultKeyValueStoreId], ["request-queues", st.defaultRequestQueueId]]) {
+      if (!id) continue;
+      try { await api(`/${kind}/${id}`, { method: "DELETE" }, tok); }
+      catch (e) { if (!/→ 404/.test(e.message)) fails.push(`${kind}: ${e.message}`); }
+    }
+    if (fails.length) { cleanup = "chưa xoá được: " + fails.join("; "); console.error("  " + cleanup); }
   }
   console.log(`  ${label || actor}: ${st.status} · ${items.length} kết quả`);
   return { items, run: { run_id: run.id, label: label || "", input_sent: input, build, status: st.status, fetched: items.length, cost_usd: st.usageTotalUsd ?? null, cleanup } };

@@ -39,6 +39,6 @@ async function main(){
   save("g2", id, raw, dedup, { run_id: id, actor: ACTOR, build: BUILD, status: runs.every(r => r.status === "SUCCEEDED") ? "SUCCEEDED" : "PARTIAL",
     started: new Date(start).toISOString(), finished: new Date().toISOString(), input: { products: PRODUCTS, perProduct: PER_PRODUCT, maxStars: 3, lookbackDays: LOOKBACK },
     runs, fetched: raw.length, valid: dedup.length, duplicates: out.length - dedup.length, cost_usd: cost,
-    provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset trên Apify" : "có dataset chưa xoá được" });
+    provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset, kho key-value và hàng đợi trên Apify" : "có kho chưa xoá được" });
 }
 main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });

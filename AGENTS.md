@@ -122,18 +122,38 @@ node scripts/feed-build.mjs --dry && node scripts/feed-build.mjs && node scripts
 
 ## 10. Dọn sau mỗi việc
 
-Một việc chỉ xong khi đã dọn. Dọn ngay khi việc xong, không để tới phiên sau. Bài học ngày 03/12/2026: sau ba đợt thử còn sót lại ba thư mục `../LeadGenTools-*`, một browse server chạy trong worktree đã xoá, khoảng 30 file rời trong `/tmp`, và 42 dataset Apify từ trước khi script có bước tự xoá.
+Một việc chỉ xong khi đã dọn. Dọn ngay khi việc xong, không để tới phiên sau. **Chỉ xoá thứ vô dụng**: trước khi xoá phải chứng minh nó không còn dùng (đã có bản ở chỗ khác, không tài liệu nào dẫn tới, là đồ tạm của chính việc này). Không chứng minh được thì giữ và ghi vào báo cáo.
+
+Bài học ngày 03/12/2026, sau ba ngày thử:
+- 4 thư mục `../LeadGenTools-*` còn sót, chỉ chứa log browse;
+- 2 browse server và 2 `python -m http.server` (cổng 8977, 8766) chạy trong worktree đã xoá;
+- khoảng 30 file rời trong `/tmp`;
+- trên Apify: 42 dataset, 136 kho key-value, 27 request queue chưa đặt tên, từ các lần chạy thử 27–28/11 (`demand_signal_agent_v3.html`) và từ việc script chỉ xoá dataset;
+- 56 phiên opencode đã xong của repo này, 80 MB snapshot opencode.
+
+### 10.1. Danh sách dọn
 
 | Thứ cần dọn | Cách dọn | Kiểm bằng |
 |---|---|---|
-| Worktree và nhánh | Sau khi merge: `git worktree remove ../LeadGenTools-<việc>` rồi `git branch -d <nhánh>` | `git worktree list` chỉ còn repo chính; `git branch` chỉ còn `main` và nhánh đang làm |
-| Thư mục anh em `../LeadGenTools-*` | gstack browse ghi `.gstack/` vào thư mục nó được khởi động. Vì vậy luôn chạy browse từ gốc repo chính, chép HTML của worktree sang `/tmp` để mở. Chạy `$B stop` **trước** khi xoá worktree. Thư mục còn sót mà chỉ có `.gstack/` thì xoá được | `ls -d ../LeadGenTools-*` rỗng |
-| File tạm trong repo | Xoá `review-*.diff`, symlink `data` trong worktree, file nháp trước khi commit | `git status --short` chỉ còn file của việc |
-| Browse server | `$B stop` khi chụp xong | `ps -axo pid,command \| grep gstack/browse/src` không còn server của repo này (xem thư mục chạy bằng `lsof -a -p <pid> -d cwd`) |
-| Phiên opencode | Lần chạy xong tự dừng. CLI bị dừng giữa chừng thì phiên vẫn chạy trên `opencode serve`: chạy `opencode session list` rồi `opencode session delete <id>` | `ps -axo pid,etime,command \| grep "opencode run"` không còn lần chạy của repo này. **Không đụng** lần chạy của dự án khác (kiểm thư mục bằng `lsof`) |
-| File tạm ngoài repo | Mọi file tạm để trong `/tmp/rightly-ui/<việc>/`, xoá cả thư mục khi xong. Không để file rời `/tmp/rightly-*` | `ls -d /tmp/rightly* /tmp/*rightly*` chỉ còn thư mục của việc đang chạy |
-| Apify | Script xoá dataset sau khi chạy (`scripts/lib/apify.mjs`), nhưng **chưa xoá** kho key-value mặc định của run (chứa INPUT). Cuối mỗi phiên có chạy nguồn: kiểm qua API rằng không còn run `RUNNING`, không có schedule, không còn dataset chưa đặt tên do phiên tạo ra | API `/v2/actor-runs?status=RUNNING`, `/v2/schedules`, `/v2/datasets?unnamed=true`. Xoá dataset **cũ** hay của người khác thì hỏi trước (§6) |
+| Worktree và nhánh | Worktree luôn đặt tên `../LeadGenTools-<việc>`; không dùng tên khác hay thư mục scratchpad. Sau khi merge: `git worktree remove ../LeadGenTools-<việc>` rồi `git branch -d <nhánh>` | `git worktree list` chỉ còn repo chính; `git worktree prune -n -v` rỗng; `git branch` chỉ còn `main` và nhánh đang làm |
+| Nhánh trên remote | Không push nhánh phụ; lỡ push thì xoá sau khi merge | `git ls-remote --heads origin` chỉ còn `main` |
+| Thư mục anh em `../LeadGenTools-*` | gstack browse ghi `.gstack/` vào thư mục nó được khởi động, kể cả sau khi thư mục bị xoá (nó tạo lại). Luôn chạy browse từ gốc repo chính, chép HTML của worktree sang `/tmp/rightly-ui/<việc>/` để mở. Chạy `$B stop` **trước** khi xoá worktree. Thư mục còn sót mà chỉ có `.gstack/` thì xoá được | `ls -d ../LeadGenTools-*` rỗng |
+| File tạm trong repo | Xoá `review-*.diff`, symlink `data` trong worktree, file nháp trước khi commit | `git status --short` chỉ còn file của việc; `git status --short --ignored` chỉ còn `.DS_Store`, `.gstack/`, `data/` |
+| Browse server | `$B stop` khi chụp xong | `ps -axo pid,command \| grep gstack/browse/src` không còn server của repo này; xem thư mục chạy bằng `lsof -a -p <pid> -d cwd` |
+| Server cục bộ (`python -m http.server`, `node` dev) | Dừng ngay khi xem xong. Ưu tiên mở file bằng browse, không cần server | `lsof -nP -iTCP -sTCP:LISTEN`, rồi `lsof -a -p <pid> -d cwd`: không còn server chạy trong repo hay worktree này |
+| Lần chạy opencode | Lần chạy xong tự dừng. CLI bị dừng giữa chừng thì phiên vẫn chạy trên `opencode serve`: `opencode session list` rồi `opencode session delete <id>` | `ps -axo pid,etime,command \| grep "opencode run"` không còn lần chạy của repo này. **Không đụng** lần chạy của dự án khác (kiểm thư mục bằng `lsof`) |
+| Lịch sử phiên opencode đã xong | Kết quả đã chép vào báo cáo hoặc ROADMAP thì phiên là vô dụng: `opencode session delete <id>` cho phiên của repo này (thư mục `LeadGenTools` hay `LeadGenTools-*`). Lệnh này có thể bị chặn bởi chế độ quyền; khi đó báo người dùng, không tìm đường vòng | `opencode session list` từ gốc repo |
+| File tạm ngoài repo | Mọi file tạm (bản chép HTML, ảnh chụp, diff, kết quả outside voice, script chạy nền) để trong `/tmp/rightly-ui/<việc>/`; đọc xong và đã ghi vào báo cáo thì xoá cả thư mục. Không để file rời `/tmp/rightly-*` | `ls -d /tmp/rightly* /tmp/*rightly*` chỉ còn thư mục của việc đang chạy |
+| Apify | `scripts/lib/apify.mjs` xoá dataset, kho key-value và request queue mặc định của mỗi run sau khi đọc (từ 03/12/2026). Bản ghi run giữ lại (lịch sử chi phí). Cuối mỗi phiên có chạy nguồn, kiểm qua API. Kho chưa đặt tên mà run đã có `run-<id>.json` ở `data/` là vô dụng, xoá được; kho có dữ liệu chưa có bản ở máy thì hỏi trước (§6) | `/v2/actor-runs?status=RUNNING` = 0; `/v2/schedules` = 0; `/v2/datasets?unnamed=true`, `/v2/key-value-stores?unnamed=true`, `/v2/request-queues?unnamed=true` = 0; `/v2/actor-tasks`, `/v2/webhooks`, `/v2/acts?my=true` không có thứ lạ |
+| Lệnh chạy nền của agent | Lệnh nền (Bash chạy nền, Monitor) xong việc thì dừng | Không còn lệnh nền của việc này |
 | Khoá localStorage mới | Thêm vào danh sách reset của nút Prototype (§9) | Bấm reset rồi xem `Object.keys(localStorage)` |
 
-Không xoá: `data/` (dữ liệu chạy thật, gitignore, cần cho `feed-check`), `.gstack/` trong repo chính (log browse, gitignore), lịch sử phiên opencode đã xong.
+### 10.2. Không xoá
 
+- `data/`: dữ liệu chạy thật, gitignore, cần cho `feed-check` và là nguồn của mọi con số.
+- `.gstack/` trong repo chính: log browse, gitignore. `browse-reports/` có 38 ảnh chụp đối thủ (29–30/11/2026) chưa có bản trong `research/assets`.
+- `demand_signal_agent_v3.html`, `conversation-worker/`: tham chiếu, sổ §4.3 dẫn làm bằng chứng.
+- `~/.config/rightly/*.env`: token, chmod 600.
+- Bản ghi run trên Apify.
+- Snapshot opencode (`~/.local/share/opencode/snapshot/<project>`): công cụ dùng để hoàn tác, tự quản lý.
+- Mọi thứ của dự án khác chạy trên cùng máy (opencode, server, `~/.gstack/projects/<dự án khác>`).
