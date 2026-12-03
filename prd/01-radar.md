@@ -203,10 +203,10 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
 | RAD-001 | **Sản phẩm mới:** Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN); tin startup Việt Nam (RSS các trang công nghệ/startup VN) | GĐ1 | một phần |
-| RAD-002 | **Ai đang đầu tư:** tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói thầu (muasamcong), tin gọi vốn (RSS/tin tức) | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | chưa có |
-| RAD-003 | **Sự kiện thị trường:** blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FPT, Viettel, VNG, MoMo, Zalo… (RSS/crawl trang công khai) | GĐ1 | chưa có |
+| RAD-002 | **Ai đang đầu tư:** tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói thầu (muasamcong), tin gọi vốn (RSS/tin tức) | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | một phần |
+| RAD-003 | **Sự kiện thị trường:** blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FPT, Viettel, VNG, MoMo, Zalo… (RSS/crawl trang công khai) | GĐ1 | một phần |
 | RAD-004 | **Tín hiệu cầu:** bình luận và bài trong nhóm Facebook công khai (provider), bình luận YouTube, Voz/Tinhte — theo ngách | GĐ2 | một phần |
-| RAD-005 | **Đo lực kéo bổ sung:** sao GitHub 7/30 ngày, upvote, thứ hạng trending; lượt truy cập web chỉ dùng khi đã chọn được nguồn đo | GĐ1 | chưa có |
+| RAD-005 | **Đo lực kéo bổ sung:** sao GitHub 7/30 ngày, upvote, thứ hạng trending; lượt truy cập web chỉ dùng khi đã chọn được nguồn đo | GĐ1 | một phần |
 | RAD-006 | Mỗi tín hiệu giữ `source_id`, `origin`, link gốc, ngày sự kiện | GĐ1 | một phần |
 | RAD-007 | Thêm nguồn = thêm một adapter, không sửa lõi; dùng một provider (Apify) cho nguồn nhiều bước | GĐ1 | một phần |
 
@@ -214,94 +214,94 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-008 | **Thực thể ≠ lần xuất hiện:** một sản phẩm/công ty/chủ đề là một *thực thể*; mỗi lần nó có tín hiệu mới là một *occurrence* gắn ngày. Feed hiển thị occurrence, **gộp khi hiển thị** (không lặp cùng thực thể liền nhau); có dấu "Có diễn biến mới" khi thực thể cập nhật sau lần người dùng xem | GĐ1 | chưa có |
-| RAD-009 | **Thẻ 2 dòng:** "Là gì" (1–2 câu) + dòng thứ hai theo làn: **"Nỗi đau"** (1 câu, khuôn "X phải … thay vì …") cho sản phẩm và chủ đề; **"Hệ quả"** (1 câu) cho sự kiện và tin đầu tư. Nguồn không cho thấy nỗi đau rõ thì bỏ dòng, không viết cho có. Tiếng Việt, kèm tên, logo, làn, ngày | GĐ1 | chưa có |
-| RAD-010 | **Huy hiệu bằng chứng** ngay dưới tên: `+520★/7 ngày`, `#8 trending hôm nay`, `Tuyển 3 vị trí AI`, `Gọi vốn Series A`, `↑3,1× tuần này · 47 người`; chỉ hiện huy hiệu tính được từ dữ liệu đã lưu | GĐ1 | chưa có |
-| RAD-011 | **Dòng "Hợp với thị trường VN?"**: Có / Có thể / Chưa rõ + 1 câu lý do; ẩn nếu chưa đánh giá | GĐ1 | chưa có |
-| RAD-012 | **`coverage`:** `provisional` / `partial` / `complete`, hiển thị nhãn; thiếu dữ liệu thì "chưa đủ dữ liệu" | GĐ1 | chưa có |
-| RAD-013 | **Chi tiết thẻ:** panel bên (desktop) / sheet (mobile): mô tả, thị trường & gọi vốn, tuyển dụng, nhắc đến trên mạng, nguồn | GĐ1 | chưa có |
+| RAD-008 | **Thực thể ≠ lần xuất hiện:** một sản phẩm/công ty/chủ đề là một *thực thể*; mỗi lần nó có tín hiệu mới là một *occurrence* gắn ngày. Feed hiển thị occurrence, **gộp khi hiển thị** (không lặp cùng thực thể liền nhau); có dấu "Có diễn biến mới" khi thực thể cập nhật sau lần người dùng xem | GĐ1 | một phần |
+| RAD-009 | **Thẻ 2 dòng:** "Là gì" (1–2 câu) + dòng thứ hai theo làn: **"Nỗi đau"** (1 câu, khuôn "X phải … thay vì …") cho sản phẩm và chủ đề; **"Hệ quả"** (1 câu) cho sự kiện và tin đầu tư. Nguồn không cho thấy nỗi đau rõ thì bỏ dòng, không viết cho có. Tiếng Việt, kèm tên, logo, làn, ngày | GĐ1 | một phần |
+| RAD-010 | **Huy hiệu bằng chứng** ngay dưới tên: `+520★/7 ngày`, `#8 trending hôm nay`, `Tuyển 3 vị trí AI`, `Gọi vốn Series A`, `↑3,1× tuần này · 47 người`; chỉ hiện huy hiệu tính được từ dữ liệu đã lưu | GĐ1 | một phần |
+| RAD-011 | **Dòng "Hợp với thị trường VN?"**: Có / Có thể / Chưa rõ + 1 câu lý do; ẩn nếu chưa đánh giá | GĐ1 | một phần |
+| RAD-012 | **`coverage`:** `provisional` / `partial` / `complete`, hiển thị nhãn; thiếu dữ liệu thì "chưa đủ dữ liệu" | GĐ1 | một phần |
+| RAD-013 | **Chi tiết thẻ:** panel bên (desktop) / sheet (mobile): mô tả, thị trường & gọi vốn, tuyển dụng, nhắc đến trên mạng, nguồn | GĐ1 | một phần |
 | RAD-014 | **Không hiển thị trường AI nào chưa chạy được** cho đa số thẻ (bài học `assistantPotential` của Disrupt Radar) | GĐ1 | chưa có |
 
 ### C. Feed và các làn
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-015 | **Làn Sản phẩm mới** | GĐ1 | chưa có |
-| RAD-016 | **Làn Ai đang đầu tư** (tuyển dụng, gọi vốn, thầu) | GĐ1 | chưa có |
-| RAD-017 | **Làn Sự kiện thị trường**, nhóm theo ngày, tóm tắt 2 đoạn (*điều gì xảy ra* + *hệ quả cụ thể*); mỗi tin có trang riêng | GĐ1 | chưa có |
-| RAD-018 | **Làn Nỗi đau đang lên** (§9) | GĐ2 | chưa có |
-| RAD-019 | **Sắp xếp:** "Nổi bật" (mặc định) · "Mới nhất"; **bộ lọc:** làn, ngách, nguồn, đối tượng (doanh nghiệp/người tiêu dùng/developer), "chỉ tín hiệu mạnh" | GĐ1 | chưa có |
-| RAD-020 | "N mới từ lần trước" (pill, không tự chèn làm nhảy trang); "Ẩn đã đọc"; tính "đã đọc" khi thẻ trong màn hình ≥ 1,5 giây | GĐ1 | chưa có |
-| RAD-021 | Phản hồi 1 chạm trên thẻ: **Lưu** · **Thú vị** · **Không thú vị** | GĐ1 | chưa có |
-| RAD-022 | Mobile-first: bottom nav, mở thẻ bằng sheet; tải lần đầu < 2 giây trên 4G Việt Nam | GĐ1 | chưa có |
+| RAD-015 | **Làn Sản phẩm mới** | GĐ1 | một phần |
+| RAD-016 | **Làn Ai đang đầu tư** (tuyển dụng, gọi vốn, thầu) | GĐ1 | một phần |
+| RAD-017 | **Làn Sự kiện thị trường**, nhóm theo ngày, tóm tắt 2 đoạn (*điều gì xảy ra* + *hệ quả cụ thể*); mỗi tin có trang riêng | GĐ1 | một phần |
+| RAD-018 | **Làn Nỗi đau đang lên** (§9) | GĐ2 | một phần |
+| RAD-019 | **Sắp xếp:** "Nổi bật" (mặc định) · "Mới nhất"; **bộ lọc:** làn, ngách, nguồn, đối tượng (doanh nghiệp/người tiêu dùng/developer), "chỉ tín hiệu mạnh" | GĐ1 | một phần |
+| RAD-020 | "N mới từ lần trước" (pill, không tự chèn làm nhảy trang); "Ẩn đã đọc"; tính "đã đọc" khi thẻ trong màn hình ≥ 1,5 giây | GĐ1 | một phần |
+| RAD-021 | Phản hồi 1 chạm trên thẻ: **Lưu** · **Thú vị** · **Không thú vị** | GĐ1 | một phần |
+| RAD-022 | Mobile-first: bottom nav, mở thẻ bằng sheet; tải lần đầu < 2 giây trên 4G Việt Nam | GĐ1 | một phần |
 
 ### D. Thị trường của tôi và digest
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-023 | **Watchlist:** theo dõi thực thể (đối thủ, sản phẩm, công ty), ngách, từ khoá; gợi ý từ lịch sử đọc | GĐ1 (thực thể, ngách) · GĐ2 (từ khoá, chủ đề cầu) | chưa có |
-| RAD-024 | **Tab "Thị trường của tôi":** dòng thời gian thay đổi của mọi mục đang theo dõi | GĐ2 | chưa có |
-| RAD-025 | **Digest email** hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có thay đổi thật (không độn tin chung cho đủ dòng); tần suất do người dùng chọn. **Mỗi tuần một lần có mục "Nỗi đau tuần này"**: 1–3 nỗi đau do người biên tập chọn từ nguồn Xanh (YouTube, Voz, HN, Reddit), mỗi mục một câu trích ẩn danh + link; đây là bản thủ công của làn Nỗi đau (RAD-018) để kiểm chứng sớm điểm khác biệt, và lượt bấm của từng mục được ghi vào nhật ký sự kiện | GĐ1 | chưa có |
-| RAD-026 | **Digest Zalo** (Zalo OA) | GĐ2 | chưa có |
+| RAD-023 | **Watchlist:** theo dõi thực thể (đối thủ, sản phẩm, công ty), ngách, từ khoá; gợi ý từ lịch sử đọc | GĐ1 (thực thể, ngách) · GĐ2 (từ khoá, chủ đề cầu) | một phần |
+| RAD-024 | **Tab "Thị trường của tôi":** dòng thời gian thay đổi của mọi mục đang theo dõi | GĐ2 | một phần |
+| RAD-025 | **Digest email** hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có thay đổi thật (không độn tin chung cho đủ dòng); tần suất do người dùng chọn. **Mỗi tuần một lần có mục "Nỗi đau tuần này"**: 1–3 nỗi đau do người biên tập chọn từ nguồn Xanh (YouTube, Voz, HN, Reddit), mỗi mục một câu trích ẩn danh + link; đây là bản thủ công của làn Nỗi đau (RAD-018) để kiểm chứng sớm điểm khác biệt, và lượt bấm của từng mục được ghi vào nhật ký sự kiện | GĐ1 | một phần |
+| RAD-026 | **Digest Zalo** (Zalo OA) | GĐ2 | hoãn |
 | RAD-027 | **Cảnh báo tức thì** cho sự kiện mạnh của đối thủ trong watchlist (đổi giá, ra tính năng lớn, bị than phiền tăng đột biến) | GĐ2 | chưa có |
 
 ### E. Giả thuyết và Hỏi
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-028 | **Hỏi về tin/sự kiện:** drawer với 5 câu gợi ý + ô hỏi tự do; trả lời có dẫn nguồn | GĐ1 | chưa có |
-| RAD-029 | **Báo cáo giả thuyết một trang:** nhập một câu → báo cáo gồm *Kết luận chính · Là gì · Nỗi đau · Lập luận ủng hộ / phản bác · Thị trường (TAM/SAM/SOM Việt Nam, gắn nhãn "ước tính") · Đối thủ (kèm "đối thủ/đối tác trong nước") · Verdict 3 mức (Tiềm năng cao / Cần theo dõi / Thấp) + yếu tố + kịch bản · Nguồn · Giới hạn* | GĐ2 | chưa có |
-| RAD-030 | Báo cáo dùng **dữ liệu cầu nội bộ** (số người nhắc, câu trích ẩn danh, xu hướng) bên cạnh tìm kiếm web — thứ Disrupt Radar không có | GĐ2 | chưa có |
-| RAD-031 | Hiển thị tiến trình theo bước có tên, ghi rõ "tiến trình ước lệ"; báo cáo có nút **Đồng ý / Không đồng ý** + lý do, chia sẻ, xuất file | GĐ2 | chưa có |
-| RAD-032 | **Giới hạn miễn phí:** ví dụ 3 báo cáo/tháng cho tài khoản, 1 cho khách | GĐ2 | chưa có |
+| RAD-028 | **Hỏi về tin/sự kiện:** drawer với 5 câu gợi ý + ô hỏi tự do; trả lời có dẫn nguồn | GĐ1 | một phần |
+| RAD-029 | **Báo cáo giả thuyết một trang:** nhập một câu → báo cáo gồm *Kết luận chính · Là gì · Nỗi đau · Lập luận ủng hộ / phản bác · Thị trường (TAM/SAM/SOM Việt Nam, gắn nhãn "ước tính") · Đối thủ (kèm "đối thủ/đối tác trong nước") · Verdict 3 mức (Tiềm năng cao / Cần theo dõi / Thấp) + yếu tố + kịch bản · Nguồn · Giới hạn* | GĐ2 | một phần |
+| RAD-030 | Báo cáo dùng **dữ liệu cầu nội bộ** (số người nhắc, câu trích ẩn danh, xu hướng) bên cạnh tìm kiếm web — thứ Disrupt Radar không có | GĐ2 | một phần |
+| RAD-031 | Hiển thị tiến trình theo bước có tên, ghi rõ "tiến trình ước lệ"; báo cáo có nút **Đồng ý / Không đồng ý** + lý do, chia sẻ, xuất file | GĐ2 | một phần |
+| RAD-032 | **Giới hạn miễn phí:** ví dụ 3 báo cáo/tháng cho tài khoản, 1 cho khách | GĐ2 | một phần |
 
 ### F. Tăng trưởng
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-033 | **Mỗi thẻ, mỗi chủ đề cầu, mỗi thực thể có trang riêng** (URL đọc được, SSR), có trong sitemap | GĐ1 | chưa có |
-| RAD-034 | **Ảnh chia sẻ (OG) riêng** cho từng thẻ/chủ đề, sinh tự động | GĐ1 | chưa có |
-| RAD-035 | **Trang tổng hợp có thể chia sẻ:** "Top 5 nỗi đau SME Việt về AI tuần này", "10 sản phẩm AI đang lên tháng 11" | GĐ2 | chưa có |
-| RAD-036 | Nút chia sẻ Zalo/Facebook/LinkedIn; link chia sẻ gắn mã người giới thiệu để đo hệ số chia sẻ | GĐ1 | chưa có |
-| RAD-037 | Báo cáo giả thuyết mẫu và chế độ chụp màn hình cho marketing | GĐ2 | chưa có |
+| RAD-033 | **Mỗi thẻ, mỗi chủ đề cầu, mỗi thực thể có trang riêng** (URL đọc được, SSR), có trong sitemap | GĐ1 | một phần |
+| RAD-034 | **Ảnh chia sẻ (OG) riêng** cho từng thẻ/chủ đề, sinh tự động | GĐ1 | một phần |
+| RAD-035 | **Trang tổng hợp có thể chia sẻ:** "Top 5 nỗi đau SME Việt về AI tuần này", "10 sản phẩm AI đang lên tháng 11" | GĐ2 | một phần |
+| RAD-036 | Nút chia sẻ Zalo/Facebook/LinkedIn; link chia sẻ gắn mã người giới thiệu để đo hệ số chia sẻ | GĐ1 | một phần |
+| RAD-037 | Báo cáo giả thuyết mẫu và chế độ chụp màn hình cho marketing | GĐ2 | một phần |
 
 ### G. Tài khoản và onboarding
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-038 | **Dùng ngay không cần tài khoản**; hồ sơ khách 30 ngày | GĐ1 | chưa có |
-| RAD-039 | **Đăng nhập Google** (GĐ1), **Zalo** (GĐ2), magic link email; chuyển lịch sử khách sang tài khoản | GĐ1 / GĐ2 | chưa có |
-| RAD-040 | Mời đăng nhập **đúng lúc sắp mất**: khi lưu, theo dõi, bật digest, hoặc hồ sơ khách sắp hết hạn | GĐ1 | chưa có |
-| RAD-041 | Chọn ngách + đối thủ trong ≤ 30 giây sau 3 thẻ đầu (bỏ qua được) | GĐ1 | chưa có |
+| RAD-038 | **Dùng ngay không cần tài khoản**; hồ sơ khách 30 ngày | GĐ1 | một phần |
+| RAD-039 | **Đăng nhập Google** (GĐ1), **Zalo** (GĐ2), magic link email; chuyển lịch sử khách sang tài khoản | GĐ1 / GĐ2 | một phần |
+| RAD-040 | Mời đăng nhập **đúng lúc sắp mất**: khi lưu, theo dõi, bật digest, hoặc hồ sơ khách sắp hết hạn | GĐ1 | một phần |
+| RAD-041 | Chọn ngách + đối thủ trong ≤ 30 giây sau 3 thẻ đầu (bỏ qua được) | GĐ1 | một phần |
 
 ### H. Cầu nối sang Pipeline
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-042 | Nút **"Xem N người đang hỏi"** trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm theo từng nền tảng) đang tìm giải pháp, hỏi giá hoặc so sánh trong 14 ngày; người chỉ than phiền không tính | GĐ2 | chưa có |
+| RAD-042 | Nút **"Xem N người đang hỏi"** trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm theo từng nền tảng) đang tìm giải pháp, hỏi giá hoặc so sánh trong 14 ngày; người chỉ than phiền không tính | GĐ2 | một phần |
 | RAD-043 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp; lưu ngách và chủ đề đang xem làm ngữ cảnh | GĐ2 | chưa có |
 | RAD-044 | **Chấm đủ chuẩn** mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấm RAD-042, watchlist, giả thuyết). Người đủ chuẩn điểm cao nhất được mời làm **10–15 design partner** chạy Pipeline bán thủ công trước khi xây GĐ3; đo phễu danh sách chờ → đủ chuẩn → design partner → trả phí | GĐ2 | chưa có |
-| RAD-045 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `03-pipeline.md` §6–§8** | GĐ3 | chưa có |
+| RAD-045 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `03-pipeline.md` §6–§8** | GĐ3 | một phần |
 
 ### I. Đo lường và vận hành
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-046 | **Nhật ký sự kiện:** hiển thị, đã đọc (≥ 1,5 giây), mở chi tiết, phản hồi, theo dõi, chia sẻ, mở digest, hỏi, giả thuyết, bấm RAD-042 | GĐ1 | chưa có |
-| RAD-047 | Dashboard nội bộ: các chỉ số §5.2, tín hiệu mới/ngày theo nguồn, chi phí theo nguồn | GĐ1 | chưa có |
+| RAD-046 | **Nhật ký sự kiện:** hiển thị, đã đọc (≥ 1,5 giây), mở chi tiết, phản hồi, theo dõi, chia sẻ, mở digest, hỏi, giả thuyết, bấm RAD-042 | GĐ1 | một phần |
+| RAD-047 | Dashboard nội bộ: các chỉ số §5.2, tín hiệu mới/ngày theo nguồn, chi phí theo nguồn | GĐ1 | một phần |
 | RAD-048 | Đo độ trễ giao diện cho hành động > 250 ms | GĐ1 | chưa có |
-| RAD-049 | Bật/tắt từng nguồn bằng cấu hình | GĐ1 | chưa có |
+| RAD-049 | Bật/tắt từng nguồn bằng cấu hình | GĐ1 | một phần |
 
 ### J. Bằng chứng, vòng đời và nguồn bổ sung (thêm 30/11/2026)
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| RAD-050 | **Khuôn thẻ có "Vì sao đáng chú ý" và bằng chứng** (bổ sung RAD-009, RAD-013): dòng thứ hai của thẻ mang nhãn chung **"Vì sao đáng chú ý"** (nội dung vẫn là nỗi đau với sản phẩm/chủ đề, hệ quả với sự kiện/đầu tư); thẻ có thêm **dòng bằng chứng**: số nhóm nguồn độc lập + mức tin cậy (RAD-052) + nấc vòng đời (RAD-051). Chi tiết thẻ có mục **"Tiếp theo là gì"** hiện sẵn (không chỉ nằm trong Hỏi); không có căn cứ thì bỏ mục | GĐ1 | chưa có |
-| RAD-051 | **Vòng đời tín hiệu 4 nấc**, tính bằng code từ số nhóm nguồn độc lập và đà tăng (§8.3): *Mới phát hiện · Đang nổi · Đã xác nhận chéo · Đã thành thị trường*; hiện trên thẻ, trang thực thể, trang chủ đề; lọc được theo nấc | GĐ1 (thực thể) · GĐ2 (chủ đề nỗi đau) | chưa có |
-| RAD-052 | **Độ tin cậy bằng chứng** tách khỏi điểm làn: *Thấp / Vừa / Cao* theo số nhóm nguồn độc lập, độ tin của nguồn và coverage (§8.3). Thẻ điểm cao nhưng tin cậy thấp không vào top 5 "Nổi bật hôm nay" | GĐ1 | chưa có |
+| RAD-050 | **Khuôn thẻ có "Vì sao đáng chú ý" và bằng chứng** (bổ sung RAD-009, RAD-013): dòng thứ hai của thẻ mang nhãn chung **"Vì sao đáng chú ý"** (nội dung vẫn là nỗi đau với sản phẩm/chủ đề, hệ quả với sự kiện/đầu tư); thẻ có thêm **dòng bằng chứng**: số nhóm nguồn độc lập + mức tin cậy (RAD-052) + nấc vòng đời (RAD-051). Chi tiết thẻ có mục **"Tiếp theo là gì"** hiện sẵn (không chỉ nằm trong Hỏi); không có căn cứ thì bỏ mục | GĐ1 | một phần |
+| RAD-051 | **Vòng đời tín hiệu 4 nấc**, tính bằng code từ số nhóm nguồn độc lập và đà tăng (§8.3): *Mới phát hiện · Đang nổi · Đã xác nhận chéo · Đã thành thị trường*; hiện trên thẻ, trang thực thể, trang chủ đề; lọc được theo nấc | GĐ1 (thực thể) · GĐ2 (chủ đề nỗi đau) | một phần |
+| RAD-052 | **Độ tin cậy bằng chứng** tách khỏi điểm làn: *Thấp / Vừa / Cao* theo số nhóm nguồn độc lập, độ tin của nguồn và coverage (§8.3). Thẻ điểm cao nhưng tin cậy thấp không vào top 5 "Nổi bật hôm nay" | GĐ1 | một phần |
 | RAD-053 | **Nguồn Hugging Face** cho làn Sản phẩm mới: mô hình, dataset, Space đang lên (`trendingScore`, downloads, likes) qua API công khai | GĐ1 | chưa có |
 | RAD-054 | **Google Trends Việt Nam làm nguồn kiểm chứng, không làm đầu vào**: tra tên chủ đề nỗi đau và thực thể đã phát hiện; kết quả là một nhóm nguồn trong RAD-051. Dùng API chính thức (đang alpha, phải xin quyền); lượng tìm quá thấp thì ghi "chưa đủ dữ liệu tìm kiếm", không suy diễn | GĐ2 | chưa có |
-| RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | chưa có |
+| RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | một phần |
 | RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với VN?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
 
 ### K. Chế độ dữ liệu thật (thêm 01/12/2026)
