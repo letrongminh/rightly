@@ -117,8 +117,8 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 | Thứ tự | Thị trường | Ghi chú |
 |---|---|---|
 | **1** | **Việt Nam** | Beachhead: nguồn riêng dày nhất, đo Cổng 0–2 ở đây trước. Không có tool SMB làm intent-engagement *(chưa kiểm chứng đầy đủ)*; các phần mềm "quét group/lọc UID" phổ biến nhưng dựa vào tài khoản đăng nhập và không đưa ra quyết định |
-| 2 | Nhật, Philippines | Ứng viên tiếp theo cho nguồn riêng (giả định cũ, chờ D13 ở [`../ROADMAP.md`](../ROADMAP.md) §6.1) |
-| — | Thị trường khác (mọi ngôn ngữ) | Dùng được từ đầu qua nguồn toàn cầu và `web_research`. Thị trường tiếng Anh cạnh tranh gắt, khuôn mở lời đã bị nhận diện (Phụ lục A.3). Có đo cổng ngoài Việt Nam hay không: chờ D13 |
+| 2 | Nhật, Philippines | Thị trường tiếp theo được xây nguồn riêng (CPO duyệt danh sách 03/12/2026, D13 ở [`../ROADMAP.md`](../ROADMAP.md) §6.1). Lịch, nguồn cụ thể và việc đo cổng ở đây chưa chốt |
+| — | Thị trường khác (mọi ngôn ngữ) | Dùng được từ đầu qua nguồn toàn cầu và `web_research`. Thị trường tiếng Anh cạnh tranh gắt, khuôn mở lời đã bị nhận diện (Phụ lục A.3). Chưa xây nguồn riêng, chưa đo cổng |
 
 ### 2.5. Người mua của beachhead nói chuyện ở đâu
 

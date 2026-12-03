@@ -1522,8 +1522,8 @@ td .qt-kvrow{grid-template-columns:minmax(0,1fr) auto}
 .a2-lineage{margin:2px 0 8px;font-size:13px}
 .a2-scope{margin:2px 0 8px;font-size:13px}
 .a2-scope-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.a2-scope-row label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
-.a2-scope-row select{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
+.a2-scope-row label{display:grid;gap:4px;font-size:12px;color:var(--muted);min-width:0;max-width:100%;flex:1 1 140px}
+.a2-scope-row select{min-height:44px;width:100%;max-width:100%;text-overflow:ellipsis;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:14px}
 .a2-scope-note{font-size:12px;margin-top:4px}
 .a2-plan-quota{margin-top:12px;font-size:13px;font-weight:600}
 .a2-plan-none{margin-top:8px;font-size:13px}
@@ -1637,6 +1637,17 @@ window.rightlySnapDates = () => { const seen = new Set();
   const key = s => String(s).split("/").reverse().map(n=>n.padStart(2,"0")).join("");
   return [...seen].sort((a,b)=>key(a).localeCompare(key(b))); };
 window.rightlySnapDateText = () => window.rightlySnapDates().join(" và ");
+/* Thị trường của người đọc (prd/01 §2.4, 03/12/2026): lấy từ hồ sơ, không mặc định Việt Nam. */
+window.rightlyMarket = () => { try{ return (typeof S!=="undefined" && S.me && typeof S.me.market==="string") ? S.me.market.trim() : ""; }catch(e){ return ""; } };
+window.rightlyIsVN = m => /^(việt nam|viet nam|vietnam|vn)$/i.test(String(m||"").trim());
+/* Dòng "Hợp với thị trường của bạn?": độ hợp hiện chỉ chấm cho Việt Nam, nên thị trường khác thì nói thật là chưa chấm. */
+window.rightlyFit = it => {
+  const m = rightlyMarket(), v = it && it.vn ? it.vn : [];
+  if(!m) return {state:"none", head:"Hợp với thị trường của bạn?", text:"", reason:""};
+  if(!rightlyIsVN(m)) return {state:"other", head:`Hợp với thị trường của bạn (${m})?`, text:`RIGHTLY chưa chấm độ hợp cho ${m}; hiện mới chấm cho Việt Nam.`, reason:""};
+  const tag = v[1] ? v[0] : ""; // chưa có câu lý do thì coi như chưa chấm, không ghi "Có" trơn
+  return {state:"vn", head:`Hợp với thị trường của bạn (${m})?`, tag, text: tag==="yes" ? `Hợp với thị trường của bạn (${m}).` : tag==="maybe" ? `Có thể hợp với thị trường của bạn (${m}).` : "", reason:tag?v[1]:""};
+};
 window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
   const L = (label, url) => ({label, url});
   const D = {asOf:"30/11/2026"};
@@ -1787,7 +1798,7 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
     {id:"x4", kind:"cost", text:"OpenAI giảm 80% giá GPT-5.6 Luna: chi phí lọc và soạn lời của RIGHTLY giảm theo"},
     {id:"x5", kind:"platform", text:"Meta đổi Graph API v26 từ 27/10: công cụ đọc fanpage cần cập nhật; nhóm Facebook vẫn không có API"}
   ];
-  D.me = {sell:"RIGHTLY: chỉ ra ai đang cần đúng thứ bạn bán, vì sao là bây giờ, nên tiếp cận thế nào", buyer:"Founder công ty tư vấn AI/automation và đội growth SaaS B2B ở Việt Nam", rivals:["chatgpt-for-sales","hubspot-prospecting","clay"], set:true};
+  D.me = {sell:"RIGHTLY: chỉ ra ai đang cần đúng thứ bạn bán, vì sao là bây giờ, nên tiếp cận thế nào", buyer:"Founder công ty tư vấn AI/automation và đội growth SaaS B2B ở Việt Nam", rivals:["chatgpt-for-sales","hubspot-prospecting","clay"], market:"Việt Nam", set:true};
   D.rivalChoices = ["chatgpt-for-sales","hubspot-prospecting","clay","mini-ai"];
   // Cơ hội cấp công ty: chỉ công ty thuộc nhóm khách bạn khai, có tin tuyển dụng đội bán còn hạn
   const ev = {project:"rightly", lane:"event", day:0, org:true, tier:"grey",   // tin tuyển dụng: tầng Xám (prd/04 §3)
@@ -2284,8 +2295,8 @@ const I = {
 
 /* ===================== CARD DÙNG CHUNG ===================== */
 function cardHTML(it,opt={}){
-  const lane=LANES[it.lane], watched=entityWatched(it), vn=it.vn[0];
-  const vnTag=vn==="yes"?'<span class="vn-tag yes">Hợp VN: Có</span>':vn==="maybe"?'<span class="vn-tag maybe">Hợp VN: Có thể</span>':"";
+  const lane=LANES[it.lane], watched=entityWatched(it), fit=rightlyFit(it), vn=fit.tag;
+  const vnTag=vn==="yes"?'<span class="vn-tag yes">Hợp thị trường: Có</span>':vn==="maybe"?'<span class="vn-tag maybe">Hợp thị trường: Có thể</span>':"";
   const first=it.badges[0];
   const evidence=first?`<span class="evidence ${first[0]==="up"?"up":""}">${esc(first[1])}</span>`:"";
   const fresh=it.fresh&&!S.reads[it.id];
@@ -2461,7 +2472,7 @@ function renderDetail(){
       </header>
       <section class="detail-section"><h2>Là gì</h2><p>${esc(it.what)}</p></section>
       ${it.pain?`<section class="detail-section"><h2>Vì sao đáng chú ý</h2><p>${esc(it.pain)}</p></section>`:""}
-      <section class="detail-section"><h2>Hợp với thị trường Việt Nam?</h2><p><span class="vn-tag ${it.vn[0]==="yes"?"yes":it.vn[0]==="maybe"?"maybe":""}">${it.vn[0]==="yes"?"Có":it.vn[0]==="maybe"?"Có thể":"Chưa rõ"}</span></p>${it.vn[1]?`<p class="fit-reason">${esc(it.vn[1])}</p>`:""}</section>
+      ${(f=>f.state==="none"?`<section class="detail-section"><h2>${esc(f.head)}</h2><p class="muted">Chưa biết bạn bán ở thị trường nào. <button type="button" class="btn sm" data-me-edit>Khai thị trường</button></p></section>`:f.state==="other"?`<section class="detail-section"><h2>${esc(f.head)}</h2><p class="muted">${esc(f.text)}</p></section>`:`<section class="detail-section"><h2>${esc(f.head)}</h2><p><span class="vn-tag ${f.tag==="yes"?"yes":f.tag==="maybe"?"maybe":""}">${f.tag==="yes"?"Có":f.tag==="maybe"?"Có thể":"Chưa rõ"}</span></p>${f.reason?`<p class="fit-reason">${esc(f.reason)}</p>`:""}</section>`)(rightlyFit(it))}
       ${evidenceSectionHTML(it)}
       ${nextSectionHTML(it)}
       <section class="detail-section"><h2>Điểm & độ phủ</h2><p class="score-explain">${it.score==null?"Chưa đủ dữ liệu":`${it.score}/100`} · Điểm làn 0–100 · độ phủ: ${coverageLabel(it.cov)}</p></section>
@@ -5982,8 +5993,8 @@ function render(h, keep){
 document.addEventListener("click", e=>{
   const t = e.target; if(!t.closest) return;
   const nw = t.closest("[data-gt-new]"); if(nw){ const [k, id] = nw.dataset.gtNew.split(":");
-    if(k==="topic"){ const tp = TOPICS.find(x=>x.slug===id); closeTopicDetail&&closeTopicDetail(); GU.draft = `${tp.name} — có đủ người sẵn sàng trả tiền ở Việt Nam?`; GU.prefillCtx = {topic:id}; }
-    else { const it = ITEMS.find(x=>x.id===id); closeDetail(); GU.draft = `Một sản phẩm như ${it.name} (${it.what.replace(/\.$/,"")}) có chỗ đứng ở Việt Nam`; GU.prefillCtx = null; }
+    if(k==="topic"){ const tp = TOPICS.find(x=>x.slug===id); closeTopicDetail&&closeTopicDetail(); GU.draft = `${tp.name} — có đủ người sẵn sàng trả tiền ở ${rightlyMarket()||"thị trường của bạn"}?`; GU.prefillCtx = {topic:id}; }
+    else { const it = ITEMS.find(x=>x.id===id); closeDetail(); GU.draft = `Một sản phẩm như ${it.name} (${it.what.replace(/\.$/,"")}) có chỗ đứng ở ${rightlyMarket()||"thị trường của bạn"}`; GU.prefillCtx = null; }
     log("hypothesis_prefill", nw.dataset.gtNew); location.hash = "gia-thuyet"; if(UI.view==="gia-thuyet") renderHub(); return; }
   const sg = t.closest("[data-gt-suggest]"); if(sg){ GU.draft = sg.dataset.gtSuggest; GU.prefillCtx = null; renderHub(); $("#gt-input")?.focus(); return; }
   if(!UI.view || !["gia-thuyet","gt","tong-hop"].includes(UI.view)) return;
@@ -6171,6 +6182,8 @@ renderDigest = function(){
   const ME_DEFAULT = {sell:"Dịch vụ tự động hoá chứng từ và quy trình bằng AI", buyer:"Doanh nghiệp vừa ngành logistics, bán lẻ, tài chính", rivals:["docflow-ai","orbit-office","la-ocr"], set:false};
   if(window.RIGHTLY_REAL){ Object.assign(ME_DEFAULT, window.RIGHTLY_REAL.me); }
   if(!S.me || typeof S.me!=="object") S.me = Object.assign({}, ME_DEFAULT);
+  // Hồ sơ cũ chưa có trường thị trường: chỉ điền khi vẫn là persona RIGHTLY (chế độ dữ liệu thật, đã khai Việt Nam).
+  if(typeof S.me.market!=="string" && typeof ME_DEFAULT.market==="string" && S.me.sell===ME_DEFAULT.sell) S.me.market = ME_DEFAULT.market;
   const RIVAL_CHOICES = window.RIGHTLY_REAL ? window.RIGHTLY_REAL.rivalChoices : ["docflow-ai","orbit-office","la-ocr","kestrel-ocr","agentdesk","sheetbrain","voicely"];
   // Mỗi dòng nói thẳng chuyện gì xảy ra và nó chạm vào bạn thế nào
   const REL = [
@@ -6233,8 +6246,8 @@ renderDigest = function(){
   function meHTML(){
     const rn = S.me.rivals.map(e=>latestOf(e)?.name).filter(Boolean);
     return `<section class="box u-me"><div class="u-me-head"><h2>Sản phẩm của bạn</h2><button class="btn sm" data-me-edit>Sửa</button></div>
-      <dl class="u-me-kv"><dt>Bạn bán</dt><dd>${esc(S.me.sell)}</dd><dt>Cho ai</dt><dd>${esc(S.me.buyer)}</dd><dt>Đối thủ</dt><dd>${rn.length?esc(rn.join(", ")):"Chưa chọn"}</dd></dl>
-      <p class="muted u-me-note">RIGHTLY dùng ba dòng này để chọn tin “Liên quan tới bạn” trên Hôm nay.${PL.hasPlan()?` Cơ hội tìm theo từng sản phẩm bạn bán, sửa trong <a href="#viec-thiet-lap">Cài đặt</a>.`:""}</p></section>`;
+      <dl class="u-me-kv"><dt>Bạn bán</dt><dd>${esc(S.me.sell)}</dd><dt>Cho ai</dt><dd>${esc(S.me.buyer)}</dd><dt>Thị trường</dt><dd>${esc(rightlyMarket()||"Chưa khai")}</dd><dt>Đối thủ</dt><dd>${rn.length?esc(rn.join(", ")):"Chưa chọn"}</dd></dl>
+      <p class="muted u-me-note">RIGHTLY dùng hồ sơ này để chọn tin “Liên quan tới bạn” trên Hôm nay.${PL.hasPlan()?` Cơ hội tìm theo từng sản phẩm bạn bán, sửa trong <a href="#viec-thiet-lap">Cài đặt</a>.`:""}</p></section>`;
   }
   function briefCard(){
     const d = S.digest;
@@ -6275,23 +6288,24 @@ renderDigest = function(){
   };
   function openMe(intro){
     modal(`<button class="icon-btn close" data-close aria-label="Đóng">${I.x}</button><h2>${intro?"RIGHTLY nên để mắt tới gì cho bạn?":"Sản phẩm của bạn"}</h2>
-      <p>${intro?"Ba câu, chưa tới 30 giây. Hôm nay sẽ hiện tin về đối thủ và khách tiềm năng của bạn lên đầu.":"Ba câu ngắn để RIGHTLY biết tin nào chạm tới bạn."}</p>
+      <p>${intro?"Bốn câu, chưa tới 30 giây. Hôm nay sẽ hiện tin về đối thủ và khách tiềm năng của bạn lên đầu.":"Bốn câu ngắn để RIGHTLY biết tin nào chạm tới bạn."}</p>
       <div class="stack" style="margin-top:12px"><label class="field">Bạn bán gì<input id="me-sell" maxlength="90" value="${esc(S.me.sell)}"></label>
       <label class="field">Bán cho ai<input id="me-buyer" maxlength="90" value="${esc(S.me.buyer)}"></label>
+      <label class="field">Bán ở thị trường nào<input id="me-market" maxlength="40" list="me-market-list" placeholder="Ví dụ: Việt Nam, Nhật Bản, Singapore" value="${esc(rightlyMarket())}"><datalist id="me-market-list">${["Việt Nam","Nhật Bản","Philippines","Singapore","Indonesia","Thái Lan","Hoa Kỳ","Anh"].map(x=>`<option value="${x}">`).join("")}</datalist></label>
       <div class="field">Đối thủ<div class="chips" style="margin-top:6px">${RIVAL_CHOICES.map(e=>{ const it = latestOf(e); return it?`<button class="chip" data-me-rival="${e}" aria-pressed="${S.me.rivals.includes(e)}">${esc(it.name)}</button>`:""; }).join("")}</div></div>
       <div class="u-me-btns"><button class="btn primary" data-me-save>${intro?"Xong":"Lưu"}</button>${intro?'<button class="btn ghost" data-me-skip>Để sau</button>':""}</div></div>`, sc=>{
         sc.querySelector("[data-close]").onclick = closeModal;
         const sk = sc.querySelector("[data-me-skip]"); if(sk) sk.onclick = ()=>{ log("onboarding_skip",""); closeModal(); };
         sc.querySelectorAll("[data-me-rival]").forEach(b=>b.onclick = ()=>b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"));
         sc.querySelector("[data-me-save]").onclick = ()=>{
-          S.me.sell = ($("#me-sell").value||"").trim() || ME_DEFAULT.sell; S.me.buyer = ($("#me-buyer").value||"").trim() || ME_DEFAULT.buyer;
+          S.me.sell = ($("#me-sell").value||"").trim() || ME_DEFAULT.sell; S.me.buyer = ($("#me-buyer").value||"").trim() || ME_DEFAULT.buyer; S.me.market = ($("#me-market").value||"").trim();
           S.me.rivals = [...sc.querySelectorAll('[data-me-rival][aria-pressed="true"]')].map(b=>b.dataset.meRival); S.me.set = true;
           save(); log("me_update", S.me.rivals.join(",")); closeModal(); rerender(); toast("Đã lưu. Tin “Liên quan tới bạn” cập nhật theo.");
         };
       });
   }
   document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-me-edit]")) openMe(); });
-  // Lời mời đầu tiên (sau khi đã đọc vài thẻ) hỏi đúng 3 câu này, thay cho chọn ngách
+  // Lời mời đầu tiên (sau khi đã đọc vài thẻ) hỏi đúng các câu này (bán gì, cho ai, thị trường, đối thủ), thay cho chọn ngách
   openOnboarding = function(){
     if(document.querySelector("#drawer-root:not(:empty), #pl-overlay:not(:empty)")){ UI.onboardShown = false; return; }
     S.onboarded = true; save(); log("onboarding_open",""); openMe(true);
@@ -6446,9 +6460,9 @@ renderDigest = function(){
     if(what && it.tweet){ const q = document.createElement("blockquote"); q.className = "u-tweet"; q.innerHTML = `<p>${esc(it.tweet.text)}</p><footer>Tweet gốc · ${esc(it.tweet.name||"")} @${esc(it.tweet.handle)} · ♥ ${it.tweet.metrics?.likes??0} · ↩ ${it.tweet.metrics?.replies??0}${it.links?.[0]?` · <a href="${esc(it.links[0].url)}" target="_blank" rel="noopener">Mở trên X</a>`:""}</footer>`; what.appendChild(q); }
     else if(what && it.quote?.text){ const q = document.createElement("blockquote"); q.className = "u-tweet"; q.innerHTML = `<p>${esc(it.quote.text)}</p><footer>${esc(it.quote.label)} · ${esc(it.quote.foot||"")}${it.links?.[0]?` · <a href="${esc(it.links[0].url)}" target="_blank" rel="noopener">${esc(it.quote.linkLabel||"Mở nguồn")}</a>`:""}</footer>`; what.appendChild(q); }
     // Khối 2: liên quan tới bạn
-    const vnTxt = it.vn[0]==="yes" ? "Hợp với thị trường Việt Nam." : it.vn[0]==="maybe" ? "Có thể hợp với thị trường Việt Nam." : "";
+    const fit = rightlyFit(it), vnTxt = fit.text, vnWhy = fit.reason;
     const relSec = document.createElement("section"); relSec.className = "detail-section u-relsec";
-    relSec.innerHTML = `<h2>Liên quan tới bạn</h2>${rel?`${rel.label!=="Thị trường"?`<p><span class="u-tag ${rel.cls}">${rel.label}</span></p>`:""}<p>${esc(rel.text)}</p>`:""}${it.pain?`<p${rel?' class="muted"':""}>${esc(it.pain)}</p>`:""}${vnTxt||it.vn[1]?`<p class="muted">${esc([vnTxt, it.vn[1]].filter(Boolean).join(" "))}</p>`:""}`;
+    relSec.innerHTML = `<h2>Liên quan tới bạn</h2>${rel?`${rel.label!=="Thị trường"?`<p><span class="u-tag ${rel.cls}">${rel.label}</span></p>`:""}<p>${esc(rel.text)}</p>`:""}${it.pain?`<p${rel?' class="muted"':""}>${esc(it.pain)}</p>`:""}${vnTxt||vnWhy?`<p class="muted">${esc([vnTxt, vnWhy].filter(Boolean).join(" "))}</p>`:""}`;
     if(what) what.after(relSec);
     [why, vn].forEach(x=>x && x.remove());
     // Khối 3: nên làm gì
@@ -6924,7 +6938,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
     const r=x.r;
     let scope={}; try{ scope=JSON.parse(localStorage.getItem(SCOPE_KEY)||"{}"); }catch(e){}
     const h=root.querySelector("h1");
-    if(h) h.insertAdjacentHTML("beforebegin", `<p class="a2-scope muted">Phạm vi: ${esc(scope.market||"Việt Nam")} · ${esc(scope.buyer||profile().buyer||"khách trong hồ sơ")}</p>`);
+    if(h) h.insertAdjacentHTML("beforebegin", `<p class="a2-scope muted">Phạm vi: ${esc(scope.market||rightlyMarket()||"chưa chọn thị trường")} · ${esc(scope.buyer||profile().buyer||"khách trong hồ sơ")}</p>`);
     const parentId=x.parent || (readLinks()[x.id]&&readLinks()[x.id].parent);
     if(parentId){
       const par=a.items.find(i=>i.id===parentId);
@@ -6996,8 +7010,9 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
     if(pq && !mod.querySelector(".a2-scope-row")){
       const p=profile(), buyer=p.buyer||"Khách trong hồ sơ";
       const opts=[buyer,"Mọi nhóm khách trong hồ sơ"].filter((v,i,a)=>a.indexOf(v)===i);
-      pq.insertAdjacentHTML("afterend", `<div class="a2-scope-row"><label>Thị trường<select data-a2-market><option>Việt Nam</option></select></label><label>Khách<select data-a2-buyer>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label></div><p class="muted a2-scope-note">Phạm vi RIGHTLY đối chiếu. Dữ liệu hiện có chỉ ở Việt Nam.</p>`);
-      const saveScope=()=>{ const m=mod.querySelector("[data-a2-market]"), b=mod.querySelector("[data-a2-buyer]"); try{ localStorage.setItem(SCOPE_KEY, JSON.stringify({market:m?m.value:"Việt Nam",buyer:b?b.value:buyer})); }catch(e){} };
+      pq.insertAdjacentHTML("afterend", `<div class="a2-scope-row"><label>Thị trường<select data-a2-market>${(()=>{ let sv={}; try{ sv=JSON.parse(localStorage.getItem(SCOPE_KEY)||"{}"); }catch(e){} const m=rightlyMarket()||String(sv.market||""), L=["Việt Nam","Nhật Bản","Philippines","Singapore","Hoa Kỳ","Toàn cầu"]; const all=m&&!L.some(x=>x.toLowerCase()===m.toLowerCase())?[m,...L]:L; return (m?"":'<option value="" selected disabled>Chọn thị trường</option>')+all.map(x=>`<option${m&&x.toLowerCase()===m.toLowerCase()?" selected":""}>${esc(x)}</option>`).join(""); })()}</select></label><label>Khách<select data-a2-buyer>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label></div><p class="muted a2-scope-note">Phạm vi RIGHTLY đối chiếu. Nguồn riêng của RIGHTLY hiện mới có ở Việt Nam; thị trường khác dựa vào nguồn toàn cầu và web công khai.</p>`);
+      const saveScope=()=>{ const m=mod.querySelector("[data-a2-market]"), b=mod.querySelector("[data-a2-buyer]"); try{ localStorage.setItem(SCOPE_KEY, JSON.stringify({market:m?m.value:"",buyer:b?b.value:buyer})); }catch(e){}
+        const rb=mod.querySelector("[data-a-run]"); if(rb) rb.disabled = !(m && m.value); };
       mod.querySelectorAll("[data-a2-market],[data-a2-buyer]").forEach(s=>s.addEventListener("change",saveScope));
       saveScope();
     }

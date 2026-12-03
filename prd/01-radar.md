@@ -3,7 +3,7 @@
 **Phiên bản:** 4.6 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
-**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ. 4.5 → 4.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §3.2, §14, RAD-056 bỏ chỗ chỉ Việt Nam; dòng thẻ thành "Hợp với thị trường của bạn?". Không đổi ID.
+**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ. 4.5 → 4.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §3.2 (cả bảng so sánh), §8.1, §14, RAD-011, RAD-056 bỏ chỗ chỉ Việt Nam; dòng thẻ thành "Hợp với thị trường của bạn?"; Q6a, Q6b đã chốt. Không đổi ID.
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
 > 1. **Thứ tự mới:** xây **Radar miễn phí** (feed tình báo thị trường) làm phễu trước; **Pipeline trả phí** (hàng đợi + NBA của 3.2) làm sau, bán cho tệp người đọc trung thành.
@@ -70,7 +70,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 
 ### 2.4. Thị trường và góc nhìn
 
-- **Người dùng ở mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). **Việt Nam là thị trường đầu tiên**: nơi RIGHTLY có nguồn riêng dày nhất, không phải giới hạn. Giao diện hiện bằng tiếng Việt; ngày, tiền, số và câu chữ không gắn cứng Việt Nam (ngôn ngữ giao diện thứ hai: §13.2 Q6a).
+- **Người dùng ở mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). **Việt Nam là thị trường đầu tiên**: nơi RIGHTLY có nguồn riêng dày nhất, không phải giới hạn. Giao diện tiếng Việt; **ngôn ngữ giao diện thứ hai là tiếng Anh** (CPO, 03/12/2026, D12), chưa xếp lịch. Ngày, tiền, số và câu chữ không gắn cứng Việt Nam.
 - Nguồn **toàn cầu + nguồn riêng từng thị trường**; mọi thẻ được **diễn giải theo thị trường của người đọc**: thẻ nào cũng có dòng "Hợp với thị trường của bạn?", thị trường lấy từ hồ sơ. Chưa khai thị trường thì **không hiện dòng này** và hỏi một lần; không mặc định Việt Nam (persona RIGHTLY ở chế độ dữ liệu thật khai Việt Nam). Ý tưởng lấy từ cách Disrupt Radar làm với thị trường Nga.
 - **Phạm vi chủ đề:** làn cung và sự kiện bao quát **"AI & công nghệ cho doanh nghiệp"**; làn cầu bắt đầu **sâu một ngách** (AI/automation cho doanh nghiệp), mỗi tháng thêm một ngách.
 
@@ -89,7 +89,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 |---|---|---|---|---|
 | Tín hiệu cung (sản phẩm, gọi vốn, tuyển dụng) | ✅ | ✅ | ❌ | ✅ |
 | **Tín hiệu cầu** (nỗi đau đang lên) | ❌ | ❌ | ⚠️ từ khoá thô, không tổng hợp | ✅ |
-| Góc nhìn Việt Nam, tiếng Việt | ❌ | ❌ | ❌ | ✅ |
+| Góc nhìn theo thị trường người đọc, bắt đầu từ Việt Nam (tiếng Việt) | ❌ | ❌ | ❌ | ✅ |
 | Watchlist + digest | ❌ | ⚠️ email chung | ⚠️ cảnh báo từ khoá | ✅ |
 | SEO, chia sẻ từng thẻ | ❌ | ✅ | ❌ | ✅ |
 | Giả thuyết có nguồn | ✅ | ❌ | ❌ | ✅ + dữ liệu cầu nội bộ |
@@ -217,7 +217,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | RAD-008 | **Thực thể ≠ lần xuất hiện:** một sản phẩm/công ty/chủ đề là một *thực thể*; mỗi lần nó có tín hiệu mới là một *occurrence* gắn ngày. Feed hiển thị occurrence, **gộp khi hiển thị** (không lặp cùng thực thể liền nhau); có dấu "Có diễn biến mới" khi thực thể cập nhật sau lần người dùng xem | GĐ1 | một phần |
 | RAD-009 | **Thẻ 2 dòng:** "Là gì" (1–2 câu) + dòng thứ hai theo làn: **"Nỗi đau"** (1 câu, khuôn "X phải … thay vì …") cho sản phẩm và chủ đề; **"Hệ quả"** (1 câu) cho sự kiện và tin đầu tư. Nguồn không cho thấy nỗi đau rõ thì bỏ dòng, không viết cho có. Tiếng Việt, kèm tên, logo, làn, ngày | GĐ1 | một phần |
 | RAD-010 | **Huy hiệu bằng chứng** ngay dưới tên: `+520★/7 ngày`, `#8 trending hôm nay`, `Tuyển 3 vị trí AI`, `Gọi vốn Series A`, `↑3,1× tuần này · 47 người`; chỉ hiện huy hiệu tính được từ dữ liệu đã lưu | GĐ1 | một phần |
-| RAD-011 | **Dòng "Hợp với thị trường VN?"**: Có / Có thể / Chưa rõ + 1 câu lý do; ẩn nếu chưa đánh giá | GĐ1 | một phần |
+| RAD-011 | **Dòng "Hợp với thị trường của bạn?"** (thị trường trong hồ sơ, §2.4): Có / Có thể / Chưa rõ + 1 câu lý do; chưa chấm cho thị trường đó thì nói rõ; ẩn nếu chưa đánh giá hoặc chưa khai thị trường | GĐ1 | một phần |
 | RAD-012 | **`coverage`:** `provisional` / `partial` / `complete`, hiển thị nhãn; thiếu dữ liệu thì "chưa đủ dữ liệu" | GĐ1 | một phần |
 | RAD-013 | **Chi tiết thẻ:** panel bên (desktop) / sheet (mobile): mô tả, thị trường & gọi vốn, tuyển dụng, nhắc đến trên mạng, nguồn | GĐ1 | một phần |
 | RAD-014 | **Không hiển thị trường AI nào chưa chạy được** cho đa số thẻ (bài học `assistantPotential` của Disrupt Radar) | GĐ1 | chưa có |
@@ -322,11 +322,11 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 |---|---|---|
 | **Sản phẩm mới** | Lực kéo (trung bình phân vị trong làn, 30 ngày gần nhất, của các chỉ số có được: tăng sao 7 ngày, upvote, thứ hạng trending) | 50% |
 | | Độ liên quan "AI & công nghệ cho doanh nghiệp" (nhãn LLM 0–3) | 25% |
-| | Hợp với Việt Nam (Có = 1 · Có thể = 0,5; **Chưa rõ thì bỏ thành phần này và chia lại trọng số**, không quy đổi thành số) | 25% |
+| | Hợp với thị trường của người đọc (Có = 1 · Có thể = 0,5; hiện mới chấm cho Việt Nam; **Chưa rõ thì bỏ thành phần này và chia lại trọng số**, không quy đổi thành số) | 25% |
 | **Ai đang đầu tư** | Độ mạnh sự kiện: tuyển nhiều vị trí liên quan / thầu đúng ngách / gọi vốn lớn (0–3) | 60% |
 | | Độ liên quan ngách (0–3) | 40% |
 | **Sự kiện thị trường** | Tầm ảnh hưởng: ông lớn + thay đổi giá/tính năng lõi (0–3) | 60% |
-| | Liên quan đến doanh nghiệp Việt (0–3) | 40% |
+| | Liên quan đến doanh nghiệp ở thị trường của người đọc, hiện là Việt Nam (0–3) | 40% |
 | **Nỗi đau đang lên** | Xem §9.2 | — |
 
 ### 8.2. "Nổi bật" (sắp xếp mặc định)
@@ -490,8 +490,8 @@ Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp d�
 | Q3 | Digest mặc định hằng ngày hay hằng tuần | Khi A/B trong GĐ1 đủ mẫu |
 | Q4 | ~~Kiến trúc phần Radar~~ — **đã có:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md) 1.1 (29/11/2026); còn 8 quyết định mở ở §17 của tài liệu đó | Xong |
 | Q5 | Pipeline có cần ICP rộng hơn (theo tệp người đọc và danh sách chờ đủ chuẩn thực tế) không | Trước GĐ3 |
-| Q6a | Ngôn ngữ giao diện thứ hai (tiếng Anh?), theo tiền đề thị trường toàn cầu (03/12/2026); theo dõi ở [`../ROADMAP.md`](../ROADMAP.md) §6.1 D12 | CPO, trước GĐ2 |
-| Q6b | Thị trường nguồn riêng thứ hai, và có đo cổng ngoài Việt Nam không; theo dõi ở [`../ROADMAP.md`](../ROADMAP.md) §6.1 D13 | CPO, trước GĐ2 |
+| Q6a | ~~Ngôn ngữ giao diện thứ hai~~ — **đã chốt 03/12/2026: tiếng Anh** ([`../ROADMAP.md`](../ROADMAP.md) §6.1 D12) | Xong |
+| Q6b | ~~Thị trường nguồn riêng thứ hai~~ — **đã duyệt 03/12/2026: Nhật, Philippines** (D13); lịch, nguồn cụ thể và việc đo cổng ở đó chưa chốt | Xong |
 
 ---
 
@@ -502,7 +502,7 @@ Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp d�
 - Gói trả phí.
 - Đội nhóm, phân quyền.
 - Ứng dụng di động gốc (dùng PWA).
-- Nguồn riêng cho thị trường ngoài Việt Nam (người dùng ở đó vẫn dùng được nguồn toàn cầu và `web_research`, [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §3.3).
+- Nguồn riêng cho thị trường ngoài Việt Nam: Nhật, Philippines đã được duyệt là thị trường tiếp theo (D13) nhưng chưa xếp lịch (người dùng ở đó vẫn dùng được nguồn toàn cầu và `web_research`, [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §3.3).
 
 ---
 
