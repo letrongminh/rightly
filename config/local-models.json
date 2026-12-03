@@ -1,0 +1,69 @@
+{
+  "_doc": "Model chạy tại chỗ bằng llama.cpp (kien-truc/01-nen-tang.md §8.2). Ghim đúng bản và sha256; scripts/llama-setup.mjs tải, kiểm, và xoá mọi thứ trong runtime/ không có ở đây. Sửa file này rồi chạy lại setup để đổi bản.",
+  "runtime_dir": "runtime",
+  "llama": {
+    "build": "b12774",
+    "release_note": "llama.cpp v1.1.0 (26/11/2026) = build b12774; bản dựng sẵn, không build từ nguồn",
+    "platforms": {
+      "darwin-arm64": {
+        "asset": "llama-b12774-bin-macos-arm64.tar.gz",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-macos-arm64.tar.gz",
+        "sha256": "70311c4751ed3221e63f47769327dd088d7400f76dcfb81c66ec843db165814d",
+        "size": 16889601
+      }
+    }
+  },
+  "models": {
+    "embed": {
+      "name": "EmbeddingGemma 2 (phần văn bản 270M)",
+      "repo": "ggml-org/embeddinggemma-2-GGUF",
+      "revision": "6ea3e3a309d12a4779cfda98b8c19800d2d5da71",
+      "file": "embeddinggemma-2-Q8_0.gguf",
+      "sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "size": 309855456,
+      "dims": 768,
+      "_doc": "Prompt và ngưỡng của model này nằm ở config/ai-providers.json (embed.local-eg2)."
+    },
+    "rerank": {
+      "name": "bge-reranker-v2-m3 (Q8_0)",
+      "repo": "gpustack/bge-reranker-v2-m3-GGUF",
+      "revision": "3093af03b1a635e67b084b1d8c03c5f5e020fd05",
+      "file": "bge-reranker-v2-m3-Q8_0.gguf",
+      "sha256": "a43c7c9b11a4c1517e5bf95151960e1621d1b72f7a493364b01e386cf1aaa1d3",
+      "size": 635676416
+    }
+  },
+  "sidecars": {
+    "embed": {
+      "port": 8781,
+      "args": [
+        "--offline",
+        "--embeddings",
+        "--ctx-size",
+        "8192",
+        "--batch-size",
+        "8192",
+        "--ubatch-size",
+        "8192",
+        "--parallel",
+        "1"
+      ]
+    },
+    "rerank": {
+      "port": 8782,
+      "args": [
+        "--offline",
+        "--reranking",
+        "--ctx-size",
+        "8192",
+        "--batch-size",
+        "8192",
+        "--ubatch-size",
+        "8192",
+        "--parallel",
+        "1"
+      ]
+    },
+    "_doc": "Mỗi vai trò một llama-server. --offline: không bao giờ tải model hay gọi mạng; model chỉ đến từ runtime/models qua scripts/llama-setup.mjs."
+  }
+}

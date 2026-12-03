@@ -160,7 +160,7 @@ Người đọc tin không đi tuyến tính. Họ lướt, thấy một cụm �
 
 **Cách làm (`scripts/semantic.mjs`):**
 - **Nhà cung cấp:** `token-api.fpt.ai`, key BYOK.
-- **Model:** embedding `multilingual-e5-large`; rerank `bge-reranker-v2-m3`; đặt tên chủ đề `gemma-4-31B-it`. Đây là lần chạy 02/12/2026; từ lát A0 đổi sang EmbeddingGemma 2 (270M) và reranker chạy llama.cpp tại chỗ, phải nhúng lại và đo lại ngưỡng ([`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §8.2).
+- **Model:** embedding `multilingual-e5-large`; rerank `bge-reranker-v2-m3`; đặt tên chủ đề `gemma-4-31B-it`. Đây là lần chạy 02/12/2026. Từ 03/12/2026 embedding là EmbeddingGemma 2 (270M) và rerank `bge-reranker-v2-m3` bản GGUF, cả hai chạy llama.cpp tại chỗ (sidecar, gọi qua HTTP); chỉ đặt tên chủ đề còn gọi FPT AI. Vẫn chuyển được sang embed, rerank online (vd FPT: `multilingual-e5-large`, `bge-reranker-v2-m3`) bằng `config/ai-providers.json`, mỗi model giữ ngưỡng riêng. Đã nhúng lại và hiệu chỉnh ngưỡng theo phân vị ([`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §8.2).
 - **Đọc tiếp:** lấy 20 thẻ gần nhất theo cosine, rerank, giữ tối đa 5. Bỏ thẻ cùng thực thể, vì những thẻ đó đã gộp ở lớp câu chuyện.
 - **Chủ đề:** gom liên kết trung bình trên cosine; chủ đề cần ít nhất 3 tin từ ít nhất 2 thực thể.
   - LLM đặt tên chủ đề và viết một câu "chung điều gì", chỉ dựa trên tiêu đề các tin.

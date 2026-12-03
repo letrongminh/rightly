@@ -146,6 +146,8 @@ Bài học ngày 03/12/2026, sau ba ngày thử:
 | File tạm ngoài repo | Mọi file tạm (bản chép HTML, ảnh chụp, diff, kết quả outside voice, script chạy nền) để trong `/tmp/rightly-ui/<việc>/`; đọc xong và đã ghi vào báo cáo thì xoá cả thư mục. Không để file rời `/tmp/rightly-*` | `ls -d /tmp/rightly* /tmp/*rightly*` chỉ còn thư mục của việc đang chạy |
 | Apify | `scripts/lib/apify.mjs` xoá dataset, kho key-value và request queue mặc định của mỗi run sau khi đọc (từ 03/12/2026). Bản ghi run giữ lại (lịch sử chi phí). Cuối mỗi phiên có chạy nguồn, kiểm qua API. Kho chưa đặt tên mà run đã có `run-<id>.json` ở `data/` là vô dụng, xoá được; kho có dữ liệu chưa có bản ở máy thì hỏi trước (§6) | `/v2/actor-runs?status=RUNNING` = 0; `/v2/schedules` = 0; `/v2/datasets?unnamed=true`, `/v2/key-value-stores?unnamed=true`, `/v2/request-queues?unnamed=true` = 0; `/v2/actor-tasks`, `/v2/webhooks`, `/v2/acts?my=true` không có thứ lạ |
 | Lệnh chạy nền của agent | Lệnh nền (Bash chạy nền, Monitor) xong việc thì dừng | Không còn lệnh nền của việc này |
+| Sidecar llama.cpp | `scripts/lib/sidecar.mjs` tự giết sidecar khi script thoát. Script bị giết bằng SIGKILL thì sidecar có thể sót: dừng bằng `kill <pid>` | `pgrep -x llama-server` không ra gì; `lsof -nP -iTCP:8781 -iTCP:8782 -sTCP:LISTEN` rỗng (dùng `pgrep -x`, vì `grep` thường khớp cả dòng lệnh của tiến trình khác có chữ llama-server) |
+| Model và llama.cpp | Đổi bản trong `config/local-models.json` rồi chạy `node scripts/llama-setup.mjs`: tự xoá bản cũ, model cũ, file tải dở. Không tải model ngoài bản kê vào `runtime/` | `node scripts/llama-setup.mjs --dry` báo `runtime/: không có gì thừa` |
 | Khoá localStorage mới | Thêm vào danh sách reset của nút Prototype (§9) | Bấm reset rồi xem `Object.keys(localStorage)` |
 
 ### 10.2. Không xoá
@@ -154,6 +156,7 @@ Bài học ngày 03/12/2026, sau ba ngày thử:
 - `.gstack/` trong repo chính: log browse, gitignore. `browse-reports/` có 38 ảnh chụp đối thủ (29–30/11/2026) chưa có bản trong `research/assets`.
 - `demand_signal_agent_v3.html`, `conversation-worker/`: tham chiếu, sổ §4.3 dẫn làm bằng chứng.
 - `~/.config/rightly/*.env`: token, chmod 600.
+- `runtime/`: llama.cpp và model đang ghim trong `config/local-models.json` (gitignore, khoảng 0,95 GB).
 - Bản ghi run trên Apify.
 - Snapshot opencode (`~/.local/share/opencode/snapshot/<project>`): công cụ dùng để hoàn tác, tự quản lý.
 - Mọi thứ của dự án khác chạy trên cùng máy (opencode, server, `~/.gstack/projects/<dự án khác>`).

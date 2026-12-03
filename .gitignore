@@ -20,3 +20,6 @@ config.json
 # Bí mật
 .env
 .env.*
+
+# Model và llama.cpp chạy tại chỗ (scripts/llama-setup.mjs) — không commit
+runtime/

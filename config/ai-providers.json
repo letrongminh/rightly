@@ -1,0 +1,31 @@
+{
+  "_doc": "Nhà cung cấp cho embed, rerank, LLM (kien-truc/01-nen-tang.md §8.2). kind 'local' = sidecar llama.cpp (config/local-models.json); kind 'openai' = API OpenAI-compatible online. Chọn mặc định ở 'default'; đổi khi chạy bằng --embed=<id> --rerank=<id> --llm=<id> hoặc RIGHTLY_EMBED / RIGHTLY_RERANK / RIGHTLY_LLM. Key chỉ đọc từ biến môi trường hoặc file ngoài repo, không bao giờ in ra. Vector của hai model không so được với nhau: khoá cache và ngưỡng cosine (params) đi theo từng nhà cung cấp embed.",
+  "default": { "embed": "local-eg2", "rerank": "local-bge", "llm": "fpt-gemma" },
+  "accounts": {
+    "fpt": { "base_url": "https://token-api.fpt.ai/v1", "key_env": "FPT_API_KEY", "key_file": "~/.config/rightly/fpt.env" }
+  },
+  "embed": {
+    "local-eg2": {
+      "kind": "local", "role": "embed", "label": "EmbeddingGemma 2 (270M) · llama.cpp tại chỗ",
+      "prompt": {
+        "similarity": "task: sentence similarity | query: {text}",
+        "clustering": "task: clustering | query: {text}",
+        "search_query": "task: search result | query: {text}",
+        "document": "title: {title} | text: {text}"
+      },
+      "params": { "_doc": "Hiệu chỉnh theo phân vị 03/12/2026 (kien-truc/01 §8.2)", "next_min_cos": 0.853, "topic_cos": 0.907, "same_cos": 0.95 }
+    },
+    "fpt-e5": {
+      "kind": "openai", "account": "fpt", "model": "multilingual-e5-large", "label": "multilingual-e5-large · FPT AI (online)", "batch": 16, "max_chars": 1200,
+      "prompt": { "similarity": "passage: {text}", "clustering": "passage: {text}", "search_query": "query: {text}", "document": "passage: {text}" },
+      "params": { "_doc": "Ngưỡng đo 02/12/2026 trên e5 (cosine nén: trung vị 0,795, top 1% 0,868)", "next_min_cos": 0.83, "topic_cos": 0.84, "same_cos": 0.93 }
+    }
+  },
+  "rerank": {
+    "local-bge": { "kind": "local", "role": "rerank", "label": "bge-reranker-v2-m3 (Q8_0) · llama.cpp tại chỗ", "score": "logit" },
+    "fpt-bge": { "kind": "openai", "account": "fpt", "model": "bge-reranker-v2-m3", "label": "bge-reranker-v2-m3 · FPT AI (online)", "score": "prob" }
+  },
+  "llm": {
+    "fpt-gemma": { "kind": "openai", "account": "fpt", "model": "gemma-4-31B-it", "label": "gemma-4-31B-it · FPT AI (online)" }
+  }
+}
