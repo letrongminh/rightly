@@ -21,7 +21,7 @@
   "family": "launch",
   "connector": "html_list_detail",
   "tier": "grey",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0) và chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4)",
   "capDay": 0,
   "capMonth": 0,
   "dedupe": "external_id = id sản phẩm",
@@ -43,7 +43,11 @@
    "terms": "Trang công khai; robots.txt cho phép (chặn /api/*, /login, /profile). Điều khoản cấm sao chép hàng loạt vượt API/MCP và yêu cầu ghi nguồn, link về trang gốc: đọc ≤ 12 trang mỗi lần, link thẻ là trang sản phẩm Unikorn. API/MCP cần tài khoản: không dùng",
    "purpose": "Phát hiện sản phẩm công nghệ Việt mới ra mắt: đối thủ, đối tác hoặc khách tiềm năng của khách hàng RIGHTLY",
    "pii": "Không giữ tên, ảnh người làm sản phẩm",
-   "abroad": "Không"
+   "abroad": "Không",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
   },
   "backups": "Đường 2: API/MCP chính thức của Unikorn (cần tài khoản và ứng dụng kết nối; hỏi CPO trước). Đường 3: sitemap sản phẩm (chỉ có ngày cập nhật, không có ngày ra mắt).",
   "notesExtra": "Số vỗ tay (upvotes) và bình luận lúc chụp."

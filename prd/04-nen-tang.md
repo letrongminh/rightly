@@ -83,7 +83,7 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 
 ### 4.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
 
-Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch**. Tới 03/12/2026 lý do là chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3); từ 03/12/2026 CPO đã duyệt hằng ngày cho năm trong sáu nguồn ở mục này: Báo Đấu thầu, Reddit, G2, X, Meta Ad Library (VietnamWorks chưa; danh sách đủ 8 nguồn ở `prd/06` §10.1), nhưng chưa có worker chạy theo lịch, và nguồn Xám còn thiếu job xoá bản thô 30 ngày, DPIA, DPA (§5). Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô ở `data/<nguồn>/` (đã gitignore).
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch**. Tới 03/12/2026 lý do là chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3); từ 03/12/2026 CPO đã duyệt hằng ngày cho cả sáu nguồn ở mục này (danh sách đủ 10 nguồn ở `prd/06` §10.1), nhưng chưa có worker chạy theo lịch, và nguồn Xám còn thiếu job xoá bản thô 30 ngày, DPIA, DPA (§5). Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô ở `data/<nguồn>/` (đã gitignore).
 
 | Nguồn | Tầng | Đường lấy | Kết quả một lần chạy | Chi phí | Đường khác bị chặn |
 |---|---|---|---|---|---|

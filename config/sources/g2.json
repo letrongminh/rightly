@@ -21,7 +21,7 @@
     "family": "conversation",
     "connector": "apify_actor",
     "tier": "grey",
-    "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4) và chi Apify hằng ngày vượt gói Free",
+    "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4); chi Apify hằng ngày cần gói trả phí (CPO tự nâng gói)",
     "capDay": 0.1,
     "capMonth": 2,
     "dedupe": "external_id = reviewId",
@@ -65,6 +65,8 @@
       "pii": "Không giữ tên người viết; chỉ giữ quy mô công ty, quốc gia",
       "abroad": "Có: Apify (EU), G2 (Mỹ)",
       "approver": "CPO",
+      "reader": "Lev",
+      "readAt": "03/12/2026",
       "approvedAt": "03/12/2026",
       "cadence": "Hằng ngày",
       "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."

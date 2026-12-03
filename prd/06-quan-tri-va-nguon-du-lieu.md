@@ -119,7 +119,7 @@ Trang quản trị dựng đủ các mục ở §8 tại `#qt`; gom các mục c
 
 - **Mười bản khai** nguồn ở chế độ dữ liệu thật: Báo chí kinh tế/công nghệ Việt (nhập tay), CareerViet (đọc danh sách + trang chi tiết), Blog và bảng giá đối thủ (RSS), Bài doanh nghiệp giới thiệu (PR, nhập tay), Báo Đấu thầu, VietnamWorks, Reddit, G2, X, Thư viện quảng cáo Meta.
 - Sáu nguồn đã có lần chạy thật nằm ở trạng thái **"Chạy thử"**, có dòng "lần chạy thật"; **không nguồn nào chạy theo lịch** khi chưa có người duyệt pháp lý (điều #3, §3); tới nay chưa nguồn nào chạy theo lịch, kể cả nguồn đã duyệt (dòng dưới).
-- Ngày 03/12/2026 CPO duyệt chạy theo lịch hằng ngày cho 8 nguồn: Báo Đấu thầu, GitHub, Hacker News (Xanh) và Meta Ads, G2, Reddit, X, Product Hunt (Xám, qua Apify). Duyệt ghi ở `spec.legal` (`approver`, `approvedAt`, `cadence`) của `config/sources/<nguồn>.json`. Ô "Người đã đọc" điều khoản để trống vì agent không được tự điền (điều #8). Chưa nguồn nào bật vì chưa có worker chạy theo lịch. VietnamWorks, Unikorn chưa được duyệt.
+- Ngày 03/12/2026 CPO duyệt chạy theo lịch hằng ngày cho 8 nguồn: Báo Đấu thầu, GitHub, Hacker News (Xanh) và Meta Ads, G2, Reddit, X, Product Hunt (Xám, qua Apify). Duyệt ghi ở `spec.legal` (`approver`, `approvedAt`, `cadence`) của `config/sources/<nguồn>.json`. Cùng ngày CPO duyệt thêm VietnamWorks, Unikorn (Xám, đọc trực tiếp), tổng 10 nguồn. CPO cho biết Lev đã đọc điều khoản của 8 nguồn đầu ngày 03/12/2026 (`reader`, `readAt`); ô này của VietnamWorks, Unikorn còn trống, vì agent không được tự điền (điều #8). Chưa nguồn nào bật vì chưa có worker chạy theo lịch.
 - Công tắc **hiển thị** ẩn cả tin lẫn chủ đề của nguồn đó.
 
 ### 10.2. Chuỗi nhập của một nguồn chạy thử

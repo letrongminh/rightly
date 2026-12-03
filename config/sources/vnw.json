@@ -17,7 +17,7 @@
     "family": "commercial",
     "connector": "http_json",
     "tier": "grey",
-    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0) và chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4)",
     "capDay": 0,
     "capMonth": 0,
     "dedupe": "external_id = jobId",
@@ -47,7 +47,11 @@
       "terms": "Tin tuyển dụng công khai; robots.txt chỉ chặn hồ sơ, nộp đơn, đăng nhập",
       "purpose": "Phát hiện công ty phần mềm, SaaS đang mở rộng đội bán: tín hiệu họ cần thêm khách",
       "pii": "Không giữ tên người liên hệ; che SĐT, email trong mô tả",
-      "abroad": "Không"
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "cadence": "Hằng ngày",
+      "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
     },
     "backups": "Đường 2: CareerViet (đang dùng). ITviec trả 403, TopCV và Glints chặn trình duyệt tự động: không dùng nếu không có thoả thuận.",
     "notesExtra": ""

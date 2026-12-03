@@ -49,6 +49,8 @@
    "pii": "Chỉ tên tài khoản HN công khai của người đăng",
    "abroad": "Có: Algolia, HN (Mỹ)",
    "approver": "CPO",
+   "reader": "Lev",
+   "readAt": "03/12/2026",
    "approvedAt": "03/12/2026",
    "cadence": "Hằng ngày",
    "approvalNote": "CPO duyệt chạy theo lịch hằng ngày (PLT-025, nguồn Xanh)."
