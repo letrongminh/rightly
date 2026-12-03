@@ -2804,9 +2804,15 @@ function renderAdminLog(){
 function renderSidebar(){
   const side=$("#sidebar");
   if(side.hidden){ side.innerHTML=""; return; }
-  const ents=S.watch.entities.map(latestOf).filter(Boolean), picks=S.picks.filter(p=>p.title.trim()).slice(0,2);
+  const ws=window.rightlyWatchState?window.rightlyWatchState():null;
+  const tracked=ws?[...ws.list.map(w=>w.slug),...ws.noNews.map(w=>w.slug)]:S.watch.entities;
+  const ents=tracked.map(latestOf).filter(Boolean);
+  const noNews=ws?ws.noNews.filter(w=>!latestOf(w.slug)).slice(0,Math.max(0,5-ents.length)):[];
+  const others=ws?Math.max(0,ws.total-tracked.length):0;
+  const hasWatch=(ws?ws.total:S.watch.entities.length)||S.watch.niches.length;
+  const picks=S.picks.filter(p=>p.title.trim()).slice(0,2);
   side.innerHTML=`<section class="side-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chỉ gửi khi thị trường của bạn có thay đổi thật.</p>${S.digest.on?`<a class="btn primary sm" href="#digest" style="width:100%;margin-top:12px">Xem digest ${I.arrow}</a>`:`<form class="signup-form digest-signup" style="margin-top:12px"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận bản tin sáng"><button class="btn primary">Nhận bản tin sáng</button></form>`}</section>
-    <section class="side-card"><h2>Thị trường của bạn</h2>${ents.length||S.watch.niches.length?`<div class="list" style="margin-top:8px">${ents.slice(0,5).map(e=>`<div class="list-row"><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><span class="mono muted" style="font-size:10px">${FOLLOWERS[e.entity]||12}</span></div>`).join("")}</div>${S.watch.niches.length?`<div class="chips" style="margin-top:10px">${S.watch.niches.map(n=>`<span class="chip">${NICHE_LABEL[n]}</span>`).join("")}</div>`:""}`:`<p>Chưa theo dõi gì. Bấm Theo dõi trên thẻ để Radar ưu tiên công ty, sản phẩm và ngách của bạn.</p><a class="btn sm" href="#watch" style="margin-top:10px">Chọn thị trường</a>`}</section>
+    <section class="side-card"><h2>Thị trường của bạn</h2>${hasWatch?`${ents.length||noNews.length||others?`<div class="list" style="margin-top:8px">${ents.slice(0,5).map(e=>`<div class="list-row"><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><span class="mono muted" style="font-size:10px">${FOLLOWERS[e.entity]||12}</span></div>`).join("")}${noNews.map(w=>`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${esc(w.name)}</a><div class="label">Đối thủ · từ hồ sơ · chưa có tin</div></div></div>`).join("")}${others?`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${others} mục đang theo dõi khác</a><div class="label">Chủ đề, giả thuyết</div></div></div>`:""}</div>`:""}${S.watch.niches.length?`<div class="chips" style="margin-top:10px">${S.watch.niches.map(n=>`<span class="chip">${NICHE_LABEL[n]}</span>`).join("")}</div>`:""}`:`<p>Chưa theo dõi gì. Bấm Theo dõi trên thẻ để Radar ưu tiên công ty, sản phẩm và ngách của bạn.</p><a class="btn sm" href="#watch" style="margin-top:10px">Chọn thị trường</a>`}</section>
     ${window.RIGHTLY_REAL?"":`<section class="side-card"><h2>Nỗi đau tuần này</h2>${picks.length?`<div class="side-picks">${picks.map(p=>`<div class="side-pick"><b>${esc(p.title)}</b><span>“${esc(p.quote)}”</span></div>`).join("")}</div><a href="#digest" style="display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:11px;font-weight:600">Xem tất cả ${I.arrow}</a>`:'<p>Chưa có mục biên tập.</p>'}</section>`}
     <section class="side-card"><h2>Phiên này</h2><p class="session-stats">${UI.sessionReads} đã đọc · ${shown.size} đã hiển thị</p></section>`;
 }
@@ -3633,7 +3639,13 @@ function marketEvents(){
   return out.sort((a,b)=>a.days-b.days||b.strength-a.strength||a.title.localeCompare(b.title,"vi"));
 }
 function watchSuggestions(){
-  const entities=[...new Set(Object.keys(S.reads).map(id=>ITEMS.find(i=>i.id===id)?.entity).filter(Boolean))].filter(e=>!S.watch.entities.includes(e)).slice(0,4).map(latestOf).filter(Boolean);
+  // Cùng nguồn với "Đang theo dõi": gồm cả đối thủ tự theo dõi từ hồ sơ; so cả mã lẫn tên đã chuẩn hoá.
+  const state = window.rightlyWatchState ? window.rightlyWatchState() : null;
+  const tracked = new Set(S.watch.entities || []);
+  if(state){ state.list.forEach(w=>tracked.add(w.slug)); state.noNews.forEach(w=>tracked.add(w.slug)); }
+  const trackedNames = new Set([...tracked].map(s=>normalize(latestOf(s)?.name || s)));
+  const pool = [...new Set(Object.keys(S.reads).map(id=>ITEMS.find(i=>i.id===id)?.entity).filter(Boolean))];
+  const entities = pool.filter(e=>{ const it = latestOf(e); return it && !tracked.has(e) && !trackedNames.has(normalize(it.name)); }).slice(0,4).map(latestOf).filter(Boolean);
   const topics=[...new Set(Object.keys(S.reads).map(id=>id.startsWith("t-")?id.slice(2):"").filter(Boolean))].filter(s=>!S.watch.topics.includes(s)).map(topicBySlug).filter(t=>t&&t.visible).slice(0,2);
   return{entities,topics};
 }
@@ -5544,12 +5556,12 @@ document.addEventListener("click", e=>{
   if(t.dataset.vreply){ vcReply(t.dataset.ocid, t.dataset.vreply); return; }
 });
 
-// Nghiên cứu công ty: nút phụ trên thẻ Cơ hội, chỉ hiện khi có hồ sơ đã kiểm (RIGHTLY_RES).
+// Nghiên cứu công ty: lối phụ dưới hàng hành động của thẻ Cơ hội, chỉ hiện khi có hồ sơ đã kiểm (RIGHTLY_RES).
 // Lớp bọc, không sửa vcCard gốc; Mang đi dùng lại đúng vcTake của thẻ.
 vcCard = (base => function(d){
   const html = base(d);
   if(!window.RIGHTLY_RES?.by_opp?.[d.id]) return html;
-  return html.replace('<div class="oc-act">', `<div class="oc-act"><button class="btn oc-research" data-rres="${esc(d.id)}">Nghiên cứu công ty</button>`);
+  return html.replace(/(<div class="oc-act">[\s\S]*?<\/div>)/, `$1<button type="button" class="oc-research" data-rres="${esc(d.id)}">Nghiên cứu công ty</button>`);
 })(vcCard);
 
 if(hasPlan()) activate();
@@ -6250,8 +6262,8 @@ renderDigest = function(){
     // Mục rỗng thì không liệt kê tiêu đề "0"; gộp thành một lời mời
     const subs = [...main.querySelectorAll("h2.u-wl-sub")];
     const empt = subs.filter(x=>/ 0$/.test(x.textContent.trim()));
-    if(empt.length===2){ empt.forEach(x=>{ const n = x.nextElementSibling; if(n && !n.querySelector("button,a")) n.remove(); x.remove(); });
-      main.querySelector(".u-wl-head .muted").textContent = "Chưa theo dõi gì. Bấm Theo dõi trên bất kỳ thẻ tin hoặc chủ đề nào, nó sẽ hiện ở đây."; }
+    if(empt.length===2){ const none = !(window.rightlyWatchState && window.rightlyWatchState().total); empt.forEach(x=>{ const n = x.nextElementSibling; if(n && !n.querySelector("button,a")) n.remove(); x.remove(); });
+      if(none) main.querySelector(".u-wl-head .muted").textContent = "Chưa theo dõi gì. Bấm Theo dõi trên bất kỳ thẻ tin hoặc chủ đề nào, nó sẽ hiện ở đây."; }
     else empt.forEach(x=>{ const n = x.nextElementSibling; if(n && !n.querySelector("button,a")) n.remove(); x.remove(); });
     const sug = main.querySelector(".u-suggest"); if(sug && !sug.querySelector("button")) sug.remove();
     const tl = [...$$("#main .section-head h2")].find(x=>x.textContent==="Dòng thời gian thay đổi"); if(tl) tl.textContent = "RIGHTLY đã ghi nhận";
@@ -8292,6 +8304,15 @@ syncPlanUI(); renderNotice(); route(true);
   }
   const kindClass = k => k === "đối thủ" ? "w2-kind rival" : "w2-kind";
   const kindRank = k => ({"đối thủ":0,"công ty":1,"chủ đề":2,"giả thuyết":3})[k] ?? 4;
+  const rivalLabel = slug => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(slug) ? slug.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ") : slug;
+  // Một nguồn cho mọi chỗ đếm/liệt kê "đang theo dõi": cột phải Hôm nay, đầu màn Theo dõi, gợi ý.
+  window.rightlyWatchState = () => {
+    const list = watchList();
+    const noNews = rivalWithoutNews().map(slug => ({slug, name:rivalLabel(slug)}));
+    const topics = (S.watch.topics || []).map(topicBySlug).filter(Boolean);
+    let hyps = []; try { hyps = ASK.watched(); } catch(e){ hyps = []; }
+    return {list, noNews, topics, hyps, total:list.length + noNews.length + topics.length + hyps.length};
+  };
 
   /* ---------- tin của một thực thể, gồm tin đã gộp (mỗi tin giữ link riêng) ---------- */
   // Ngày của chính tin: ưu tiên ngày ghi trong nhãn/câu trích gốc, thiếu thì lấy tuổi tin (days).
@@ -8423,12 +8444,13 @@ syncPlanUI(); renderNotice(); route(true);
   }
   function trackedHTML(){
     const list = watchList();
+    const noNewsSlugs = rivalWithoutNews();
     const topics = (S.watch.topics||[]).map(topicBySlug).filter(Boolean);
     let hyps = []; try { hyps = ASK.watched(); } catch(e){ hyps = []; }
-    const nRival = list.filter(w => w.kind === "đối thủ").length, nCo = list.length - nRival;
+    const nRival = list.filter(w => w.kind === "đối thủ").length + noNewsSlugs.length, nCo = list.length - list.filter(w => w.kind === "đối thủ").length;
     const counts = [["Đối thủ",nRival],["Công ty",nCo],["Chủ đề",topics.length],["Giả thuyết",hyps.length]]
       .filter(([,v]) => v > 0).map(([k,v]) => `${k} ${v}`).join(" · ");
-    const total = list.length + topics.length + hyps.length;
+    const total = list.length + noNewsSlugs.length + topics.length + hyps.length;
     const rows = list.map(w => {
       const it = ITEMS.find(i => i.entity === w.slug) || {};
       const ps = piecesOf(w.slug);
@@ -8442,8 +8464,7 @@ syncPlanUI(); renderNotice(); route(true);
         <div class="w2-acts">${muteButtons("e", w.slug)}${remove}</div>
       </li>`;
     }).join("");
-    const rivalLabel = slug => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(slug) ? slug.split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ") : slug;
-    const noNews = rivalWithoutNews().map(slug => `<li class="w2-row">
+    const noNews = noNewsSlugs.map(slug => `<li class="w2-row">
         <span class="w2-plain"><b>${esc(rivalLabel(slug))}</b><span class="w2-row-kind">đối thủ · từ hồ sơ của bạn · RIGHTLY chưa có tin nào về đối thủ này</span></span>
         <div class="w2-acts"><button class="btn sm ghost" data-w2-rival-off="${esc(slug)}" title="Bỏ khỏi danh sách này, vẫn giữ trong hồ sơ">Bỏ</button></div>
       </li>`).join("");
@@ -8583,6 +8604,7 @@ syncPlanUI(); renderNotice(); route(true);
   })(route);
 
   updateWatchDot();
+  if($("#sidebar") && !$("#sidebar").hidden) renderSidebar();
   if(/^#watch/.test(location.hash || "")) rerender();
 })();
 </script>
@@ -8628,9 +8650,9 @@ syncPlanUI(); renderNotice(); route(true);
   .res-foot{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
   .res-foot .btn{flex:1 1 160px}
   .res-foot .res-note{flex-basis:100%;font-size:11px;color:var(--muted)}
-  .oc-research{white-space:normal;line-height:1.25}
-  @media(max-width:520px){.oc-act .oc-research{grid-column:1/-1}}
-  .res-sample-act{margin-top:12px}
+  .oc-research{display:inline-flex;align-items:center;min-height:44px;margin:0 14px 6px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .res-sample-act{margin-top:6px}
+  .res-sample-act .oc-research{margin:0}
   @media(min-width:760px){.res-overlay{align-items:center;padding:24px}.res-sheet{border-radius:20px;max-height:88vh}}
   @media(max-width:420px){.res-head h2{font-size:16.5px}.res-body{padding-inline:14px}.res-foot{padding-inline:14px}}
   `;
@@ -8732,7 +8754,7 @@ syncPlanUI(); renderNotice(); route(true);
     if(!(pl() && pl().hasPlan && pl().hasPlan()) && /^#viec/.test(location.hash || "")){
       const sample = $("#main .u-sample");
       if(sample && RES.by_opp.xr1 && !sample.querySelector("[data-rres]")){
-        sample.insertAdjacentHTML("beforeend", `<div class="res-sample-act"><button class="btn" type="button" data-rres="xr1">Nghiên cứu công ty</button></div>`);
+        sample.insertAdjacentHTML("beforeend", `<div class="res-sample-act"><button class="oc-research" type="button" data-rres="xr1">Nghiên cứu công ty</button></div>`);
       }
     }
     return r;
