@@ -154,6 +154,14 @@ function companies() {
     if (!isHand && score < 4) continue;
     const links = (it.links || []).filter((l) => /^https?:\/\//.test(l.url || "")).map((l) => ({ label: l.label || "", url: l.url }));
     const ev = evidenceFromItem(d, it);
+    // Câu trích gốc gắn đúng link của nó: câu của tin ↔ link đầu của tin; câu của tin gộp ↔ link đầu của tin gộp.
+    // Link không có câu trích riêng thì không trích được (tránh gắn câu của tin A cho link B).
+    const evidence_by_url = {};
+    if (links[0] && it.quote?.text) evidence_by_url[links[0].url] = maskPII(norm(it.quote.text));
+    for (const m of it.members || []) {
+      const mu = (m.links || []).find((l) => /^https?:\/\//.test(l.url || ""))?.url;
+      if (mu && m.quote?.text && !evidence_by_url[mu]) evidence_by_url[mu] = maskPII(norm(m.quote.text));
+    }
     out.push({
       id: d.id,
       company: d.who,
@@ -169,6 +177,7 @@ function companies() {
       as_of: x ? x.E.asOf : D.asOf,
       links,
       evidence: ev,
+      evidence_by_url,
       source: x ? "RIGHTLY_EXT" : "RIGHTLY_REAL",
       seeds: (SEEDS[d.id] || []).slice(),
       source_name: x ? (x.E.source?.name || "") : "CareerViet (nhập tay)",
@@ -685,7 +694,7 @@ function validateSources(sources, ctx) {
     // Ngày đọc chỉ lấy từ trang thật; quote từ bản ghi RIGHTLY lấy ngày RIGHTLY thu, không giả làm ngày đọc web.
     const fetched_at = match === "page" ? page.fetched_at : (rightly?.collected_at || rightly?.fetched_at);
     if (!fetched_at) { dropped.push("nguồn thiếu ngày đọc"); continue; }
-    kept.push({ url, quote, fetched_at, title: (match === "page" ? page.title : rightly?.title) || "", origin: rightly ? "rightly" : "web", match });
+    kept.push({ url, quote, fetched_at, title: (match === "page" ? page.title : rightly?.title) || "", origin: rightly ? "rightly" : "web", match });   // URL là nguồn RIGHTLY đã thu (tin tuyển dụng) thì là dữ liệu RIGHTLY, dù câu khớp trong trang hay trong câu trích đã lưu
   }
   return { kept, dropped };
 }
@@ -824,7 +833,7 @@ async function runCompany(c, key) {
     const p = findPage(l.url, pageMap);
     // Rổ RIGHTLY chỉ chứa chữ RIGHTLY đã thu (what/detail/fitWhy...). Trang web là rổ riêng (pageMap);
     // không trộn hai rổ, để một câu chỉ được gọi là "nguyên văn trang" khi thật sự có trong trang.
-    rightlyMap.set(l.url, { url: l.url, title: p?.title || l.label, text: maskPII(c.evidence.text), evidence_text: maskPII(c.evidence.text), collected_at: collectedAt, fetched_at: p?.fetched_at || null });
+    rightlyMap.set(l.url, { url: l.url, title: p?.title || l.label, text: c.evidence_by_url[l.url] || "", evidence_text: c.evidence_by_url[l.url] || "", collected_at: collectedAt, fetched_at: p?.fetched_at || null });
   }
   // Bằng chứng RIGHTLY lưu thành tệp riêng trong data/research/ để mọi câu trích có chỗ truy ngược,
   // kể cả khi trang tuyển dụng không trả nội dung cho máy đọc. Không phải trang web của lượt này.
@@ -920,11 +929,11 @@ function loadPagesForBrief(brief) {
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => /^pages-.*\.json$/.test(x)).sort() : [];
   return files.length ? JSON.parse(fs.readFileSync(path.join(dir, files.at(-1)), "utf8")) : [];
 }
-function rebuildBrief(brief, voiceCfg, evidenceText = "") {
+function rebuildBrief(brief, voiceCfg, evidenceByUrl = {}) {
   const pages = loadPagesForBrief(brief);
   const pageMap = new Map();
   for (const p of pages) for (const k of [p.url, p.final_url]) if (k) { pageMap.set(k, p); pageMap.set(k.replace(/\/$/, ""), p); pageMap.set(k.replace(/\/$/, "") + "/", p); }
-  const rightlyMap = new Map((brief.rightly_evidence || []).map((r) => [r.url, { ...r, text: evidenceText }]));   // chỉ câu trích gốc hiện tại; bỏ evidence_text cũ (từng chứa câu biên tập)
+  const rightlyMap = new Map((brief.rightly_evidence || []).map((r) => [r.url, { ...r, text: evidenceByUrl[r.url] || "" }]));   // chỉ câu trích gốc hiện tại; bỏ evidence_text cũ (từng chứa câu biên tập)
   const ctx = { pageMap, rightlyMap, runIso: brief.generated_at || nowIso(), voiceCfg, banned: voiceCfg.banned_phrases || [], officialHosts: new Set(brief.official_hosts || []), company: brief.company };
   const v = validateBrief({ sections: brief.sections, unknowns: brief.unknowns, opening_angle: brief.opening_angle }, ctx);
   return { ...brief, ...v, pages: { ...(brief.pages || {}), read: pages.filter((p) => p.text).length, blocked: pages.filter((p) => p.blocked_reason).length, skipped: pages.filter((p) => p.skipped_reason).length, total: pages.length } };
@@ -942,7 +951,7 @@ function build() {
     if (!f) continue;
     let brief = JSON.parse(fs.readFileSync(f, "utf8"));
     const c = known.get(id) || { id, company: brief.company, evidence: { text: "" } };
-    brief = rebuildBrief(brief, voiceCfg, c.evidence.text);
+    brief = rebuildBrief(brief, voiceCfg, c.evidence_by_url || {});
     // Bảo đảm có tệp bằng chứng RIGHTLY trong data/research cho feed-check và truy ngược.
     const evDir = path.join(DATA, safeFile(id));
     fs.mkdirSync(evDir, { recursive: true });

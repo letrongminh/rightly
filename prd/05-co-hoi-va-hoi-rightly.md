@@ -269,6 +269,14 @@ Phần này là **lịch sử**, không phải luật hiện hành. Bản dựng
 - Nút **Đào sâu** có trên thẻ tin, thẻ chủ đề, trang công ty và thẻ Cơ hội.
 - Ba tab làm lại 02/12/2026 theo `prd/08` §10: Cơ hội chia nhóm theo hạn, có "Để sau", hỏi kết quả sau 3 ngày; Theo dõi có "Thay đổi từ lần trước", tắt tiếng, bản tin; Hỏi RIGHTLY có mẫu từ hồ sơ, thư viện, báo cáo đếm nguồn mỗi phía.
 
+**Dựng ngày 03/12/2026: hồ sơ công ty trước khi liên hệ (§3.2, §6.2 bước 1)**
+
+- `scripts/research.mjs` chạy thật cho 8 công ty đang là Cơ hội: lấy câu trích gốc của tin tuyển dụng làm bằng chứng RIGHTLY, tìm qua `html.duckduckgo.com`, đọc trang của chính công ty theo `robots.txt`, lưu trang vào `data/research/` (`origin` = `web_research`), tổng hợp bằng `gemma-4-31B-it` (FPT AI).
+- Câu nào không có câu trích nằm nguyên văn trong một đoạn của trang đã lưu thì bị bỏ; tên người chỉ giữ khi trang công ty nêu tên cạnh chức danh và không nằm trong lời nhận xét của khách hàng; mục công cụ chỉ giữ công cụ của bên thứ ba. `feed-check` kiểm lại từng câu trích.
+- `web_research` có bản khai `config/sources/web_research.json` (kill switch, tên miền bị chặn, trần đọc). Lượt chạy là chạy thử; chưa có go/no-go PLT-025.
+- Prototype: nút "Nghiên cứu công ty" trên thẻ Cơ hội và thẻ ví dụ, mở hồ sơ có nhãn gốc, cờ "chỉ có web", câu trích kèm link và ngày đọc, "Điều chưa biết", góc mở lời, Mang đi và Theo dõi.
+- Giới hạn của bản dựng: chỉ đọc trang trên tên miền của chính công ty (chưa đọc báo chí); hồ sơ chạy sẵn bằng script, chưa chạy khi người dùng bấm; trần thời gian chỉ xét giữa hai trang.
+
 **Đã cũ từ v0.3 (giữ làm dấu vết)**
 
 - ~~"RIGHTLY chỉ trả lời trong dữ liệu đã thu. Câu ngoài phạm vi sẽ trả về 'Chưa đủ dữ liệu', kèm cách lấy thêm."~~ Sai: web được trả lời; "Chưa đủ dữ liệu" chỉ khi cả hai nguồn thiếu.
