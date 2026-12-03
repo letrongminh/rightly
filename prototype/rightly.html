@@ -1903,6 +1903,15 @@ window.RIGHTLY_REAL = window.RIGHTLY_MODE!=="real" ? null : (()=>{
 <script>
 /* ===================== DỮ LIỆU MINH HOẠ ===================== */
 const TODAY = window.RIGHTLY_REAL ? new Date(2026, 11, 1) : new Date(2026, 10, 30);   // dữ liệu thật: ngày chụp 1/12; minh hoạ: 30/11
+// Một cách gọi ngày ảnh chụp cho cả bốn tab. Mốc là TODAY; chỉ coi là cũ khi đồng hồ máy đã qua mốc đó.
+window.rightlySnapPhrase = () => {
+  const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.max(0, Math.round((today - d) / 864e5));
+  const dmy = `${d.getDate()}/${d.getMonth()+1}`;
+  const stale = days > 0;
+  return {stale, days, date:d, dmy, phrase: stale ? `ảnh chụp ${dmy}` : "hôm nay", cap: stale ? `Ảnh chụp ${dmy}` : "Hôm nay"};
+};
 const LANES = {
   product:{label:"Sản phẩm mới", color:"var(--lane-product)"},
   invest:{label:"Ai đang đầu tư", color:"var(--lane-invest)"},
@@ -2139,8 +2148,8 @@ const UI = {lane:"all", sort:"hot", niche:"", source:"", aud:"", strong:false, h
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const fmtDay = d => { if(d===0) return "Hôm nay"; if(d===1) return "Hôm qua"; const t=new Date(TODAY); t.setDate(t.getDate()-d); return t.toLocaleDateString("vi-VN",{weekday:"long", day:"2-digit", month:"2-digit"}); };
-const ago = d => d===0 ? "hôm nay" : d===1 ? "hôm qua" : d+" ngày trước";
+const fmtDay = d => { const p = window.rightlySnapPhrase(); if(p.stale && d<=1){ const t=new Date(TODAY); t.setDate(t.getDate()-d); return `${t.getDate()}/${t.getMonth()+1}`; } if(d===0) return "Hôm nay"; if(d===1) return "Hôm qua"; const t=new Date(TODAY); t.setDate(t.getDate()-d); return t.toLocaleDateString("vi-VN",{weekday:"long", day:"2-digit", month:"2-digit"}); };
+const ago = d => { const p = window.rightlySnapPhrase(); if(p.stale && d<=1){ const t=new Date(TODAY); t.setDate(t.getDate()-d); return `${t.getDate()}/${t.getMonth()+1}`; } return d===0 ? "hôm nay" : d===1 ? "hôm qua" : d+" ngày trước"; };
 const longDay = TODAY.toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"});
 const isWatched = it => S.watch.entities.includes(it.entity) || it.niche.some(n=>S.watch.niches.includes(n));
 const entityWatched = it => S.watch.entities.includes(it.entity);
@@ -2327,7 +2336,7 @@ function renderFeed(){
   const eventItems=newest.filter(i=>i.lane==="event"), investItems=newest.filter(i=>i.lane==="invest"), productItems=newest.filter(i=>i.lane==="product");
   const picks=S.picks.filter(p=>p.title.trim());
   const hidden=all.filter(i=>i.score==null&&!isWatched(i)).length;
-  const laneChip=(k,label,color)=>`<a class="lane-chip" href="#lane-${k}" data-lane-open="${k}" data-sort-open="new" aria-current="${UI.lane===k}">${color?`<span class="dot" style="background:${color}"></span>`:""}${label}<span class="chip-count">+${todayCount(k==="all"?"":k)} hôm nay</span></a>`;
+  const laneChip=(k,label,color)=>`<a class="lane-chip" href="#lane-${k}" data-lane-open="${k}" data-sort-open="new" aria-current="${UI.lane===k}">${color?`<span class="dot" style="background:${color}"></span>`:""}${label}<span class="chip-count">+${todayCount(k==="all"?"":k)}</span></a>`;
   $("#main").innerHTML=`
     <section class="greeting">
       <div class="date">${longDay}</div>
@@ -3289,7 +3298,7 @@ renderFeed=function(){
   const picks=S.picks.filter(p=>p.title.trim()),hidden=all.filter(i=>i.score==null&&!isWatched(i)).length;
   const topTopics=[...publicTopics()].sort((a,b)=>b.score-a.score||b.growth-a.growth).slice(0,4);
   const newTopicCount=publicTopics().filter(t=>t.firstSeenDays<=7).length;
-  const laneChip=(k,label,color)=>`<a class="lane-chip" href="#lane-${k}" data-lane-open="${k}" data-sort-open="new" aria-current="${UI.lane===k}">${color?`<span class="dot" style="background:${color}"></span>`:""}${label}<span class="chip-count">+${todayCount(k==="all"?"":k)} hôm nay</span></a>`;
+  const laneChip=(k,label,color)=>`<a class="lane-chip" href="#lane-${k}" data-lane-open="${k}" data-sort-open="new" aria-current="${UI.lane===k}">${color?`<span class="dot" style="background:${color}"></span>`:""}${label}<span class="chip-count">+${todayCount(k==="all"?"":k)}</span></a>`;
   $("#main").innerHTML=`
     <section class="greeting"><div class="date">${longDay}</div><h1>Thị trường đang có gì?</h1><p><span id="fresh-total">${todayNew}</span> tín hiệu mới hôm nay · ${marketCount} từ thị trường của bạn</p></section>
     <div class="lane-scroll" aria-label="Chọn làn tín hiệu">
@@ -5278,13 +5287,9 @@ function vcGroups(rows){
 const vcGroupHTML = g => `<section class="oc-group"><h2 class="u-sub">${g.title} <span class="mono muted">${g.rows.length}</span></h2><p class="u-hint">${g.hint}</p><div class="ocq">${g.rows.map(vcCard).join("")}</div></section>`;
 // Nguyên tắc 2: tiêu đề theo tuổi ảnh chụp, không gọi "Hôm nay" khi dữ liệu không phải của hôm nay.
 function vcAgeLabel(){
-  const asOf = window.RIGHTLY_REAL ? vcParseVN(window.RIGHTLY_REAL.asOf) : null;
-  if(!asOf) return "Hôm nay";
-  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.round((d0 - new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate()))/864e5);
-  if(days <= 0) return "Hôm nay";
-  if(days === 1) return "Từ hôm qua";
-  return `Từ ${asOf.toLocaleDateString("vi-VN")} · ${days} ngày trước`;
+  const p = window.rightlySnapPhrase();
+  if(!p.stale) return "Hôm nay";
+  return `${p.cap} · ${p.days} ngày trước`;
 }
 function vcHeader(rows){
   const urgent = rows.filter(d=>vcRealDeadline(d) && vcDaysLeft(d)<=3).length, rest = rows.length - urgent;
@@ -5469,7 +5474,7 @@ renderQueue = function(){
     const k = normalize(d.who), cur = recent.get(k);
     if(!cur || day < cur.day) recent.set(k, {who:d.who, day}); });
   const contactedLine = recent.size
-    ? `<p class="u-hint" style="margin-top:14px">Đã tiếp cận gần đây (${recent.size} công ty, không vào lại hàng Cơ hội trong ${REPEAT_BLOCK_DAYS} ngày): ${[...recent.values()].map(r=>{ const n = Math.max(0, P.day - r.day); return `<b>${esc(r.who)}</b> · ${n===0?"hôm nay":n+" ngày trước"}`; }).join(" · ")}.</p>` : "";
+    ? `<p class="u-hint" style="margin-top:14px">Đã tiếp cận gần đây (${recent.size} công ty, không vào lại hàng Cơ hội trong ${REPEAT_BLOCK_DAYS} ngày): ${[...recent.values()].map(r=>{ const n = Math.max(0, P.day - r.day); return `<b>${esc(r.who)}</b> · ${ago(n)}`; }).join(" · ")}.</p>` : "";
   const orderHint = window.RIGHTLY_REAL
     ? "Thẻ xếp theo độ gấp, rồi theo ước lượng của biên tập. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn."
     : "Thẻ xếp theo độ gấp, rồi theo điểm của RIGHTLY. Bấm vào thẻ để xem bằng chứng và cách RIGHTLY chọn.";
@@ -6177,7 +6182,7 @@ renderDigest = function(){
     return out.sort((a,b)=>a.days-b.days);
   }
   window.uxRel = id => { const l = relLines().find(x=>x.id===id); return l ? {label:KIND[l.kind][0], cls:KIND[l.kind][1], text:l.text} : null; };
-  const dayTxt = d => d===0 ? "Hôm nay" : d===1 ? "Hôm qua" : d+" ngày trước";
+  const dayTxt = d => { const a = ago(d); return a.charAt(0).toUpperCase()+a.slice(1); };
   let relMore = false;
   function relHTML(){
     const ls = relLines(); if(!ls.length) return "";
@@ -6534,7 +6539,7 @@ const ASK = (()=>{
     const ownN = F.filter(f=>!f.webOnly).length, webN = F.filter(f=>f.webOnly).length, total = ownN + webN;
     const t = tps[0], strong = t && t.thisWeek>=20 && t.growth>=1.3 && (t.needMix.seeking+t.needMix.pricing)>=45;
     let verdict, conclusion;
-    if(!ownN){ verdict = "thin"; conclusion = "Chưa đủ dữ liệu từ người thật để kết luận. RIGHTLY không lấp chỗ trống bằng web."; }
+    if(!ownN){ verdict = "thin"; conclusion = "Chưa đủ dữ liệu từ người thật để kết luận. RIGHTLY đọc thêm web công khai; nếu web cũng không đủ, kết quả là “Chưa đủ dữ liệu”, kèm cách lấy thêm."; }
     else if(mode==="rival"){ const it = ctx.ent; const cf = COMPLAINT_FACTS.find(f=>f.entity===it.entity);
       verdict = cf ? "support" : "neutral"; conclusion = cf ? `${it.name} đang có điểm yếu lộ ra: than phiền tăng ${fmt(cf.factor)}×. Đây là cửa sổ để tiếp cận khách của họ, bằng cách giải đúng điều họ đang than.` : `${it.name} đang mạnh ở mảng được nhắc tới; chưa thấy điểm yếu rõ. Nên tránh đối đầu trực diện, tìm ngách họ chưa phục vụ.`; }
     else if(mode==="trend"){ const w = t.weeks, steady = w[6]>w[3] && w[5]>=w[2]; verdict = steady ? "support" : "against";
@@ -6556,7 +6561,7 @@ const ASK = (()=>{
     const opp = its.filter(i=>i.opp).length;
     if(!its.length) wrong.length = 0;
     let verdict = its.length && mode!=="hypo" ? "neutral" : "thin", conclusion;
-    if(!its.length) conclusion = "Chưa đủ dữ liệu: RIGHTLY chưa thu thập được tin nào sát câu hỏi này. RIGHTLY không lấp chỗ trống bằng phỏng đoán.";
+    if(!its.length) conclusion = "Chưa đủ dữ liệu: RIGHTLY chưa có tin nào sát câu hỏi này; lượt này chưa đọc thêm web nên chưa thể kết luận. Không lấp chỗ trống bằng phỏng đoán.";
     else if(mode==="hypo") conclusion = `Chưa đủ dữ liệu để Ủng hộ hay Bác bỏ. Có ${its.length} tin báo chí, tuyển dụng liên quan (bên dưới), nhưng chưa có dữ liệu từ người mua nói họ cần gì. Tin sự kiện chỉ cho biết “vì sao bây giờ”, không chứng minh nhu cầu.`;
     else if(mode==="rival" && ctx.ent) conclusion = `${ctx.ent.name} vừa có thay đổi đáng chú ý (${its.find(i=>i.entity===ctx.ent.entity)?.badges[0]?.[1]||"gần đây"}). Chưa có dữ liệu than phiền của người dùng để biết họ yếu ở đâu; theo dõi thêm, hoặc bật nguồn cộng đồng.`;
     else conclusion = `Có ${its.length} sự kiện thật liên quan${opp?`, trong đó ${opp} công ty đang là cơ hội`:""}. Đây là tín hiệu “vì sao bây giờ”, nhưng chưa có dữ liệu người đang hỏi nên chưa thể nói nhu cầu đã đủ lớn.`;
@@ -6603,7 +6608,7 @@ const ASK = (()=>{
       <p class="a-plan-q">“${esc(q)}”</p>
       <div class="field" style="margin-top:8px">Loại câu hỏi<div class="chips" style="margin-top:6px">${Object.entries(MODES).map(([k,m])=>`<button class="chip" data-a-mode="${k}" aria-pressed="${k===mode}">${m.label}</button>`).join("")}</div></div>
       <ol class="a-steps">${draft.steps.map((s,i)=>`<li><label><input type="checkbox" data-a-step="${i}" ${s.on?"checked":""} ${s.k==="own"&&i===0?"disabled":""}> <span>${esc(s.t)}</span></label><span class="a-k ${s.k}">${s.k==="own"?"Dữ liệu RIGHTLY":"Web"}</span></li>`).join("")}</ol>
-      ${REAL && !ctx.tps.length && ctx.its.length?`<div class="field">Tin RIGHTLY thấy có vẻ liên quan · bỏ chọn tin không đúng<div class="chips" style="margin-top:6px">${ctx.its.map(i=>`<button class="chip" data-a-item="${i.entity}" aria-pressed="true">${esc(i.name)}</button>`).join("")}</div></div>`:ctx.tps.length?`<div class="field">Dữ liệu RIGHTLY thấy có vẻ liên quan · bỏ chọn cái không đúng<div class="chips" style="margin-top:6px">${ctx.tps.map(t=>`<button class="chip" data-a-topic="${t.slug}" aria-pressed="true">${esc(t.name)}</button>`).join("")}</div></div>`:`<p class="a-none">${ctx.ent?`Chỉ thấy dữ liệu về ${esc(ctx.ent.name)}.`:"Chưa thấy dữ liệu RIGHTLY nào sát câu hỏi. Kết quả nhiều khả năng là “Chưa đủ dữ liệu”, kèm cách lấy thêm."}</p>`}
+      ${REAL && !ctx.tps.length && ctx.its.length?`<div class="field">Tin RIGHTLY thấy có vẻ liên quan · bỏ chọn tin không đúng<div class="chips" style="margin-top:6px">${ctx.its.map(i=>`<button class="chip" data-a-item="${i.entity}" aria-pressed="true">${esc(i.name)}</button>`).join("")}</div></div>`:ctx.tps.length?`<div class="field">Dữ liệu RIGHTLY thấy có vẻ liên quan · bỏ chọn cái không đúng<div class="chips" style="margin-top:6px">${ctx.tps.map(t=>`<button class="chip" data-a-topic="${t.slug}" aria-pressed="true">${esc(t.name)}</button>`).join("")}</div></div>`:`<p class="a-none">${ctx.ent?`Chỉ thấy dữ liệu về ${esc(ctx.ent.name)}.`:"Chưa thấy dữ liệu RIGHTLY nào sát câu hỏi. RIGHTLY đọc thêm web công khai; nếu cả hai cùng không đủ thì kết quả là “Chưa đủ dữ liệu”, kèm cách lấy thêm."}</p>`}
       <p class="muted" style="font-size:12.5px;margin-top:8px">Khoảng 2 phút, chạy nền: bạn có thể làm việc khác, RIGHTLY báo khi xong.</p>
       <div class="u-me-btns" style="margin-top:12px"><button class="btn primary" data-a-run>Chạy · dùng 1 lượt</button><button class="btn ghost" data-close-plan>Sửa câu hỏi</button></div>`, sc=>{
         sc.querySelector("[data-close]").onclick = closeModal;
@@ -6834,7 +6839,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
     if(head) head.insertAdjacentHTML("afterend", haveHTML() + (!p.set?profileHTML():""));
     const tpls=pg.querySelector(".a-tpls"); if(tpls) tpls.innerHTML=startersHTML();
     const box=pg.querySelector(".a-box");
-    if(box) box.insertAdjacentHTML("afterend", `<p class="a2-note muted">RIGHTLY chỉ trả lời trong dữ liệu đã thu. Câu ngoài phạm vi sẽ trả về “Chưa đủ dữ liệu”, kèm cách lấy thêm.</p>`);
+    if(box) box.insertAdjacentHTML("afterend", `<p class="a2-note muted">RIGHTLY tra dữ liệu đã thu trước, rồi đọc thêm web công khai. Mỗi ý ghi rõ nguồn: Dữ liệu RIGHTLY hay Web.</p>`);
     if(!left()){
       if(box) box.insertAdjacentHTML("beforebegin", quota0HTML());
       const ta=pg.querySelector("#a-q"); if(ta) ta.disabled=true;
@@ -6982,7 +6987,7 @@ renderEntity = (base => function(slug){ base(slug); askRelabel(); })(renderEntit
     }
     if(!mod.querySelector(".a2-plan-none") && /Chưa thấy dữ liệu RIGHTLY nào sát câu hỏi/.test(mod.textContent||"")){
       const steps=mod.querySelector(".a-steps");
-      if(steps) steps.insertAdjacentHTML("afterend", '<p class="a2-plan-none muted">RIGHTLY chưa có dữ liệu về chủ đề này. Bước tìm web chưa chạy trong bản demo, nên kết quả sẽ là “Chưa đủ dữ liệu”.</p>');
+      if(steps) steps.insertAdjacentHTML("afterend", '<p class="a2-plan-none muted">RIGHTLY chưa có dữ liệu về chủ đề này. Bản demo chưa chạy bước tìm web; bản thật đọc thêm web công khai trước khi kết luận.</p>');
     }
   })(ASK.start);
 
@@ -7789,7 +7794,7 @@ if(window.RIGHTLY_REAL){
       return `<div class="crumbs"><a href="#feed">Radar</a><span>/</span><a href="#lane-demand">Nỗi đau đang lên</a><span>/</span><span>${esc(t.name)}</span></div>
       <article class="box rt-page">
         <header class="detail-hero topic-head"><div class="topic-head-main">
-          <div class="detail-meta"><span class="dot" style="background:var(--lane-demand)"></span><span>Nỗi đau</span><span>·</span><span>Reddit</span><span>·</span><span>bài mới nhất ${t.stats.newest?ago(t.stats.newest):"hôm nay"}</span></div>
+          <div class="detail-meta"><span class="dot" style="background:var(--lane-demand)"></span><span>Nỗi đau</span><span>·</span><span>Reddit</span><span>·</span><span>bài mới nhất ${ago(t.stats.newest||0)}</span></div>
           <h1 id="topic-title">${esc(t.name)}</h1>
           <p class="topic-pain"><b>Vì sao đáng chú ý</b>${esc(t.pain)}</p>
           <div class="detail-badges"><span class="topic-badge">${t.stats.posts} bài · ${t.stats.comments} bình luận · ${t.stats.upvotes} lượt ủng hộ · ${esc(subs(t))}</span></div>
@@ -8076,14 +8081,8 @@ if(window.RIGHTLY_REAL){
 
   // Mốc của Hôm nay là TODAY, đúng mốc mà mọi thẻ dùng để ghi "hôm nay", "N ngày trước".
   // Lấy mốc chụp mới nhất ở đây sẽ làm tiêu đề lệch một ngày so với thẻ bên dưới.
-  // Đồng hồ máy chỉ dùng để biết mốc đó đã cũ chưa, cùng cách với tiêu đề Cơ hội (vcAgeLabel).
-  const snapAge = () => {
-    const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
-    const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const days = Math.round((d0 - d) / 864e5);
-    const phrase = days <= 0 ? "hôm nay" : `ngày ${d.getDate()}/${d.getMonth()+1}`;
-    return {days, phrase, date:d};
-  };
+  // Một helper chung window.rightlySnapPhrase() giữ cách gọi giống nhau ở cả bốn tab.
+  const snapAge = () => window.rightlySnapPhrase();
 
   // Bỏ tiêu đề ngày đã rỗng sau khi lọc thẻ, để làn không còn một mốc ngày trơ trọi.
   function cleanDayHeads(list){
@@ -8107,15 +8106,13 @@ if(window.RIGHTLY_REAL){
     const dateEl = main.querySelector(".greeting .date");
     if(dateEl && age.date) dateEl.textContent = age.date.toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit"});
     const sub = main.querySelector(".greeting > p");
-    if(sub) sub.textContent = `${todayCount()} tin mới ${age.phrase}`;
-    const chipWord = age.phrase;
-    main.querySelectorAll(".lane-chip .chip-count").forEach(el => { el.textContent = el.textContent.replace(/ hôm nay$/, ` ${chipWord}`); });
+    if(sub) sub.textContent = age.stale ? `${todayCount()} tin mới · ${age.phrase}` : `${todayCount()} tin mới hôm nay`;
     const sections = [...main.querySelectorAll("section.section")];
     const featured = sections.find(sec => /^Nổi bật/.test(headText(sec)));
     let featuredIds = new Set();
     if(featured){
       const title = featured.querySelector(".section-head h2");
-      if(title) title.textContent = `Nổi bật ${age.phrase}`;
+      if(title) title.textContent = age.stale ? `Nổi bật · ${age.phrase}` : "Nổi bật hôm nay";
       // Một tin đã ở "Nổi bật" thì không lặp lại ở làn bên dưới.
       featured.querySelectorAll(".card").forEach(c => { const it = itemOf(c); if(it && isOld(it)) c.remove(); });
       const kept = [...featured.querySelectorAll(".card")];
