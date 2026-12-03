@@ -1,6 +1,6 @@
 # Kiến trúc 02 — Radar (tầng 01)
 
-**Phiên bản:** 1.3 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 1.4 · **Ngày:** 03/12/2026 (§15: SQLite, hàng đợi `job`, embedding chạy llama.cpp theo [`01-nen-tang.md`](01-nen-tang.md) §8.2) · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
 **Khớp với:** [`../prd/01-radar.md`](../prd/01-radar.md) 4.4. Tài liệu này **chỉ mô tả phần riêng của Radar** và chỗ nó nối vào phần dùng chung ([`./01-nen-tang.md`](./01-nen-tang.md) §5).
 **Tham chiếu thiết kế:** [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md), [`evidence`](../research/R06-disrupt-radar.md).
@@ -29,7 +29,7 @@
 └──────────────┬────────────────────────────────────────────────────┘
                │ adapter (KIEN-TRUC-NEN-TANG §5.2) → raw_item / signal
                ▼
-┌──────────────────────────── WORKER (pg-boss) ─────────────────────┐
+┌──────────────────────────── WORKER (hàng đợi `job`) ──────────────┐
 │ 1. ingest      : chuẩn hoá, dedupe (content_hash, external_id)    │
 │ 2. resolve     : ghép về entity (domain, repo, PH slug, tên công ty)│
 │ 3. metrics     : chụp số liệu theo ngày (sao, upvote, rank, tin tuyển)│
@@ -44,7 +44,7 @@
 │ 12. metrics_rollup : tính chỉ số sản phẩm hằng ngày               │
 └──────────────┬────────────────────────────────────────────────────┘
                ▼
-┌──────────────────── POSTGRES (+ pgvector) ────────────────────────┐
+┌──────────────────── SQLite (+ sqlite-vec, FTS5) ──────────────────┐
 │ entity · card · metric_snapshot · occurrence · occurrence_source  │
 │ topic_week · topic_member · topic_quote · topic_mention           │
 │ signal_embedding · topic_centroid                                 │
@@ -800,10 +800,10 @@ GET  /admin/metrics · POST /admin/sources/:id/toggle · GET /admin/waitlist
 | Thành phần | Chọn | Ghi chú |
 |---|---|---|
 | Web | Next.js (App Router, RSC), TypeScript | SSR/ISR cho SEO; PWA + Web Share Target (GĐ2) |
-| Worker | Node + pg-boss | Cùng repo, chạy process riêng |
-| DB | Postgres 16 + pgvector | Một DB cho Radar và lớp thu thập dùng chung |
+| Worker | Node + bảng `job` trong SQLite | Cùng repo, chạy process riêng, cùng máy với file DB |
+| DB | SQLite (WAL) + `sqlite-vec` + FTS5 ([`01-nen-tang.md`](01-nen-tang.md) §8.2) | Một file cho Radar và lớp thu thập dùng chung |
 | LLM | Adapter OpenAI-compatible (đã có `llm.js`): model rẻ cho enrich/nhãn; model mạnh hơn cho Hỏi và Giả thuyết | Ghi `cost_event` mỗi lần gọi |
-| Embedding | Model đa ngôn ngữ hỗ trợ tiếng Việt | Chọn bằng bộ 200 câu gán nhãn (§17 #3) |
+| Embedding | EmbeddingGemma 2 (270M), llama.cpp tại chỗ; reranker `bge-reranker-v2-m3` cũng chạy llama.cpp ([`01-nen-tang.md`](01-nen-tang.md) §8.2) | Model khởi đầu; giữ hay đổi theo bộ 200 câu gán nhãn (§17 #3) |
 | Search API | Exa / Tavily / Brave (một nhà cung cấp) | Cho Giả thuyết |
 | Email | Resend / SES / Postmark | Digest GĐ1 |
 | Zalo | Zalo OA + ZNS | GĐ2 |

@@ -1,6 +1,6 @@
 # Kiến trúc 01 — Nền tảng: thu thập, corpus, chi phí
 
-**Phiên bản:** 3.3 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 3.4 · **Ngày:** 03/12/2026 (§8.2: SQLite + `sqlite-vec` + FTS5, EmbeddingGemma 2 và reranker chạy llama.cpp, thay Postgres + `pgvector` + `pg-boss`) · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §2, §5.
 **Phục vụ:** Radar (tầng 01) · Lens (tầng 02) · Pipeline (tầng 03) — lớp dùng chung.
 **Liên quan:** [`../prd/04-nen-tang.md`](../prd/04-nen-tang.md) (yêu cầu nền tảng) · [`./02-radar.md`](./02-radar.md) · [`./03-phan-doan-va-hanh-dong.md`](./03-phan-doan-va-hanh-dong.md).
@@ -65,7 +65,7 @@ SIGNAL ──► PARTY ──► DECISION ──► ACTION ──► OUTCOME ─
 
 > **Quy tắc cứng:** mọi truy vấn đọc `signal`/`thread`/`party` phải lọc `owner_tenant_id IS NULL OR owner_tenant_id = :tenant`. Cài ở tầng repository, có test riêng. Đây là lỗi rò dữ liệu dễ xảy ra nhất.
 >
-> **Ràng buộc cùng phạm vi (khoá ngoại):** bản ghi dùng chung **không được** tham chiếu bản ghi riêng tenant. Cụ thể: `signal.subject_party_id`, `party.org_party_id`, `signal.thread_id` phải trỏ tới bản ghi có cùng `owner_tenant_id` hoặc `owner_tenant_id IS NULL` (khi chính nó dùng chung thì đích phải dùng chung). Kiểm bằng trigger trong Postgres. Trạng thái kiểu "đã từng phản hồi" **không** lưu trên `party`, mà suy ra từ `action`/`outcome` của đúng tenant.
+> **Ràng buộc cùng phạm vi (khoá ngoại):** bản ghi dùng chung **không được** tham chiếu bản ghi riêng tenant. Cụ thể: `signal.subject_party_id`, `party.org_party_id`, `signal.thread_id` phải trỏ tới bản ghi có cùng `owner_tenant_id` hoặc `owner_tenant_id IS NULL` (khi chính nó dùng chung thì đích phải dùng chung). Kiểm bằng trigger trong DB (SQLite có trigger `BEFORE INSERT/UPDATE`, §8.2). Trạng thái kiểu "đã từng phản hồi" **không** lưu trên `party`, mà suy ra từ `action`/`outcome` của đúng tenant.
 
 ### 2.2. Lược đồ — corpus, nhãn khách quan, tenant và cấu hình
 
@@ -83,7 +83,7 @@ thread(
   ads_prohibited bool,          -- cộng đồng cấm tự quảng cáo (khác rules_risk)
   latest_reply_at, node_count, checks jsonb, discovered_at,
   external_id,                  -- ID gốc trên nền tảng (post id, video id, URL chuẩn hoá)
-  UNIQUE NULLS NOT DISTINCT (source_id, external_id, owner_tenant_id)   -- upsert, chạy lại không tạo trùng
+  UNIQUE NULLS NOT DISTINCT (source_id, external_id, owner_tenant_id)   -- upsert, chạy lại không tạo trùng; SQLite: cột sinh external_key, owner_key (§8.2)
 )
 
 signal(                          -- bình luận, bài, hoặc sự kiện kích hoạt
@@ -237,13 +237,14 @@ outreach_ledger(                 -- rào chắn warm_outreach (PIP-009)
   tenant_id, org_party_id, action_id,
   status,                       -- reserved (lúc accept) | posted | released
   reserved_at, posted_at
-  -- kiểm "1 lần/30 ngày" trong transaction có advisory lock theo (tenant_id, org_party_id): chống race xuyên ngày
+  -- kiểm "1 lần/30 ngày" trong transaction ghi (`BEGIN IMMEDIATE` ở SQLite, §8.2; advisory lock nếu chuyển Postgres): chống race xuyên ngày
 )
 
 rate_limit_counter(              -- slot / giới hạn ngày (PIP-006), theo limit_config hiện hành
   tenant_id, platform, community NULL, day,   -- community NULL = cấp nền tảng; day theo Asia/Ho_Chi_Minh
   reserved int, posted int, last_posted_at, limit_version,
-  PRIMARY KEY (tenant_id, platform, coalesce(community, ''), day)
+  community_key GENERATED ALWAYS AS (ifnull(community, '')),   -- cột sinh, §8.2
+  UNIQUE (tenant_id, platform, community_key, day)              -- biểu thức không được nằm trong PRIMARY KEY
 )
 
 decision_event(                  -- nhật ký hàng đợi, append-only (PLT-024)
@@ -301,7 +302,7 @@ SIGNAL ──(enrichment)──► PARTY ──(judgment theo tenant)──► D
 │  │ Capture Gateway: paste · bot Zalo OA/Telegram · share · ext.  │ │
 │  └───────────────────────────────────────────────────────────────┘ │
 ├───────────────────────────────────────────────────────────────────┤
-│ 2. CORPUS (Postgres)  thread · signal · party  (owner_tenant_id)  │
+│ 2. CORPUS (SQLite)    thread · signal · party  (owner_tenant_id)  │
 ├───────────────────────────────────────────────────────────────────┤
 │ 3. ENRICHMENT                                                     │
 │    PII mask (code) → LLM pass 1 → is_human, sells_something,      │
@@ -466,14 +467,14 @@ Hết 72 giờ, thread chuyển sang trạng thái nguội, chỉ quét lại n�
 
 | Dữ liệu | Ràng buộc | Cách xử lý |
 |---|---|---|
-| **Văn bản gốc từ grey** | Xoá sau **30 ngày** | `raw_expires_at = first_seen + 30d`; job `purge` đặt `text = NULL`, giữ `quote` + nhãn + link |
+| **Văn bản gốc từ grey** | Xoá sau **30 ngày** | `raw_expires_at = first_seen + 30d`; job `purge` đặt `text = NULL`, giữ `quote` + nhãn + link. **Trong cùng giao dịch** xoá dòng tương ứng ở bảng vector `vec0` và chỉ mục FTS5 (bảng ảo, không có khoá ngoại hay xoá dây chuyền; §8.2). Có test: sau `purge` không còn tìm thấy văn bản đó bằng KNN hay full-text |
 | YouTube | Xoá/refresh trong 30 ngày | Sau 30 ngày xoá **cả `text` lẫn `quote`**; chỉ giữ số liệu tổng hợp không chứa nội dung (đếm theo segment, nhãn) |
 | Capture từ nhóm kín | Riêng tư, tối thiểu | `raw_payload` và `signal.text` xoá sau **7 ngày**; không bao giờ vào corpus dùng chung |
 | PII trong nội dung | Không lưu SĐT/email cá nhân | Che **trước khi** ghi DB (§6.0), áp cho `signal.text`, `signal.quote`, `thread.title`, `capture.raw_payload`; `pii_masked = true` |
 | `thread.title`, `capture.raw_payload` | Xoá sau **30 ngày** như văn bản gốc | Cùng job `purge` |
 | Mặc định | Tự xoá sau **180 ngày** nếu không có decision `accepted`, action hay outcome | Soft-delete rồi hard-delete |
 | Yêu cầu xoá | Xử lý ≤ 72 giờ (PLT-021) | `deletion_request` (due_at = +72 giờ, cảnh báo khi còn 24 giờ) → xoá party + signal → ghi `tombstone` để không thu lại → cập nhật `downstream` |
-| **Hệ thống ngoài** | Xoá phải lan ra ngoài DB | **Provider:** xoá dataset/run của actor ngay sau khi nhập (job `provider_cleanup`). **LLM:** chỉ dùng endpoint không lưu dữ liệu hoặc có DPA quy định thời hạn. **Backup:** xoay vòng ≤ 35 ngày; `deletion_request.downstream.backups_expire_at` ghi ngày bản backup cuối cùng còn chứa dữ liệu hết hạn |
+| **Hệ thống ngoài** | Xoá phải lan ra ngoài DB | **Provider:** xoá dataset/run của actor ngay sau khi nhập (job `provider_cleanup`). **LLM:** chỉ dùng endpoint không lưu dữ liệu hoặc có DPA quy định thời hạn. **Backup:** xoay vòng ≤ 35 ngày; `deletion_request.downstream.backups_expire_at` ghi ngày bản backup cuối cùng còn chứa dữ liệu hết hạn. Với Litestream (§8.2): ghim `retention` ≤ 35 ngày trong cấu hình, `backups_expire_at` = ngày xoá + `retention`; xoá một dòng **không** xoá nó khỏi bản sao cũ, nên cam kết là "hết hạn theo vòng xoay", không phải xoá tức thì |
 | Token fanpage của tenant | Mã hoá khi lưu; xoá ngay khi tenant ngắt kết nối | |
 | Capture | Riêng tenant; xoá theo tenant | |
 
@@ -594,7 +595,7 @@ LLM **không bao giờ** nhận PII chưa che.
 ### 6.2. Prefilter bằng code
 
 1. `is_human && !is_promo` (làn hội thoại), hoặc `trigger_strength ≥ 1` (làn sự kiện). **Không** loại người `sells_something` ở bước này: quan hệ với offer do pass 2 quyết định
-2. Khớp ngữ nghĩa với offer của tenant (BM25 trước, `pgvector` khi cần)
+2. Khớp ngữ nghĩa với offer của tenant (BM25 qua FTS5 trước, `sqlite-vec` khi cần; §8.2)
 3. `intent_prior > 0` theo tín hiệu code (có `?`, "tìm", "ai biết", "thay thế cho", me-too)
 4. Signal có `owner_tenant_id` chỉ đi vào fan-out của đúng tenant đó
 
@@ -694,12 +695,13 @@ Nguyên tắc: **nhàm chán, một ngôn ngữ, ít thành phần.**
 |---|---|---|
 | Ngôn ngữ | **TypeScript** toàn bộ | Prototype là JS/ESM |
 | Web/API | **Next.js** (app + route handlers) | Một deploy; PWA + Web Share Target |
-| DB | **Postgres** + `jsonb` + `pgvector` (kho chuyên môn) | Một DB cho corpus, queue, RAG |
-| Job queue | **pg-boss** | Không thêm Redis |
+| DB | **SQLite** + `sqlite-vec` + FTS5 (§8.2) | Một file cho corpus, hàng đợi, RAG |
+| Job queue | Bảng `job` trong SQLite (§8.2) | Không thêm Redis |
+| Embedding, rerank | EmbeddingGemma 2 (270M) và `bge-reranker-v2-m3`, chạy llama.cpp tại chỗ (§8.2) | Không gửi văn bản ra API ngoài để nhúng |
 | LLM | Adapter OpenAI-compatible; mặc định **FPT AI + DeepSeek-V4.1-Flash** | Có trong `llm.js` |
 | Bot | Webhook Telegram + Zalo OA trong route handlers | Không cần dịch vụ riêng |
 | Tracked link | Route `/l/:code` (302), ghi click | Trong cùng app |
-| Mã hoá token | `pgcrypto` hoặc KMS của cloud | Token fanpage của tenant |
+| Mã hoá token | Mã hoá tầng ứng dụng (AES-GCM), khoá trong KMS hoặc biến môi trường (§8.2) | Token fanpage của tenant |
 | Auth | Magic link / Google OAuth | |
 | Observability | Log có cấu trúc + `cost_event` + dashboard nội bộ (PLT-022) | Phải thấy: chi phí theo nguồn, sức khoẻ actor, phụ thuộc grey |
 
@@ -718,9 +720,60 @@ worker-judge        — fan-out, scoring, NBA, guardrails, notifier
 worker-schedule     — cron: recheck, purge, outcome detection, learn.update, grey_dependency
 ```
 
-Tất cả đọc/ghi cùng một Postgres. Ở v1 có thể chạy chung một process, tách ra khi tải tăng.
+Tất cả đọc/ghi cùng một file SQLite trên cùng máy (§8.2). Ở v1 có thể chạy chung một process, tách ra khi tải tăng; tách sang máy khác thì phải qua ngưỡng xem lại ở §8.2.
 
 ---
+
+### 8.2. Lưu trữ, tìm kiếm và model chạy tại chỗ (CPO chốt 03/12/2026)
+
+**Thay** Postgres 16 + `pgvector` + `pg-boss` và embedding `multilingual-e5-large` qua API. Lý do: nhẹ, nhanh, ít thành phần, đúng quy mô GĐ1–2 (một máy chủ, ghi theo lô, đọc nhiều). Lát A0 chưa mở nên đổi lúc này không phải viết lại code nào.
+
+| Thành phần | Chọn | Ghi chú |
+|---|---|---|
+| DB | **SQLite** (bản chính thức), chế độ WAL, một file trên một máy chủ (VPS Singapore) | Web và worker chạy **cùng máy** với file DB. Chỉ truy cập qua tầng repository, viết SQL chuẩn, để giữ đường chuyển sang libSQL hoặc Postgres |
+| Vector | **`sqlite-vec`**, bảng `vec0`, **ghim phiên bản** (chưa có bản 1.0) | Tìm vét toàn bộ (KNN chính xác). Chưa dùng chỉ mục ANN (DiskANN, IVF) vì còn alpha. **Phạm vi tenant:** KNN trả top-k toàn bảng rồi mới join, nên luật lọc `owner_tenant_id` (§2.1) phải nằm trong truy vấn vector: dùng partition key theo phạm vi (dùng chung / từng tenant), truy vấn phần dùng chung và phần của tenant rồi gộp. **Phiên bản model:** mỗi model một bảng `vec0` riêng (ví dụ `vec_signal_eg2_768`) và cột `embedding_model` ở bảng nguồn; đổi model là dựng bảng mới rồi chuyển, không trộn vector hai model |
+| Full-text | **FTS5**, xếp hạng `bm25()`, **một bảng FTS cho mỗi nhóm ngôn ngữ** | Tiếng Việt, tiếng Anh: `unicode61` với `remove_diacritics 2`. Chữ `đ` không phải dấu nên tokenizer không gập: index thêm một cột đã gập ở tầng ứng dụng (NFD, bỏ dấu, `đ→d`) và gập câu truy vấn y như vậy, để gõ "duoc" ra "được". Tiếng Nhật (D13): bảng FTS riêng với `trigram` (truy vấn dưới 3 ký tự không khớp) |
+| Hàng đợi | Bảng `job` trong chính SQLite | Nhận việc bằng `UPDATE … RETURNING` trong `BEGIN IMMEDIATE`; có **hạn thuê** (`locked_until`) và nhịp sống: worker chết giữa chừng thì việc tự trả về hàng sau khi hết hạn; số lần thử và hàng việc hỏng. Chạy lại được, idempotent theo id. Không thêm Redis |
+| Driver | `better-sqlite3` (mặc định; nạp được extension `sqlite-vec`). SQLite tối thiểu 3.45 (JSONB; `RETURNING` cần 3.35) | `node:sqlite` còn thử nghiệm, chưa dùng |
+| Sao lưu | **Litestream** sao lưu liên tục lên object storage (S3-compatible) | Thử khôi phục trước khi có người dùng thật |
+| Mã hoá token | Mã hoá ở tầng ứng dụng (AES-GCM), khoá trong KMS hoặc biến môi trường của máy chủ | Thay `pgcrypto` |
+| Embedding | **EmbeddingGemma 2, phần văn bản 270M**, file GGUF, chạy bằng **llama.cpp** (`llama-server --embeddings`) trên cùng máy chủ | 768 chiều; Matryoshka cắt được 512/256/128, chưa cắt khi chưa đo. Hơn 100 ngôn ngữ; ngữ cảnh 8.192 token theo [tài liệu Google](https://ai.google.dev/gemma/docs/embeddinggemma) cho bản 2 (bản 1 là 2.048), kiểm lại model card khi tải. Prompt **không** dùng tiền tố `passage: ` của e5: bản 1 dùng `task: search result \| query: …` cho truy vấn và `title: none \| text: …` cho tài liệu; lấy đúng định dạng của bản 2 từ model card và có test truy hồi trên câu mẫu. Không còn gửi văn bản ra API ngoài để nhúng |
+| Reranker | **Giữ**, cũng chạy llama.cpp (chế độ rerank, `--pooling rank`), model `bge-reranker-v2-m3` bản GGUF | Chỉ chạy trên tối đa 20 ứng viên sau KNN: Đọc tiếp, gộp tin cùng chuyện, truy xuất cho Hỏi RIGHTLY. Không chạy trên mọi cặp lúc nạp |
+| LLM | Không đổi (FPT AI qua adapter OpenAI-compatible) | |
+
+**Ánh xạ từ Postgres trong các tài liệu kiến trúc:**
+
+| Postgres | SQLite |
+|---|---|
+| `UNIQUE NULLS NOT DISTINCT (source_id, external_id, owner_tenant_id)` | Cột sinh cho **mọi** cột có thể NULL trong khoá: `external_key GENERATED ALWAYS AS (ifnull(external_id,''))`, `owner_key … (ifnull(owner_tenant_id,''))`; `UNIQUE (source_id, external_key, owner_key)`; upsert `ON CONFLICT (source_id, external_key, owner_key) DO UPDATE`. SQLite coi mỗi NULL là khác nhau, nên thiếu một cột là mất chống trùng |
+| Biểu thức trong `PRIMARY KEY` (`rate_limit_counter`) | Cột sinh + `UNIQUE` (đã sửa ở §2.2) |
+| `text[]` | Mảng JSON |
+| `numeric` cho tiền | Số nguyên **micro-USD** (USD × 10⁶), để cộng dồn trần chi phí không trôi; tỷ lệ (0..1) dùng `REAL` |
+| Trigger kiểm cùng phạm vi (§2.1) | Trigger `BEFORE INSERT/UPDATE` của SQLite |
+| `jsonb` | JSON lưu dạng TEXT hoặc JSONB, đọc bằng hàm `json_*` |
+| Advisory lock, `SELECT … FOR UPDATE` | `BEGIN IMMEDIATE` khoá ghi **cả file** (không theo dòng). Các giao dịch ghi chỉ tự xếp hàng khi mỗi kết nối đặt `busy_timeout` (đặt ở mọi kết nối, không lưu trong file). Giữ giao dịch ghi ngắn; worker ghi theo lô |
+| `INSERT … ON CONFLICT DO UPDATE`, window function | Giống |
+| `tsvector` / full-text | FTS5 |
+| `pgvector` | `sqlite-vec` |
+| `pg-boss` | Bảng `job` |
+
+**Không dùng ở v1:** Turso Database (bản viết lại bằng Rust; [FAQ của dự án](https://github.com/tursodatabase/turso) ghi chưa sẵn sàng cho production) và libSQL server. [Supabase mua Turso ngày 02/10/2026](https://supabase.com/blog/supabase-is-acquiring-turso), nên hướng đi của Turso do bên mua quyết. libSQL là fork của SQLite, cùng định dạng file và phương ngữ SQL, nên là **đường nâng cấp gần nhất** khi cần truy cập qua mạng, bản sao hay chỉ mục vector có sẵn; chuyển vẫn phải kiểm lại driver và extension (`sqlite-vec` so với vector có sẵn của libSQL), không chỉ đổi chuỗi kết nối.
+
+**Ngưỡng xem lại** (chuyển sang libSQL server hoặc Postgres; giá trị khởi đầu, đo lại khi có tải thật):
+- cần từ 2 máy chủ ứng dụng trở lên;
+- chờ khoá ghi p95 vượt 100 ms kéo dài;
+- tìm KNN p95 vượt 200 ms, hoặc số vector vượt khoảng 1 triệu (1 triệu × 768 chiều × 4 byte ≈ 3 GB nếu lưu float32; int8 ≈ 0,75 GB), hoặc RAM máy chủ không còn đủ cho DB, hai model và web;
+- file DB vượt vài chục GB.
+
+**Hệ quả của việc đổi model embedding:**
+- Vector `multilingual-e5-large` trong `data/semantic/` và khối `RIGHTLY_SEM` của prototype không dùng lại được; phải nhúng lại.
+- Ngưỡng trong `scripts/semantic.mjs` (`next_min_cos` 0,83, `same_cos`, `same_rerank` 0,85, `topic_cos`…) đo cho e5, phải đo lại. Tiền tố `passage: ` là của e5.
+- Chọn model cuối cùng vẫn qua bộ 200 câu gán nhãn ([`02-radar.md`](02-radar.md) §17 #3); EmbeddingGemma 2 là model khởi đầu.
+- `scripts/semantic.mjs` **chưa đổi**: vẫn gọi FPT AI cho tới khi chuyển sang llama.cpp.
+
+**Vị trí dữ liệu:** máy chủ ở Singapore (đã chọn ở [`02-radar.md`](02-radar.md) §15) vẫn là chuyển dữ liệu ra nước ngoài với dữ liệu thu ở Việt Nam; thuộc câu hỏi 5b ở §13 (ý kiến luật sư, PLT-025). Chạy embedding và rerank tại chỗ bớt một chỗ gửi văn bản ra bên thứ ba; LLM vẫn gửi.
+
+**Đã kiểm:** chưa đo trên máy, kể cả RAM và CPU khi chạy cùng lúc DB, hai model llama.cpp, web và worker trên một VPS (giả định, phải đo ở A0). Thông tin model và thư viện lấy từ tài liệu công khai: Google AI (EmbeddingGemma), kho `tursodatabase/turso`, `asg017/sqlite-vec` (releases), tài liệu llama.cpp server, blog Supabase 02/10/2026.
 
 ## 9. Multi-tenancy và cô lập
 
@@ -844,7 +897,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 | 2 | Quyền Graph API chính xác cho own-channel + tiến độ App Review PPCA | Kiểm ở Cổng 0 | Hết Cổng 0 |
 | 3 | Bot Zalo OA nhận được tin forward từ nhóm (nội dung + tác giả)? | Thử ở Cổng 0; không được thì dùng Telegram + paste | Hết Cổng 0 |
 | 4 | Phát hiện "posted" bằng author match có tin cậy với FB grey (handle có ổn định khi không đăng nhập)? | Đo ở Cổng 1; tỷ lệ thấp thì dùng nút bấm tay + tracked link | Cổng 1 |
-| 5 | Embedding model cho tiếng Việt (prefilter + RAG) | BM25 trước; `pgvector` + model đa ngôn ngữ khi recall < 60% | Cổng 1 |
+| 5 | Embedding model cho tiếng Việt (prefilter + RAG) | **Đã chốt model khởi đầu 03/12/2026:** EmbeddingGemma 2 (270M) qua llama.cpp, `sqlite-vec` (§8.2). Còn mở: giữ hay đổi sau bộ 200 câu gán nhãn; BM25 trước khi recall đủ | Cổng 1 |
 | 5a | Giá trị ngưỡng `act` (2,0 / 4,0), α = 10, β = 20, cửa sổ chín 14 ngày | Giá trị khởi đầu; tinh chỉnh bằng dữ liệu Cổng 1, ghi `scoring_version` | Hết Cổng 1 |
 | 5b | Provider/LLM đặt ở nước ngoài có phát sinh nghĩa vụ chuyển dữ liệu ra nước ngoài theo luật VN? | Theo ý kiến luật sư (PRD PLT-025) | Cổng 0a, trước mọi thu thập grey |
 | 6 | Phân quyền người dùng cho agency (nhiều khách trong một workspace) | **Đa dự án đã chốt** (`project`); còn mở: vai trò, quyền xem pipeline giữa người dùng | Trước gói Team |

@@ -1,6 +1,6 @@
 # Kiến trúc 04 — Dữ liệu đa nguồn: hợp đồng giữa các lớp
 
-**Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đề xuất, đã qua outside voice (24 phát hiện, đã sửa), chờ CPO duyệt
+**Phiên bản:** 0.3 · **Ngày:** 03/12/2026 (§7: SQLite, `sqlite-vec`, bảng `job`) · **Trạng thái:** đề xuất, đã qua outside voice (24 phát hiện, đã sửa), chờ CPO duyệt
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md). **Mở rộng**, không thay thế, [`01-nen-tang.md`](01-nen-tang.md) §2 (xương sống 6 đối tượng) và §5 (thu thập), [`02-radar.md`](02-radar.md) §3, §5 (entity, occurrence, card).
 **Sản phẩm dùng nó:** [`../prd/07-feed-va-goi-su-dung.md`](../prd/07-feed-va-goi-su-dung.md) (feed, mẫu trình bày, gói trường hợp dùng) · [`../prd/06-quan-tri-va-nguon-du-lieu.md`](../prd/06-quan-tri-va-nguon-du-lieu.md) (bản khai nguồn, trang quản trị) · [`../prd/05-co-hoi-va-hoi-rightly.md`](../prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội, Hỏi RIGHTLY).
 
@@ -294,10 +294,10 @@ Bản ghi hoặc sự kiện không qua cổng thì vào **hàng cách ly** kèm
 | Thứ | Ở đâu | Ghi chú |
 |---|---|---|
 | L0 phong bì | Object storage (S3-compatible), khoá `source_id/run_id/envelope_id.json` | Vòng đời xoá sau 30 ngày |
-| L1–L4, danh mục, ghi đè, nhật ký | Postgres (cột chuẩn + `jsonb` cho `attrs` / `fields`) | Nguồn sự thật duy nhất |
-| Tìm theo nghĩa cho Hỏi RIGHTLY | `pgvector` trên `source_record.text` và câu trích | Chỉ mục **dựng lại được**. Xoá `text` hoặc câu trích theo hạn thì xoá embedding tương ứng cùng lúc. Dựng **sau khi** có nguồn chạy theo lịch |
+| L1–L4, danh mục, ghi đè, nhật ký | SQLite (cột chuẩn + JSON cho `attrs` / `fields`; [`01-nen-tang.md`](01-nen-tang.md) §8.2) | Nguồn sự thật duy nhất |
+| Tìm theo nghĩa cho Hỏi RIGHTLY | `sqlite-vec` (vector EmbeddingGemma 2) và FTS5 trên `source_record.text` và câu trích | Chỉ mục **dựng lại được**. Xoá `text` hoặc câu trích theo hạn thì xoá embedding tương ứng cùng lúc. Dựng **sau khi** có nguồn chạy theo lịch |
 | Chuỗi thời gian | View vật chất hoá: số sự kiện theo tuần × `event_type` × thực thể/chủ đề | Chỉ dựng khi có nguồn chạy theo lịch (điều #3). Trước đó ghi "chưa đo được" |
-| Hàng việc giữa các tầng | Hàng đợi trên Postgres (pg-boss hoặc tương đương) | Mỗi tầng một hàng, chạy lại được, idempotent theo id xác định |
+| Hàng việc giữa các tầng | Bảng `job` trong SQLite | Mỗi tầng một hàng, chạy lại được, idempotent theo id xác định |
 
 Chưa cần kho dữ liệu riêng. Chuyển sang kho riêng chỉ khi số liệu đo được buộc phải làm, và hợp đồng L1/L2 không đổi khi chuyển.
 
@@ -323,7 +323,7 @@ Chưa cần kho dữ liệu riêng. Chuyển sang kho riêng chỉ khi số li�
 | 2 | Script fetch ghi `RawEnvelope` + `SourceRecord`; ánh xạ đọc từ bản khai | Hàm `normalize` riêng trong từng script | **Một phần:** `scripts/records.mjs` bọc lần chạy cũ thành phong bì rồi ánh xạ theo bản khai. Ads, Reddit, G2 ánh xạ từ payload thô của actor; Đấu thầu, VietnamWorks không có bản thô nên bọc bản chuẩn hoá (`legacy_normalized`). Phong bì che SĐT, email trên toàn payload (giữ trường khoá); `content_version` tăng khi cùng mã có nội dung khác giữa các lần chạy. Script fetch chưa tự ghi phong bì, chưa có runner chung; bản thô do script fetch ghi vẫn chưa che |
 | 3 | Bước `extract` sinh `Event` từ ánh xạ; file `curated` chỉ còn **chọn** (`event_id` lên feed) và **ghi đè** có lý do | Đoạn `what` viết tay | **Đã làm:** sự kiện sinh theo ánh xạ, độ mạnh theo luật của kiểu sự kiện; bản chọn ở `config/selection/` (mã bản ghi, nhãn thực thể, thư mời). Ghi đè hỗ trợ tiêu đề, tên, câu trích nhưng chưa có mục nào dùng |
 | 4 | Prototype dựng câu chuyện và thẻ từ `Event` + mẫu trình bày | `RIGHTLY_EXT` dạng tự do | **Một phần:** `scripts/feed-build.mjs` dựng câu chuyện và thẻ lúc build (sửa mẫu → chạy lại, không lấy lại dữ liệu); prototype hiện thẻ 4 dòng, bảng dữ kiện, "Khớp". Câu chuyện gom chéo nguồn theo thực thể người đã duyệt trong bản chọn (chưa khớp tự động theo mã số thuế, tên miền). Trang quản trị › Mẫu tiêu đề sửa phần chữ của mẫu, xem trước, kiểm giọng, dựng lại tiêu đề trong trình duyệt từ biến của mẫu (`item.vars`). X đã chuyển (kiểu `social_post`). Tin nhập tay (blog, báo) chưa thành sự kiện có kiểu; prototype gộp chúng với thẻ từ nguồn cùng thực thể theo cùng luật cửa sổ (một thực thể = một thẻ), `feed-check` kiểm không còn hai thẻ cùng thực thể trong cửa sổ |
-| 5 | Backend: Postgres theo §7, API đọc theo hợp đồng | localStorage làm kho dữ liệu | Chưa |
+| 5 | Backend: SQLite theo §7, API đọc theo hợp đồng | localStorage làm kho dữ liệu | Chưa |
 
 Bước 1–4 chạy được ngay, với các nguồn hiện có làm bộ thử. Bước 5 không đổi hợp đồng.
 

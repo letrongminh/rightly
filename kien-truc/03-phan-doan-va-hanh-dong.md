@@ -1,6 +1,6 @@
 # Kiến trúc 03 — Phán đoán, NBA, vòng học (tầng 02–03)
 
-**Phiên bản:** 3.2 · **Ngày:** 30/11/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 3.3 · **Ngày:** 03/12/2026 (khoá chống race theo SQLite, [`01-nen-tang.md`](01-nen-tang.md) §8.2) · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md) §4.
 **Phục vụ:** **Lens** (tầng 02) + **Pipeline** (tầng 03) — lõi dùng chung của hai tầng: phán đoán (§2–§3) phục vụ Lens, NBA/soạn lời/outcome/vòng học (§3–§4) phục vụ Pipeline.
 **Liên quan:** [`../prd/02-lens.md`](../prd/02-lens.md) + [`../prd/03-pipeline.md`](../prd/03-pipeline.md) (yêu cầu) · [`./01-nen-tang.md`](./01-nen-tang.md) (nền tảng — **đọc trước**).
@@ -224,8 +224,8 @@ Có **bảng sự thật** (truth table) làm test cho đủ 9 NBA, gồm các c
 
 | Rào chắn | Lúc nào | Cách chống vượt khi đồng thời |
 |---|---|---|
-| **Trần thread (PIP-008)** | Khi **impression** (`POST /queue/impressions`, idempotent): `thread_claim` = `reserved`, hết hạn 24 giờ. Accept → `active`. Skip/hết hạn → `released` | `SELECT … FOR UPDATE` trên thread (hoặc advisory lock theo `thread_id`); đếm `reserved + active`; `UNIQUE (thread_id, tenant_id)` |
-| **Slot ngày (PIP-006)** | Khi **accept**: `rate_limit_counter.reserved++`; khi posted: `posted++`; huỷ: `reserved--` | Advisory lock theo `(tenant, platform, day)`; vượt trần → API trả **429** kèm thời điểm mở lại |
+| **Trần thread (PIP-008)** | Khi **impression** (`POST /queue/impressions`, idempotent): `thread_claim` = `reserved`, hết hạn 24 giờ. Accept → `active`. Skip/hết hạn → `released` | Giao dịch ghi `BEGIN IMMEDIATE` (SQLite, [`01-nen-tang.md`](01-nen-tang.md) §8.2; `SELECT … FOR UPDATE` nếu chuyển Postgres); đếm `reserved + active`; `UNIQUE (thread_id, tenant_id)` |
+| **Slot ngày (PIP-006)** | Khi **accept**: `rate_limit_counter.reserved++`; khi posted: `posted++`; huỷ: `reserved--` | Đếm và ghi trong cùng giao dịch `BEGIN IMMEDIATE` theo `(tenant, platform, day)`; vượt trần → API trả **429** kèm thời điểm mở lại |
 | **Quota outreach (PIP-009)** | Khi **accept**: `outreach_ledger` = `reserved`; posted → `posted`; huỷ/hết hạn 48 giờ → `released` | Lock theo `(tenant, day)`; đếm `reserved + posted` |
 | **Chấp nhận hợp lệ** | `POST /accept` | Chỉ nhận `verdict = act`, hoặc `review` đã có `review_confirmed_at`; NBA ∈ {wait, skip} → **422** |
 

@@ -1,6 +1,6 @@
 # KIẾN TRÚC — RIGHTLY
 
-**Phiên bản:** 4.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.2 · **Ngày:** 03/12/2026 (stack lưu trữ: SQLite thay Postgres, [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2) · **Trạng thái:** ✅ Có hiệu lực
 **Đây là gì:** hub kiến trúc. Nó chốt **xương sống dữ liệu, luật chung và ranh giới giữa các phần**, rồi dẫn tới ba tài liệu chi tiết trong [`kien-truc/`](kien-truc/).
 **Không chứa:** yêu cầu sản phẩm (→ [`PRD.md`](PRD.md)), giai đoạn và trạng thái (→ [`ROADMAP.md`](ROADMAP.md)).
 
@@ -117,7 +117,7 @@ Bản thô ở `data/<nguồn>/` (đã gitignore); token Apify lấy từ biến
 | Hạng mục | Hiện trạng |
 |---|---|
 | Web app | chưa có — là khoảng cách lớn nhất (`PLT-017`) |
-| Worker | `conversation-worker/` v0.4: chạy trên API giả lập, chưa gọi API thật. **Chỉ là tham chiếu** — prototype first, được viết lại toàn bộ trên stack đích (Next.js + Postgres 16 + pg-boss, [`kien-truc/02-radar.md`](kien-truc/02-radar.md) §15) |
+| Worker | `conversation-worker/` v0.4: chạy trên API giả lập, chưa gọi API thật. **Chỉ là tham chiếu** — prototype first, được viết lại toàn bộ trên stack đích (Next.js + SQLite + `sqlite-vec` + FTS5, embedding EmbeddingGemma 2 qua llama.cpp; [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2, [`kien-truc/02-radar.md`](kien-truc/02-radar.md) §15) |
 | Multi-tenant | chưa có |
 | Chi phí vận hành GĐ1 (Radar) | ~$5–15/ngày, chưa gồm Giả thuyết; không tăng theo số người đọc trừ Hỏi và digest ([`kien-truc/02-radar.md`](kien-truc/02-radar.md) §15.1) |
 | Chi phí dữ liệu cầu (GĐ2–3) | $2,00/1.000 bình luận Facebook qua provider · TikTok rẻ hơn 2–6 lần · YouTube gần $0 |
