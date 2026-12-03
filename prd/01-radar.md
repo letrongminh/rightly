@@ -204,7 +204,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 |---|---|---|---|
 | RAD-001 | **Sản phẩm mới:** Product Hunt, GitHub trending/Trendshift, Hacker News (Show HN); tin startup Việt Nam (RSS các trang công nghệ/startup VN) | GĐ1 | một phần |
 | RAD-002 | **Ai đang đầu tư:** tin tuyển dụng (TopCV, ITviec, VietnamWorks — vị trí AI/data/chuyển đổi số), gói thầu (muasamcong), tin gọi vốn (RSS/tin tức) | GĐ1 (tuyển dụng, gọi vốn) · GĐ2 (thầu) | một phần |
-| RAD-003 | **Sự kiện thị trường:** blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FPT, Viettel, VNG, MoMo, Zalo… (RSS/crawl trang công khai) | GĐ1 | một phần |
+| RAD-003 | **Sự kiện thị trường:** blog/changelog/trang tin của OpenAI, Anthropic, Google, Microsoft, Meta + FPT, Viettel, VNG, MoMo, Zalo… (RSS/crawl trang công khai) | GĐ1 | chưa có |
 | RAD-004 | **Tín hiệu cầu:** bình luận và bài trong nhóm Facebook công khai (provider), bình luận YouTube, Voz/Tinhte — theo ngách | GĐ2 | một phần |
 | RAD-005 | **Đo lực kéo bổ sung:** sao GitHub 7/30 ngày, upvote, thứ hạng trending; lượt truy cập web chỉ dùng khi đã chọn được nguồn đo | GĐ1 | một phần |
 | RAD-006 | Mỗi tín hiệu giữ `source_id`, `origin`, link gốc, ngày sự kiện | GĐ1 | một phần |
