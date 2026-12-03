@@ -21,7 +21,7 @@
   "family": "conversation",
   "connector": "http_json",
   "tier": "green",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0)",
   "capDay": 0,
   "capMonth": 0,
   "dedupe": "external_id = objectID của bài HN",
@@ -47,7 +47,11 @@
    "terms": "API công khai do HN và Algolia cung cấp cho mọi người; không đăng nhập",
    "purpose": "Phát hiện sản phẩm mới ra mắt và chủ đề cộng đồng kỹ thuật đang bàn quanh bán hàng B2B, AI agent",
    "pii": "Chỉ tên tài khoản HN công khai của người đăng",
-   "abroad": "Có: Algolia, HN (Mỹ)"
+   "abroad": "Có: Algolia, HN (Mỹ)",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày (PLT-025, nguồn Xanh)."
   },
   "backups": "Đường 2: API Firebase chính thức của HN (hacker-news.firebaseio.com), chỉ có top/new/show, không tìm theo từ khoá.",
   "notesExtra": "Link thẻ là trang thảo luận HN; link bài gốc trong bản ghi (attrs.link)."

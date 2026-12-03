@@ -17,7 +17,7 @@
     "family": "conversation",
     "connector": "apify_actor",
     "tier": "grey",
-    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4) và chi Apify hằng ngày vượt gói Free",
     "capDay": 0.2,
     "capMonth": 4,
     "dedupe": "external_id = id bài",
@@ -34,7 +34,11 @@
       "terms": "Bài công khai; Reddit chặn JSON công khai (403) nên đi qua Apify; API chính thức của Reddit cần đăng ký ứng dụng",
       "purpose": "Hiểu nỗi đau của người bán B2B (tìm khách, dữ liệu lead, công cụ đối thủ) để dựng chủ đề Nỗi đau",
       "pii": "Không giữ tên người dùng; che SĐT, email; trích dịch ẩn danh, kèm link bài gốc",
-      "abroad": "Có: Apify (EU), Reddit (Mỹ)"
+      "abroad": "Có: Apify (EU), Reddit (Mỹ)",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "cadence": "Hằng ngày",
+      "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
     },
     "backups": "Đường 2: Reddit Data API chính thức (đăng ký ứng dụng, có giới hạn miễn phí). Đường 3: actor solidcode/reddit-scraper ($0,003/bài).",
     "notesExtra": "Nhiều nhiễu: truy vấn “AI SDR” kéo cả bài về radio SDR, chứng khoán; bài đúng chủ đề tập trung ở r/sales, r/SaaS, r/gtmengineering."

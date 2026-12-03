@@ -17,7 +17,7 @@
     "family": "commercial",
     "connector": "apify_actor",
     "tier": "grey",
-    "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+    "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4) và chi Apify hằng ngày vượt gói Free",
     "capDay": 0.5,
     "capMonth": 10,
     "dedupe": "external_id = adArchiveID",
@@ -59,7 +59,11 @@
       "terms": "Thư viện quảng cáo Meta công khai, xem không cần đăng nhập; API chính thức ads_archive chỉ trả quảng cáo chính trị ngoài EU",
       "purpose": "Biết doanh nghiệp phần mềm, AI nào đang trả tiền quảng cáo tìm khách: dấu hiệu có ngân sách tăng trưởng",
       "pii": "Không (tên trang doanh nghiệp, nội dung quảng cáo); không lấy trang Giới thiệu",
-      "abroad": "Có: Apify (EU), Meta (Mỹ)"
+      "abroad": "Có: Apify (EU), Meta (Mỹ)",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "cadence": "Hằng ngày",
+      "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
     },
     "backups": "Đường 2: Meta Ad Library API (ads_archive) nếu Meta mở cho quảng cáo thương mại ở Việt Nam. Đường 3: actor data_xplorer/facebook-ads-library ($0,0005/quảng cáo).",
     "notesExtra": "Tìm theo từ khoá kéo nhiều nhiễu (nệm, mỹ phẩm, khoá học); cần lọc theo danh mục trang hoặc danh sách trang theo dõi."

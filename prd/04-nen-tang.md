@@ -1,6 +1,6 @@
 # PRD 04 — Nền tảng dùng chung
 
-**Phiên bản:** 1.3 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
+**Phiên bản:** 1.4 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái: [`../ROADMAP.md`](../ROADMAP.md) §4 · Kiến trúc nền tảng: [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md).
 **Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Nguồn dữ liệu* + nhóm yêu cầu A, K). Nội dung giữ nguyên, ID đánh lại thành `PLT-nnn`. 1.2 (01/12/2026): §4 thêm sáu nguồn đã chạy thử một lần và dẫn [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md) làm sổ nguồn; không đổi yêu cầu.
 
@@ -83,7 +83,7 @@ Quyết định D1 của PRD 2.0 vẫn giữ: **một provider (Apify) cho mọi
 
 ### 4.1. Sáu nguồn đã chạy thử một lần (01/12/2026)
 
-Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch** vì chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3). Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô ở `data/<nguồn>/` (đã gitignore).
+Mỗi nguồn chạy **một lần**, có người bấm và chọn kết quả; **chưa nguồn nào chạy theo lịch**. Tới 03/12/2026 lý do là chưa có người duyệt pháp lý (điều #3, [`06`](06-quan-tri-va-nguon-du-lieu.md) §3); từ 03/12/2026 CPO đã duyệt hằng ngày cho năm trong sáu nguồn ở mục này: Báo Đấu thầu, Reddit, G2, X, Meta Ad Library (VietnamWorks chưa; danh sách đủ 8 nguồn ở `prd/06` §10.1), nhưng chưa có worker chạy theo lịch, và nguồn Xám còn thiếu job xoá bản thô 30 ngày, DPIA, DPA (§5). Với nguồn đi qua Apify, dataset bị xoá ngay sau mỗi lần chạy; bản thô ở `data/<nguồn>/` (đã gitignore).
 
 | Nguồn | Tầng | Đường lấy | Kết quả một lần chạy | Chi phí | Đường khác bị chặn |
 |---|---|---|---|---|---|
@@ -108,7 +108,7 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 | 4 | **Thu thập tối thiểu** | Văn bản gốc tự xoá sau 30 ngày; chỉ giữ câu trích ≤ 300 ký tự + link + nhãn; che SĐT/email; không ghép hồ sơ người giữa các nền tảng |
 | 5 | **Không phân phối lại** | Không export toàn văn; UI chỉ hiện câu trích + link về nguồn |
 | 6 | **Truy vết nguồn gốc** | Mọi tín hiệu có `origin`, `source_tier`, `license_note`, `actor_id` |
-| 7 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám** (PLT-025) | **Cổng 0a**, trước cả spike: ý kiến sơ bộ của luật sư về Luật Bảo vệ dữ liệu cá nhân VN và luật dữ liệu cá nhân **của mọi thị trường có nguồn hoặc người dùng** (áp dụng ngay khi có nguồn hoặc người dùng ở đó; luật nào áp dụng do luật sư xác định, chưa xác nhận luật cụ thể) (căn cứ xử lý, thông báo, quyền chủ thể, chuyển dữ liệu ra nước ngoài khi dùng provider/LLM ở nước ngoài), điều khoản Meta/TikTok, và quyền với nội dung người dùng capture từ nhóm kín; sổ đăng ký pháp lý từng nguồn (căn cứ truy cập, mục đích, thời hạn lưu, người duyệt); DPIA/bản đồ dữ liệu; DPA với provider và LLM. Trước Cổng 1: mở rộng go cho việc dùng với design partner. Trước Cổng 2: ý kiến chính thức. Chưa có go thì chỉ chạy own-channel + capture + nguồn Xanh |
+| 7 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám** (PLT-025) | **Cổng 0a**, trước cả spike: **người duyệt pháp lý là CPO** (CPO chốt 03/12/2026, thay cho ý kiến sơ bộ của luật sư; CPO nhận rủi ro pháp lý). CPO duyệt từng nguồn trong sổ đăng ký pháp lý (căn cứ truy cập, mục đích, thời hạn lưu, dữ liệu cá nhân, chuyển ra nước ngoài, người duyệt, ngày duyệt, nhịp chạy); DPIA/bản đồ dữ liệu; DPA với provider và LLM. Ý kiến luật sư về Luật Bảo vệ dữ liệu cá nhân VN và luật dữ liệu cá nhân **của mọi thị trường có nguồn hoặc người dùng** (căn cứ xử lý, thông báo, quyền chủ thể, chuyển dữ liệu ra nước ngoài khi dùng provider/LLM ở nước ngoài), điều khoản Meta/TikTok, và quyền với nội dung người dùng capture từ nhóm kín là **khuyến nghị**, không còn là điều kiện chặn Cổng 0a. Trước Cổng 1: mở rộng go cho việc dùng với design partner. Trước Cổng 2: ý kiến chính thức. Chưa có go thì chỉ chạy own-channel + capture + nguồn Xanh |
 | 8 | **Minh bạch với khách** | Ghi rõ "dữ liệu từ web công khai qua bên thứ ba"; khách không bao giờ phải đưa thông tin đăng nhập |
 | 9 | **Đường Xanh song song** | Nộp App Review PPCA ngay; xây chụp 1 chạm và extension như nền móng lâu dài. **Vùng xám là cầu nối, không phải nền móng** |
 
@@ -169,7 +169,7 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 | PLT-022 | Dashboard nội bộ: phụ thuộc nguồn xám, sức khoẻ actor, chi phí theo nguồn | P0 | một phần |
 | PLT-023 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | P0 | một phần |
 | PLT-024 | **Nhật ký sự kiện hàng đợi:** `served`, `opened`, `accepted`, `skipped`, `expired` kèm phiên, thứ hạng, làn — nguồn dữ liệu cho TTD, acceptance, mở-không-quyết, overlap, phụ thuộc nguồn xám | **P0** | một phần |
-| PLT-025 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0**: ý kiến sơ bộ của luật sư, sổ đăng ký pháp lý từng nguồn (mục đích, điều khoản, căn cứ xử lý, DPA, chuyển dữ liệu ra nước ngoài, quyền với nội dung capture), bản đồ dữ liệu/DPIA, DPA với provider và nhà cung cấp LLM (§5). PPCA chỉ dùng nếu Meta duyệt **đúng mục đích** của sản phẩm | **P0** | chưa có |
+| PLT-025 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0**: CPO duyệt (thay ý kiến sơ bộ của luật sư, chốt 03/12/2026; luật sư là khuyến nghị), sổ đăng ký pháp lý từng nguồn (mục đích, điều khoản, căn cứ xử lý, DPA, chuyển dữ liệu ra nước ngoài, quyền với nội dung capture), bản đồ dữ liệu/DPIA, DPA với provider và nhà cung cấp LLM (§5). PPCA chỉ dùng nếu Meta duyệt **đúng mục đích** của sản phẩm | **P0** | một phần |
 ---
 
 ## 8. Câu hỏi mở

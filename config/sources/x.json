@@ -22,7 +22,7 @@
   "family": "conversation",
   "connector": "apify_actor",
   "tier": "grey",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4) và chi Apify hằng ngày vượt gói Free",
   "capDay": 0.25,
   "capMonth": 5,
   "dedupe": "external_id = id tweet",
@@ -60,7 +60,11 @@
    "terms": "Tweet công khai; truy cập qua actor không đăng nhập",
    "purpose": "Phát hiện ra mắt, thay đổi của đối thủ và tín hiệu thị trường từ tweet công khai; chỉ giữ câu trích ≤ 300 ký tự đã che SĐT/email, link, tác giả công khai",
    "pii": "Tên, handle công khai của tác giả; che SĐT/email trong nội dung",
-   "abroad": "Có: Apify (EU), X (Mỹ)"
+   "abroad": "Có: Apify (EU), X (Mỹ)",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
   },
   "backups": "Đường 2: actor apidojo/tweet-scraper ($0,40/1.000, gói Free chỉ trả 10 tweet nên cần gói trả phí). Đường 3: X API chính thức (gói trả phí)",
   "notesExtra": "Câu chuyện cùng thực thể gộp một thẻ (vd 3 tweet về ChatGPT for Sales)."

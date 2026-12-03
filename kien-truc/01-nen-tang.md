@@ -783,7 +783,7 @@ Tất cả đọc/ghi cùng một file SQLite trên cùng máy (§8.2). Ở v1 c
 - Đặt tên chủ đề vẫn gọi LLM `gemma-4-31B-it` của FPT AI.
 - Chưa đo RAM, CPU khi chạy cùng DB, web và worker trên VPS thật (bản Linux đã chạy được trong Docker).
 
-**Vị trí dữ liệu:** máy chủ ở Singapore (đã chọn ở [`02-radar.md`](02-radar.md) §15) vẫn là chuyển dữ liệu ra nước ngoài với dữ liệu thu ở Việt Nam; thuộc câu hỏi 5b ở §13 (ý kiến luật sư, PLT-025). Chạy embedding và rerank tại chỗ bớt một chỗ gửi văn bản ra bên thứ ba; LLM vẫn gửi.
+**Vị trí dữ liệu:** máy chủ ở Singapore (đã chọn ở [`02-radar.md`](02-radar.md) §15) vẫn là chuyển dữ liệu ra nước ngoài với dữ liệu thu ở Việt Nam; thuộc câu hỏi 5b ở §13 (CPO quyết theo PLT-025 từ 03/12/2026; ý kiến luật sư là khuyến nghị). Chạy embedding và rerank tại chỗ bớt một chỗ gửi văn bản ra bên thứ ba; LLM vẫn gửi.
 
 **Đã kiểm:** hai sidecar llama.cpp và lớp ý nghĩa chạy trên máy dev (macOS arm64) như ghi ở trên. SQLite và `sqlite-vec` chưa dựng. Chưa đo RAM và CPU khi chạy cùng lúc DB, hai model, web và worker trên một VPS (giả định, phải đo ở A0). Thông tin model và thư viện lấy từ tài liệu công khai: Google AI (EmbeddingGemma), kho `tursodatabase/turso`, `asg017/sqlite-vec` (releases), tài liệu llama.cpp server, blog Supabase 02/10/2026.
 
@@ -911,7 +911,7 @@ Tạo `schema.sql` + `types.ts` theo §2.2 (6 đối tượng + bảng phụ tr�
 | 4 | Phát hiện "posted" bằng author match có tin cậy với FB grey (handle có ổn định khi không đăng nhập)? | Đo ở Cổng 1; tỷ lệ thấp thì dùng nút bấm tay + tracked link | Cổng 1 |
 | 5 | Embedding model cho tiếng Việt (prefilter + RAG) | **Đã chốt model khởi đầu 03/12/2026:** EmbeddingGemma 2 (270M) qua llama.cpp, `sqlite-vec` (§8.2). Còn mở: giữ hay đổi sau bộ 200 câu gán nhãn; BM25 trước khi recall đủ | Cổng 1 |
 | 5a | Giá trị ngưỡng `act` (2,0 / 4,0), α = 10, β = 20, cửa sổ chín 14 ngày | Giá trị khởi đầu; tinh chỉnh bằng dữ liệu Cổng 1, ghi `scoring_version` | Hết Cổng 1 |
-| 5b | Provider/LLM đặt ở nước ngoài có phát sinh nghĩa vụ chuyển dữ liệu ra nước ngoài theo luật VN? | Theo ý kiến luật sư (PRD PLT-025) | Cổng 0a, trước mọi thu thập grey |
+| 5b | Provider/LLM đặt ở nước ngoài có phát sinh nghĩa vụ chuyển dữ liệu ra nước ngoài theo luật VN? | CPO quyết (PRD PLT-025, CPO là người duyệt pháp lý từ 03/12/2026); ý kiến luật sư là khuyến nghị | Cổng 0a, trước mọi thu thập grey |
 | 6 | Phân quyền người dùng cho agency (nhiều khách trong một workspace) | **Đa dự án đã chốt** (`project`); còn mở: vai trò, quyền xem pipeline giữa người dùng | Trước gói Team |
 | 7 | Giữ v3 như app riêng? | Gộp vào web app (khuyến nghị) | Cổng 2 |
 

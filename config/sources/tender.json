@@ -17,7 +17,7 @@
   "family": "commercial",
   "connector": "list_detail",
   "tier": "green",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0)",
   "capDay": 0,
   "capMonth": 0,
   "dedupe": "external_id = mã TBMT (IB…) + phiên bản",
@@ -44,10 +44,14 @@
    ]
   ],
   "legal": {
-   "terms": "Thông báo mời thầu là dữ liệu công bố theo Luật Đấu thầu (cùng nội dung với muasamcong, tầng Xanh theo prd/04 §3); robots.txt không chặn trang tìm kiếm. Căn cứ này cần người duyệt pháp lý ký trước khi chạy theo lịch",
+   "terms": "Thông báo mời thầu là dữ liệu công bố theo Luật Đấu thầu (cùng nội dung với muasamcong, tầng Xanh theo prd/04 §3); robots.txt không chặn trang tìm kiếm. Căn cứ này cần người duyệt pháp lý ký trước khi chạy theo lịch (CPO đã duyệt 03/12/2026)",
    "purpose": "Phát hiện cơ quan, doanh nghiệp đang mở thầu mua phần mềm, dịch vụ AI, chuyển đổi số: tín hiệu cho khách bán vào khu vực công",
    "pii": "Không (tên cơ quan, tên gói thầu)",
-   "abroad": "Không"
+   "abroad": "Không",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày (PLT-025, nguồn Xanh)."
   },
   "backups": "Đường 2: muasamcong.mof.gov.vn (nguồn gốc). Ô tìm kiếm ở đó bắt buộc reCAPTCHA nên không tự động; chỉ dùng để người tra mã IB. Đường 3: đăng ký nhận tin của Báo Đấu thầu.",
   "notesExtra": "Trang tìm kiếm không có link riêng từng thông báo: mỗi tin kèm mã TBMT (IB…) và mã thông tin để tra lại. Không có ngày đóng thầu: trang tìm kiếm chỉ có ngày đăng báo, không có trang chi tiết; ngày đóng thầu chỉ có trên muasamcong (bắt reCAPTCHA, không tự động). Hạn Cơ hội cho đấu thầu vì vậy tính bằng ngày đăng báo + 30 ngày và ghi rõ cách tính (kiểm 01/12/2026)."

@@ -21,7 +21,7 @@
   "family": "launch",
   "connector": "rss + apify_actor",
   "tier": "grey",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0), chưa có job xoá bản thô sau 30 ngày (prd/04 §5 #4) và chi Apify hằng ngày vượt gói Free",
   "capDay": 0,
   "capMonth": 0,
   "dedupe": "external_id = id bài ra mắt (Post/…)",
@@ -48,10 +48,14 @@
    ]
   ],
   "legal": {
-   "terms": "Feed công khai do Product Hunt phát; robots.txt không chặn /feed. Số bình chọn đọc trang qua actor Apify (Xám). API GraphQL mặc định cấm dùng thương mại nếu chưa xin phép: chưa dùng. D4 chốt 03/12/2026 (CPO): dùng đường Xám này (feed + actor Apify), không dùng API GraphQL; áp rào chắn tầng Xám prd/04 §5; chạy theo lịch cần go/no-go PLT-025",
+   "terms": "Feed công khai do Product Hunt phát; robots.txt không chặn /feed. Số bình chọn đọc trang qua actor Apify (Xám). API GraphQL mặc định cấm dùng thương mại nếu chưa xin phép: chưa dùng. D4 chốt 03/12/2026 (CPO): dùng đường Xám này (feed + actor Apify), không dùng API GraphQL; áp rào chắn tầng Xám prd/04 §5; chạy theo lịch cần go/no-go PLT-025 (CPO đã duyệt hằng ngày 03/12/2026)",
    "purpose": "Phát hiện sản phẩm mới ra mắt cạnh tranh hoặc bổ sung cho công cụ bán hàng B2B, và công cụ AI mới",
    "pii": "Không giữ tên người ra mắt",
-   "abroad": "Có: Product Hunt (Mỹ), Apify (EU)"
+   "abroad": "Có: Product Hunt (Mỹ), Apify (EU)",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
   },
   "backups": "Đường 2: API GraphQL v2 với token nhà phát triển (cần xin phép hello@producthunt.com cho mục đích thương mại). Đường 3: chỉ feed, không số bình chọn.",
   "notesExtra": "Ngày ra mắt lấy của actor. Chỉ nhận khi lần ra mắt rơi vào [ngày đăng bài − 1, + 30], đã diễn ra trước lúc chạy, và là lần ra mắt mới nhất của sản phẩm; không đạt thì bỏ khỏi lần chạy. Số bình chọn là số lúc chụp."

@@ -21,7 +21,7 @@
   "family": "adoption",
   "connector": "http_json",
   "tier": "green",
-  "schedule": "Chưa chạy theo lịch (chạy thử tay)",
+  "schedule": "Đã duyệt hằng ngày (CPO, 03/12/2026); chưa bật vì chưa có worker chạy theo lịch (A0)",
   "capDay": 0,
   "capMonth": 0,
   "dedupe": "external_id = id repo",
@@ -51,7 +51,11 @@
    "terms": "REST API chính thức của GitHub, dữ liệu repo công khai; không đăng nhập",
    "purpose": "Phát hiện công cụ mã nguồn mở mới thay thế hoặc bổ sung cho sản phẩm bán hàng B2B, đo mức quan tâm bằng số sao",
    "pii": "Chỉ tên tài khoản chủ repo công khai",
-   "abroad": "Có: GitHub (Mỹ)"
+   "abroad": "Có: GitHub (Mỹ)",
+   "approver": "CPO",
+   "approvedAt": "03/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO duyệt chạy theo lịch hằng ngày (PLT-025, nguồn Xanh)."
   },
   "backups": "Đường 2: trang github.com/trending (không có API, cần đọc trang: chưa dùng). Đà tăng sao trong 7 ngày cần hai lần chụp.",
   "notesExtra": "Số sao là của thời điểm chụp; thẻ ghi rõ \"sau N ngày từ lúc tạo\"."
