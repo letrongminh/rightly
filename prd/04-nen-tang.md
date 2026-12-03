@@ -1,6 +1,6 @@
 # PRD 04 — Nền tảng dùng chung
 
-**Phiên bản:** 1.2 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
+**Phiên bản:** 1.3 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **cả ba tầng**
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái: [`../ROADMAP.md`](../ROADMAP.md) §4 · Kiến trúc nền tảng: [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md).
 **Nguồn gốc:** tách từ PRD Pipeline 3.2 (mục *Nguồn dữ liệu* + nhóm yêu cầu A, K). Nội dung giữ nguyên, ID đánh lại thành `PLT-nnn`. 1.2 (01/12/2026): §4 thêm sáu nguồn đã chạy thử một lần và dẫn [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md) làm sổ nguồn; không đổi yêu cầu.
 
@@ -108,7 +108,7 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 | 4 | **Thu thập tối thiểu** | Văn bản gốc tự xoá sau 30 ngày; chỉ giữ câu trích ≤ 300 ký tự + link + nhãn; che SĐT/email; không ghép hồ sơ người giữa các nền tảng |
 | 5 | **Không phân phối lại** | Không export toàn văn; UI chỉ hiện câu trích + link về nguồn |
 | 6 | **Truy vết nguồn gốc** | Mọi tín hiệu có `origin`, `source_tier`, `license_note`, `actor_id` |
-| 7 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám** (PLT-025) | **Cổng 0a**, trước cả spike: ý kiến sơ bộ của luật sư về Luật Bảo vệ dữ liệu cá nhân VN (căn cứ xử lý, thông báo, quyền chủ thể, chuyển dữ liệu ra nước ngoài khi dùng provider/LLM ở nước ngoài), điều khoản Meta/TikTok, và quyền với nội dung người dùng capture từ nhóm kín; sổ đăng ký pháp lý từng nguồn (căn cứ truy cập, mục đích, thời hạn lưu, người duyệt); DPIA/bản đồ dữ liệu; DPA với provider và LLM. Trước Cổng 1: mở rộng go cho việc dùng với design partner. Trước Cổng 2: ý kiến chính thức. Chưa có go thì chỉ chạy own-channel + capture + nguồn Xanh |
+| 7 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám** (PLT-025) | **Cổng 0a**, trước cả spike: ý kiến sơ bộ của luật sư về Luật Bảo vệ dữ liệu cá nhân VN và luật dữ liệu cá nhân **của mọi thị trường có nguồn hoặc người dùng** (áp dụng ngay khi có nguồn hoặc người dùng ở đó; luật nào áp dụng do luật sư xác định, chưa xác nhận luật cụ thể) (căn cứ xử lý, thông báo, quyền chủ thể, chuyển dữ liệu ra nước ngoài khi dùng provider/LLM ở nước ngoài), điều khoản Meta/TikTok, và quyền với nội dung người dùng capture từ nhóm kín; sổ đăng ký pháp lý từng nguồn (căn cứ truy cập, mục đích, thời hạn lưu, người duyệt); DPIA/bản đồ dữ liệu; DPA với provider và LLM. Trước Cổng 1: mở rộng go cho việc dùng với design partner. Trước Cổng 2: ý kiến chính thức. Chưa có go thì chỉ chạy own-channel + capture + nguồn Xanh |
 | 8 | **Minh bạch với khách** | Ghi rõ "dữ liệu từ web công khai qua bên thứ ba"; khách không bao giờ phải đưa thông tin đăng nhập |
 | 9 | **Đường Xanh song song** | Nộp App Review PPCA ngay; xây chụp 1 chạm và extension như nền móng lâu dài. **Vùng xám là cầu nối, không phải nền móng** |
 

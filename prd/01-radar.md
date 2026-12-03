@@ -1,9 +1,9 @@
 # PRD 01 — Radar (tầng 01, GĐ1–2)
 
-**Phiên bản:** 4.5 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.6 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
-**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ.
+**Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ. 4.5 → 4.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §3.2, §14, RAD-056 bỏ chỗ chỉ Việt Nam; dòng thẻ thành "Hợp với thị trường của bạn?". Không đổi ID.
 
 > **Đọc nhanh — 5 điều đổi so với 3.2**
 > 1. **Thứ tự mới:** xây **Radar miễn phí** (feed tình báo thị trường) làm phễu trước; **Pipeline trả phí** (hàng đợi + NBA của 3.2) làm sau, bán cho tệp người đọc trung thành.
@@ -55,7 +55,7 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 ### 2.2. Người đọc (giai đoạn 1–2)
 
-**Người làm sản phẩm/dịch vụ B2B ở Việt Nam:**
+**Người làm sản phẩm/dịch vụ B2B, bắt đầu từ Việt Nam** (thị trường toàn cầu, §2.4):
 
 | Persona | Họ cần gì từ Radar | Lý do quay lại |
 |---|---|---|
@@ -70,8 +70,8 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 
 ### 2.4. Thị trường và góc nhìn
 
-- **Việt Nam, tiếng Việt.**
-- Nguồn **toàn cầu + Việt Nam**, nhưng mọi thẻ được **diễn giải theo góc Việt Nam**: thẻ nào cũng có dòng "Hợp với thị trường Việt Nam?" (cách Disrupt Radar làm với thị trường Nga).
+- **Người dùng ở mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). **Việt Nam là thị trường đầu tiên**: nơi RIGHTLY có nguồn riêng dày nhất, không phải giới hạn. Giao diện hiện bằng tiếng Việt; ngày, tiền, số và câu chữ không gắn cứng Việt Nam (ngôn ngữ giao diện thứ hai: §13.2 Q6a).
+- Nguồn **toàn cầu + nguồn riêng từng thị trường**; mọi thẻ được **diễn giải theo thị trường của người đọc**: thẻ nào cũng có dòng "Hợp với thị trường của bạn?", thị trường lấy từ hồ sơ. Chưa khai thị trường thì **không hiện dòng này** và hỏi một lần; không mặc định Việt Nam (persona RIGHTLY ở chế độ dữ liệu thật khai Việt Nam). Ý tưởng lấy từ cách Disrupt Radar làm với thị trường Nga.
 - **Phạm vi chủ đề:** làn cung và sự kiện bao quát **"AI & công nghệ cho doanh nghiệp"**; làn cầu bắt đầu **sâu một ngách** (AI/automation cho doanh nghiệp), mỗi tháng thêm một ngách.
 
 ---
@@ -97,7 +97,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 
 Chi tiết về Disrupt Radar: [`../research/R06-disrupt-radar.md`](../research/R06-disrupt-radar.md).
 
-**Chiến lược với Disrupt Radar:** chấp nhận **copy phần họ làm tốt** (mô hình dữ liệu, thẻ, guest-first, báo cáo giả thuyết) và **thắng ở chỗ họ yếu**: tín hiệu cầu, góc Việt Nam, watchlist/digest, SEO/chia sẻ, và cầu nối sang hành động.
+**Chiến lược với Disrupt Radar:** chấp nhận **copy phần họ làm tốt** (mô hình dữ liệu, thẻ, guest-first, báo cáo giả thuyết) và **thắng ở chỗ họ yếu**: tín hiệu cầu, góc nhìn theo thị trường của người đọc (bắt đầu từ Việt Nam), watchlist/digest, SEO/chia sẻ, và cầu nối sang hành động.
 
 ---
 
@@ -302,7 +302,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | RAD-053 | **Nguồn Hugging Face** cho làn Sản phẩm mới: mô hình, dataset, Space đang lên (`trendingScore`, downloads, likes) qua API công khai | GĐ1 | chưa có |
 | RAD-054 | **Google Trends Việt Nam làm nguồn kiểm chứng, không làm đầu vào**: tra tên chủ đề nỗi đau và thực thể đã phát hiện; kết quả là một nhóm nguồn trong RAD-051. Dùng API chính thức (đang alpha, phải xin quyền); lượng tìm quá thấp thì ghi "chưa đủ dữ liệu tìm kiếm", không suy diễn | GĐ2 | chưa có |
 | RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | một phần |
-| RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với VN?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
+| RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với thị trường của bạn?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
 
 ### K. Chế độ dữ liệu thật (thêm 01/12/2026)
 
@@ -490,6 +490,8 @@ Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp d�
 | Q3 | Digest mặc định hằng ngày hay hằng tuần | Khi A/B trong GĐ1 đủ mẫu |
 | Q4 | ~~Kiến trúc phần Radar~~ — **đã có:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md) 1.1 (29/11/2026); còn 8 quyết định mở ở §17 của tài liệu đó | Xong |
 | Q5 | Pipeline có cần ICP rộng hơn (theo tệp người đọc và danh sách chờ đủ chuẩn thực tế) không | Trước GĐ3 |
+| Q6a | Ngôn ngữ giao diện thứ hai (tiếng Anh?), theo tiền đề thị trường toàn cầu (03/12/2026); theo dõi ở [`../ROADMAP.md`](../ROADMAP.md) §6.1 D12 | CPO, trước GĐ2 |
+| Q6b | Thị trường nguồn riêng thứ hai, và có đo cổng ngoài Việt Nam không; theo dõi ở [`../ROADMAP.md`](../ROADMAP.md) §6.1 D13 | CPO, trước GĐ2 |
 
 ---
 
@@ -500,7 +502,7 @@ Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp d�
 - Gói trả phí.
 - Đội nhóm, phân quyền.
 - Ứng dụng di động gốc (dùng PWA).
-- Thị trường ngoài Việt Nam.
+- Nguồn riêng cho thị trường ngoài Việt Nam (người dùng ở đó vẫn dùng được nguồn toàn cầu và `web_research`, [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §3.3).
 
 ---
 

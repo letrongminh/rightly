@@ -1,8 +1,8 @@
 # PRD 03 — Pipeline (tầng 03, GĐ3)
 
-**Phiên bản:** 3.5 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
+**Phiên bản:** 3.6 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái và cổng: [`../ROADMAP.md`](../ROADMAP.md) §3, §4 · Kiến trúc: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md).
-**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**. 3.5 (01/12/2026): ghi giao diện tầng 03 hiện là tab **Cơ hội** theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md); yêu cầu chức năng, chỉ số và luồng nghiệp vụ không đổi.
+**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**. 3.5 (01/12/2026): ghi giao diện tầng 03 hiện là tab **Cơ hội** theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md); yêu cầu chức năng, chỉ số và luồng nghiệp vụ không đổi. 3.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §12 coi Việt Nam là thị trường đầu tiên, không phải giới hạn; không đổi ID.
 
 ---
 
@@ -90,7 +90,7 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 **Định nghĩa:** người bán **đứng tên thật**, bán thứ mà người mua **cân nhắc, so sánh, hỏi ý kiến trước khi mua**. Có thể là B2B hoặc B2C. Tiêu chí là **hành vi mua**, không phải loại khách.
 
-**Beachhead v1 (Việt Nam):**
+**Beachhead v1 (Việt Nam, thị trường đầu tiên; sản phẩm phục vụ mọi thị trường, §2.4):**
 
 | Phân khúc | Họ bán gì | Họ cần gì từ sản phẩm |
 |---|---|---|
@@ -112,11 +112,13 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 ### 2.4. Thị trường
 
+**Sản phẩm phục vụ mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). Thứ tự dưới đây là thứ tự **xây nguồn riêng và đo cổng**, không phải giới hạn người dùng: người bán ở thị trường chưa có nguồn riêng vẫn dùng được nguồn toàn cầu và `web_research` (cờ "chỉ có web").
+
 | Thứ tự | Thị trường | Ghi chú |
 |---|---|---|
-| **1** | **Việt Nam** | Beachhead. Không có tool SMB làm intent-engagement *(chưa kiểm chứng đầy đủ)*; các phần mềm "quét group/lọc UID" phổ biến nhưng dựa vào tài khoản đăng nhập và không đưa ra quyết định |
-| 2 | Nhật, Philippines | Sau khi qua cổng 2 ở VN |
-| 3 | Toàn cầu (EN) | Làm sau. Thị trường bão hoà, khuôn mở lời đã bị nhận diện (Phụ lục A.3) |
+| **1** | **Việt Nam** | Beachhead: nguồn riêng dày nhất, đo Cổng 0–2 ở đây trước. Không có tool SMB làm intent-engagement *(chưa kiểm chứng đầy đủ)*; các phần mềm "quét group/lọc UID" phổ biến nhưng dựa vào tài khoản đăng nhập và không đưa ra quyết định |
+| 2 | Nhật, Philippines | Ứng viên tiếp theo cho nguồn riêng (giả định cũ, chờ D13 ở [`../ROADMAP.md`](../ROADMAP.md) §6.1) |
+| — | Thị trường khác (mọi ngôn ngữ) | Dùng được từ đầu qua nguồn toàn cầu và `web_research`. Thị trường tiếng Anh cạnh tranh gắt, khuôn mở lời đã bị nhận diện (Phụ lục A.3). Có đo cổng ngoài Việt Nam hay không: chờ D13 |
 
 ### 2.5. Người mua của beachhead nói chuyện ở đâu
 
@@ -473,7 +475,7 @@ Xem [`../ROADMAP.md`](../ROADMAP.md) §2 (cổng mở giai đoạn) và §3 (c�
 - Gửi tự động, đăng tự động, chuỗi follow-up tự động.
 - Bất cứ thứ gì thuộc tầng 🔴.
 - Làm giàu liên hệ cá nhân (tìm email/SĐT).
-- B2C giá thấp; Reddit, X (chờ giấy phép); thị trường ngoài VN.
+- B2C giá thấp; Reddit, X (chờ giấy phép); nguồn riêng cho thị trường ngoài VN (người bán ở đó vẫn dùng nguồn toàn cầu, §2.4).
 - Marketplace hai phía.
 - CRM đầy đủ (chỉ pipeline hẹp, theo PIP-020).
 

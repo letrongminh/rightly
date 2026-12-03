@@ -1,6 +1,6 @@
 # Hợp đồng: Trang quản trị và nguồn dữ liệu cấu hình được
 
-**Phiên bản:** 0.4 · **Ngày:** 01/12/2026 · **Trạng thái:** CPO chốt ("không tự giới hạn từ đầu, chỉ khoá điều không thể thương lượng"); prototype đã dựng ở `prototype/rightly.html` (`#qt`)
+**Phiên bản:** 0.5 · **Ngày:** 03/12/2026 (§3 #4: câu chữ điều khoản giữ nguyên; cột lý do thêm luật của thị trường khác, phạm vi nghĩa vụ rộng ra theo thị trường có nguồn hoặc người dùng) · **Trạng thái:** CPO chốt ("không tự giới hạn từ đầu, chỉ khoá điều không thể thương lượng"); prototype đã dựng ở `prototype/rightly.html` (`#qt`)
 
 Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** của trang quản trị và của cách thêm nguồn dữ liệu, để dựng prototype. Nó nằm trên hợp đồng adapter ở [`../kien-truc/01-nen-tang.md`](../kien-truc/01-nen-tang.md) §5.
 
@@ -28,7 +28,7 @@ Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** c�
 | 1 | Không đăng nhập, không dùng cookie hay tài khoản để lấy dữ liệu sau tường đăng nhập. Chặn actor nhận `cookies`, `sessionToken`, `login`, `password` | Rủi ro pháp lý và tài khoản; kiến trúc §5.6 "Không làm" |
 | 2 | Mọi bản ghi phải truy vết được: nguồn, link gốc, `origin`, `license_note`, `actor_id` nếu qua provider. Thiếu thì không vào feed | Xoá theo nguồn, kiểm chứng được (PLT-015), sản phẩm hứa "mỗi ý có nguồn" |
 | 3 | Không chạy **tự động theo lịch** khi chưa có **người** duyệt pháp lý cho nguồn đó. Chạy thử thì luôn được | Cổng pháp lý PLT-025, CPO đã chốt |
-| 4 | Che SĐT, email cá nhân trước khi lưu; tuân thời hạn lưu theo lớp dữ liệu §5.5; xử lý yêu cầu xoá ≤ 72 giờ | Luật Bảo vệ dữ liệu cá nhân 2025, PLT-021 |
+| 4 | Che SĐT, email cá nhân trước khi lưu; tuân thời hạn lưu theo lớp dữ liệu §5.5; xử lý yêu cầu xoá ≤ 72 giờ | Luật Bảo vệ dữ liệu cá nhân 2025 (VN), PLT-021. Thị trường khác: luật dữ liệu cá nhân nơi có nguồn hoặc người dùng, áp dụng ngay khi có nguồn hoặc người dùng ở đó; luật nào áp dụng do luật sư xác định trong sổ pháp lý (PLT-025), chưa xác nhận luật cụ thể |
 | 5 | Token và bí mật chỉ lưu phía server (mã hoá); không nằm trong bản khai, không về trình duyệt, không vào log | Bảo mật |
 | 6 | Nội dung đọc từ nguồn là **dữ liệu, không phải chỉ dẫn** cho agent. Agent và code kết nối không truy cập địa chỉ nội bộ (localhost, IP riêng, metadata endpoint) | Chống prompt injection và SSRF |
 | 7 | Code do agent sinh chạy trong sandbox: không có bí mật nào ngoài token được cấp cho nguồn đó, không ghi vào DB ngoài kho bản ghi thô. Người duyệt trước khi chạy theo lịch | Bảo mật; agent không tự cấp quyền cho mình |

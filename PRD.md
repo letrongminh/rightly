@@ -1,9 +1,10 @@
 # PRD — RIGHTLY
 
-**Phiên bản:** 5.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 5.2 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới các phần chi tiết trong [`prd/`](prd/) (01–06).
 **Ba tài liệu chính của repo:** `PRD.md` (tài liệu này) · [`ROADMAP.md`](ROADMAP.md) (đang ở đâu, khi nào mở giai đoạn) · [`KIEN-TRUC.md`](KIEN-TRUC.md) (xây thế nào).
 **Bằng chứng:** mọi khẳng định về thị trường/đối thủ đều dẫn tới [`research/INDEX.md`](research/INDEX.md), không tự định nghĩa lại.
+**Thay đổi 5.2 (03/12/2026):** thêm tiền đề thị trường toàn cầu vào §6; `prd/01`, `prd/03` bỏ chỗ loại người dùng ngoài Việt Nam (chỉ còn hoãn nguồn riêng cho thị trường khác); `prd/04`, `prd/06` mở căn cứ luật dữ liệu theo thị trường; `prd/08` H4 lấy thị trường từ hồ sơ.
 **Thay đổi 5.1 (01/12/2026):** mô tả đúng prototype 01/12/2026 — bốn tab Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi; Cơ hội/Mang đi thay "Việc của tôi"/"Theo đuổi"; dẫn thêm hai hợp đồng `prd/05`, `prd/06`. Không đổi yêu cầu nào.
 
 ## Cách đọc
@@ -127,7 +128,8 @@ Chỉ số chi tiết theo tầng: [`prd/01-radar.md`](prd/01-radar.md) §5 · [
 |---|---|---|
 | Khác công cụ tìm lead ở đâu? | Bán **quyết định + kết quả đo được**, không bán danh bạ hay số lượng tiếp cận | [`research/R01`](research/R01-thi-truong-doi-thu-toan-cau.md) §8 |
 | Khác revenue intelligence ở đâu? | Họ đóng vòng **từ CRM**; RIGHTLY đóng vòng **ở nơi chưa có CRM** | [`research/R01`](research/R01-thi-truong-doi-thu-toan-cau.md) §6 |
-| Khác đối thủ Việt Nam ở đâu? | Họ dùng phiên Facebook của khách (vùng đỏ) và không có vòng học; ta không cần quyền ghi, có vòng học | [`research/R02`](research/R02-viet-nam-va-sea.md) §2 |
+| Khác công cụ quét nhóm địa phương ở đâu (ví dụ ở Việt Nam, thị trường đầu tiên)? | Họ dùng phiên Facebook của khách (vùng đỏ) và không có vòng học; ta không cần quyền ghi, có vòng học | [`research/R02`](research/R02-viet-nam-va-sea.md) §2 |
+| Phục vụ thị trường nào? | **Mọi thị trường** (CPO, 03/12/2026). Việt Nam là nơi dữ liệu dày nhất để bắt đầu, không phải giới hạn; luật dữ liệu, định dạng và câu chữ phải dùng được ngoài Việt Nam | [`prd/05`](prd/05-co-hoi-va-hoi-rightly.md) §1 |
 | Vì sao không bị platform nuốt? | Vì tầng không thể bundle là **outcome ngoài CRM** | [`research/R03`](research/R03-san-pham-da-kiem-chung.md) §9 |
 
 ---
