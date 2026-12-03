@@ -52,8 +52,8 @@ Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng
 
 | Khối | Đã có | Thiếu trên stack đích |
 |---|---|---|
-| **1. Hợp đồng dữ liệu** | `schemas/` 4 hợp đồng; `config/sources/`; `scripts/records.mjs` chạy 01–02/12/2026 | Bảng `entity`/`occurrence`/`card` trên SQLite ([`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2); khoá idempotency ở DB |
-| **2. Nội dung** | 10 script fetch; `config/event_types.json`; `scripts/feed-build.mjs`; `scripts/semantic.mjs` 02/12/2026 | Adapter chạy lịch (chờ PLT-025); Hugging Face, RSS sự kiện/startup, D4; bộ mẫu RAD-056 |
+| **1. Hợp đồng dữ liệu** | `schemas/` 4 hợp đồng; `config/sources/`; `scripts/records.mjs` chạy 01–02/12/2026; stack lưu trữ đã chốt 03/12/2026 (SQLite + `sqlite-vec` + FTS5), chưa dựng | Bảng `entity`/`occurrence`/`card` trên SQLite ([`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2); khoá idempotency ở DB |
+| **2. Nội dung** | 10 script fetch; `config/event_types.json`; `scripts/feed-build.mjs`; `scripts/semantic.mjs` (03/12/2026: embed và rerank chạy llama.cpp tại chỗ trên macOS và Linux, nhà cung cấp online như FPT đổi được bằng cấu hình) | Adapter chạy lịch (chờ PLT-025); Hugging Face, RSS sự kiện/startup, D4; bộ mẫu RAD-056 |
 | **3. Đọc** | Prototype 4 tab, sheet tin, trang thực thể/chủ đề, quản trị `#qt` | SSR + sitemap + OG (D7); nhật ký sự kiện PLT-024; đăng nhập thật |
 | **4. Giữ chân** | Prototype Theo dõi, digest mô phỏng, Hỏi RIGHTLY, onboarding, chia sẻ; công tắc nguồn ở `#qt` | Auth thật (RAD-039); email digest + SPF/DKIM (D7); dashboard §5.2; kill switch chạy thật |
 
