@@ -96,6 +96,15 @@ async function main() {
       }
       // gỡ cờ cách ly của macOS cho bản đã kiểm sha256
       if (process.platform === "darwin") { try { execFileSync("xattr", ["-dr", "com.apple.quarantine", srvDir]); } catch {} }
+      // Linux: thiếu thư viện hệ thống thì báo đúng gói cần cài (bản kê: system_packages), không để lỗi nạp .so khó hiểu
+      if (process.platform === "linux") {
+        let missing = [];
+        try { missing = execFileSync("ldd", [path.join(srvDir, "llama-server")], { cwd: srvDir }).toString().split("\n").filter((l) => /not found/.test(l)).map((l) => l.trim().split(/\s/)[0]); } catch {}
+        if (missing.length) {
+          const pk = bin.system_packages?.apt || [];
+          throw new Error(`llama-server thiếu thư viện hệ thống: ${missing.join(", ")}.${pk.length ? ` Cài: sudo apt-get install -y ${pk.join(" ")}` : ""} Rồi chạy lại llama-setup.mjs (gói đã tải được giữ lại).`);
+        }
+      }
       const v = execFileSync(path.join(srvDir, "llama-server"), ["--version"], { stdio: ["ignore", "pipe", "pipe"] }).toString() + "";
       fs.writeFileSync(path.join(srvDir, MARK), new Date().toISOString() + "\n");
       fs.rmSync(llamaDir, { recursive: true, force: true });

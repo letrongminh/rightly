@@ -10,6 +10,32 @@
         "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-macos-arm64.tar.gz",
         "sha256": "70311c4751ed3221e63f47769327dd088d7400f76dcfb81c66ec843db165814d",
         "size": 16889601
+      },
+      "linux-x64": {
+        "asset": "llama-b12774-bin-ubuntu-x64.tar.gz",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-ubuntu-x64.tar.gz",
+        "sha256": "ab5837cca2317cfb7ecb5f85b550934e7355cd9df74cdde6e106581457034dbb",
+        "size": 23454685,
+        "_doc": "Bản CPU cho VPS Linux x86_64 (Ubuntu). Bản CUDA/Vulkan có trong cùng release nếu máy có GPU.",
+        "system_packages": {
+          "apt": [
+            "libgomp1"
+          ],
+          "_doc": "llama-server bản Linux nạp libgomp.so.1 (OpenMP); Ubuntu bản tối giản chưa có. Cài: sudo apt-get install -y libgomp1"
+        }
+      },
+      "linux-arm64": {
+        "asset": "llama-b12774-bin-ubuntu-arm64.tar.gz",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-ubuntu-arm64.tar.gz",
+        "sha256": "068e15b27cfaf2733855c313baad26fbce84952cbb770500e806073c41aa4214",
+        "size": 19014279,
+        "_doc": "Bản CPU cho VPS Linux ARM64 (Ubuntu, vd Graviton/Ampere).",
+        "system_packages": {
+          "apt": [
+            "libgomp1"
+          ],
+          "_doc": "llama-server bản Linux nạp libgomp.so.1 (OpenMP); Ubuntu bản tối giản chưa có. Cài: sudo apt-get install -y libgomp1"
+        }
       }
     }
   },
