@@ -140,7 +140,7 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 |---|---|---|---|
 | PLT-001 | Tìm điểm vào ở **cả bài đăng lẫn bình luận** | P0 | một phần |
 | PLT-002 | Lọc nhanh bằng LLM; chỉ bung sâu các luồng đáng giá (~20%, tối thiểu 5) | P0 | một phần |
-| PLT-003 | Bung đủ cây bình luận (Facebook, YouTube, TikTok, Voz qua provider) | P0 | chưa có |
+| PLT-003 | Bung đủ cây bình luận (Facebook, YouTube, TikTok, Voz qua provider) | P0 | một phần |
 | PLT-004 | Quét lại sau 6/24/72 giờ (nguồn Xanh) hoặc 24/72 giờ (nguồn Xám); dedupe bằng `content_hash` | P0 | một phần |
 | PLT-005 | Đọc luật cộng đồng (nội quy nhóm/subreddit) và gắn mức rủi ro | P0 | một phần |
 | PLT-006 | **Nhóm Facebook công khai** qua provider, không đăng nhập (tầng 🟠) | **P0** | chưa có |
@@ -152,7 +152,7 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 | PLT-012 | **Extension "đọc khi bạn lướt":** tô sáng tín hiệu trên trang người dùng đang xem, 1 chạm đưa vào hàng đợi. Không tự cuộn, không chạy nền, không tự mở trang | P1, **chờ ý kiến luật sư** (Q7) | chưa có |
 | PLT-013 | Voz, Tinhte, Viblo; HN giữ làm đường sống không phụ thuộc provider | P1 | một phần |
 | PLT-014 | Gắn `market`, `lang`, **`source_id`**, **`source_tier` (green/grey/capture)**, `origin`, `license_note` cho mọi tín hiệu | P0 | một phần |
-| PLT-015 | Giữ link nguồn và câu trích để kiểm tra được | P0 | đã có |
+| PLT-015 | Giữ link nguồn và câu trích để kiểm tra được | P0 | một phần |
 | PLT-016 | **Kill switch cho từng nguồn** bằng cấu hình; mỗi nguồn Xám có ≥ 2 actor dự phòng đã kiểm | **P0** | một phần |
 
 > **Quy tắc tenant:** dữ liệu từ chụp 1 chạm (PLT-011, PLT-012) và từ fanpage của khách (PLT-007) là **riêng của tenant**, không vào corpus dùng chung.
@@ -161,14 +161,14 @@ Tổng Apify ≈ $0,87 (X $0,035 qua 3 lần chạy thử actor, Reddit $0,348, 
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| PLT-017 | **Ứng dụng web host, có đăng nhập, lưu trữ bền vững, multi-tenant** | **P0** | chưa có |
+| PLT-017 | **Ứng dụng web host, có đăng nhập, lưu trữ bền vững, multi-tenant** | **P0** | một phần |
 | PLT-018 | Chi phí LLM/dữ liệu mỗi tenant trong trần; ghi `cost_event` mỗi lần chạy actor | P0 | một phần |
-| PLT-019 | Trạng thái ghi nguyên tử, chạy lại không tạo bản trùng | P0 | đã có |
-| PLT-020 | Vòng đời dữ liệu: văn bản gốc từ nguồn Xám, **tiêu đề thread và nội dung capture** tự xoá sau 30 ngày (capture từ nhóm kín: 7 ngày), chỉ giữ câu trích đã che PII + nhãn + link; **YouTube: sau 30 ngày xoá cả câu trích**, chỉ giữ số liệu tổng hợp; mọi dữ liệu tự xoá sau 180 ngày nếu không có decision được chấp nhận, action hay outcome. Việc xoá **lan sang provider** (xoá dataset sau khi nhập), **LLM** (dùng chế độ không lưu dữ liệu hoặc DPA) và **bản sao lưu** (xoay vòng ≤ 35 ngày) | **P0** | chưa có |
+| PLT-019 | Trạng thái ghi nguyên tử, chạy lại không tạo bản trùng | P0 | một phần |
+| PLT-020 | Vòng đời dữ liệu: văn bản gốc từ nguồn Xám, **tiêu đề thread và nội dung capture** tự xoá sau 30 ngày (capture từ nhóm kín: 7 ngày), chỉ giữ câu trích đã che PII + nhãn + link; **YouTube: sau 30 ngày xoá cả câu trích**, chỉ giữ số liệu tổng hợp; mọi dữ liệu tự xoá sau 180 ngày nếu không có decision được chấp nhận, action hay outcome. Việc xoá **lan sang provider** (xoá dataset sau khi nhập), **LLM** (dùng chế độ không lưu dữ liệu hoặc DPA) và **bản sao lưu** (xoay vòng ≤ 35 ngày) | **P0** | một phần |
 | PLT-021 | Xử lý **yêu cầu xoá dữ liệu** của chủ thể trong ≤ 72 giờ, có theo dõi trạng thái và cảnh báo sắp quá hạn; trang chính sách công khai | **P0** | một phần |
 | PLT-022 | Dashboard nội bộ: phụ thuộc nguồn xám, sức khoẻ actor, chi phí theo nguồn | P0 | một phần |
-| PLT-023 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | P0 | đã có |
-| PLT-024 | **Nhật ký sự kiện hàng đợi:** `served`, `opened`, `accepted`, `skipped`, `expired` kèm phiên, thứ hạng, làn — nguồn dữ liệu cho TTD, acceptance, mở-không-quyết, overlap, phụ thuộc nguồn xám | **P0** | chưa có |
+| PLT-023 | Không bao giờ yêu cầu, lưu, hay dùng thông tin đăng nhập mạng xã hội của khách | P0 | một phần |
+| PLT-024 | **Nhật ký sự kiện hàng đợi:** `served`, `opened`, `accepted`, `skipped`, `expired` kèm phiên, thứ hạng, làn — nguồn dữ liệu cho TTD, acceptance, mở-không-quyết, overlap, phụ thuộc nguồn xám | **P0** | một phần |
 | PLT-025 | **Go/no-go pháp lý trước MỌI lần thu thập nguồn Xám, kể cả spike Cổng 0**: ý kiến sơ bộ của luật sư, sổ đăng ký pháp lý từng nguồn (mục đích, điều khoản, căn cứ xử lý, DPA, chuyển dữ liệu ra nước ngoài, quyền với nội dung capture), bản đồ dữ liệu/DPIA, DPA với provider và nhà cung cấp LLM (§5). PPCA chỉ dùng nếu Meta duyệt **đúng mục đích** của sản phẩm | **P0** | chưa có |
 ---
 

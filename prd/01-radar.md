@@ -220,7 +220,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | RAD-011 | **Dòng "Hợp với thị trường của bạn?"** (thị trường trong hồ sơ, §2.4): Có / Có thể / Chưa rõ + 1 câu lý do; chưa chấm cho thị trường đó thì nói rõ; ẩn nếu chưa đánh giá hoặc chưa khai thị trường | GĐ1 | một phần |
 | RAD-012 | **`coverage`:** `provisional` / `partial` / `complete`, hiển thị nhãn; thiếu dữ liệu thì "chưa đủ dữ liệu" | GĐ1 | một phần |
 | RAD-013 | **Chi tiết thẻ:** panel bên (desktop) / sheet (mobile): mô tả, thị trường & gọi vốn, tuyển dụng, nhắc đến trên mạng, nguồn | GĐ1 | một phần |
-| RAD-014 | **Không hiển thị trường AI nào chưa chạy được** cho đa số thẻ (bài học `assistantPotential` của Disrupt Radar) | GĐ1 | chưa có |
+| RAD-014 | **Không hiển thị trường AI nào chưa chạy được** cho đa số thẻ (bài học `assistantPotential` của Disrupt Radar) | GĐ1 | một phần |
 
 ### C. Feed và các làn
 
@@ -243,7 +243,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | RAD-024 | **Tab "Thị trường của tôi":** dòng thời gian thay đổi của mọi mục đang theo dõi | GĐ2 | một phần |
 | RAD-025 | **Digest email** hằng ngày/hằng tuần, tối đa 5 dòng, chỉ gửi tới email đã xác nhận và chỉ khi có thay đổi thật (không độn tin chung cho đủ dòng); tần suất do người dùng chọn. **Mỗi tuần một lần có mục "Nỗi đau tuần này"**: 1–3 nỗi đau do người biên tập chọn từ nguồn Xanh (YouTube, Voz, HN, Reddit), mỗi mục một câu trích ẩn danh + link; đây là bản thủ công của làn Nỗi đau (RAD-018) để kiểm chứng sớm điểm khác biệt, và lượt bấm của từng mục được ghi vào nhật ký sự kiện | GĐ1 | một phần |
 | RAD-026 | **Digest Zalo** (Zalo OA) | GĐ2 | hoãn |
-| RAD-027 | **Cảnh báo tức thì** cho sự kiện mạnh của đối thủ trong watchlist (đổi giá, ra tính năng lớn, bị than phiền tăng đột biến) | GĐ2 | chưa có |
+| RAD-027 | **Cảnh báo tức thì** cho sự kiện mạnh của đối thủ trong watchlist (đổi giá, ra tính năng lớn, bị than phiền tăng đột biến) | GĐ2 | một phần |
 
 ### E. Giả thuyết và Hỏi
 
@@ -279,8 +279,8 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
 | RAD-042 | Nút **"Xem N người đang hỏi"** trên thẻ nỗi đau → danh sách chờ. N = số tài khoản khác nhau (đếm theo từng nền tảng) đang tìm giải pháp, hỏi giá hoặc so sánh trong 14 ngày; người chỉ than phiền không tính | GĐ2 | một phần |
-| RAD-043 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp; lưu ngách và chủ đề đang xem làm ngữ cảnh | GĐ2 | chưa có |
-| RAD-044 | **Chấm đủ chuẩn** mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấm RAD-042, watchlist, giả thuyết). Người đủ chuẩn điểm cao nhất được mời làm **10–15 design partner** chạy Pipeline bán thủ công trước khi xây GĐ3; đo phễu danh sách chờ → đủ chuẩn → design partner → trả phí | GĐ2 | chưa có |
+| RAD-043 | Danh sách chờ hỏi bắt buộc 2 câu (bán gì, cho ai) và tuỳ chọn: công ty, vai trò, đang tìm khách bằng cách nào, khó nhất là gì, mức gấp; lưu ngách và chủ đề đang xem làm ngữ cảnh | GĐ2 | một phần |
+| RAD-044 | **Chấm đủ chuẩn** mỗi người trong danh sách chờ theo *hợp ICP × nỗi đau × mức gấp*, cộng hành vi (bấm RAD-042, watchlist, giả thuyết). Người đủ chuẩn điểm cao nhất được mời làm **10–15 design partner** chạy Pipeline bán thủ công trước khi xây GĐ3; đo phễu danh sách chờ → đủ chuẩn → design partner → trả phí | GĐ2 | một phần |
 | RAD-045 | **Pipeline:** hàng đợi quyết định, NBA, soạn lời, outcome, pipeline nhẹ — **theo spec `03-pipeline.md` §6–§8** | GĐ3 | một phần |
 
 ### I. Đo lường và vận hành
@@ -302,7 +302,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 | RAD-053 | **Nguồn Hugging Face** cho làn Sản phẩm mới: mô hình, dataset, Space đang lên (`trendingScore`, downloads, likes) qua API công khai | GĐ1 | chưa có |
 | RAD-054 | **Google Trends Việt Nam làm nguồn kiểm chứng, không làm đầu vào**: tra tên chủ đề nỗi đau và thực thể đã phát hiện; kết quả là một nhóm nguồn trong RAD-051. Dùng API chính thức (đang alpha, phải xin quyền); lượng tìm quá thấp thì ghi "chưa đủ dữ liệu tìm kiếm", không suy diễn | GĐ2 | chưa có |
 | RAD-055 | **Doanh nghiệp nhận trang** sản phẩm/công ty: nút "Đây là sản phẩm của tôi" trên trang thực thể → xác minh bằng email theo tên miền công ty → huy hiệu "Đã xác minh". Chủ trang thêm mô tả và link chính thức (**không** sửa được điểm, nhãn, câu trích), thấy các chủ đề nỗi đau nhắc tới sản phẩm mình và đối thủ, kèm lời mời vào danh sách chờ Pipeline — cầu nối thứ hai sang GĐ3, dùng cùng cách chấm đủ chuẩn ở RAD-044 | GĐ2 | một phần |
-| RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với thị trường của bạn?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | chưa có |
+| RAD-056 | **Bộ mẫu chấm chất lượng thẻ**: ~100 thẻ chấm tay theo 3 tiêu chí (đúng sự thật · "Vì sao đáng chú ý" hợp lý · "Hợp với thị trường của bạn?" hợp lý); chạy lại mỗi lần đổi prompt hoặc model; **≥ 80% đạt mới được mở feed công khai** | GĐ1 | một phần |
 
 ### K. Chế độ dữ liệu thật (thêm 01/12/2026)
 

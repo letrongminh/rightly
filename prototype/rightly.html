@@ -4424,7 +4424,7 @@ function renderDetailBase(){
       <dt>Tầng nguồn</dt><dd>${{green:"Xanh (API chính thức / kênh của bạn)",grey:"Xám (provider, không đăng nhập)",capture:"Chụp thủ công"}[d.tier]}</dd>
       ${d.lane==="conv"?"":`<dt>Kênh</dt><dd>${esc(d.channel)}</dd>`}</dl>
     </section>
-    ${PU.skipOpen && canAct ? `<section class="dsec"><h3>Lý do bỏ qua (1 chạm, dùng để học)</h3><div class="chips">${SKIP_REASONS.map(r=>`<button class="chip" data-pskip="${esc(r)}">${esc(r)}</button>`).join("")}</div></section>` : ""}
+    ${PU.skipOpen && canAct ? `<section class="dsec"><h3>Lý do bỏ qua (1 chạm)</h3><div class="chips">${SKIP_REASONS.map(r=>`<button class="chip" data-pskip="${esc(r)}">${esc(r)}</button>`).join("")}</div></section>` : ""}
     ${d.person ? `<section class="dsec pl-delreq"><p class="muted" style="font-size:12px">Người này nhắn bạn yêu cầu xoá dữ liệu về họ? <button class="linkbtn" data-pact="del-req">Ghi yêu cầu xoá</button> · xử lý trong 72 giờ ở Quản trị.</p></section>` : ""}`;
   const foot = canAct ? `
       <button class="btn" data-pact="skip-open">Bỏ qua</button>
@@ -4689,7 +4689,7 @@ document.addEventListener("click", e=>{
   const op = t.closest("[data-popen]"); if(op){ e.preventDefault(); openItem(op.dataset.popen); return; }
   const pp = t.closest("[data-ppipe]"); if(pp){ openPipe(pp.dataset.ppipe); return; }
   if(t.matches("[data-pclose]")){ PU.open ? closeDetail() : ($("#pl-overlay").innerHTML="", document.body.classList.remove("locked")); return; }
-  const sk = t.closest("[data-pskip]"); if(sk){ const d=byId(PU.open); const s=st(d.id); s.state="skipped"; s.decidedDay = P.day; s.skipReason=sk.dataset.pskip; plog("skipped", d.id, {reason:sk.dataset.pskip}); save(); toast("Đã bỏ qua · lý do được dùng để học"); closeDetail(); return; }
+  const sk = t.closest("[data-pskip]"); if(sk){ const d=byId(PU.open); const s=st(d.id); s.state="skipped"; s.decidedDay = P.day; s.skipReason=sk.dataset.pskip; plog("skipped", d.id, {reason:sk.dataset.pskip}); save(); toast("Đã bỏ qua · đã ghi lý do"); closeDetail(); return; }
   const oc = t.closest("[data-poutcome]"); if(oc){ const d=byId(PU.open); addOutcome(d, oc.dataset.poutcome, false); renderDetail(); return; }
   const ok = t.closest("[data-pops-ok]"); if(ok){ P.opsApproved[ok.dataset.popsOk]=true; plog("ops_approve", ok.dataset.popsOk); save(); renderOps(); return; }
   const hd = t.closest("[data-pops-hide]"); if(hd){ P.opsHidden[hd.dataset.popsHide]=true; plog("ops_hide", hd.dataset.popsHide); save(); renderOps(); return; }

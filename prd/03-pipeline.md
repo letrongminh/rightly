@@ -308,34 +308,34 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 | PIP-002 | Cùng ngôn ngữ với bình luận gốc | P0 | một phần |
 | PIP-003 | Kiểm tra lặp khuôn **trước khi copy**: độ giống với câu đã gửi (cả workspace), tỷ lệ kết thúc bằng câu hỏi, tỷ lệ giúp/chào | P0 | một phần |
 | PIP-004 | Bắt buộc nói rõ là người làm sản phẩm khi có nhắc sản phẩm | P0 | một phần |
-| PIP-005 | Gợi ý nhắn riêng **chỉ mở** sau khi người đó phản hồi | P0 | chưa có |
+| PIP-005 | Gợi ý nhắn riêng **chỉ mở** sau khi người đó phản hồi | P0 | một phần |
 | PIP-006 | Slot, thời gian nghỉ, giới hạn mỗi ngày theo nền tảng **và theo workspace**. Giá trị khởi đầu (có version, chỉnh ở Cổng 1): trả lời công khai FB 10/ngày, YouTube 15/ngày, diễn đàn 5/ngày; tối đa 2/ngày trong cùng một cộng đồng; nghỉ ≥ 10 phút giữa hai lượt cùng nền tảng | P0 | chưa có |
-| PIP-007 | **Kho chuyên môn:** các kiểu `case_story`, `resource_share`, `honest_pitch` **bắt buộc** trích ≥ 1 nội dung thật từ kho. Không có nội dung phù hợp thì chỉ được sinh `help_answer` / `clarify_question`, và hệ thống kiểm tra lời đó **không nhắc sản phẩm** | **P0** | chưa có |
+| PIP-007 | **Kho chuyên môn:** các kiểu `case_story`, `resource_share`, `honest_pitch` **bắt buộc** trích ≥ 1 nội dung thật từ kho. Không có nội dung phù hợp thì chỉ được sinh `help_answer` / `clarify_question`, và hệ thống kiểm tra lời đó **không nhắc sản phẩm** | **P0** | một phần |
 | PIP-008 | **Trần mỗi thread:** tối đa N workspace (mặc định 2) được **hiển thị** cùng một thread. Suất được giữ khi hiển thị (hết hạn sau 24 giờ nếu không chấp nhận), nhả khi bỏ qua hoặc hết hạn | **P0** | chưa có |
 | PIP-009 | **`warm_outreach`:** chỉ khi `org_score` ≥ ngưỡng (`02-lens.md` §5.3); soạn lời gắn đúng sự kiện kích hoạt; chỉ qua kênh công khai của tổ chức; trần 5/ngày/workspace **tính cả lượt đã chấp nhận chưa đăng**; không có chuỗi follow-up tự động | **P0** | một phần |
 | PIP-010 | Theo dõi câu trả lời còn sống/bị xoá sau 24 giờ | P1 (hạ từ P0; trong beta người dùng khai sự cố) | một phần |
-| PIP-011 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt/model | **P0** | chưa có |
+| PIP-011 | Bộ tiêu chí "câu trả lời tốt" và bộ mẫu 100 câu đã chấm tay, dùng để đánh giá mỗi lần đổi prompt/model | **P0** | một phần |
 
 ### B. Outcome, attribution và CRM
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
-| PIP-012 | **Tự phát hiện `Đã đăng`** bằng cách tìm câu trả lời của người dùng trong lần quét lại, **trên các nguồn hỗ trợ** (ma trận phủ ở Kiến trúc §7.7; đo độ chính xác ở Cổng 1). Nguồn không hỗ trợ dùng nút bấm | **P0** | chưa có |
-| PIP-013 | **Tự phát hiện `Họ phản hồi`** (có người trả lời dưới câu của người dùng) | **P0** | chưa có |
+| PIP-012 | **Tự phát hiện `Đã đăng`** bằng cách tìm câu trả lời của người dùng trong lần quét lại, **trên các nguồn hỗ trợ** (ma trận phủ ở Kiến trúc §7.7; đo độ chính xác ở Cổng 1). Nguồn không hỗ trợ dùng nút bấm | **P0** | một phần |
+| PIP-013 | **Tự phát hiện `Họ phản hồi`** (có người trả lời dưới câu của người dùng) | **P0** | một phần |
 | PIP-014 | **Link theo dõi** riêng cho mỗi lời (tuỳ chọn, tắt được cho cộng đồng cấm link) → `Click` | P1 (hạ từ P0) | chưa có |
 | PIP-015 | **Link đặt lịch gắn mã** (Google Calendar/Calendly) → `Có cuộc gọi` | P1 | chưa có |
 | PIP-016 | Ghi tay **1 cú bấm** cho phần còn lại: `Có cuộc gọi` (tới khi có PIP-015), `Có deal`, `Mất`, `Sai người`, sự cố an toàn, kết quả ở kênh riêng tư. Mọi outcome **gắn với một action** (kênh riêng tư thì tạo action `dm` khi ghi) | P0 | một phần |
 | PIP-017 | Pipeline nhẹ, trạng thái tự chảy từ outcome | P0 | một phần |
-| PIP-018 | **Báo cáo hiệu quả chi phí theo kênh** (§5.3): chi phí mỗi cuộc hội thoại = (phí gói phân bổ cho dự án + giờ làm đo từ nhật ký PLT-024 × đơn giá giờ khách khai + chi phí dữ liệu/LLM phân bổ) / số cuộc hội thoại thật; so cùng đơn vị với số liệu khách nhập cho kênh khác. ROI chỉ hiện khi có giá trị deal và biên lợi nhuận (PIP-019). Có ở **mọi gói trả phí** | **P0** | chưa có |
+| PIP-018 | **Báo cáo hiệu quả chi phí theo kênh** (§5.3): chi phí mỗi cuộc hội thoại = (phí gói phân bổ cho dự án + giờ làm đo từ nhật ký PLT-024 × đơn giá giờ khách khai + chi phí dữ liệu/LLM phân bổ) / số cuộc hội thoại thật; so cùng đơn vị với số liệu khách nhập cho kênh khác. ROI chỉ hiện khi có giá trị deal và biên lợi nhuận (PIP-019). Có ở **mọi gói trả phí** | **P0** | một phần |
 | PIP-019 | Giá trị deal và lý do thắng/thua (danh sách chọn) | P1 | chưa có |
-| PIP-020 | **Ranh giới CRM:** mọi trường phải hoặc engine tự điền, hoặc NBA cần đến | P0 | đã có |
+| PIP-020 | **Ranh giới CRM:** mọi trường phải hoặc engine tự điền, hoặc NBA cần đến | P0 | chưa có |
 
 ### C. Learning
 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
 | PIP-021 | Trọng số học = tỷ lệ thành công của segment (đã co về prior chung, **không tính dữ liệu của chính workspace vào prior**) chia cho tỷ lệ nền của workspace (đã làm trơn, có giá trị dự phòng khi chưa có dữ liệu), kẹp 0,3–1,6. Công thức chuẩn duy nhất ở Kiến trúc §8. Prior gộp ẩn danh, **opt-in**; có từ Cổng 2 (seed từ dữ liệu Cổng 1) | **P0** | một phần |
-| PIP-022 | Hai loại segment: **segment xếp hạng** = `persona × loại tín hiệu × nguồn × market` (dùng khi chấm điểm, vì lúc đó chưa có lời); **segment học** = segment xếp hạng × `kiểu mở lời` (dùng sau khi có action). Đếm theo **action duy nhất** đã đủ cửa sổ quan sát 14 ngày. Co Bayes, không dùng ngưỡng cứng 3 | P0 | chưa có |
+| PIP-022 | Hai loại segment: **segment xếp hạng** = `persona × loại tín hiệu × nguồn × market` (dùng khi chấm điểm, vì lúc đó chưa có lời); **segment học** = segment xếp hạng × `kiểu mở lời` (dùng sau khi có action). Đếm theo **action duy nhất** đã đủ cửa sổ quan sát 14 ngày. Co Bayes, không dùng ngưỡng cứng 3 | P0 | một phần |
 | PIP-023 | **Thử nghiệm kiểu mở lời:** 80% lượt hiển thị đưa kiểu tốt nhất theo trung bình lên đầu, 20% chọn theo Thompson sampling (trần khám phá cứng); ghi nhật ký phân bổ | P1 (tắt bằng cờ ở beta) | chưa có |
 | PIP-024 | Học từ **bỏ qua có lý do** | P1 | một phần |
 | PIP-025 | Hiển thị bằng chứng học ("kiểu mở lời X có tỷ lệ phản hồi gấp N lần Y ở nhóm Z") | P1 | một phần |
@@ -345,9 +345,9 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 | ID | Yêu cầu | Ưu tiên | Trạng thái |
 |---|---|---|---|
 | PIP-026 | Setup ≤ 10 phút, có mẫu cho 2 phân khúc beachhead | P0 | một phần |
-| PIP-027 | **Bản đồ cộng đồng** tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-026) | chưa có |
+| PIP-027 | **Bản đồ cộng đồng** tự đề xuất: nhóm, fanpage, kênh, nguồn sự kiện | P1 (beta dùng **danh sách soạn sẵn** cho 2 phân khúc beachhead, nằm trong PIP-026) | một phần |
 | PIP-028 | **Lấy bù dữ liệu 30 ngày** khi setup. Mục tiêu phiên đầu ≥ 10 dòng (mật độ đo ở Cổng 0); không đủ thì hiện trạng thái rỗng có hướng dẫn: thêm nguồn, kết nối fanpage, forward tin | P0 | chưa có |
-| PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | P0 | chưa có |
+| PIP-029 | Nạp kho chuyên môn: upload file, dán link, crawl website của chính người bán | P0 | một phần |
 
 ### E. Thông báo và mobile
 
@@ -355,7 +355,7 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 |---|---|---|---|
 | PIP-030 | Đẩy thông báo tín hiệu `reply_now` qua Zalo/Telegram/email, có giới hạn để không làm phiền | P0 | một phần |
 | PIP-031 | Hàng đợi dùng được trên điện thoại (web responsive / PWA) | P0 | một phần |
-| PIP-032 | Bot Zalo/Telegram vừa nhận forward (PLT-011a) vừa gửi thông báo (PIP-030) | Gộp vào PLT-011a + PIP-030 (không tính là P0 riêng) | chưa có |
+| PIP-032 | Bot Zalo/Telegram vừa nhận forward (PLT-011a) vừa gửi thông báo (PIP-030) | Gộp vào PLT-011a + PIP-030 (không tính là P0 riêng) | một phần |
 
 ### F. Tích hợp
 

@@ -161,11 +161,11 @@ org_score = trigger_strength × fit × w_recency × w_stack × w_learn
 |---|---|---|---|
 | LEN-008 | Chấm điểm theo §5, **kèm lý do đọc được** | P0 | một phần |
 | LEN-009 | Phân biệt đối thủ đội lốt người hỏi với founder sản phẩm khác nhưng là khách. **"Đối thủ" được xác định theo offer của từng dự án**, không phải nhãn chung: cùng một người có thể là đối thủ của dự án này và là khách của dự án khác | P0 | một phần |
-| LEN-010 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | P0 | đã có |
+| LEN-010 | Tín hiệu tính bằng code: câu hỏi chưa ai trả lời, cụm me-too, độ nóng theo nhánh, luật cộng đồng | P0 | một phần |
 | LEN-011 | Sinh **NBA** từ quyết định (taxonomy `03-pipeline.md` §8) | P0 | một phần |
 | LEN-012 | **Độ tin cậy** của quyết định; tin cậy thấp thì vào mục "cần xem xét", **không chấp nhận được nếu chưa bấm xác nhận** (`03-pipeline.md` §6 bước 7) | **P0** (nâng từ P1) | một phần |
 | LEN-013 | **Mức rủi ro** hiển thị: khả năng bị mod xoá, mức độ nhạy cảm của cộng đồng, overlap | **P0** | một phần |
-| LEN-014 | **Kết quả kỳ vọng** ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | P1 | chưa có |
+| LEN-014 | **Kết quả kỳ vọng** ("kiểu tín hiệu này có ~x% phản hồi"), lấy từ prior + dữ liệu tenant | P1 | một phần |
 | LEN-015 | Hạn dùng của quyết định: nhánh **nóng** (trả lời mới nhất ≤ 2 ngày) hết hạn sau 72 giờ, **ấm** (≤ 7 ngày) sau 7 ngày, làn sự kiện sau 30 ngày; có trả lời mới thì tính lại và giữ lịch sử phiên bản | P0 | một phần |
 
 ### C. GTM knowledge và Validator
