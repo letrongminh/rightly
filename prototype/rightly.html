@@ -2812,7 +2812,7 @@ function renderSidebar(){
   const hasWatch=(ws?ws.total:S.watch.entities.length)||S.watch.niches.length;
   const picks=S.picks.filter(p=>p.title.trim()).slice(0,2);
   side.innerHTML=`<section class="side-card"><h2>Nhận 5 dòng mỗi sáng</h2><p>Chỉ gửi khi thị trường của bạn có thay đổi thật.</p>${S.digest.on?`<a class="btn primary sm" href="#digest" style="width:100%;margin-top:12px">Xem digest ${I.arrow}</a>`:`<form class="signup-form digest-signup" style="margin-top:12px"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận bản tin sáng"><button class="btn primary">Nhận bản tin sáng</button></form>`}</section>
-    <section class="side-card"><h2>Thị trường của bạn</h2>${hasWatch?`${ents.length||noNews.length||others?`<div class="list" style="margin-top:8px">${ents.slice(0,5).map(e=>`<div class="list-row"><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div><span class="mono muted" style="font-size:10px">${FOLLOWERS[e.entity]||12}</span></div>`).join("")}${noNews.map(w=>`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${esc(w.name)}</a><div class="label">Đối thủ · từ hồ sơ · chưa có tin</div></div></div>`).join("")}${others?`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${others} mục đang theo dõi khác</a><div class="label">Chủ đề, giả thuyết</div></div></div>`:""}</div>`:""}${S.watch.niches.length?`<div class="chips" style="margin-top:10px">${S.watch.niches.map(n=>`<span class="chip">${NICHE_LABEL[n]}</span>`).join("")}</div>`:""}`:`<p>Chưa theo dõi gì. Bấm Theo dõi trên thẻ để Radar ưu tiên công ty, sản phẩm và ngách của bạn.</p><a class="btn sm" href="#watch" style="margin-top:10px">Chọn thị trường</a>`}</section>
+    <section class="side-card"><h2>Thị trường của bạn</h2>${hasWatch?`${ents.length||noNews.length||others?`<div class="list" style="margin-top:8px">${ents.slice(0,5).map(e=>`<div class="list-row"><div class="grow"><a href="#e-${e.entity}" style="color:var(--ink);font-weight:600">${esc(e.name)}</a><div class="label">${LANES[e.lane].label} · ${ago(e.days)}</div></div>${!window.RIGHTLY_REAL && FOLLOWERS[e.entity] ? `<span class="mono muted" style="font-size:10px">${FOLLOWERS[e.entity]}</span>` : ""}</div>`).join("")}${noNews.map(w=>`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${esc(w.name)}</a><div class="label">Đối thủ · từ hồ sơ · chưa có tin</div></div></div>`).join("")}${others?`<div class="list-row"><div class="grow"><a href="#watch" style="color:var(--ink);font-weight:600">${others} mục đang theo dõi khác</a><div class="label">Chủ đề, giả thuyết</div></div></div>`:""}</div>`:""}${S.watch.niches.length?`<div class="chips" style="margin-top:10px">${S.watch.niches.map(n=>`<span class="chip">${NICHE_LABEL[n]}</span>`).join("")}</div>`:""}`:`<p>Chưa theo dõi gì. Bấm Theo dõi trên thẻ để Radar ưu tiên công ty, sản phẩm và ngách của bạn.</p><a class="btn sm" href="#watch" style="margin-top:10px">Chọn thị trường</a>`}</section>
     ${window.RIGHTLY_REAL?"":`<section class="side-card"><h2>Nỗi đau tuần này</h2>${picks.length?`<div class="side-picks">${picks.map(p=>`<div class="side-pick"><b>${esc(p.title)}</b><span>“${esc(p.quote)}”</span></div>`).join("")}</div><a href="#digest" style="display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:11px;font-weight:600">Xem tất cả ${I.arrow}</a>`:'<p>Chưa có mục biên tập.</p>'}</section>`}
     <section class="side-card"><h2>Phiên này</h2><p class="session-stats">${UI.sessionReads} đã đọc · ${shown.size} đã hiển thị</p></section>`;
 }
@@ -6551,7 +6551,7 @@ const ASK = (()=>{
     const ownN = F.filter(f=>!f.webOnly).length, webN = F.filter(f=>f.webOnly).length, total = ownN + webN;
     const t = tps[0], strong = t && t.thisWeek>=20 && t.growth>=1.3 && (t.needMix.seeking+t.needMix.pricing)>=45;
     let verdict, conclusion;
-    if(!ownN){ verdict = "thin"; conclusion = "Chưa đủ dữ liệu từ người thật để kết luận. RIGHTLY đọc thêm web công khai; nếu web cũng không đủ, kết quả là “Chưa đủ dữ liệu”, kèm cách lấy thêm."; }
+    if(!ownN){ verdict = "thin"; conclusion = "Chưa đủ dữ liệu từ người thật để kết luận. Bản demo chưa đọc web; bản thật đọc thêm web công khai trước khi kết luận, và chỉ ghi “Chưa đủ dữ liệu” khi web cũng không đủ."; }
     else if(mode==="rival"){ const it = ctx.ent; const cf = COMPLAINT_FACTS.find(f=>f.entity===it.entity);
       verdict = cf ? "support" : "neutral"; conclusion = cf ? `${it.name} đang có điểm yếu lộ ra: than phiền tăng ${fmt(cf.factor)}×. Đây là cửa sổ để tiếp cận khách của họ, bằng cách giải đúng điều họ đang than.` : `${it.name} đang mạnh ở mảng được nhắc tới; chưa thấy điểm yếu rõ. Nên tránh đối đầu trực diện, tìm ngách họ chưa phục vụ.`; }
     else if(mode==="trend"){ const w = t.weeks, steady = w[6]>w[3] && w[5]>=w[2]; verdict = steady ? "support" : "against";
@@ -7845,7 +7845,9 @@ if(window.RIGHTLY_REAL){
   const lineKey = s => String(s||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const repeatsCard = (q, ...lines) => { const qq = lineKey(q); if(!qq) return false;
     return lines.some(l => { const ll = lineKey(l); if(!ll) return false;
-      return qq.includes(ll.slice(0,40)) || ll.includes(qq.slice(0,40)); }); };
+      // Chỉ so với dòng tiêu đề, và đoạn so phải đủ dài: câu trích nhắc tên công ty ngắn ("Sapo") vẫn là thông tin.
+      const a = ll.slice(0,40), b = qq.slice(0,40);
+      return (a.length >= 20 && qq.includes(a)) || (b.length >= 20 && ll.includes(b)); }); };
   const evCard = cardHTML;
   cardHTML = function(it, opt={}){
     if(!isEv(it) || S.phase==="gd1") return evCard(it, opt);
@@ -7858,7 +7860,7 @@ if(window.RIGHTLY_REAL){
         <div class="card-titleline"><h3 class="name">${esc(it.name)}</h3>${rel && rel.label!=="Thị trường"?`<span class="u-tag ${rel.cls}">${rel.label}</span>`:""}${fresh?'<span class="mini-badge new">Mới</span>':""}<button class="row-menu" data-act="menu" data-id="${it.id}" aria-label="Thêm hành động cho ${esc(it.name)}">${I.more}</button></div>
         <div class="u-kind"><span class="dot" style="background:${lane.color}"></span>${eventTypeLabel(it)} · ${ago(it.days)}</div>
         <p class="u-what">${esc(it.what)}</p>
-        ${it.quote?.text && !repeatsCard(it.quote.text, it.name, it.what)?`<p class="u-evq">“${esc(it.quote.text)}”</p>`:""}
+        ${it.quote?.text && !repeatsCard(it.quote.text, it.what)?`<p class="u-evq">“${esc(it.quote.text)}”</p>`:""}
         <div class="u-foot"><span class="u-trust">${esc(foot)}</span></div>
       </div>
       <div class="quick-actions" role="group" aria-label="Phản hồi nhanh">
