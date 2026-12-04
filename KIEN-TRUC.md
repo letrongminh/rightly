@@ -13,6 +13,7 @@
 | Làm tầng 02–03 | [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) + [`prd/02-lens.md`](prd/02-lens.md) + [`prd/03-pipeline.md`](prd/03-pipeline.md) |
 | Vận hành / chi phí | §5 tài liệu này + [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §7 |
 | Thêm nguồn, đổi nhà cung cấp, sửa feed (đề xuất, chờ duyệt) | [`kien-truc/04-du-lieu-da-nguon.md`](kien-truc/04-du-lieu-da-nguon.md) + [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) + [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) |
+| Thi công lát A0 (DB, worker, chọn tin bằng LLM, app Next.js, deploy) | [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) |
 
 ---
 
