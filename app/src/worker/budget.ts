@@ -2,6 +2,8 @@ import type { Db } from '../db/connect.ts';
 import type { WorkerConfig } from './config.ts';
 import {
   getSourceRow,
+  hasZeroCaps,
+  isFreeSource,
   microFromUsd,
   parseSourceConfig,
   sourceCapsMicro,
@@ -89,14 +91,19 @@ export function lastSettledRunCostMicro(db: Db, sourceId: string): number | null
 }
 
 /**
- * Ước tính lần chạy: `min(chi phí chốt gần nhất, capDay của nguồn)`.
- * Chưa có lần chốt nào → capDay. Nguồn trả tiền có capDay 0 (chỉ trần tháng)
- * → dùng chi phí chốt gần nhất; chưa có thì 0.
+ * Ước tính lần chạy:
+ *  - nguồn miễn phí → 0;
+ *  - chỉ có trần tháng (capDay 0): `min(chi phí chốt gần nhất ?? capMonth, capMonth)`;
+ *  - có trần ngày: `min(chi phí chốt gần nhất ?? capDay, capDay)`.
+ * Không bao giờ vượt trần ngày/tháng của nguồn → hạ trần không khoá chết.
  */
 export function estimateMicroUsd(db: Db, sourceId: string, config: SourceConfig): number {
   const caps = sourceCapsMicro(config);
   const last = lastSettledRunCostMicro(db, sourceId);
-  if (caps.dayMicroUsd === 0) return last ?? 0;
+  if (isFreeSource(config)) return 0;
+  if (caps.dayMicroUsd === 0) {
+    return Math.min(last ?? caps.monthMicroUsd, caps.monthMicroUsd);
+  }
   if (last === null) return caps.dayMicroUsd;
   return Math.min(last, caps.dayMicroUsd);
 }
@@ -159,13 +166,14 @@ export type ReserveResult =
       reservationId: number;
       estimateMicroUsd: number;
       allowanceMicroUsd: number;
-      /** Trần Apify được gửi cho runner; null = nguồn miễn phí, không gửi tham số. */
+      /** Trần gửi cho runner; null = nguồn miễn phí, không gửi tham số. */
       maxTotalChargeUsd: number | null;
       free: boolean;
     }
   | {
       ok: false;
-      reason: 'budget';
+      /** `budget_no_cap`: actor Apify không đặt trần → không bao giờ chạy không giới hạn. */
+      reason: 'budget' | 'budget_no_cap';
       estimateMicroUsd: number;
       remainingMicroUsd: number;
     };
@@ -174,27 +182,40 @@ export type ReserveResult =
  * Giữ chỗ ngân sách trong MỘT `BEGIN IMMEDIATE`: tính lại đã chi + held, so ước
  * tính với phần còn lại nhỏ nhất (nguồn ngày/tháng, hệ thống ngày/tháng).
  *
- * Khoản giữ chỗ = TOÀN BỘ hạn mức còn cấp được (deliberate: đó là mức Apify có
- * thể thu tối đa), không phải ước tính. Nguồn trả tiền phải còn hạn mức > 0;
- * nguồn miễn phí (capDay = capMonth = 0) được chạy với 0 giữ chỗ.
+ * Khoản giữ chỗ = TOÀN BỘ hạn mức còn cấp được (mức Apify có thể thu tối đa),
+ * không phải ước tính. Nguồn miễn phí (không phải `apify_actor` và capDay =
+ * capMonth = 0) chạy với 0 giữ chỗ. Actor Apify không đặt trần bị chặn
+ * `budget_no_cap`, không chạy trần mở.
  */
 export function reserve(
   db: Db,
-  job: { id: number } | number,
+  job: { id: number; lease_token?: string | null } | number,
   sourceId: string,
   cfg: WorkerConfig,
   now: Date,
 ): ReserveResult {
   const jobId = typeof job === 'number' ? job : job.id;
+  const leaseToken = typeof job === 'number' ? null : (job.lease_token ?? null);
 
   const transaction = db.transaction((): ReserveResult => {
     const source = getSourceRow(db, sourceId);
     if (!source) throw new Error(`Không có nguồn ${sourceId}`);
     const config = parseSourceConfig(source);
     const caps = sourceCapsMicro(config);
-    const free = caps.dayMicroUsd === 0 && caps.monthMicroUsd === 0;
-    const estimate = estimateMicroUsd(db, sourceId, config);
+    const free = isFreeSource(config);
     const budget = remainingBudget(db, sourceId, cfg, now);
+
+    // Actor Apify không có trần nào: có thể thu không giới hạn → chặn hẳn.
+    if (config.spec.connector === 'apify_actor' && hasZeroCaps(config)) {
+      return {
+        ok: false,
+        reason: 'budget_no_cap',
+        estimateMicroUsd: 0,
+        remainingMicroUsd: Math.max(0, budget.minMicroUsd),
+      };
+    }
+
+    const estimate = estimateMicroUsd(db, sourceId, config);
     // Việc thử lại (cùng job_id) đã có dòng giữ chỗ (UNIQUE job_id): dùng lại dòng đó.
     // Nếu dòng cũ còn 'held' trong ngày thì phần đó đang bị tính là đã chi → cộng trả
     // vào phần còn lại, để lần thử lại dùng chính hạn mức đã giữ chứ không bị chặn bởi nó.
@@ -238,9 +259,9 @@ export function reserve(
       db.prepare(
         `UPDATE budget_reservation
             SET estimate_micro_usd = ?, status = 'held', day = ?, settled_at = NULL,
-                actual_micro_usd = NULL
+                actual_micro_usd = NULL, lease_token = ?
           WHERE id = ?`,
-      ).run(allowance, vnDay(now, cfg.timezone), existing.id);
+      ).run(allowance, vnDay(now, cfg.timezone), leaseToken, existing.id);
       return {
         ok: true,
         reservationId: existing.id,
@@ -254,10 +275,10 @@ export function reserve(
       .prepare(
         `INSERT INTO budget_reservation
            (job_id, source_id, owner_tenant_id, estimate_micro_usd, actual_micro_usd,
-            status, day, created_at, settled_at)
-         VALUES (?, ?, NULL, ?, NULL, 'held', ?, ?, NULL)`,
+            status, day, created_at, settled_at, lease_token)
+         VALUES (?, ?, NULL, ?, NULL, 'held', ?, ?, NULL, ?)`,
       )
-      .run(jobId, sourceId, allowance, vnDay(now, cfg.timezone), now.toISOString());
+      .run(jobId, sourceId, allowance, vnDay(now, cfg.timezone), now.toISOString(), leaseToken);
 
     return {
       ok: true,
@@ -280,7 +301,9 @@ export type SettleResult =
       /** Chi thật vượt khoản đã giữ chỗ: vẫn ghi đủ chi phí, chỉ báo thêm. */
       overAllowance: boolean;
     }
-  | { status: 'held' };
+  | { status: 'held' }
+  /** Token không khớp: khoản giữ chỗ đã bị lần nhận lại sau chiếm; không đụng. */
+  | { status: 'stale' };
 
 interface ReservationRow {
   id: number;
@@ -288,18 +311,27 @@ interface ReservationRow {
   source_id: string | null;
   estimate_micro_usd: number;
   day: string;
+  lease_token: string | null;
+}
+
+/** Token khớp: cả hai null (dòng cũ/test) hoặc cùng chuỗi. */
+function tokenMatches(stored: string | null, token: string | null): boolean {
+  return stored === token;
 }
 
 /**
  * Chốt chi phí: biết số thật → reservation 'settled' + một dòng cost_event;
  * `null` → giữ 'held' (tính như đã tiêu hết hạn mức). Số thật lớn hơn khoản
  * giữ chỗ vẫn được ghi đủ, kèm cờ `overAllowance` để báo người vận hành.
+ * Chỉ đụng dòng khi `lease_token` khớp: worker mất hạn thuê không chốt được
+ * khoản đã bị worker khác nhận lại (trả `stale`).
  */
 export function settle(
   db: Db,
   jobId: number,
   actualMicroUsd: number | null,
   now: Date,
+  leaseToken: string | null = null,
 ): SettleResult {
   if (actualMicroUsd !== null && (!Number.isInteger(actualMicroUsd) || actualMicroUsd < 0)) {
     throw new Error(`settle: actualMicroUsd phải là số nguyên >= 0, nhận ${String(actualMicroUsd)}`);
@@ -308,7 +340,7 @@ export function settle(
   const transaction = db.transaction((): SettleResult => {
     const reservation = db
       .prepare(
-        `SELECT id, job_id, source_id, estimate_micro_usd, day
+        `SELECT id, job_id, source_id, estimate_micro_usd, day, lease_token
            FROM budget_reservation
           WHERE job_id = ?
           ORDER BY id DESC
@@ -316,6 +348,7 @@ export function settle(
       )
       .get(jobId) as ReservationRow | undefined;
     if (!reservation) throw new Error(`settle: không có reservation cho việc ${jobId}`);
+    if (!tokenMatches(reservation.lease_token, leaseToken)) return { status: 'stale' };
     if (actualMicroUsd === null) return { status: 'held' };
 
     const at = now.toISOString();
@@ -348,16 +381,48 @@ export function settle(
 /**
  * Trả khoản giữ chỗ khi chắc chắn không thể phát sinh chi phí (việc bị cổng
  * chặn, hết ngân sách, hoặc mất nguồn). S4 `settle-cost` đối chiếu sau.
+ *
+ * Chỉ trả khi token khớp, HOẶC worker hiện vẫn đang giữ việc (nhận lại cùng
+ * tiến trình với token mới). Worker mất hạn thuê không trả được khoản đã bị
+ * worker khác nhận lại.
  */
-export function releaseReservation(db: Db, jobId: number, now: Date): boolean {
-  const info = db
-    .prepare(
-      `UPDATE budget_reservation
-          SET status = 'released', settled_at = ?
-        WHERE job_id = ? AND status = 'held'`,
-    )
-    .run(now.toISOString(), jobId);
-  return info.changes > 0;
+export function releaseReservation(
+  db: Db,
+  jobId: number,
+  now: Date,
+  leaseToken: string | null = null,
+): boolean {
+  return db.transaction((): boolean => {
+    const reservation = db
+      .prepare(
+        `SELECT id, lease_token FROM budget_reservation
+          WHERE job_id = ? AND status = 'held'
+          ORDER BY id DESC LIMIT 1`,
+      )
+      .get(jobId) as { id: number; lease_token: string | null } | undefined;
+    if (!reservation) return false;
+
+    if (!tokenMatches(reservation.lease_token, leaseToken)) {
+      const job = db
+        .prepare('SELECT lease_token, status FROM job WHERE id = ?')
+        .get(jobId) as { lease_token: string | null; status: string } | undefined;
+      const owns =
+        leaseToken !== null &&
+        job !== undefined &&
+        job.status === 'running' &&
+        job.lease_token === leaseToken;
+      if (!owns) return false;
+    }
+
+    const info = db
+      .prepare(
+        `UPDATE budget_reservation
+            SET status = 'released', settled_at = ?
+          WHERE id = ? AND status = 'held'`,
+      )
+      .run(now.toISOString(), reservation.id);
+    return info.changes > 0;
+  }).immediate();
 }
 
 export interface BudgetAlert {

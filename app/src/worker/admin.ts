@@ -3,9 +3,13 @@ import { insertAudit } from '../db/repo.ts';
 import { getSourceRow, nonEmptyString } from './common.ts';
 import type { WorkerConfig } from './config.ts';
 
-/** Điều #8: agent không được tự duyệt, tự bật, tự điền "đã đọc". */
+/**
+ * Điều #8: agent không được tự duyệt, tự bật, tự điền "đã đọc".
+ * Chỉ khớp TRỌN TỪ: "Botan", "Abbott", "Systems Team" không bị coi là agent;
+ * "Claude", "AI", "GPT-5" thì bị.
+ */
 export const AGENT_ACTOR =
-  /agent|claude|opencode|gpt|llm|bot|system|assistant|\bai\b|deepseek|openai|gemini|anthropic|gemma/i;
+  /\b(agent|claude|opencode|gpt|llm|bot|system|assistant|ai|deepseek|openai|gemini|anthropic|gemma)\b/i;
 
 /** Tên người hợp lệ: khớp chính xác (sau trim) danh sách `humans` và không phải tên agent. */
 export function isHumanName(name: string, humans: readonly string[]): boolean {

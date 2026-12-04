@@ -310,3 +310,119 @@ test('ngân sách: nguồn miễn phí (cap 0) được cấp 0, maxTotalChargeU
   assert.equal(result.allowanceMicroUsd, 0);
   assert.equal(result.maxTotalChargeUsd, null);
 });
+
+function sourceWith(
+  t: Parameters<typeof tempSourceDir>[0],
+  id: string,
+  patch: (spec: Record<string, unknown>) => void,
+): string {
+  return tempSourceDir(t, (sources) => {
+    const alpha = sources.find((source) => source.file === 'alpha.json');
+    if (!alpha) throw new Error('thiếu fixture alpha');
+    const data = structuredClone(alpha.data) as {
+      id: string;
+      spec: Record<string, unknown>;
+    };
+    data.id = id;
+    data.spec.id = `s-${id}`;
+    data.spec.name = `Nguồn thử ${id}`;
+    patch(data.spec);
+    sources.push({ file: `${id}.json`, data: data as unknown as Record<string, unknown> });
+  });
+}
+
+test('ngân sách: actor Apify không trần ngày/tháng bị chặn budget_no_cap, không tạo giữ chỗ', (t) => {
+  const { db } = createTempDb(t);
+  const dir = sourceWith(t, 'apifyfree', (spec) => {
+    spec.connector = 'apify_actor';
+    spec.capDay = 0;
+    spec.capMonth = 0;
+  });
+  syncSources(db, dir, T0);
+  const cfg = workerConfig();
+  const item = enqueue(db, { kind: 'fetch', sourceId: 'apifyfree', idemKey: 'fetch:apifyfree:1' }, T0);
+
+  const result = reserve(db, item, 'apifyfree', cfg, T0);
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.equal(result.reason, 'budget_no_cap', 'actor Apify không trần không bao giờ chạy trần mở');
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM budget_reservation').get() as { n: number }).n,
+    0,
+    'bị chặn trước khi giữ chỗ',
+  );
+});
+
+test('ngân sách: nguồn trả tiền chỉ có trần tháng → ước tính = min(chi phí chốt gần nhất ?? capMonth, capMonth)', (t) => {
+  const { db } = createTempDb(t);
+  const dir = sourceWith(t, 'monthly', (spec) => {
+    spec.connector = 'http_json';
+    spec.capDay = 0;
+    spec.capMonth = 1;
+  });
+  syncSources(db, dir, T0);
+  const cfg = workerConfig();
+
+  const first = enqueue(db, { kind: 'fetch', sourceId: 'monthly', idemKey: 'fetch:monthly:1' }, T0);
+  const reserved = reserve(db, first, 'monthly', cfg, T0);
+  assert.equal(reserved.ok, true);
+  if (!reserved.ok) return;
+  assert.equal(reserved.estimateMicroUsd, 1_000_000, 'chưa có lần chốt → ước tính bằng capMonth');
+  assert.equal(reserved.allowanceMicroUsd, 1_000_000);
+  settle(db, first.id, 0, T0);
+
+  insertSourceRun(db, 'monthly', 5, YESTERDAY, { costMicroUsd: 500_000 });
+  const second = enqueue(db, { kind: 'fetch', sourceId: 'monthly', idemKey: 'fetch:monthly:2' }, T0);
+  const again = reserve(db, second, 'monthly', cfg, T0);
+  assert.equal(again.ok, true);
+  if (!again.ok) return;
+  assert.equal(again.estimateMicroUsd, 500_000, 'có lần chốt → ước tính bằng chi phí chốt gần nhất');
+});
+
+test('ngân sách: giữ chỗ gắn lease_token; worker mất hạn thuê không chốt/trả khoản đã bị nhận lại', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  const cfg = workerConfig();
+  const item = job(db, 'fetch:alpha:token', T0);
+
+  const reserved = reserve(db, { id: item.id, lease_token: 'lease-old' }, 'alpha', cfg, T0);
+  assert.equal(reserved.ok, true);
+  const stored = db
+    .prepare('SELECT lease_token FROM budget_reservation WHERE job_id = ?')
+    .get(item.id) as { lease_token: string | null };
+  assert.equal(stored.lease_token, 'lease-old', 'reserve lưu token của lần nhận việc');
+
+  // Worker khác nhận lại việc và giữ chỗ lại với token mới.
+  const retaken = reserve(db, { id: item.id, lease_token: 'lease-new' }, 'alpha', cfg, T0);
+  assert.equal(retaken.ok, true);
+
+  assert.deepEqual(settle(db, item.id, 50_000, T0, 'lease-old'), { status: 'stale' });
+  assert.equal(releaseReservation(db, item.id, T0, 'lease-old'), false);
+  const held = db
+    .prepare('SELECT status, actual_micro_usd FROM budget_reservation WHERE job_id = ?')
+    .get(item.id) as { status: string; actual_micro_usd: number | null };
+  assert.equal(held.status, 'held');
+  assert.equal(held.actual_micro_usd, null);
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
+    0,
+    'không ghi chi phí khi token cũ',
+  );
+
+  const settled = settle(db, item.id, 50_000, T0, 'lease-new');
+  assert.equal(settled.status, 'settled');
+
+  // Trả khoản giữ chỗ cũng phải khớp token.
+  const other = job(db, 'fetch:alpha:token2', T0);
+  db.prepare(
+    `INSERT INTO budget_reservation (job_id, source_id, estimate_micro_usd, status, day, created_at, lease_token)
+     VALUES (?, 'alpha', 100000, 'held', '2026-12-04', ?, 'lease-new')`,
+  ).run(other.id, T0.toISOString());
+  assert.equal(releaseReservation(db, other.id, T0, 'lease-old'), false);
+  assert.equal(
+    (db.prepare('SELECT status FROM budget_reservation WHERE job_id = ?').get(other.id) as { status: string }).status,
+    'held',
+  );
+  assert.equal(releaseReservation(db, other.id, T0, 'lease-new'), true);
+});

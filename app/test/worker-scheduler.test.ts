@@ -75,3 +75,49 @@ test('lịch: sau 06:00 VN đặt một việc cho nguồn hằng ngày đã qua
     'không ghi thêm gate_decision khi kết quả không đổi',
   );
 });
+
+test('lịch: việc của ngày chỉ dead → đặt lại r2, r3; tối đa 3 lần/ngày; việc sống thì không đặt', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  approveAll(db, dir, T0);
+  enableCollect(db, 'alpha', T0);
+  const cfg = workerConfig();
+  const after = new Date('2026-12-03T23:30:00.000Z'); // 06:30 ngày 04/12 VN
+
+  const first = scheduleDay(db, cfg, after);
+  assert.deepEqual(first.scheduled.map((item) => item.source), ['alpha']);
+
+  // Việc gốc dead → đặt lại r2.
+  db.prepare("UPDATE job SET status = 'dead' WHERE idem_key = 'fetch:alpha:2026-12-04'").run();
+  const second = scheduleDay(db, cfg, after);
+  assert.deepEqual(second.scheduled.map((item) => item.source), ['alpha']);
+  let keys = db
+    .prepare("SELECT idem_key FROM job WHERE source_id = 'alpha' ORDER BY id")
+    .all() as { idem_key: string }[];
+  assert.deepEqual(keys.map((row) => row.idem_key), [
+    'fetch:alpha:2026-12-04',
+    'fetch:alpha:2026-12-04:r2',
+  ]);
+
+  // r2 còn sống (queued) → không đặt thêm.
+  const third = scheduleDay(db, cfg, after);
+  assert.deepEqual(third.scheduled, [], 'còn việc sống thì không đặt thêm');
+
+  // r2 dead → r3; r3 dead → chạm trần 3 lần/ngày.
+  db.prepare("UPDATE job SET status = 'dead' WHERE idem_key = 'fetch:alpha:2026-12-04:r2'").run();
+  const fourth = scheduleDay(db, cfg, after);
+  assert.deepEqual(fourth.scheduled.map((item) => item.source), ['alpha']);
+  keys = db
+    .prepare("SELECT idem_key FROM job WHERE source_id = 'alpha' ORDER BY id")
+    .all() as { idem_key: string }[];
+  assert.equal(keys[keys.length - 1]?.idem_key, 'fetch:alpha:2026-12-04:r3');
+
+  db.prepare("UPDATE job SET status = 'dead' WHERE idem_key = 'fetch:alpha:2026-12-04:r3'").run();
+  const fifth = scheduleDay(db, cfg, after);
+  assert.deepEqual(fifth.scheduled, [], 'tối đa 3 lần/ngày');
+  assert.equal(
+    (db.prepare("SELECT count(*) AS n FROM job WHERE source_id = 'alpha'").get() as { n: number }).n,
+    3,
+  );
+});

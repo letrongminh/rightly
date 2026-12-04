@@ -61,11 +61,20 @@ export function scheduleDay(db: Db, cfg: WorkerConfig, now: Date): ScheduleResul
     // web_research và nguồn không có nhịp hằng ngày không bao giờ vào lịch.
     if (!daily) continue;
 
-    // Việc của ngày đã có (kể cả đã xong) → không kiểm cổng lại, không ghi quyết định.
-    const existingJob = db
-      .prepare("SELECT 1 AS found FROM job WHERE idem_key = ? AND owner_key = '' LIMIT 1")
-      .get(`fetch:${source.id}:${day}`) as { found: number } | undefined;
-    if (existingJob) continue;
+    const baseKey = `fetch:${source.id}:${day}`;
+    // Việc của ngày: tối đa 3 lần (việc gốc + r2 + r3). Còn việc SỐNG (queued,
+    // running, done) → không đặt thêm. Chỉ khi mọi lần trước đều `dead` mới đặt
+    // lại, khoá `fetch:<nguồn>:<ngày>:r<n>`.
+    const dayJobs = db
+      .prepare(
+        `SELECT idem_key, status FROM job
+          WHERE owner_key = ''
+            AND (idem_key = ? OR idem_key LIKE ?)
+          ORDER BY id ASC`,
+      )
+      .all(baseKey, `${baseKey}:r%`) as { idem_key: string; status: string }[];
+    if (dayJobs.length >= 3) continue;
+    if (dayJobs.some((job) => job.status !== 'dead')) continue;
 
     const gate = checkGates(db, source.id, cfg, now, 'schedule', { record: 'if-changed' });
     if (!gate.allowed) {
@@ -73,12 +82,21 @@ export function scheduleDay(db: Db, cfg: WorkerConfig, now: Date): ScheduleResul
       continue;
     }
 
+    let idemKey = baseKey;
+    if (dayJobs.length > 0) {
+      const maxN = dayJobs.reduce((max, job) => {
+        const match = /:r(\d+)$/.exec(job.idem_key);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 1);
+      idemKey = `${baseKey}:r${maxN + 1}`;
+    }
+
     const job = enqueue(
       db,
       {
         kind: 'fetch',
         sourceId: source.id,
-        idemKey: `fetch:${source.id}:${day}`,
+        idemKey,
         runAfter: target,
         payload: {},
       },

@@ -34,6 +34,8 @@ export interface RunDeps {
   ownerToken?: string;
   heartbeatMs?: number;
   log?: (message: string) => void;
+  /** Tín hiệu dừng: kiểm trước mỗi lần nhận việc kế tiếp, không cắt việc đang chạy. */
+  shouldStop?: () => boolean;
 }
 
 export interface RunOutcome {
@@ -121,6 +123,8 @@ export async function runOnce(
   const runs: RunOutcome[] = [];
 
   for (let i = 0; i < MAX_JOBS_PER_CALL; i += 1) {
+    // Đã có tín hiệu dừng: không nhận việc mới; việc đang chạy đã trả về trước vòng này.
+    if (deps.shouldStop?.()) break;
     const tick = clock(); // giờ mới mỗi vòng: lượt chạy dài không dùng mốc cũ cho hạn thuê, cổng, ngân sách
     const job = claim(db, { workerId, kinds: ['fetch'] }, tick);
     if (!job) break;
@@ -128,8 +132,8 @@ export async function runOnce(
     if (!leaseToken) throw new Error(`Việc ${job.id} không có lease_token sau khi claim`);
     const sourceId = job.source_id;
     if (!sourceId) {
+      releaseReservation(db, job.id, clock(), leaseToken);
       markDead(db, job, 'missing_source', clock());
-      releaseReservation(db, job.id, clock());
       runs.push({ sourceId: '(không rõ)', status: 'blocked', records: 0, costMicroUsd: null, reasons: ['missing_source'] });
       continue;
     }
@@ -137,8 +141,10 @@ export async function runOnce(
     const gate = checkGates(db, sourceId, cfg, tick, 'run');
     if (!gate.allowed) {
       const reason = `gate:${gate.reasons.join(',')}`;
+      // Trả khoản giữ chỗ TRƯỚC khi xoá lease_token: hàm trả kiểm token của
+      // khoản giữ chỗ hoặc (khi khoản cũ) việc đang running thuộc worker này.
+      releaseReservation(db, job.id, clock(), leaseToken);
       markDead(db, job, reason, clock());
-      releaseReservation(db, job.id, clock());
       safeNotify(
         db,
         cfg,
@@ -156,20 +162,29 @@ export async function runOnce(
 
     const reservation = reserve(db, job, sourceId, cfg, tick);
     if (!reservation.ok) {
-      markDead(db, job, 'budget', clock());
-      releaseReservation(db, job.id, clock());
+      releaseReservation(db, job.id, clock(), leaseToken);
+      markDead(db, job, reservation.reason, clock());
       safeNotify(
         db,
         cfg,
         deps,
         {
           kind: 'budget_blocked',
-          dedupeKey: `budget_blocked:${sourceId}:${vnDay(clock(), cfg.timezone)}`,
-          text: `Nguồn ${sourceId} không chạy: hết ngân sách`,
+          dedupeKey: `budget_blocked:${sourceId}:${reservation.reason}:${vnDay(clock(), cfg.timezone)}`,
+          text:
+            reservation.reason === 'budget_no_cap'
+              ? `Nguồn ${sourceId} không chạy: actor Apify chưa đặt trần ngày/tháng`
+              : `Nguồn ${sourceId} không chạy: hết ngân sách`,
         },
         clock(),
       );
-      runs.push({ sourceId, status: 'budget', records: 0, costMicroUsd: null, reasons: ['budget'] });
+      runs.push({
+        sourceId,
+        status: 'budget',
+        records: 0,
+        costMicroUsd: null,
+        reasons: [reservation.reason],
+      });
       continue;
     }
 
@@ -191,7 +206,7 @@ export async function runOnce(
     } catch (error) {
       clearInterval(timer);
       const message = error instanceof Error ? error.message : String(error);
-      settle(db, job.id, null, clock());
+      settle(db, job.id, null, clock(), leaseToken);
       const health = recordRun(
         db,
         sourceId,
@@ -248,7 +263,7 @@ export async function runOnce(
     clearInterval(timer);
 
     const finishedAt = clock();
-    const settled = settle(db, job.id, fetched.costMicroUsd, finishedAt);
+    const settled = settle(db, job.id, fetched.costMicroUsd, finishedAt, leaseToken);
     if (settled.status === 'settled' && settled.overAllowance) {
       safeNotify(
         db,

@@ -418,6 +418,39 @@ test('runOnce: mất hạn thuê giữa lúc chạy — vẫn settle + recordRun
   );
 });
 
+test('runOnce: shouldStop dừng nhận việc kế tiếp, việc đang chạy vẫn trả về xong', async (t) => {
+  const { db, cfg } = setup(t);
+  const first = fetchJob(db);
+  const second = enqueue(
+    db,
+    { kind: 'fetch', sourceId: 'alpha', idemKey: 'fetch:alpha:2026-12-04:r2' },
+    T0,
+  ).id;
+
+  let calls = 0;
+  const result = await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        calls += 1;
+        return { records: 1, costMicroUsd: 0 };
+      },
+      clock: () => T0,
+      workerId: 'w',
+      shouldStop: () => calls >= 1,
+    },
+    T0,
+  );
+
+  assert.equal(calls, 1, 'không nhận việc kế sau tín hiệu dừng');
+  assert.equal(result.runs.length, 1);
+  const done = db.prepare('SELECT status FROM job WHERE id = ?').get(first) as { status: string };
+  assert.equal(done.status, 'done');
+  const queued = db.prepare('SELECT status FROM job WHERE id = ?').get(second) as { status: string };
+  assert.equal(queued.status, 'queued', 'việc kế còn nguyên trong hàng');
+});
+
 test('cổng/runOnce: nguồn lạ trả unknown_source, không ghi gate_decision, việc thành dead', async (t) => {
   const { db, cfg } = setup(t);
 

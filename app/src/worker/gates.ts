@@ -23,6 +23,7 @@ export interface GateResult {
 export const GATE_REASONS = {
   unknownSource: 'unknown_source',
   archived: 'archived',
+  configRejected: 'config_rejected',
   legalMissing: 'legal_missing',
   legalHashMismatch: 'legal_hash_mismatch',
   cadenceNotDaily: 'cadence_not_daily',
@@ -104,6 +105,10 @@ export function checkGates(
   }
   if (source.archived_at !== null) {
     reasons.push(GATE_REASONS.archived);
+  }
+  // Bản khai mới bị từ chối vì khoá đăng nhập: giữ dòng cũ nhưng chặn chạy.
+  if (source.config_rejected_at !== null) {
+    reasons.push(GATE_REASONS.configRejected);
   }
 
   let config: SourceConfig | null = null;

@@ -12,6 +12,16 @@
 -- sync gỡ dấu khi bản khai quay lại; cổng và lịch bỏ qua nguồn đã lưu trữ.
 ALTER TABLE source ADD COLUMN archived_at TEXT NULL;
 
+-- Bản khai mới bị từ chối (có khoá đăng nhập/bí mật): KHÔNG lưu trữ nguồn.
+-- Giữ dòng đã nhận trước đó, chỉ đánh dấu thời điểm + đường dẫn khoá; cổng chặn
+-- nguồn cho tới khi một bản khai được nhận quay lại (sync xoá dấu).
+ALTER TABLE source ADD COLUMN config_rejected_at TEXT NULL;
+ALTER TABLE source ADD COLUMN config_rejected_path TEXT NULL;
+
+-- Mỗi khoản giữ chỗ gắn với lease_token của lần nhận việc. Worker mất hạn thuê
+-- không được chốt/trả khoản đã bị worker khác nhận lại (token khác).
+ALTER TABLE budget_reservation ADD COLUMN lease_token TEXT NULL;
+
 CREATE TABLE source_health (
   source_id        TEXT PRIMARY KEY REFERENCES source(id),
   paused           INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0, 1)),

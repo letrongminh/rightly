@@ -140,6 +140,28 @@ test('admin: approver/reader là tên agent trong config → duyệt bị từ c
   assert.ok(gate.reasons.includes('approver_not_human'), `thiếu approver_not_human: ${gate.reasons.join(',')}`);
 });
 
+test('admin: danh sách chặn agent chỉ khớp trọn từ — Botan/Abbott/Systems Team được nhận, Claude/AI/GPT-5 bị chặn', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  const cfg = workerConfig({
+    humans: ['Botan', 'Abbott', 'Systems Team', 'Claude', 'AI', 'GPT-5', 'CPO'],
+  });
+
+  for (const name of ['Botan', 'Abbott', 'Systems Team']) {
+    const row = setSwitch(db, 'alpha', 'collect', true, name, T0, cfg);
+    assert.equal(row.collect, 1, `"${name}" là người thật, không phải agent`);
+    setSwitch(db, 'alpha', 'collect', false, name, T0, cfg);
+  }
+  for (const name of ['Claude', 'AI', 'GPT-5']) {
+    assert.throws(
+      () => setSwitch(db, 'alpha', 'collect', true, name, T0, cfg),
+      /người thật/,
+      `"${name}" là tên agent, phải bị chặn`,
+    );
+  }
+});
+
 test('admin: unpause xoá cờ + bộ đếm và ghi audit', (t) => {
   const { db } = createTempDb(t);
   const dir = tempSourceDir(t);

@@ -9,6 +9,8 @@ import type { SwitchField } from './admin.ts';
 import { loadWorkerConfig } from './config.ts';
 import type { WorkerConfig } from './config.ts';
 import {
+  hasZeroCaps,
+  isFreeSource,
   legalBlockOf,
   nonEmptyString,
   parseSourceConfig,
@@ -18,8 +20,9 @@ import {
 } from './common.ts';
 import { checkGates } from './gates.ts';
 import { acquireWorkerLock, beat, newOwnerToken, release } from './lock.ts';
+import { notifyConfigRejected } from './notify.ts';
 import type { StopFlag } from './service.ts';
-import { runServiceLoop } from './service.ts';
+import { attachStopSignals, runServiceLoop } from './service.ts';
 import { runOnce } from './run.ts';
 import { scheduleDay } from './scheduler.ts';
 import { syncSources } from './sync.ts';
@@ -110,16 +113,18 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
     const config = parseSourceConfig(source);
     const gate = checkGates(db, source.id, cfg, now, 'schedule');
     const budget = remainingBudget(db, source.id, cfg, now);
-    const capsForRow = sourceCapsMicro(config);
-    const freeSource = capsForRow.dayMicroUsd === 0 && capsForRow.monthMicroUsd === 0;
+    const freeSource = isFreeSource(config);
+    // Actor Apify không đặt trần: cổng cho qua nhưng ngân sách chặn `budget_no_cap`.
+    const noCap = config.spec.connector === 'apify_actor' && hasZeroCaps(config);
     const legal = legalBlockOf(config);
     const daily = legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
-    const wouldSchedule = daily && gate.allowed;
+    const wouldSchedule = daily && gate.allowed && !noCap;
     if (wouldSchedule) eligible += 1;
-    if (!gate.allowed) blocked += 1;
-    const reasons = gate.reasons.length > 0 ? gate.reasons.join(',') : '—';
+    if (!gate.allowed || noCap) blocked += 1;
+    const reasons = [...gate.reasons, ...(noCap ? ['budget_no_cap'] : [])];
+    const reasonText = reasons.length > 0 ? reasons.join(',') : '—';
     console.log(
-      `${pad(source.id, 16)}${pad(gate.allowed ? 'CHO' : 'CHẶN', 7)}${pad(reasons, 46)}` +
+      `${pad(source.id, 16)}${pad(gate.allowed && !noCap ? 'CHO' : 'CHẶN', 7)}${pad(reasonText, 46)}` +
         `${pad(freeSource ? 'miễn phí' : money(budget.sourceDayMicroUsd), 17)}${pad(money(budget.systemDayMicroUsd), 20)}` +
         `${wouldSchedule ? `fetch:${source.id}:${day}` : '—'}`,
     );
@@ -163,6 +168,12 @@ async function runOnceCommand(argv: string[]): Promise<void> {
     db.close();
     throw new Error(`Không lấy được khoá worker: ${lock.lockedBy ?? '?'} đang chạy`);
   }
+
+  // `--once` xử lý SIGINT/SIGTERM như vòng lặp: chỉ ngừng nhận việc KẾ, việc
+  // đang chạy trả về xong mới nhả khoá + đóng DB (không bỏ rơi việc `running`).
+  const stop: StopFlag = { requested: false };
+  const detachSignals = attachStopSignals(stop);
+
   try {
     syncSources(db, sourcesDir, new Date());
     const schedule = scheduleDay(db, cfg, new Date());
@@ -180,12 +191,14 @@ async function runOnceCommand(argv: string[]): Promise<void> {
         clock: () => new Date(),
         workerId,
         ownerToken,
+        shouldStop: () => stop.requested,
       },
       new Date(),
     );
     if (result.runs.length === 0) console.log('Không có việc nào đến hạn.');
     else console.log(`Đã xử lý ${result.runs.length} việc.`);
   } finally {
+    detachSignals();
     release(db, workerId, ownerToken);
     db.close();
   }
@@ -205,13 +218,9 @@ async function loopCommand(argv: string[]): Promise<void> {
   }
 
   // Tín hiệu dừng: chỉ đặt cờ. sync/đặt lịch/nhận việc dừng sau việc đang chạy
-  // (tối đa 10 phút), rồi mới nhả khoá và đóng DB — không bỏ rơi việc `running`.
+  // (chờ tới khi xong), rồi mới nhả khoá và đóng DB — không bỏ rơi việc `running`.
   const stop: StopFlag = { requested: false };
-  const requestStop = (): void => {
-    stop.requested = true;
-  };
-  process.once('SIGINT', requestStop);
-  process.once('SIGTERM', requestStop);
+  const detachSignals = attachStopSignals(stop);
 
   try {
     syncSources(db, sourcesDir, new Date());
@@ -222,8 +231,9 @@ async function loopCommand(argv: string[]): Promise<void> {
           beat(db, workerId, at, ownerToken);
         },
         // Mỗi tick đồng bộ lại: sửa/xoá bản khai có hiệu lực ngay khi đang chạy.
-        sync: () => {
-          syncSources(db, sourcesDir, new Date());
+        sync: () => syncSources(db, sourcesDir, new Date()).rejected,
+        notifyRejected: (rejected, at) => {
+          notifyConfigRejected(db, cfg, rejected, at);
         },
         schedule: (at) => {
           scheduleDay(db, cfg, at);
@@ -237,6 +247,7 @@ async function loopCommand(argv: string[]): Promise<void> {
               clock: () => new Date(),
               workerId,
               ownerToken,
+              shouldStop: () => stop.requested,
             },
             at,
           ).then(() => undefined),
@@ -247,6 +258,7 @@ async function loopCommand(argv: string[]): Promise<void> {
       stop,
     );
   } finally {
+    detachSignals();
     release(db, workerId, ownerToken);
     db.close();
   }

@@ -33,38 +33,53 @@ export interface SourceRow {
   config_json: string;
   legal_hash: string | null;
   archived_at: string | null;
+  config_rejected_at: string | null;
+  config_rejected_path: string | null;
   created_at: string;
   updated_at: string;
 }
 
-/** Khoá giống đăng nhập (điều #1): dùng để TỪ CHỐI lưu bản khai. */
-const LOGIN_KEY = /cookie|session.?token|login|password|passwd/i;
+/**
+ * Khoá nhạy cảm (điều #1, điều #5): MỘT mẫu dùng cho cả việc TỪ CHỐI lưu bản
+ * khai và việc CHE diff audit, để hai đường không lệch nhau. Không dùng mẫu
+ * rộng kiểu "key" (sẽ che nhầm `keywords`).
+ */
+const SENSITIVE_KEY =
+  /cookie|session.?token|login|password|passwd|authorization|bearer|credential|secret|api.?key|api.?token|access.?token|refresh.?token|private.?key|^token$|^auth$/i;
 
-/** Khoá có thể chứa bí mật: dùng để CHE trong diff audit. */
-const SECRET_KEY = /token|secret|key|cookie|password/i;
+/** Giá trị bí mật: chuỗi bắt đầu bằng "Bearer " hoặc "Basic ". */
+const SENSITIVE_VALUE = /^\s*(?:Bearer|Basic)\s+\S/i;
 
-/** Đường dẫn tới khoá đầu tiên giống cookie/session/login/password (duyệt sâu). */
-export function findLoginInput(value: unknown, path = '$'): string | null {
+/**
+ * Đường dẫn tới khoá/giá trị nhạy cảm đầu tiên (duyệt sâu). Trả đường dẫn khoá
+ * khi tên khoá khớp, hoặc đường dẫn node khi giá trị chuỗi là Bearer/Basic.
+ */
+export function findSensitiveInput(value: unknown, path = '$'): string | null {
   if (Array.isArray(value)) {
     for (let index = 0; index < value.length; index += 1) {
-      const found = findLoginInput(value[index], `${path}[${index}]`);
+      const found = findSensitiveInput(value[index], `${path}[${index}]`);
       if (found) return found;
     }
     return null;
   }
   if (value && typeof value === 'object') {
     for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      if (LOGIN_KEY.test(key)) return `${path}.${key}`;
-      const found = findLoginInput(child, `${path}.${key}`);
+      if (SENSITIVE_KEY.test(key)) return `${path}.${key}`;
+      const found = findSensitiveInput(child, `${path}.${key}`);
       if (found) return found;
     }
+    return null;
   }
+  if (typeof value === 'string' && SENSITIVE_VALUE.test(value)) return path;
   return null;
 }
 
-/** Điều #1: từ chối input có cookies/sessionToken/login/password… */
+/** Giữ tên cũ cho cổng và mã đang gọi: cùng một mẫu nhạy cảm. */
+export const findLoginInput = findSensitiveInput;
+
+/** Điều #1: từ chối input có cookies/sessionToken/login/password/Authorization… */
 export function assertNoLoginInput(value: unknown): void {
-  const found = findLoginInput(value);
+  const found = findSensitiveInput(value);
   if (found) {
     throw new Error(
       `Input có trường đăng nhập (${found}); điều #1 cấm dùng cookie/tài khoản để lấy dữ liệu`,
@@ -72,16 +87,17 @@ export function assertNoLoginInput(value: unknown): void {
   }
 }
 
-/** Bản sao đã che mọi giá trị dưới khoá giống token/bí mật (cho audit diff). */
+/** Bản sao đã che giá trị dưới khoá nhạy cảm hoặc giá trị Bearer/Basic (audit diff). */
 export function redactSecrets(value: unknown, path = '$'): unknown {
   if (Array.isArray(value)) return value.map((item, index) => redactSecrets(item, `${path}[${index}]`));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = SECRET_KEY.test(key) ? '[redacted]' : redactSecrets(child, `${path}.${key}`);
+      out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : redactSecrets(child, `${path}.${key}`);
     }
     return out;
   }
+  if (typeof value === 'string' && SENSITIVE_VALUE.test(value)) return '[redacted]';
   return value;
 }
 
@@ -185,7 +201,7 @@ export function readSourceConfigs(configDir: string): ReadSourcesResult {
   for (const file of files) {
     const raw = JSON.parse(readFileSync(join(configDir, file), 'utf8')) as unknown;
     const config = validateSourceConfig(raw, file);
-    const keyPath = findLoginInput(config);
+    const keyPath = findSensitiveInput(config);
     if (keyPath !== null) {
       rejected.push({ file, id: config.id, keyPath });
       continue;
@@ -217,6 +233,26 @@ export function sourceCapsMicro(config: SourceConfig): { dayMicroUsd: number; mo
   const day = typeof config.spec.capDay === 'number' ? config.spec.capDay : 0;
   const month = typeof config.spec.capMonth === 'number' ? config.spec.capMonth : 0;
   return { dayMicroUsd: microFromUsd(day), monthMicroUsd: microFromUsd(month) };
+}
+
+/**
+ * Nguồn miễn phí: KHÔNG phải actor Apify và không đặt trần ngày/tháng. Actor
+ * Apify luôn có thể thu tiền, nên một actor không trần KHÔNG phải miễn phí —
+ * nó bị chặn `budget_no_cap` thay vì chạy không giới hạn.
+ */
+export function isFreeSource(config: SourceConfig): boolean {
+  const caps = sourceCapsMicro(config);
+  return (
+    config.spec.connector !== 'apify_actor' &&
+    caps.dayMicroUsd === 0 &&
+    caps.monthMicroUsd === 0
+  );
+}
+
+/** Nguồn không đặt trần ngày lẫn tháng (bất kể kiểu kết nối). */
+export function hasZeroCaps(config: SourceConfig): boolean {
+  const caps = sourceCapsMicro(config);
+  return caps.dayMicroUsd === 0 && caps.monthMicroUsd === 0;
 }
 
 export function legalBlockOf(config: SourceConfig): Record<string, unknown> | null {

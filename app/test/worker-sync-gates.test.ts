@@ -246,7 +246,7 @@ test('sync: nguồn bị xoá khỏi config → archived_at + audit, cổng arch
   assert.deepEqual(checkGates(db, 'alpha', cfg, T2, 'run'), { allowed: true, reasons: [] });
 });
 
-test('sync: audit che giá trị dưới khoá giống bí mật', (t) => {
+test('sync: khoá bí mật (apiToken) bị từ chối, không ghi source/audit; Bearer trong giá trị cũng bị từ chối', (t) => {
   const { db } = createTempDb(t);
   const dir = tempSourceDir(t);
   syncSources(db, dir, T0);
@@ -259,16 +259,163 @@ test('sync: audit che giá trị dưới khoá giống bí mật', (t) => {
   writeFileSync(alphaPath, JSON.stringify(alpha));
 
   const second = syncSources(db, dir, T1);
-  assert.equal(
-    second.rejected.some((source) => source.id === 'alpha'),
-    false,
-    'apiToken không phải khoá đăng nhập, chỉ cần che khi audit',
+  assert.ok(
+    second.rejected.some(
+      (source) => source.id === 'alpha' && source.keyPath === '$.spec.apiToken',
+    ),
+    'apiToken là khoá bí mật nên bản khai bị từ chối',
   );
-  assert.equal(second.sources.find((source) => source.id === 'alpha')?.changed, true);
+  assert.equal(
+    second.sources.some((source) => source.id === 'alpha'),
+    false,
+    'bản khai bị từ chối không được coi là đã đồng bộ',
+  );
 
+  const row = db
+    .prepare(
+      "SELECT config_json, archived_at, config_rejected_at, config_rejected_path FROM source WHERE id = 'alpha'",
+    )
+    .get() as {
+    config_json: string;
+    archived_at: string | null;
+    config_rejected_at: string | null;
+    config_rejected_path: string | null;
+  };
+  assert.equal(row.config_json.includes('super-secret-value-123'), false, 'không ghi giá trị bí mật vào source');
+  assert.equal(row.archived_at, null, 'nguồn không bị lưu trữ');
+  assert.equal(row.config_rejected_at, T1.toISOString());
+  assert.equal(row.config_rejected_path, '$.spec.apiToken');
+  assert.equal(
+    (
+      db
+        .prepare("SELECT count(*) AS n FROM audit_log WHERE detail_json LIKE '%super-secret-value-123%'")
+        .get() as { n: number }
+    ).n,
+    0,
+    'không ghi giá trị bí mật vào audit_log',
+  );
+
+  // Tên khoá vô hại nhưng giá trị bắt đầu bằng "Bearer " vẫn là bí mật.
+  const beta = JSON.parse(readFileSync(join(dir, 'beta.json'), 'utf8')) as {
+    spec: Record<string, unknown>;
+  };
+  writeSource(dir, 'bearer.json', {
+    ...beta,
+    id: 'bearer',
+    spec: {
+      ...beta.spec,
+      id: 's-bearer',
+      name: 'Nguồn thử bearer',
+      params: [['Header', 'Bearer abcdef123456']],
+    },
+  });
+  const third = syncSources(db, dir, T2);
+  assert.ok(
+    third.rejected.some(
+      (source) => source.id === 'bearer' && source.keyPath === '$.spec.params[0][1]',
+    ),
+    'giá trị "Bearer …" bị từ chối dù tên khoá vô hại',
+  );
+  assert.equal(
+    (db.prepare("SELECT count(*) AS n FROM source WHERE id = 'bearer'").get() as { n: number }).n,
+    0,
+    'nguồn có giá trị Bearer không được lưu',
+  );
+});
+
+test('sync: che diff audit bằng CÙNG mẫu khoá bí mật; keywords không bị che', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+
+  const alphaPath = join(dir, 'alpha.json');
+  const alpha = JSON.parse(readFileSync(alphaPath, 'utf8')) as {
+    spec: Record<string, unknown>;
+  };
+  alpha.spec.keywords = ['alpha', 'beta'];
+  writeFileSync(alphaPath, JSON.stringify(alpha));
+
+  const second = syncSources(db, dir, T1);
+  assert.equal(second.sources.find((source) => source.id === 'alpha')?.changed, true);
   const audit = db
-    .prepare("SELECT detail_json FROM audit_log WHERE action = 'source_sync' AND object_id = 'alpha' ORDER BY id DESC LIMIT 1")
+    .prepare(
+      "SELECT detail_json FROM audit_log WHERE action = 'source_sync' AND object_id = 'alpha' ORDER BY id DESC LIMIT 1",
+    )
     .get() as { detail_json: string };
-  assert.equal(audit.detail_json.includes('super-secret-value-123'), false, 'không lộ giá trị bí mật');
-  assert.equal(audit.detail_json.includes('[redacted]'), true, 'giá trị bí mật được che');
+  assert.equal(
+    audit.detail_json.includes('"keywords":["alpha","beta"]'),
+    true,
+    'keywords không phải khoá bí mật nên không bị che',
+  );
+});
+
+test('sync: bản khai bị từ chối KHÔNG lưu trữ nguồn; giữ dòng cũ, đánh dấu config_rejected, cổng chặn; bản khai lành quay lại thì xoá dấu', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  const cfg = workerConfig();
+  syncSources(db, dir, T0);
+  approveSource(db, 'alpha', T0);
+  enableCollect(db, 'alpha', T0);
+  assert.deepEqual(checkGates(db, 'alpha', cfg, T0, 'schedule'), { allowed: true, reasons: [] });
+
+  const alphaPath = join(dir, 'alpha.json');
+  const original = readFileSync(alphaPath, 'utf8');
+  const alpha = JSON.parse(original) as { spec: Record<string, unknown> };
+  alpha.spec.login = 'someone';
+  writeFileSync(alphaPath, JSON.stringify(alpha));
+
+  const rejected = syncSources(db, dir, T1);
+  assert.deepEqual(rejected.archived, [], 'nguồn có bản khai bị từ chối không bị lưu trữ');
+  const row = db
+    .prepare(
+      "SELECT config_json, archived_at, config_rejected_at, config_rejected_path FROM source WHERE id = 'alpha'",
+    )
+    .get() as {
+    config_json: string;
+    archived_at: string | null;
+    config_rejected_at: string | null;
+    config_rejected_path: string | null;
+  };
+  assert.equal(row.archived_at, null);
+  assert.equal(row.config_rejected_at, T1.toISOString());
+  assert.equal(row.config_rejected_path, '$.spec.login');
+  assert.equal(row.config_json.includes('"login"'), false, 'giữ bản khai đã nhận trước đó');
+  assert.deepEqual(checkGates(db, 'alpha', cfg, T1, 'schedule'), {
+    allowed: false,
+    reasons: ['config_rejected'],
+  });
+
+  const scheduled = scheduleDay(db, cfg, new Date('2026-12-04T00:30:00.000Z'));
+  assert.equal(scheduled.scheduled.some((item) => item.source === 'alpha'), false);
+  assert.deepEqual(
+    scheduled.blocked.find((item) => item.source === 'alpha')?.reasons,
+    ['config_rejected'],
+  );
+
+  writeFileSync(alphaPath, original);
+  const back = syncSources(db, dir, T2);
+  assert.equal(back.archived.includes('alpha'), false);
+  const after = db
+    .prepare("SELECT config_rejected_at, config_rejected_path FROM source WHERE id = 'alpha'")
+    .get() as { config_rejected_at: string | null; config_rejected_path: string | null };
+  assert.equal(after.config_rejected_at, null, 'bản khai được nhận quay lại thì xoá dấu từ chối');
+  assert.equal(after.config_rejected_path, null);
+  assert.deepEqual(checkGates(db, 'alpha', cfg, T2, 'schedule'), { allowed: true, reasons: [] });
+});
+
+test('sync: hai lần không đổi → updated_at giữ nguyên, không ghi audit thêm', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  const before = db
+    .prepare('SELECT id, updated_at FROM source ORDER BY id')
+    .all() as { id: string; updated_at: string }[];
+  const audits = count(db, 'audit_log');
+
+  syncSources(db, dir, T1);
+  const after = db
+    .prepare('SELECT id, updated_at FROM source ORDER BY id')
+    .all() as { id: string; updated_at: string }[];
+  assert.deepEqual(after, before, 'updated_at không đổi khi bản khai không đổi');
+  assert.equal(count(db, 'audit_log'), audits, 'không ghi audit khi không có gì đổi');
 });
