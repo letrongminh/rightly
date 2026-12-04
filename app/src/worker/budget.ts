@@ -159,7 +159,15 @@ export function reserve(
     const caps = sourceCapsMicro(config);
     const estimate = estimateMicroUsd(db, sourceId, config);
     const budget = remainingBudget(db, sourceId, cfg, now);
-    const remaining = budget.minMicroUsd;
+    // Việc thử lại (cùng job_id) đã có dòng giữ chỗ (UNIQUE job_id): dùng lại dòng đó.
+    // Nếu dòng cũ còn 'held' thì phần đó đang bị tính là đã chi → cộng trả vào phần còn lại,
+    // để lần thử lại dùng chính hạn mức đã giữ chứ không bị chặn bởi chính nó.
+    const existing = db
+      .prepare('SELECT id, status, estimate_micro_usd, day FROM budget_reservation WHERE job_id = ? AND owner_key = \'\'')
+      .get(jobId) as { id: number; status: string; estimate_micro_usd: number; day: string } | undefined;
+    const ownHeld = existing && existing.status === 'held' && existing.day === vnDay(now, cfg.timezone)
+      ? existing.estimate_micro_usd : 0;
+    const remaining = budget.minMicroUsd + ownHeld;
 
     if (estimate > remaining) {
       return {
@@ -171,6 +179,20 @@ export function reserve(
     }
 
     const allowance = Math.max(0, Math.min(remaining, caps.dayMicroUsd));
+    if (existing) {
+      db.prepare(
+        `UPDATE budget_reservation
+            SET estimate_micro_usd = ?, status = 'held', day = ?, settled_at = NULL
+          WHERE id = ?`,
+      ).run(allowance, vnDay(now, cfg.timezone), existing.id);
+      return {
+        ok: true,
+        reservationId: existing.id,
+        estimateMicroUsd: estimate,
+        allowanceMicroUsd: allowance,
+        maxTotalChargeUsd: usdFromMicro(allowance),
+      };
+    }
     const id = db
       .prepare(
         `INSERT INTO budget_reservation

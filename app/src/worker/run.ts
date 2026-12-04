@@ -84,7 +84,8 @@ export async function runOnce(
   const runs: RunOutcome[] = [];
 
   for (let i = 0; i < MAX_JOBS_PER_CALL; i += 1) {
-    const job = claim(db, { workerId, kinds: ['fetch'] }, now);
+    const tick = clock(); // giờ mới mỗi vòng: lượt chạy dài không dùng mốc cũ cho hạn thuê, cổng, ngân sách
+    const job = claim(db, { workerId, kinds: ['fetch'] }, tick);
     if (!job) break;
     const leaseToken = job.lease_token;
     if (!leaseToken) throw new Error(`Việc ${job.id} không có lease_token sau khi claim`);
@@ -95,7 +96,7 @@ export async function runOnce(
       continue;
     }
 
-    const gate = checkGates(db, sourceId, cfg, now, 'run');
+    const gate = checkGates(db, sourceId, cfg, tick, 'run');
     if (!gate.allowed) {
       const reason = `gate:${gate.reasons.join(',')}`;
       markDead(db, job, reason, clock());
@@ -114,7 +115,7 @@ export async function runOnce(
       continue;
     }
 
-    const reservation = reserve(db, job, sourceId, cfg, now);
+    const reservation = reserve(db, job, sourceId, cfg, tick);
     if (!reservation.ok) {
       markDead(db, job, 'budget', clock());
       safeNotify(

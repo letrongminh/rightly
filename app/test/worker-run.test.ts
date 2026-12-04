@@ -180,3 +180,22 @@ test('runOnce: công tắc tắt giữa đặt lịch và chạy — việc dead
     .get() as { kind: string };
   assert.equal(notifyRow.kind, 'gate_blocked');
 });
+
+test('runOnce: lỗi rồi thử lại cùng việc — không đụng UNIQUE giữ chỗ, dùng lại phần giữ chỗ cũ, chạy được lần hai', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = fetchJob(db);
+  let n = 0;
+  const runner = async (_s: string, o: { maxTotalChargeUsd: number }) => {
+    n += 1;
+    if (n === 1) throw new Error('lỗi mạng tạm thời');
+    assert.ok(o.maxTotalChargeUsd > 0, 'lần thử lại vẫn được cấp hạn mức');
+    return { records: 5, costMicroUsd: 120_000 };
+  };
+  await runOnce(db, cfg, { fetchRunner: runner, clock: () => T0, workerId: 'w' }, T0);
+  const T1 = new Date(T0.getTime() + 2 * 60 * 1000); // sau backoff 1 phút
+  const r2 = await runOnce(db, cfg, { fetchRunner: runner, clock: () => T1, workerId: 'w' }, T1);
+  assert.equal(n, 2, 'runner được gọi lại');
+  assert.equal(r2.runs[0]?.status, 'done');
+  const res = db.prepare('SELECT count(*) AS c, max(status) AS s, max(actual_micro_usd) AS a FROM budget_reservation WHERE job_id = ?').get(jobId) as { c: number; s: string; a: number };
+  assert.deepEqual(res, { c: 1, s: 'settled', a: 120_000 });
+});
