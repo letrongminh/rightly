@@ -1,0 +1,25 @@
+{
+  "id": "epsilon",
+  "spec": {
+    "id": "s-epsilon",
+    "name": "Nguồn thử epsilon miễn phí",
+    "connector": "http_json",
+    "tier": "green",
+    "capDay": 0,
+    "capMonth": 0,
+    "params": [
+      ["Endpoint", "api.example.test/free"]
+    ],
+    "legal": {
+      "terms": "API công khai, không đăng nhập",
+      "purpose": "Kiểm thử nguồn miễn phí",
+      "pii": "Không",
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "reader": "Lev",
+      "readAt": "03/12/2026",
+      "cadence": "Hằng ngày"
+    }
+  }
+}

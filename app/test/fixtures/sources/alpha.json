@@ -1,0 +1,25 @@
+{
+  "id": "alpha",
+  "spec": {
+    "id": "s-alpha",
+    "name": "Nguồn thử alpha",
+    "connector": "http_json",
+    "tier": "green",
+    "capDay": 1,
+    "capMonth": 10,
+    "params": [
+      ["Endpoint", "api.example.test/v1/items"]
+    ],
+    "legal": {
+      "terms": "API công khai, không đăng nhập",
+      "purpose": "Kiểm thử cổng worker",
+      "pii": "Không",
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "reader": "Lev",
+      "readAt": "03/12/2026",
+      "cadence": "Hằng ngày"
+    }
+  }
+}

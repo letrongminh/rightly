@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "next typegen && tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "worker": "node src/worker/main.ts"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",

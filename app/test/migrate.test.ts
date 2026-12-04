@@ -33,7 +33,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
     .all() as { name: string }[];
   assert.deepEqual(
     rows.map((row) => row.name),
-    ['001_core.sql', '002_queue_search.sql'],
+    ['001_core.sql', '002_queue_search.sql', '003_worker.sql'],
   );
 });
 
@@ -72,6 +72,10 @@ test('lược đồ có đủ bảng lõi + bảng vec/FTS của S1b', (t) => {
     'cost_event',
     'deletion_request',
     'audit_log',
+    'source_health',
+    'worker_heartbeat',
+    'notify_log',
+    'gate_decision',
   ]) {
     assert.ok(names.includes(table), `thiếu bảng ${table}`);
   }

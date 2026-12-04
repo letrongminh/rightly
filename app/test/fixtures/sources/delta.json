@@ -1,0 +1,28 @@
+{
+  "id": "delta",
+  "spec": {
+    "id": "s-delta",
+    "name": "Nguồn thử delta có input đăng nhập",
+    "connector": "http_json",
+    "tier": "grey",
+    "capDay": 0,
+    "capMonth": 0,
+    "params": [
+      ["Endpoint", "api.example.test/private"]
+    ],
+    "input": {
+      "password": "khong-duoc-co"
+    },
+    "legal": {
+      "terms": "Kiểm thử điều #1",
+      "purpose": "Kiểm thử cổng chặn input đăng nhập",
+      "pii": "Không",
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "reader": "Lev",
+      "readAt": "03/12/2026",
+      "cadence": "Hằng ngày"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "gamma",
+  "spec": {
+    "id": "s-gamma",
+    "name": "Nguồn thử gamma thiếu reader",
+    "connector": "html_list_detail",
+    "tier": "grey",
+    "capDay": 0,
+    "capMonth": 0,
+    "params": [
+      ["Trang", "example.test/list"]
+    ],
+    "legal": {
+      "terms": "Trang công khai",
+      "purpose": "Kiểm thử cổng pháp lý thiếu người đọc",
+      "pii": "Không",
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "cadence": "Hằng ngày"
+    }
+  }
+}

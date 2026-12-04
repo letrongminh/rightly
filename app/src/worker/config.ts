@@ -1,0 +1,129 @@
+import { readFileSync } from 'node:fs';
+
+/** Cấu hình worker, đọc từ `config/worker.json` (S2). */
+export interface WorkerConfig {
+  timezone: string;
+  dailyAt: string;
+  systemCapDayUsd: number;
+  systemCapMonthUsd: number;
+  alertAtPct: number;
+  autoPause: {
+    consecutiveErrors: number;
+    consecutiveZero: number;
+    dropVs7dPct: number;
+  };
+  notify: {
+    mode: 'dry' | 'live';
+    dedupeMinutes: number;
+  };
+}
+
+const TOP_KEYS = new Set([
+  '_note',
+  'timezone',
+  'dailyAt',
+  'systemCapDayUsd',
+  'systemCapMonthUsd',
+  'alertAtPct',
+  'autoPause',
+  'notify',
+]);
+
+const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
+const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
+
+function assertPlainObject(value: unknown, path: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`worker.json: ${path} phải là object`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function assertNoUnknownKeys(object: Record<string, unknown>, allowed: Set<string>, path: string): void {
+  for (const key of Object.keys(object)) {
+    if (!allowed.has(key)) throw new Error(`worker.json: khoá lạ ${path}.${key}`);
+  }
+}
+
+function assertNumber(value: unknown, path: string, options: { min?: number; max?: number; integer?: boolean } = {}): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`worker.json: ${path} phải là số`);
+  }
+  if (options.integer && !Number.isInteger(value)) {
+    throw new Error(`worker.json: ${path} phải là số nguyên`);
+  }
+  if (options.min !== undefined && value < options.min) {
+    throw new Error(`worker.json: ${path} phải >= ${String(options.min)}`);
+  }
+  if (options.max !== undefined && value > options.max) {
+    throw new Error(`worker.json: ${path} phải <= ${String(options.max)}`);
+  }
+  return value;
+}
+
+function validateTimeZone(value: unknown): string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error('worker.json: timezone phải là chuỗi IANA');
+  }
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: value }).format(new Date());
+  } catch {
+    throw new Error(`worker.json: timezone không hợp lệ: ${value}`);
+  }
+  return value;
+}
+
+function validateDailyAt(value: unknown): string {
+  if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw new Error('worker.json: dailyAt phải dạng HH:MM (00:00–23:59)');
+  }
+  return value;
+}
+
+/** Kiểm cấu hình; khoá lạ hay giá trị sai đều throw (không đoán). */
+export function validateWorkerConfig(raw: unknown): WorkerConfig {
+  const object = assertPlainObject(raw, 'gốc');
+  assertNoUnknownKeys(object, TOP_KEYS, 'gốc');
+
+  const autoPauseRaw = assertPlainObject(object.autoPause, 'autoPause');
+  assertNoUnknownKeys(autoPauseRaw, AUTO_PAUSE_KEYS, 'autoPause');
+  const notifyRaw = assertPlainObject(object.notify, 'notify');
+  assertNoUnknownKeys(notifyRaw, NOTIFY_KEYS, 'notify');
+
+  if (notifyRaw.mode !== 'dry' && notifyRaw.mode !== 'live') {
+    throw new Error('worker.json: notify.mode phải là dry hoặc live');
+  }
+
+  return {
+    timezone: validateTimeZone(object.timezone),
+    dailyAt: validateDailyAt(object.dailyAt),
+    systemCapDayUsd: assertNumber(object.systemCapDayUsd, 'systemCapDayUsd', { min: 0 }),
+    systemCapMonthUsd: assertNumber(object.systemCapMonthUsd, 'systemCapMonthUsd', { min: 0 }),
+    alertAtPct: assertNumber(object.alertAtPct, 'alertAtPct', { min: 0, max: 100 }),
+    autoPause: {
+      consecutiveErrors: assertNumber(autoPauseRaw.consecutiveErrors, 'autoPause.consecutiveErrors', {
+        min: 1,
+        integer: true,
+      }),
+      consecutiveZero: assertNumber(autoPauseRaw.consecutiveZero, 'autoPause.consecutiveZero', {
+        min: 1,
+        integer: true,
+      }),
+      dropVs7dPct: assertNumber(autoPauseRaw.dropVs7dPct, 'autoPause.dropVs7dPct', {
+        min: 0,
+        max: 100,
+      }),
+    },
+    notify: {
+      mode: notifyRaw.mode,
+      dedupeMinutes: assertNumber(notifyRaw.dedupeMinutes, 'notify.dedupeMinutes', {
+        min: 0,
+        integer: true,
+      }),
+    },
+  };
+}
+
+export function loadWorkerConfig(path: string): WorkerConfig {
+  return validateWorkerConfig(JSON.parse(readFileSync(path, 'utf8')) as unknown);
+}

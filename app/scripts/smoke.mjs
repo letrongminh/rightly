@@ -113,8 +113,8 @@ async function main() {
   if (typeof health.vec !== 'string' || health.vec.length === 0) {
     fail(`vec phải không rỗng, nhận ${String(health.vec)}`);
   }
-  if (health.migrations !== 2) {
-    fail(`migrations phải bằng 2, nhận ${String(health.migrations)}`);
+  if (health.migrations !== 3) {
+    fail(`migrations phải bằng 3, nhận ${String(health.migrations)}`);
   }
 
   if (process.exitCode === 1) {

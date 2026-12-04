@@ -1,0 +1,25 @@
+{
+  "id": "beta",
+  "spec": {
+    "id": "s-beta",
+    "name": "Nguồn thử beta",
+    "connector": "rss",
+    "tier": "green",
+    "capDay": 0,
+    "capMonth": 0,
+    "params": [
+      ["Feed", "example.test/feed.xml"]
+    ],
+    "legal": {
+      "terms": "Feed công khai",
+      "purpose": "Kiểm thử nhịp không hằng ngày",
+      "pii": "Không",
+      "abroad": "Không",
+      "approver": "CPO",
+      "approvedAt": "03/12/2026",
+      "reader": "Lev",
+      "readAt": "03/12/2026",
+      "cadence": "Hằng tuần"
+    }
+  }
+}

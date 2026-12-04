@@ -1,0 +1,17 @@
+{
+  "_note": "Lịch và trần chi của worker: giờ Việt Nam (không theo múi giờ máy chủ), trần ngày/tháng toàn hệ thống tính bằng USD, báo khi chạm 80% trần, tự tạm dừng nguồn theo số lần lỗi/0 bản ghi/sụt so với 7 ngày, Telegram chế độ khô (chỉ in ra màn hình) ở S2.",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "dailyAt": "06:00",
+  "systemCapDayUsd": 2,
+  "systemCapMonthUsd": 45,
+  "alertAtPct": 80,
+  "autoPause": {
+    "consecutiveErrors": 3,
+    "consecutiveZero": 2,
+    "dropVs7dPct": 50
+  },
+  "notify": {
+    "mode": "dry",
+    "dedupeMinutes": 60
+  }
+}
