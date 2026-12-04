@@ -110,6 +110,8 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
     const config = parseSourceConfig(source);
     const gate = checkGates(db, source.id, cfg, now, 'schedule');
     const budget = remainingBudget(db, source.id, cfg, now);
+    const capsForRow = sourceCapsMicro(config);
+    const freeSource = capsForRow.dayMicroUsd === 0 && capsForRow.monthMicroUsd === 0;
     const legal = legalBlockOf(config);
     const daily = legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
     const wouldSchedule = daily && gate.allowed;
@@ -118,7 +120,7 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
     const reasons = gate.reasons.length > 0 ? gate.reasons.join(',') : '—';
     console.log(
       `${pad(source.id, 16)}${pad(gate.allowed ? 'CHO' : 'CHẶN', 7)}${pad(reasons, 46)}` +
-        `${pad(money(budget.sourceDayMicroUsd), 17)}${pad(money(budget.systemDayMicroUsd), 20)}` +
+        `${pad(freeSource ? 'miễn phí' : money(budget.sourceDayMicroUsd), 17)}${pad(money(budget.systemDayMicroUsd), 20)}` +
         `${wouldSchedule ? `fetch:${source.id}:${day}` : '—'}`,
     );
     const caps = sourceCapsMicro(config);
