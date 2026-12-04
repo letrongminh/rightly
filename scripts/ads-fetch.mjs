@@ -5,6 +5,7 @@
 // Dùng: node scripts/ads-fetch.mjs [--dry]. Đầu ra: data/ads/… (data/ đã gitignore).
 
 import { token, runActor, settleCosts, PII, save } from "./lib/apify.mjs";
+import { resolveCap, exitCodeFor, perRunUsd } from "./lib/cap.mjs";
 
 const ACTOR = "apify~facebook-ads-scraper", BUILD = "0.0.416";
 const PER_QUERY = 15, MAX_USD = 0.5;
@@ -31,12 +32,13 @@ const norm = (a, q) => {
 };
 
 async function main(){
-  console.log(`Actor ${ACTOR}@${BUILD} · ${KEYWORDS.length} từ khoá × ${PER_QUERY} quảng cáo · VN · đang chạy · trần $${MAX_USD}`);
+  const cap = resolveCap(MAX_USD);
+  console.log(`Actor ${ACTOR}@${BUILD} · ${KEYWORDS.length} từ khoá × ${PER_QUERY} quảng cáo · VN · đang chạy · trần $${cap}`);
   if (process.argv.includes("--dry")) { KEYWORDS.forEach(k => console.log("  ", libUrl(k))); return; }
   const tok = token(), start = Date.now(), raw = [], out = [], runs = [];
   for (const q of KEYWORDS) {
     const input = { startUrls: [{ url: libUrl(q) }], resultsLimit: PER_QUERY, isDetailsPerAd: false, includeAboutPage: false, enrichWithEcommerceData: false };
-    const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: Math.max(0.1, MAX_USD / KEYWORDS.length).toFixed(3), maxItems: PER_QUERY, label: q }, tok);
+    const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: perRunUsd(cap, KEYWORDS.length).toFixed(3), maxItems: PER_QUERY, label: q }, tok);
     raw.push(...items); out.push(...items.map(a => norm(a, q))); runs.push({ ...run, query: q });
   }
   const cost = await settleCosts(runs, tok);
@@ -47,4 +49,4 @@ async function main(){
     runs, fetched: raw.length, valid: dedup.length, duplicates: out.length - dedup.length, cost_usd: cost,
     provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset, kho key-value và hàng đợi trên Apify" : "có kho chưa xoá được" });
 }
-main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });
+main().catch(e => { console.error("Lỗi:", e.message); process.exit(exitCodeFor(e)); });

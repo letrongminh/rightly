@@ -379,6 +379,54 @@ export function settle(
 }
 
 /**
+ * Chốt một khoản giữ chỗ còn `held` sau khi việc đã xong (chi phí để `null` lúc
+ * chạy, `settle-cost` đọc lại sau). Không đòi mã thuê vì việc đã kết thúc; chỉ
+ * đụng dòng đang `held` của đúng việc đó. Ghi `cost_event` như `settle`.
+ */
+export function settleHeldReservation(
+  db: Db,
+  input: { jobId: number; actualMicroUsd: number; runId?: string | null; now: Date },
+): { status: 'settled' | 'none'; amountMicroUsd?: number } {
+  const { jobId, actualMicroUsd, now } = input;
+  if (!Number.isInteger(actualMicroUsd) || actualMicroUsd < 0) {
+    throw new Error(
+      `settleHeldReservation: actualMicroUsd phải là số nguyên >= 0, nhận ${String(actualMicroUsd)}`,
+    );
+  }
+
+  return db.transaction((): { status: 'settled' | 'none'; amountMicroUsd?: number } => {
+    const reservation = db
+      .prepare(
+        `SELECT id, source_id, day, estimate_micro_usd
+           FROM budget_reservation
+          WHERE job_id = ? AND status = 'held'
+          ORDER BY id DESC
+          LIMIT 1`,
+      )
+      .get(jobId) as
+      | { id: number; source_id: string | null; day: string; estimate_micro_usd: number }
+      | undefined;
+    if (!reservation) return { status: 'none' };
+
+    const at = now.toISOString();
+    db.prepare(
+      `UPDATE budget_reservation
+          SET status = 'settled', actual_micro_usd = ?, settled_at = ?
+        WHERE id = ? AND status = 'held'`,
+    ).run(actualMicroUsd, at, reservation.id);
+
+    db.prepare(
+      `INSERT INTO cost_event
+         (ts, day, run_id, source_id, owner_tenant_id, origin, actor_id, kind,
+          quantity, unit, unit_price_micro_usd, amount_micro_usd, settled, created_at)
+       VALUES (?, ?, ?, ?, NULL, 'worker', NULL, 'acquire', 1, 'run', NULL, ?, 1, ?)`,
+    ).run(at, reservation.day, input.runId ?? null, reservation.source_id, actualMicroUsd, at);
+
+    return { status: 'settled', amountMicroUsd: actualMicroUsd };
+  }).immediate();
+}
+
+/**
  * Trả khoản giữ chỗ khi chắc chắn không thể phát sinh chi phí (việc bị cổng
  * chặn, hết ngân sách, hoặc mất nguồn). S4 `settle-cost` đối chiếu sau.
  *

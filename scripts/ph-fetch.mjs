@@ -22,6 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { maskPayload, envelopes, runActor, settleCosts, token } from "./lib/apify.mjs";
+import { resolveCap, exitCodeFor } from "./lib/cap.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DRY = process.argv.includes("--dry");
@@ -52,8 +53,9 @@ function parse(xml) {
 }
 
 async function main() {
+  const cap = resolveCap(VOTES_MAX_USD);
   console.log(`Feed ${FEED} · ${CATEGORIES.length} danh mục · ra mắt trong ${MAX_AGE_DAYS} ngày`);
-  if (DRY) { CATEGORIES.forEach((x) => console.log(`  ${x.axis.padEnd(5)} ${FEED}?category=${x.c}`)); if (VOTES) console.log(`  + số bình chọn: ${VOTES_ACTOR}@${VOTES_BUILD}, trần $${VOTES_MAX_USD}, $0,0034 mỗi sản phẩm`); return; }
+  if (DRY) { CATEGORIES.forEach((x) => console.log(`  ${x.axis.padEnd(5)} ${FEED}?category=${x.c}`)); if (VOTES) console.log(`  + số bình chọn: ${VOTES_ACTOR}@${VOTES_BUILD}, trần $${cap}, $0,0034 mỗi sản phẩm`); return; }
   const start = Date.now(), all = [], runs = [];
   for (const x of CATEGORIES) {
     const r = await fetch(`${FEED}?category=${encodeURIComponent(x.c)}`, { headers: { "User-Agent": UA, Accept: "application/atom+xml" } });
@@ -85,7 +87,7 @@ async function main() {
   if (VOTES && kept.length) {
     const slug = (u) => (String(u).match(/\/products\/([^/?#]+)/) || [])[1] || null;
     const tok = token();
-    const r = await runActor({ actor: VOTES_ACTOR, build: VOTES_BUILD, maxUsd: VOTES_MAX_USD, maxItems: kept.length, label: "số bình chọn", timeoutSecs: 900,
+    const r = await runActor({ actor: VOTES_ACTOR, build: VOTES_BUILD, maxUsd: cap, maxItems: kept.length, label: "số bình chọn", timeoutSecs: 900,
       input: { target: "pageUrls", productHuntPageUrls: kept.map((k) => ({ url: k.url })), maxNbItemsToScrape: kept.length } }, tok);
     const cost = await settleCosts([r.run], tok);
     const bySlug = new Map(r.items.filter((x) => slug(x.url)).map((x) => [slug(x.url), x]));
@@ -128,4 +130,4 @@ async function main() {
   fs.writeFileSync(path.join(dir, "latest.txt"), id);
   console.log(`Lấy ${log.fetched} · trùng ${log.duplicates} · loại ${log.filtered} (quá ${MAX_AGE_DAYS} ngày ${log.filtered_reasons.older_than_days}, thiếu link/tên ${log.filtered_reasons.missing_link_or_name}) · giữ ${log.valid} · ${envs.length} phong bì · data/ph/`);
 }
-main().catch((e) => { console.error("Lỗi:", e.message); process.exit(1); });
+main().catch((e) => { console.error("Lỗi:", e.message); process.exit(exitCodeFor(e)); });

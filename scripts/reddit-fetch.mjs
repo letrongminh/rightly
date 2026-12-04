@@ -6,6 +6,7 @@
 // Đầu ra: data/reddit/raw-, normalized-, run-<id>.json, latest.txt (data/ đã gitignore). Không giữ tên người dùng Reddit (điều #4).
 
 import { token, runActor, settleCosts, PII, save } from "./lib/apify.mjs";
+import { resolveCap, exitCodeFor, perRunUsd } from "./lib/cap.mjs";
 
 const ACTOR = "apify~reddit-scraper", BUILD = "0.0.27";
 const PER_QUERY = 20, MAX_USD = 0.6;
@@ -30,12 +31,13 @@ const norm = (p, q) => ({
 });
 
 async function main(){
-  console.log(`Actor ${ACTOR}@${BUILD} · ${QUERIES.length} truy vấn × ${PER_QUERY} · trần $${MAX_USD}`);
+  const cap = resolveCap(MAX_USD);
+  console.log(`Actor ${ACTOR}@${BUILD} · ${QUERIES.length} truy vấn × ${PER_QUERY} · trần $${cap}`);
   if (process.argv.includes("--dry")) { QUERIES.forEach(q => console.log("  ", q)); return; }
   const tok = token(), start = Date.now(), raw = [], out = [], runs = [];
   for (const q of QUERIES) {
     const input = { scrapeMode: "posts", startUrls: [], searchQueries: [q], searchSort: "new", searchTimeFilter: "month", maxSearchResultsPerQuery: PER_QUERY, includeNsfw: false };
-    const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: (MAX_USD / QUERIES.length).toFixed(3), maxItems: PER_QUERY, label: q }, tok);
+    const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: perRunUsd(cap, QUERIES.length).toFixed(3), maxItems: PER_QUERY, label: q }, tok);
     raw.push(...items.map(({ authorName, authorUrl, author, username, ...p }) => p));   // không giữ tên người dùng, kể cả bản thô out.push(...items.filter(p => (p.dataType || p.type || "post") === "post" || p.title).map(p => norm(p, q))); runs.push({ ...run, query: q });
   }
   const cost = await settleCosts(runs, tok);
@@ -46,4 +48,4 @@ async function main(){
     runs, fetched: raw.length, valid: dedup.length, duplicates: out.length - dedup.length, cost_usd: cost,
     provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset, kho key-value và hàng đợi trên Apify" : "có kho chưa xoá được" });
 }
-main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });
+main().catch(e => { console.error("Lỗi:", e.message); process.exit(exitCodeFor(e)); });

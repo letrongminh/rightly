@@ -4,6 +4,7 @@
 // Dùng: node scripts/g2-fetch.mjs [--dry]. Đầu ra: data/g2/… (data/ đã gitignore). Không giữ tên người viết đánh giá (điều #4).
 
 import { token, runActor, settleCosts, PII, save } from "./lib/apify.mjs";
+import { resolveCap, exitCodeFor, perRunUsd, CapError } from "./lib/cap.mjs";
 
 const ACTOR = "azzouzana~g2-scraper", BUILD = "0.0.41";
 const PER_PRODUCT = 12, MAX_USD = 0.4, LOOKBACK = 180;   // actor đòi trần tối thiểu $0,10 mỗi lần chạy
@@ -23,13 +24,19 @@ const norm = (r, product) => {
 };
 
 async function main(){
-  console.log(`Actor ${ACTOR}@${BUILD} · ${PRODUCTS.length} sản phẩm × ${PER_PRODUCT} · ≤3 sao · ${LOOKBACK} ngày · trần $${MAX_USD}`);
+  const cap = resolveCap(MAX_USD);
+  // Actor đòi trần tối thiểu $0,10 MỖI lần chạy: hạn mức nhỏ hơn thì không đủ một sản phẩm.
+  const MIN_RUN = 0.1;
+  if (cap < MIN_RUN) throw new CapError(`g2 cần ít nhất $${MIN_RUN} mỗi lần chạy, hạn mức là $${cap}`);
+  const products = PRODUCTS.slice(0, Math.min(PRODUCTS.length, Math.max(1, Math.floor(cap / MIN_RUN + 1e-9))));
+  const perRun = perRunUsd(cap, products.length);
+  console.log(`Actor ${ACTOR}@${BUILD} · ${products.length} sản phẩm × ${PER_PRODUCT} · ≤3 sao · ${LOOKBACK} ngày · trần $${cap}`);
   if (process.argv.includes("--dry")) return;
   const tok = token(), start = Date.now(), raw = [], out = [], runs = [];
-  for (const p of PRODUCTS) {
+  for (const p of products) {
     const input = { productUrl: p, sortOrder: "most_recent", maxItems: 50 /* tối thiểu của actor; trần thật đặt ở cấp lần chạy */, starFilterCondition: "maximum", starFilterValue: 3, lookbackDays: LOOKBACK };
     try {
-      const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: (MAX_USD / PRODUCTS.length).toFixed(3), maxItems: PER_PRODUCT, label: p }, tok);
+      const { items, run } = await runActor({ actor: ACTOR, build: BUILD, input, maxUsd: perRun.toFixed(3), maxItems: PER_PRODUCT, label: p }, tok);
       raw.push(...items.map(({ user_name, ...r }) => r));   // không giữ tên người viết, kể cả bản thô out.push(...items.map(r => norm(r, p))); runs.push({ ...run, product: p });
     } catch (e) { console.log(`  ${p}: lỗi ${e.message.slice(0, 200)}`); runs.push({ product: p, status: "FAILED", fetched: 0, cost_usd: 0, cleanup: "đã xoá (không có dataset)", error: e.message.slice(0, 300) }); }
   }
@@ -37,8 +44,8 @@ async function main(){
   const seen = new Set(), dedup = out.filter(r => r.external_id && !seen.has(r.external_id) && seen.add(r.external_id));
   const id = runs.find(r => r.run_id)?.run_id || "g2-" + start;
   save("g2", id, raw, dedup, { run_id: id, actor: ACTOR, build: BUILD, status: runs.every(r => r.status === "SUCCEEDED") ? "SUCCEEDED" : "PARTIAL",
-    started: new Date(start).toISOString(), finished: new Date().toISOString(), input: { products: PRODUCTS, perProduct: PER_PRODUCT, maxStars: 3, lookbackDays: LOOKBACK },
+    started: new Date(start).toISOString(), finished: new Date().toISOString(), input: { products, perProduct: PER_PRODUCT, maxStars: 3, lookbackDays: LOOKBACK },
     runs, fetched: raw.length, valid: dedup.length, duplicates: out.length - dedup.length, cost_usd: cost,
     provider_cleanup: runs.every(r => r.cleanup.startsWith("đã")) ? "đã xoá dataset, kho key-value và hàng đợi trên Apify" : "có kho chưa xoá được" });
 }
-main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });
+main().catch(e => { console.error("Lỗi:", e.message); process.exit(exitCodeFor(e)); });

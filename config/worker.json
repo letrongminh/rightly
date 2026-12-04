@@ -14,5 +14,9 @@
   "notify": {
     "mode": "dry",
     "dedupeMinutes": 60
+  },
+  "purge": {
+    "days": 30,
+    "deleteFiles": false
   }
 }

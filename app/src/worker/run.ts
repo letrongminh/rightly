@@ -1,6 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import type { Job } from '../db/queue.ts';
 import { claim, complete, fail, heartbeat } from '../db/queue.ts';
+import { FetchError } from '../jobs/fetch.ts';
 import {
   budgetAlerts,
   releaseReservation,
@@ -18,6 +19,15 @@ import { vnDay, vnMonth } from './time.ts';
 export interface FetchRunnerResult {
   records: number;
   costMicroUsd: number | null;
+  /** Mã lần chạy do script nguồn tự ghi (data/<nguồn>/run-<id>.json). */
+  runId?: string | null;
+  /** Số lấy về trước khi lọc/khử trùng. */
+  fetched?: number | null;
+  duplicates?: number | null;
+  actorId?: string | null;
+  actorBuild?: string | null;
+  /** Mã các lần gọi nhà cung cấp (Apify) để `settle-cost` đọc lại chi phí. */
+  providerRunIds?: string[] | null;
 }
 
 export interface FetchRunnerOptions {
@@ -25,8 +35,25 @@ export interface FetchRunnerOptions {
   maxTotalChargeUsd: number | null;
 }
 
+export interface RecordsRunnerInput {
+  sourceId: string;
+  /** Mã lần chạy fetch đã sinh ra tệp L1/L2; null = lấy latest.txt. */
+  runId: string | null;
+}
+
+export interface RecordsRunnerResult {
+  runId?: string;
+  records: number;
+  events: number;
+}
+
 export interface RunDeps {
   fetchRunner: (sourceId: string, options: FetchRunnerOptions) => Promise<FetchRunnerResult>;
+  /**
+   * Runner của việc `records`. Có runner thì `fetch` mới đặt tiếp `records`
+   * trong cùng giao dịch complete (và worker mới nhận việc `records`).
+   */
+  recordsRunner?: (db: Db, input: RecordsRunnerInput) => Promise<RecordsRunnerResult>;
   /** Đồng hồ cho nhịp sống; test truyền mốc cố định. */
   clock?: () => Date;
   workerId?: string;
@@ -42,6 +69,8 @@ export interface RunOutcome {
   sourceId: string;
   status: 'done' | 'error' | 'blocked' | 'budget';
   records: number;
+  /** Số sự kiện đã ghi (chỉ có ở việc `records`). */
+  events?: number;
   costMicroUsd: number | null;
   reasons?: string[];
 }
@@ -104,6 +133,93 @@ function notifyPause(
   );
 }
 
+function runIdFromPayload(job: Job): string | null {
+  try {
+    const payload = JSON.parse(job.payload_json) as unknown;
+    if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+      const value = (payload as { runId?: unknown }).runId;
+      return typeof value === 'string' && value.trim() !== '' ? value : null;
+    }
+  } catch {
+    // payload hỏng: runner tự lấy latest.txt của nguồn.
+  }
+  return null;
+}
+
+/**
+ * Một việc `records`: đọc tệp L1/L2 của lần chạy (chạy `records.mjs` nếu thiếu)
+ * rồi ghi vào DB. Không có khoản giữ chỗ — không gọi nhà cung cấp.
+ */
+async function runRecordsJob(
+  db: Db,
+  cfg: WorkerConfig,
+  deps: RunDeps,
+  job: Job,
+  now: Date,
+): Promise<RunOutcome> {
+  const sourceId = job.source_id;
+  const leaseToken = job.lease_token;
+  if (!leaseToken) throw new Error(`Việc ${job.id} không có lease_token sau khi claim`);
+  if (!sourceId) {
+    markDead(db, job, 'missing_source', now);
+    return {
+      sourceId: '(không rõ)',
+      status: 'blocked',
+      records: 0,
+      costMicroUsd: null,
+      reasons: ['missing_source'],
+    };
+  }
+  if (!deps.recordsRunner) {
+    markDead(db, job, 'missing_records_runner', now);
+    return {
+      sourceId,
+      status: 'blocked',
+      records: 0,
+      costMicroUsd: null,
+      reasons: ['missing_records_runner'],
+    };
+  }
+
+  try {
+    const imported = await deps.recordsRunner(db, {
+      sourceId,
+      runId: runIdFromPayload(job),
+    });
+    complete(db, job.id, leaseToken, [], now);
+    deps.log?.(
+      `[records] ${sourceId}: ${imported.records} bản ghi, ${imported.events} sự kiện`,
+    );
+    return {
+      sourceId,
+      status: 'done',
+      records: imported.records,
+      events: imported.events,
+      costMicroUsd: null,
+    };
+  } catch (error) {
+    const failure = fail(db, job.id, leaseToken, error, now);
+    safeNotify(
+      db,
+      cfg,
+      deps,
+      failure.status === 'dead'
+        ? {
+            kind: 'job_dead',
+            dedupeKey: `job_dead:${job.id}`,
+            text: `Nguồn ${sourceId}: việc records ${job.id} thất bại sau ${job.attempts} lần, không thử lại`,
+          }
+        : {
+            kind: 'records_error',
+            dedupeKey: `records_error:${sourceId}:${vnDay(now, cfg.timezone)}`,
+            text: `Nguồn ${sourceId} lỗi nhập bản ghi lần ${job.attempts}; hàng việc sẽ thử lại`,
+          },
+      now,
+    );
+    return { sourceId, status: 'error', records: 0, costMicroUsd: null };
+  }
+}
+
 /**
  * Một vòng nhận việc `fetch`: claim → cổng lại → giữ chỗ ngân sách → nhịp sống
  * trong lúc chạy → settle → ghi sức khoẻ → xong. Lỗi runner thì trả việc về
@@ -121,13 +237,18 @@ export async function runOnce(
   const clock = deps.clock ?? (() => now);
   const heartbeatMs = deps.heartbeatMs ?? DEFAULT_HEARTBEAT_MS;
   const runs: RunOutcome[] = [];
+  const kinds = deps.recordsRunner ? ['fetch', 'records'] : ['fetch'];
 
   for (let i = 0; i < MAX_JOBS_PER_CALL; i += 1) {
     // Đã có tín hiệu dừng: không nhận việc mới; việc đang chạy đã trả về trước vòng này.
     if (deps.shouldStop?.()) break;
     const tick = clock(); // giờ mới mỗi vòng: lượt chạy dài không dùng mốc cũ cho hạn thuê, cổng, ngân sách
-    const job = claim(db, { workerId, kinds: ['fetch'] }, tick);
+    const job = claim(db, { workerId, kinds }, tick);
     if (!job) break;
+    if (job.kind === 'records') {
+      runs.push(await runRecordsJob(db, cfg, deps, job, clock()));
+      continue;
+    }
     const leaseToken = job.lease_token;
     if (!leaseToken) throw new Error(`Việc ${job.id} không có lease_token sau khi claim`);
     const sourceId = job.source_id;
@@ -206,11 +327,54 @@ export async function runOnce(
     } catch (error) {
       clearInterval(timer);
       const message = error instanceof Error ? error.message : String(error);
-      settle(db, job.id, null, clock(), leaseToken);
+      const fetchError = error instanceof FetchError ? error : null;
+
+      // Script tự chặn vì trần chi (mã 2): kết quả ngân sách, không phải lỗi
+      // nguồn. Trả khoản giữ chỗ, đánh dấu việc chết kèm lý do, không hạ sức khoẻ.
+      if (fetchError?.capBlocked) {
+        releaseReservation(db, job.id, clock(), leaseToken);
+        markDead(db, job, 'cap_blocked', clock());
+        safeNotify(
+          db,
+          cfg,
+          deps,
+          {
+            kind: 'budget_blocked',
+            dedupeKey: `budget_blocked:${sourceId}:cap_blocked:${vnDay(clock(), cfg.timezone)}`,
+            text: `Nguồn ${sourceId} không chạy: script từ chối trần chi (mã 2)`,
+          },
+          clock(),
+        );
+        runs.push({
+          sourceId,
+          status: 'budget',
+          records: 0,
+          costMicroUsd: null,
+          reasons: ['cap_blocked'],
+        });
+        continue;
+      }
+
+      // Chỉ giữ khoản giữ chỗ khi nhà cung cấp có thể đã tính tiền. Lỗi chắc
+      // chắn trước khi gọi mạng (mã cấu hình, script không chạy được) thì trả lại.
+      const billable = fetchError === null ? true : fetchError.billable;
+      if (billable) {
+        settle(db, job.id, fetchError?.result?.costMicroUsd ?? null, clock(), leaseToken);
+      } else {
+        releaseReservation(db, job.id, clock(), leaseToken);
+      }
       const health = recordRun(
         db,
         sourceId,
-        { ok: false, records: 0, error: message },
+        {
+          ok: false,
+          records: 0,
+          error: message,
+          runId: fetchError?.result?.runId ?? null,
+          costMicroUsd: billable ? (fetchError?.result?.costMicroUsd ?? undefined) : 0,
+          providerRunIds: fetchError?.result?.providerRunIds ?? null,
+          jobId: job.id,
+        },
         clock(),
         cfg,
       );
@@ -282,7 +446,18 @@ export async function runOnce(
     const health = recordRun(
       db,
       sourceId,
-      { ok: true, records: fetched.records, costMicroUsd: fetched.costMicroUsd },
+      {
+        ok: true,
+        records: fetched.records,
+        costMicroUsd: fetched.costMicroUsd,
+        runId: fetched.runId ?? null,
+        fetchedCount: fetched.fetched ?? null,
+        duplicateCount: fetched.duplicates ?? null,
+        actorId: fetched.actorId ?? null,
+        actorBuild: fetched.actorBuild ?? null,
+        providerRunIds: fetched.providerRunIds ?? null,
+        jobId: job.id,
+      },
       finishedAt,
       cfg,
     );
@@ -302,8 +477,21 @@ export async function runOnce(
         finishedAt,
       );
     } else {
-      // TODO(S4): sau `fetch` đặt tiếp `records` trong CÙNG giao dịch với complete.
-      complete(db, job.id, leaseToken, [], finishedAt);
+      // Đặt tiếp `records` trong CÙNG giao dịch với complete: sập giữa chừng
+      // không mất chuỗi. Chỉ đặt khi runner records có mặt và script đã ghi mã lần chạy.
+      const next =
+        deps.recordsRunner && fetched.runId
+          ? [
+              {
+                kind: 'records',
+                sourceId,
+                idemKey: `records:${sourceId}:${fetched.runId}`,
+                payload: { runId: fetched.runId },
+                runAfter: finishedAt,
+              },
+            ]
+          : [];
+      complete(db, job.id, leaseToken, next, finishedAt);
     }
     runs.push({
       sourceId,

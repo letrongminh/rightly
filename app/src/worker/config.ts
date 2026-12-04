@@ -18,6 +18,12 @@ export interface WorkerConfig {
     mode: 'dry' | 'live';
     dedupeMinutes: number;
   };
+  /** Vòng đời dữ liệu (kien-truc/05 §4.7): nguồn Xám quá `days` ngày. */
+  purge: {
+    days: number;
+    /** Xoá tệp thô dưới data/ khi purge; mặc định tắt cho tới khi chạy trên máy chủ. */
+    deleteFiles: boolean;
+  };
 }
 
 const TOP_KEYS = new Set([
@@ -30,10 +36,12 @@ const TOP_KEYS = new Set([
   'humans',
   'autoPause',
   'notify',
+  'purge',
 ]);
 
 const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
 const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
+const PURGE_KEYS = new Set(['days', 'deleteFiles']);
 
 function assertPlainObject(value: unknown, path: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -106,6 +114,11 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
   assertNoUnknownKeys(autoPauseRaw, AUTO_PAUSE_KEYS, 'autoPause');
   const notifyRaw = assertPlainObject(object.notify, 'notify');
   assertNoUnknownKeys(notifyRaw, NOTIFY_KEYS, 'notify');
+  const purgeRaw = assertPlainObject(object.purge, 'purge');
+  assertNoUnknownKeys(purgeRaw, PURGE_KEYS, 'purge');
+  if (typeof purgeRaw.deleteFiles !== 'boolean') {
+    throw new Error('worker.json: purge.deleteFiles phải là true hoặc false');
+  }
 
   if (notifyRaw.mode !== 'dry' && notifyRaw.mode !== 'live') {
     throw new Error('worker.json: notify.mode phải là dry hoặc live');
@@ -143,6 +156,10 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
         min: 0,
         integer: true,
       }),
+    },
+    purge: {
+      days: assertNumber(purgeRaw.days, 'purge.days', { min: 0, integer: true }),
+      deleteFiles: purgeRaw.deleteFiles,
     },
   };
 }

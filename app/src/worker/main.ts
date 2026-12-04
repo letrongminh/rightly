@@ -3,7 +3,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../db/connect.ts';
 import { DEFAULT_MIGRATIONS_DIR, migrate } from '../db/migrate.ts';
-import { recordApproval, setSwitch, unpause } from './admin.ts';
+import { createScriptFetchRunner } from '../jobs/fetch.ts';
+import type { FetchRunnerResult } from './run.ts';
+import { createRecordsRunner, importDataDir } from '../jobs/records.ts';
+import { purgeExpired } from '../jobs/purge.ts';
+import { addDeletionRequest } from '../jobs/lifecycle.ts';
+import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
+import { apifyRunCost, settlePendingCosts } from '../jobs/settle-cost.ts';
+import { assertHumanActor, recordApproval, setSwitch, unpause } from './admin.ts';
 import { remainingBudget } from './budget.ts';
 import type { SwitchField } from './admin.ts';
 import { loadWorkerConfig } from './config.ts';
@@ -20,7 +27,7 @@ import {
 } from './common.ts';
 import { checkGates } from './gates.ts';
 import { acquireWorkerLock, beat, newOwnerToken, release } from './lock.ts';
-import { notifyConfigRejected } from './notify.ts';
+import { notify, notifyConfigRejected } from './notify.ts';
 import type { StopFlag } from './service.ts';
 import { attachStopSignals, runServiceLoop } from './service.ts';
 import { runOnce } from './run.ts';
@@ -58,6 +65,11 @@ function flag(argv: string[], name: string): boolean {
 }
 
 function option(argv: string[], name: string): string | undefined {
+  const inline = argv.find((arg) => arg.startsWith(`--${name}=`));
+  if (inline !== undefined) {
+    const value = inline.slice(`--${name}=`.length);
+    return value === '' ? undefined : value;
+  }
   const index = argv.indexOf(`--${name}`);
   if (index === -1) return undefined;
   const value = argv[index + 1];
@@ -76,6 +88,10 @@ function money(micro: number): string {
 
 function pad(value: string, width: number): string {
   return value.length >= width ? value : value + ' '.repeat(width - value.length);
+}
+
+function usdMoney(micro: number): string {
+  return `$${usdFromMicro(micro).toFixed(4)}`;
 }
 
 function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sourcesDir: string): void {
@@ -142,7 +158,7 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
   );
 }
 
-function makeRunner(useFake: boolean): (sourceId: string, options: { maxTotalChargeUsd: number | null }) => Promise<{ records: number; costMicroUsd: number | null }> {
+function makeRunner(useFake: boolean): (sourceId: string, options: { maxTotalChargeUsd: number | null }) => Promise<FetchRunnerResult> {
   if (useFake) {
     return async (_sourceId, options) => {
       console.log(
@@ -151,9 +167,43 @@ function makeRunner(useFake: boolean): (sourceId: string, options: { maxTotalCha
       return { records: 10, costMicroUsd: 0 };
     };
   }
-  return async () => {
-    throw new Error('fetch runner chưa có (S4)');
-  };
+  return createScriptFetchRunner({
+    repoRoot: REPO_ROOT,
+    log: (message) => console.error(message),
+  });
+}
+
+function makeRecordsRunner(): ReturnType<typeof createRecordsRunner> {
+  return createRecordsRunner({
+    repoRoot: REPO_ROOT,
+    log: (message) => console.error(message),
+  });
+}
+
+/** Chốt chi phí còn `pending` từ Apify; thiếu token thì để vòng sau thử lại. */
+async function settleCosts(
+  db: ReturnType<typeof openPrepared>,
+  cfg: WorkerConfig,
+  now: Date,
+): Promise<void> {
+  try {
+    const result = await settlePendingCosts(db, {
+      now,
+      getRunCost: apifyRunCost(),
+      notify: (input) => notify(db, cfg, input, now),
+      log: (message) => console.error(message),
+    });
+    if (result.checked > 0 || result.unknownSettled > 0) {
+      console.error(
+        `[settle-cost] xét ${result.checked} lần chạy: chốt ${result.settled}, ` +
+          `còn chờ ${result.stillPending}, chốt mù ${result.unknownSettled}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[settle-cost] lỗi: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 }
 
 async function runOnceCommand(argv: string[]): Promise<void> {
@@ -188,6 +238,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
       cfg,
       {
         fetchRunner: makeRunner(flag(argv, 'fake-runner')),
+        recordsRunner: makeRecordsRunner(),
         clock: () => new Date(),
         workerId,
         ownerToken,
@@ -197,6 +248,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
     );
     if (result.runs.length === 0) console.log('Không có việc nào đến hạn.');
     else console.log(`Đã xử lý ${result.runs.length} việc.`);
+    await settleCosts(db, cfg, new Date());
   } finally {
     detachSignals();
     release(db, workerId, ownerToken);
@@ -221,6 +273,7 @@ async function loopCommand(argv: string[]): Promise<void> {
   // (chờ tới khi xong), rồi mới nhả khoá và đóng DB — không bỏ rơi việc `running`.
   const stop: StopFlag = { requested: false };
   const detachSignals = attachStopSignals(stop);
+  let lastSettleAt = 0;
 
   try {
     syncSources(db, sourcesDir, new Date());
@@ -238,19 +291,26 @@ async function loopCommand(argv: string[]): Promise<void> {
         schedule: (at) => {
           scheduleDay(db, cfg, at);
         },
-        run: (at) =>
-          runOnce(
+        run: async (at) => {
+          await runOnce(
             db,
             cfg,
             {
               fetchRunner: makeRunner(flag(argv, 'fake-runner')),
+              recordsRunner: makeRecordsRunner(),
               clock: () => new Date(),
               workerId,
               ownerToken,
               shouldStop: () => stop.requested,
             },
             at,
-          ).then(() => undefined),
+          );
+          // settle-cost mỗi giờ một lần, sau khi đã chạy việc đến hạn.
+          if (at.getTime() - lastSettleAt >= 60 * 60 * 1000) {
+            lastSettleAt = at.getTime();
+            await settleCosts(db, cfg, at);
+          }
+        },
         log: (message) => {
           console.error(message);
         },
@@ -332,6 +392,171 @@ function commandUnpause(argv: string[], sourceId: string): void {
   }
 }
 
+function commandImportData(argv: string[]): void {
+  const { dbPath, configPath, sourcesDir } = paths();
+  // Đọc cấu hình để từ chối file hỏng trước khi ghi DB (cùng quy tắc với worker).
+  loadWorkerConfig(configPath);
+  const dataDir =
+    process.env.RIGHTLY_DATA_DIR && process.env.RIGHTLY_DATA_DIR.length > 0
+      ? process.env.RIGHTLY_DATA_DIR
+      : join(REPO_ROOT, 'data');
+  const dry = flag(argv, 'dry');
+  const sourceArg = option(argv, 'source');
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    const summaries = importDataDir(db, {
+      dataDir,
+      sourceId: sourceArg ?? undefined,
+      dry,
+      log: (message) => console.log(message),
+    });
+
+    console.log(
+      `${pad('nguồn', 12)}${pad('chạy', 6)}${pad('đủ tệp', 8)}` +
+        `${pad('bản ghi tệp/ghi', 22)}${pad('sự kiện tệp/ghi', 22)}` +
+        `${pad('cách ly', 9)}${pad('chi phí', 10)}`,
+    );
+    let mismatch = 0;
+    let failed = 0;
+    let recordsFiles = 0;
+    let recordsWritten = 0;
+    let eventsFiles = 0;
+    let eventsWritten = 0;
+    let quarantine = 0;
+    let costMicroUsd = 0;
+    for (const summary of summaries) {
+      const ok =
+        summary.errors.length === 0 &&
+        summary.recordsFiles === summary.recordsWritten &&
+        summary.eventsFiles === summary.eventsWritten;
+      if (!ok) mismatch += 1;
+      if (summary.errors.length > 0) failed += 1;
+      recordsFiles += summary.recordsFiles;
+      recordsWritten += summary.recordsWritten;
+      eventsFiles += summary.eventsFiles;
+      eventsWritten += summary.eventsWritten;
+      quarantine += summary.quarantine;
+      costMicroUsd += summary.costMicroUsd;
+      console.log(
+        `${pad(summary.sourceId, 12)}${pad(String(summary.runs), 6)}` +
+          `${pad(String(summary.runsWithFiles), 8)}` +
+          `${pad(`${summary.recordsFiles}/${summary.recordsWritten}`, 22)}` +
+          `${pad(`${summary.eventsFiles}/${summary.eventsWritten}`, 22)}` +
+          `${pad(String(summary.quarantine), 9)}` +
+          `${pad(usdMoney(summary.costMicroUsd), 10)}` +
+          `${summary.errors.length > 0 ? '  ← LỖI' : ok ? '' : '  ← LỆCH'}`,
+      );
+      for (const message of summary.errors) console.log(`  ${summary.sourceId}: ${message}`);
+    }
+    console.log(
+      `${pad('TỔNG', 12)}${pad(String(summaries.reduce((n, s) => n + s.runs, 0)), 6)}` +
+        `${pad(String(summaries.reduce((n, s) => n + s.runsWithFiles, 0)), 8)}` +
+        `${pad(`${recordsFiles}/${recordsWritten}`, 22)}` +
+        `${pad(`${eventsFiles}/${eventsWritten}`, 22)}` +
+        `${pad(String(quarantine), 9)}${pad(usdMoney(costMicroUsd), 10)}`,
+    );
+
+    if (dry) {
+      console.log('Chế độ khô: chỉ đếm tệp, không ghi DB.');
+      return;
+    }
+    if (failed > 0) {
+      throw new Error(`Nhập lại lỗi ${failed} nguồn; xem dòng ← LỖI ở trên`);
+    }
+    if (recordsFiles !== recordsWritten || eventsFiles !== eventsWritten) {
+      throw new Error(
+        `Nhập lại lệch: bản ghi ${recordsFiles}/${recordsWritten}, sự kiện ${eventsFiles}/${eventsWritten}`,
+      );
+    }
+    console.log(
+      `✔ Nhập lại khớp tệp JSON: ${recordsWritten} bản ghi, ${eventsWritten} sự kiện, ` +
+        `${mismatch} nguồn lệch.`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+function commandPurge(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const dry = flag(argv, 'dry');
+  const daysArg = argv.find((arg) => arg.startsWith('--days='))?.slice('--days='.length);
+  const days = daysArg === undefined ? cfg.purge.days : Number(daysArg);
+  if (!Number.isInteger(days) || days < 0) {
+    throw new Error(`--days phải là số nguyên >= 0, nhận ${String(daysArg)}`);
+  }
+  const deleteFiles = cfg.purge.deleteFiles || flag(argv, 'delete-files');
+  const dataDir =
+    process.env.RIGHTLY_DATA_DIR && process.env.RIGHTLY_DATA_DIR.length > 0
+      ? process.env.RIGHTLY_DATA_DIR
+      : join(REPO_ROOT, 'data');
+  const db = openPrepared(dbPath);
+  try {
+    const result = purgeExpired(db, {
+      days,
+      deleteFiles,
+      dataDir,
+      dry,
+      log: (message) => console.log(message),
+    });
+    console.log(
+      `[purge]${dry ? ' (khô)' : ''} quá ${days} ngày: ${result.records} bản ghi, ` +
+        `${result.envelopes} phong bì, ${result.events} sự kiện, ${result.cards} thẻ, ` +
+        `${result.files.length} tệp`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+function commandDsar(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const dry = flag(argv, 'dry');
+  const url = option(argv, 'url');
+  const author = option(argv, 'author');
+  const db = openPrepared(dbPath);
+  try {
+    // Ghi yêu cầu mới: cần người thật trong `humans`; chỉ giữ băm + tham chiếu
+    // tạm để tìm bản ghi, xoá tham chiếu khi hoàn tất.
+    if (url !== undefined || author !== undefined) {
+      const by = assertHumanActor(option(argv, 'by') ?? '', cfg.humans);
+      if (dry) {
+        console.log(`[dsar] (khô) sẽ ghi yêu cầu ${url !== undefined ? 'theo link' : 'theo tác giả'}`);
+        return;
+      }
+      const created = addDeletionRequest(db, { url, author, by, now: new Date() });
+      console.log(`[dsar] đã ghi yêu cầu ${created.id}, hạn ${created.dueAt}`);
+      return;
+    }
+
+    const requestId = argv[1] && !argv[1].startsWith('--') ? argv[1] : undefined;
+    if (requestId) {
+      const result = processDeletionRequest(db, requestId, {
+        dry,
+        now: new Date(),
+        log: (message) => console.log(message),
+      });
+      console.log(
+        `[dsar]${dry ? ' (khô)' : ''} ${result.requestId}: ${result.status} — ` +
+          `${result.records} bản ghi, ${result.envelopes} phong bì, ${result.events} sự kiện, ` +
+          `${result.cards} thẻ${result.reason ? ` (${result.reason})` : ''}`,
+      );
+      return;
+    }
+    const results = processOpenDeletionRequests(db, {
+      dry,
+      now: new Date(),
+      log: (message) => console.log(message),
+    });
+    console.log(`[dsar]${dry ? ' (khô)' : ''} xử lý ${results.length} yêu cầu.`);
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -354,6 +579,18 @@ async function main(): Promise<void> {
     const sourceId = argv[1];
     if (!sourceId) throw new Error('Dùng: worker unpause <nguồn> --by <tên>');
     commandUnpause(argv, sourceId);
+    return;
+  }
+  if (command === 'import-data') {
+    commandImportData(argv);
+    return;
+  }
+  if (command === 'purge') {
+    commandPurge(argv);
+    return;
+  }
+  if (command === 'dsar') {
+    commandDsar(argv);
     return;
   }
   if (command) throw new Error(`Lệnh không rõ: ${command}`);

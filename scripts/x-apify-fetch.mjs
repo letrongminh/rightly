@@ -20,6 +20,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { maskPayload, envelopes } from "./lib/apify.mjs";
+import { resolveCap, exitCodeFor, perRunUsd } from "./lib/cap.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DRY = process.argv.includes("--dry");
@@ -87,7 +88,8 @@ async function api(p, opt = {}, tok){
 }
 
 async function main(){
-  console.log(`Actor ${ACTOR} @ build ${BUILD} · tối đa ${MAX_ITEMS} tweet · trần $${MAX_USD} · từ ${since}`);
+  const cap = resolveCap(MAX_USD);
+  console.log(`Actor ${ACTOR} @ build ${BUILD} · tối đa ${MAX_ITEMS} tweet · trần $${cap} · từ ${since}`);
   QUERIES.forEach(q => console.log("  truy vấn:", q));
   if (DRY) { console.log(JSON.stringify(INPUT, null, 1)); return; }
   const tok = token();
@@ -100,7 +102,7 @@ async function main(){
   const runs = [], items = [];
   for (const [qi, q] of QUERIES.entries()) {
     const input = { ...INPUT, searchTerms: [q], maxItems: PER_QUERY };
-    const run = (await api(`/acts/${ACTOR}/runs?build=${BUILD}&maxTotalChargeUsd=${(MAX_USD / QUERIES.length).toFixed(3)}&maxItems=${PER_QUERY}`, { method: "POST", body: JSON.stringify(input) }, tok)).data;
+    const run = (await api(`/acts/${ACTOR}/runs?build=${BUILD}&maxTotalChargeUsd=${perRunUsd(cap, QUERIES.length).toFixed(3)}&maxItems=${PER_QUERY}`, { method: "POST", body: JSON.stringify(input) }, tok)).data;
     let st = run;
     while (["READY", "RUNNING"].includes(st.status)) {
       await new Promise(r => setTimeout(r, 4000));
@@ -139,4 +141,4 @@ async function main(){
   console.log(`Lấy ${log.fetched} · hợp lệ ${log.valid} · trùng ${log.duplicates} · chi phí ${log.cost_usd} USD · ${log.provider_cleanup}`);
   console.log(`Ghi: data/x/normalized-${id}.json · ${envs.length} phong bì`);
 }
-main().catch(e => { console.error("Lỗi:", e.message); process.exit(1); });
+main().catch(e => { console.error("Lỗi:", e.message); process.exit(exitCodeFor(e)); });

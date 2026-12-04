@@ -9,6 +9,17 @@ export interface RunResult {
   error?: string | null;
   /** Chi phí thật của lần chạy (micro-USD), nếu đã biết. */
   costMicroUsd?: number | null;
+  /** Mã lần chạy của script nguồn (S4), mặc định tự sinh. */
+  runId?: string | null;
+  /** Số lấy về / số trùng từ nhật ký script, nếu có. */
+  fetchedCount?: number | null;
+  duplicateCount?: number | null;
+  actorId?: string | null;
+  actorBuild?: string | null;
+  /** Mã các lần gọi nhà cung cấp (Apify) để settle-cost đọc lại chi phí. */
+  providerRunIds?: string[] | null;
+  /** Việc đã sinh ra lần chạy này, để settle-cost tìm khoản giữ chỗ. */
+  jobId?: number | null;
 }
 
 export interface HealthState {
@@ -65,21 +76,46 @@ export function recordRun(
       .all(sourceId, since) as PriorRun[];
 
     const error = result.error ? String(result.error) : null;
+    const runId =
+      typeof result.runId === 'string' && result.runId.trim() !== ''
+        ? result.runId
+        : `run-${sourceId}-${randomUUID()}`;
+    const fetchedCount = Number.isInteger(result.fetchedCount) ? (result.fetchedCount as number) : result.records;
+    const duplicateCount = Number.isInteger(result.duplicateCount) ? (result.duplicateCount as number) : 0;
+    const providerRunIds = Array.isArray(result.providerRunIds) ? result.providerRunIds : [];
     db.prepare(
       `INSERT INTO source_run
          (id, source_id, owner_tenant_id, started_at, finished_at, fetched_count, valid_count,
-          duplicate_count, cost_micro_usd, cost_status, actor_id, actor_build, error)
-       VALUES (?, ?, NULL, ?, ?, ?, ?, 0, ?, ?, 'worker', NULL, ?)`,
+          duplicate_count, cost_micro_usd, cost_status, actor_id, actor_build, error,
+          job_id, provider_run_ids_json)
+       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET
+         finished_at = excluded.finished_at,
+         fetched_count = excluded.fetched_count,
+         valid_count = excluded.valid_count,
+         duplicate_count = excluded.duplicate_count,
+         cost_micro_usd = excluded.cost_micro_usd,
+         cost_status = excluded.cost_status,
+         actor_id = excluded.actor_id,
+         actor_build = excluded.actor_build,
+         error = excluded.error,
+         job_id = excluded.job_id,
+         provider_run_ids_json = excluded.provider_run_ids_json`,
     ).run(
-      `run-${sourceId}-${randomUUID()}`,
+      runId,
       sourceId,
       at,
       at,
-      result.records,
+      fetchedCount,
       result.ok ? result.records : 0,
+      duplicateCount,
       result.costMicroUsd === undefined ? null : result.costMicroUsd,
       result.costMicroUsd === undefined || result.costMicroUsd === null ? 'pending' : 'settled',
+      result.actorId ?? 'worker',
+      result.actorBuild ?? null,
       error,
+      result.jobId ?? null,
+      JSON.stringify(providerRunIds),
     );
 
     const previous = db

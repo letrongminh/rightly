@@ -22,6 +22,7 @@ export function workerConfig(overrides: {
   humans?: string[];
   autoPause?: Partial<WorkerConfig['autoPause']>;
   notify?: Partial<WorkerConfig['notify']>;
+  purge?: Partial<WorkerConfig['purge']>;
 } = {}): WorkerConfig {
   return {
     timezone: overrides.timezone ?? 'Asia/Ho_Chi_Minh',
@@ -40,6 +41,11 @@ export function workerConfig(overrides: {
       mode: 'dry',
       dedupeMinutes: 60,
       ...overrides.notify,
+    },
+    purge: {
+      days: 30,
+      deleteFiles: false,
+      ...overrides.purge,
     },
   };
 }
