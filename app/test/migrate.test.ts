@@ -33,7 +33,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
     .all() as { name: string }[];
   assert.deepEqual(
     rows.map((row) => row.name),
-    ['001_core.sql'],
+    ['001_core.sql', '002_queue_search.sql'],
   );
 });
 
@@ -46,7 +46,7 @@ test('kết nối đúng cấu hình chạy chung', (t) => {
   assert.equal(db.pragma('busy_timeout', { simple: true }), 500);
 });
 
-test('lược đồ 001 có đủ bảng lõi, không có vec/FTS (S1b)', (t) => {
+test('lược đồ có đủ bảng lõi + bảng vec/FTS của S1b', (t) => {
   const { db } = createTempDb(t);
   const names = (
     db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as {
@@ -76,6 +76,15 @@ test('lược đồ 001 có đủ bảng lõi, không có vec/FTS (S1b)', (t) =>
     assert.ok(names.includes(table), `thiếu bảng ${table}`);
   }
 
-  assert.ok(!names.some((name) => name.startsWith('vec_card')), 'vec_card_* thuộc S1b');
-  assert.ok(!names.some((name) => name.startsWith('fts_card')), 'fts_card_* thuộc S1b');
+  const vecVersion = db.prepare('SELECT vec_version() AS version').get() as { version: string };
+  assert.ok(vecVersion.version.length > 0, 'sqlite-vec phải nạp được');
+
+  for (const table of ['vec_card_eg2_768', 'fts_card_vi', 'fts_card_en']) {
+    assert.ok(names.includes(table), `thiếu bảng ${table}`);
+  }
+
+  const jobColumns = (
+    db.prepare('PRAGMA table_info(job)').all() as { name: string }[]
+  ).map((row) => row.name);
+  assert.ok(jobColumns.includes('lease_token'), 'job.lease_token thuộc S1b');
 });

@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import * as sqliteVec from 'sqlite-vec';
 
 /** SQLite tối thiểu: JSONB + RETURNING (kien-truc/01 §8.2). */
 export const MIN_SQLITE_VERSION = '3.45.0';
@@ -8,6 +9,8 @@ export interface OpenDbOptions {
   busyTimeoutMs?: number;
   /** Tắt kiểm phiên bản (chỉ dùng khi cần mở file cũ để đọc). */
   skipVersionCheck?: boolean;
+  /** Nạp extension sqlite-vec (vec0). Mặc định bật — migration 002 cần vec0. */
+  loadVec?: boolean;
 }
 
 export type Db = Database.Database;
@@ -21,6 +24,11 @@ function versionAtLeast(actual: string, minimum: string): boolean {
     if (x !== y) return x > y;
   }
   return true;
+}
+
+/** Nạp extension `vec0` (sqlite-vec) vào kết nối. Nạp lại nhiều lần là no-op. */
+export function loadVecExtension(db: Db): void {
+  sqliteVec.load(db);
 }
 
 /**
@@ -39,6 +47,8 @@ export function openDb(path: string, options: OpenDbOptions = {}): Db {
     throw new Error(`busyTimeoutMs không hợp lệ: ${String(options.busyTimeoutMs)}`);
   }
   db.pragma(`busy_timeout = ${busyTimeoutMs}`);
+
+  if (options.loadVec ?? true) loadVecExtension(db);
 
   if (!options.skipVersionCheck) {
     const row = db.prepare('SELECT sqlite_version() AS version').get() as { version: string };
