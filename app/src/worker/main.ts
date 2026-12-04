@@ -415,7 +415,14 @@ function commandImportData(argv: string[]): void {
     console.log(
       `${pad('nguồn', 12)}${pad('chạy', 6)}${pad('đủ tệp', 8)}` +
         `${pad('bản ghi tệp/ghi', 22)}${pad('sự kiện tệp/ghi', 22)}` +
-        `${pad('cách ly', 9)}${pad('chi phí', 10)}`,
+        `${pad('cách ly', 9)}${pad('chi phí', 10)}${pad('trong DB: bản ghi/sự kiện', 26)}`,
+    );
+    // Số trong DB sau khi gộp trùng (cùng sự kiện ở nhiều lần chạy chỉ là một dòng) và
+    // chi phí cộng MỌI lần chạy từ cost_event — đây là số đúng để đối chiếu.
+    const dbCount = db.prepare(
+      `SELECT (SELECT count(*) FROM source_record WHERE source_id = @s AND is_latest = 1) AS records,
+              (SELECT count(*) FROM event WHERE source_id = @s) AS events,
+              (SELECT COALESCE(sum(amount_micro_usd), 0) FROM cost_event WHERE source_id = @s) AS cost`,
     );
     let mismatch = 0;
     let failed = 0;
@@ -437,14 +444,16 @@ function commandImportData(argv: string[]): void {
       eventsFiles += summary.eventsFiles;
       eventsWritten += summary.eventsWritten;
       quarantine += summary.quarantine;
-      costMicroUsd += summary.costMicroUsd;
+      const inDb = dry ? { records: 0, events: 0, cost: summary.costMicroUsd } : (dbCount.get({ s: summary.sourceId }) as { records: number; events: number; cost: number });
+      costMicroUsd += inDb.cost;
       console.log(
         `${pad(summary.sourceId, 12)}${pad(String(summary.runs), 6)}` +
           `${pad(String(summary.runsWithFiles), 8)}` +
           `${pad(`${summary.recordsFiles}/${summary.recordsWritten}`, 22)}` +
           `${pad(`${summary.eventsFiles}/${summary.eventsWritten}`, 22)}` +
           `${pad(String(summary.quarantine), 9)}` +
-          `${pad(usdMoney(summary.costMicroUsd), 10)}` +
+          `${pad(usdMoney(inDb.cost), 10)}` +
+          `${pad(dry ? '—' : `${inDb.records}/${inDb.events}`, 26)}` +
           `${summary.errors.length > 0 ? '  ← LỖI' : ok ? '' : '  ← LỆCH'}`,
       );
       for (const message of summary.errors) console.log(`  ${summary.sourceId}: ${message}`);
