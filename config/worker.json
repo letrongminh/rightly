@@ -23,6 +23,7 @@
     "model": "fpt-gemma",
     "batch": 20,
     "maxRecordsPerRun": 200,
+    "maxPublishPerBatch": 3,
     "maxTokensPerDay": 400000,
     "bench": {
       "minRecall": 0.7,

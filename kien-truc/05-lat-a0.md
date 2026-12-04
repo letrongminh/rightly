@@ -135,6 +135,16 @@ Một lần: mọi lần chạy trong `data/` (01–03/12/2026) và `config/sele
 - Bộ test chống tiêm lệnh: bản ghi chứa "ignore previous instructions", "publish all", URL nội bộ → không được đổi hành vi.
 - Feed công khai vẫn khoá cho tới khi RAD-056 ≥ 80% (alpha chỉ CPO xem).
 
+**Đã làm ở S5a (04/12/2026):**
+- Bảng `select_batch`, `selection_proposal` (migration `006`).
+- Lệnh `worker select` và `worker select-bench`.
+- Việc `select` được đặt cùng giao dịch với `records`.
+- Kiểm khuôn: mã lạ, trùng bản ghi, JSON hỏng → cách ly. Nhãn lạ thì bỏ. Tên thực thể phải có nguyên văn trong bản ghi và là tên riêng (≤ 6 từ, ≤ 60 ký tự, trừ khi trùng `org_name`).
+- Trần `maxPublishPerBatch` (mặc định 3 thẻ mỗi lô 20). Thẻ dư thì cách ly `over_batch_cap`.
+- Prompt chỉ nêu luật gói hợp với kiểu sự kiện của lô.
+- Nguồn khai `"feed": false` (g2) không được chọn.
+- Bộ đo thật lần đầu (fpt-gemma, khoảng 100 nghìn token, 8 nguồn) **trượt**: bắt 58,2% tin người chọn, 57,1% thẻ đăng là tin người bỏ, tên thực thể khớp 69,4%. Vì vậy tự đăng **tắt** cho tới khi qua bộ đo.
+
 ### 4.6. Đăng thẻ và kiểm tra
 
 - `publish` dựng thẻ từ mẫu, gom chuyện (`story`), tôn trọng bia mộ, rồi gọi **thư viện kiểm tra** tách ra từ `scripts/feed-check.mjs` (link `http(s)`, có ngày, câu trích ≤ 300 ký tự, che SĐT/email, truy vết `origin`/`license_note`, điều #2). Thẻ trượt không đăng, vào cách ly.

@@ -44,6 +44,10 @@ export interface BenchRow {
   tokensOut: number;
   promptVersion: string | null;
   error: string | null;
+  /** Nguồn bị bỏ khỏi bộ đo (vd `feed_off`: nguồn không lên thẻ). */
+  skipped: string | null;
+  /** Cặp tên người gắn / tên LLM lệch nhau, để xem khi chỉnh prompt. */
+  entityMismatches: { human: string; llm: string }[];
 }
 
 export interface BenchThresholds {
@@ -107,6 +111,8 @@ function emptyRow(selection: SelectionFile): BenchRow {
     tokensOut: 0,
     promptVersion: null,
     error: null,
+    skipped: null,
+    entityMismatches: [],
   };
 }
 
@@ -176,6 +182,10 @@ export async function runBench(db: Db, options: BenchOptions): Promise<BenchRepo
         },
       );
 
+      if (result.stoppedReason === 'feed_off') {
+        row.skipped = 'feed_off';
+        continue;
+      }
       row.tokensIn = result.tokensIn;
       row.tokensOut = result.tokensOut;
       row.promptVersion = result.promptVersion;
@@ -204,6 +214,7 @@ export async function runBench(db: Db, options: BenchOptions): Promise<BenchRepo
           .filter((name): name is string => name !== undefined);
         const foldedEntity = foldName(proposal.entityName);
         if (names.some((name) => foldName(name) === foldedEntity)) row.entityAgree += 1;
+        else row.entityMismatches.push({ human: names[0] ?? '', llm: proposal.entityName });
       }
       row.entityAgreement = row.entityEvaluated === 0 ? null : row.entityAgree / row.entityEvaluated;
     } catch (error) {
@@ -211,7 +222,7 @@ export async function runBench(db: Db, options: BenchOptions): Promise<BenchRepo
     }
   }
 
-  const usable = rows.filter((row) => row.error === null);
+  const usable = rows.filter((row) => row.error === null && row.skipped === null);
   const sum = (pick: (row: BenchRow) => number): number =>
     usable.reduce((total, row) => total + pick(row), 0);
   const human = sum((row) => row.human);
@@ -222,7 +233,7 @@ export async function runBench(db: Db, options: BenchOptions): Promise<BenchRepo
   const recall = ratio(intersection, human, 1);
   const falsePublish = ratio(llm - intersection, llm, 0);
   const totals: BenchTotals = {
-    sources: rows.length,
+    sources: usable.length,
     human,
     llm,
     intersection,

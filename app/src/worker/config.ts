@@ -13,6 +13,8 @@ export interface SelectConfig {
   batch: number;
   /** Trần bản ghi mỗi lượt chọn. */
   maxRecordsPerRun: number;
+  /** Trần thẻ publish:true mỗi lô; thẻ dư (độ tin thấp hơn) bị cách ly `over_batch_cap`. */
+  maxPublishPerBatch: number;
   /** Trần token (vào + ra) mỗi ngày VN, cộng từ `select_batch`. */
   maxTokensPerDay: number;
   bench: SelectBenchConfig;
@@ -63,13 +65,14 @@ const TOP_KEYS = new Set([
 const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
 const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
 const PURGE_KEYS = new Set(['days', 'deleteFiles']);
-const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxTokensPerDay', 'bench']);
+const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxPublishPerBatch', 'maxTokensPerDay', 'bench']);
 const SELECT_BENCH_KEYS = new Set(['minRecall', 'maxFalsePublish']);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
   model: 'fpt-gemma',
   batch: 20,
   maxRecordsPerRun: 200,
+  maxPublishPerBatch: 3,
   maxTokensPerDay: 400_000,
   bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
 };
@@ -152,6 +155,11 @@ function validateSelectConfig(value: unknown): SelectConfig {
       min: 1,
       integer: true,
     }),
+    maxPublishPerBatch: assertNumber(
+      raw.maxPublishPerBatch ?? DEFAULT_SELECT_CONFIG.maxPublishPerBatch,
+      'select.maxPublishPerBatch',
+      { min: 1, integer: true },
+    ),
     maxTokensPerDay: assertNumber(raw.maxTokensPerDay, 'select.maxTokensPerDay', {
       min: 1,
       integer: true,

@@ -687,6 +687,9 @@ async function commandSelect(argv: string[]): Promise<void> {
           dryRun: true,
         },
       );
+      if (preview.stoppedReason === 'feed_off') {
+        throw new Error(`Nguồn ${sourceId}: khai "feed": false, không chọn tin lên thẻ`);
+      }
       if (!preview.firstPrompt) throw new Error(`Nguồn ${sourceId}: không có bản ghi để dựng prompt`);
       console.log(preview.firstPrompt);
       console.log(
@@ -776,6 +779,10 @@ async function commandSelectBench(argv: string[]): Promise<void> {
         `${pad('cách ly', 9)}${pad('token', 10)}kết quả`,
     );
     for (const row of report.rows) {
+      if (row.skipped) {
+        console.log(`${pad(row.sourceId, 12)}bỏ khỏi bộ đo: ${row.skipped}`);
+        continue;
+      }
       const verdict = row.error
         ? `LỖI ${row.error}`
         : row.recall >= report.thresholds.minRecall &&

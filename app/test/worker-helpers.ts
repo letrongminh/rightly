@@ -52,6 +52,7 @@ export function workerConfig(overrides: {
       model: 'fpt-gemma',
       batch: 20,
       maxRecordsPerRun: 200,
+      maxPublishPerBatch: 3,
       maxTokensPerDay: 400_000,
       bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
       ...overrides.select,

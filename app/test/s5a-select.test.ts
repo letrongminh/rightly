@@ -571,6 +571,7 @@ test('config/worker.json có khối select đúng phanh; khoá lạ hay số sai
     model: 'fpt-gemma',
     batch: 20,
     maxRecordsPerRun: 200,
+    maxPublishPerBatch: 3,
     maxTokensPerDay: 400_000,
     bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
   });
@@ -773,4 +774,66 @@ test('runBench: nguồn không có bản ghi/lựa chọn tay → lỗi rõ, kh�
   assert.equal(report.rows[0]?.error, 'no_entries');
   assert.equal(report.totals.pass, false);
   assert.equal(report.totals.errors, 1);
+});
+
+test('validateCards: entity là cụm mô tả dài bị cách ly entity_not_name; trần thẻ mỗi lô giữ thẻ độ tin cao', () => {
+  const batch = [
+    { shortId: 'r1', record: rec('rec-1', { title: 'Từ bài đăng đến đơn hàng với AI và hộp thư đa kênh' }) },
+    { shortId: 'r2', record: rec('rec-2', { title: 'Alpha ra mắt' }) },
+    { shortId: 'r3', record: rec('rec-3', { title: 'Beta ra mắt' }) },
+    { shortId: 'r4', record: rec('rec-4', { title: 'Gamma ra mắt' }) },
+    { shortId: 'r5', record: rec('rec-5', { orgName: 'Sở Nông nghiệp và Môi trường tỉnh Quảng Trị', title: 'Gói thầu phần mềm' }) },
+  ];
+  const card = (id: string, entity: string, confidence: number) => ({
+    ids: [id], entity, lane: 'product', tags: [], publish: true, reason: 'x', confidence,
+  });
+  const result = validateCards(
+    [
+      card('r1', 'Từ bài đăng đến đơn hàng với AI và hộp thư', 0.9),
+      card('r2', 'Alpha', 0.5),
+      card('r3', 'Beta', 0.95),
+      card('r4', 'Gamma', 0.8),
+      card('r5', 'Sở Nông nghiệp và Môi trường tỉnh Quảng Trị', 0.99),
+    ],
+    batch,
+    new Set(TAGS),
+    3,
+  );
+  assert.deepEqual(result.valid.map((c) => c.entityName), [
+    'Beta',
+    'Gamma',
+    'Sở Nông nghiệp và Môi trường tỉnh Quảng Trị',
+  ]);
+  assert.deepEqual(
+    result.quarantined.map((q) => `${q.entityName}:${q.reason}`).sort(),
+    ['Alpha:over_batch_cap', 'Từ bài đăng đến đơn hàng với AI và hộp thư:entity_not_name'],
+  );
+});
+
+test('buildPrompt: chỉ nêu luật gói hợp với kiểu sự kiện của lô, có trần thẻ', () => {
+  const prompt = buildPrompt({
+    packId: 'tu-van-ai', pack: PACK, tags: TAGS, eventTypes: ['tender'],
+    records: [rec('rec-1', { eventTypes: ['tender'] })], maxCards: 2,
+  });
+  assert.match(prompt, /mời thầu phần mềm/);
+  assert.doesNotMatch(prompt, /dựng đội bán/);
+  assert.match(prompt, /tối đa 2 thẻ/);
+});
+
+test('selectRecords: nguồn khai feed:false không gọi LLM, không đề xuất', async (t) => {
+  const { db } = createTempDb(t);
+  seedRun(db, 'g2', 'run-1', [{ id: 'rec-1' }]);
+  db.prepare("UPDATE source SET config_json = ? WHERE id = 'g2'").run(JSON.stringify({ feed: false }));
+  let calls = 0;
+  const result = await selectRecords(
+    db,
+    { sourceId: 'g2', runId: 'run-1', records: [rec('rec-1', { sourceId: 'g2' })] },
+    {
+      llm: async () => { calls += 1; return { text: '{"cards":[]}', tokensIn: 1, tokensOut: 1 }; },
+      packId: 'tu-van-ai', now: T0, select: workerConfig().select, config: FILES,
+    },
+  );
+  assert.equal(result.stoppedReason, 'feed_off');
+  assert.equal(calls, 0);
+  assert.equal(countProposals(db), 0);
 });
