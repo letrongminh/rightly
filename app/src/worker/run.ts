@@ -2,6 +2,7 @@ import type { Db } from '../db/connect.ts';
 import type { Job } from '../db/queue.ts';
 import { claim, complete, fail, heartbeat } from '../db/queue.ts';
 import { FetchError } from '../jobs/fetch.ts';
+import type { SelectRunnerInput, SelectRunnerResult } from '../jobs/select.ts';
 import {
   budgetAlerts,
   releaseReservation,
@@ -10,6 +11,7 @@ import {
   spent,
 } from './budget.ts';
 import type { WorkerConfig } from './config.ts';
+import { getSourceRow } from './common.ts';
 import { checkGates } from './gates.ts';
 import { recordRun } from './health.ts';
 import { beat } from './lock.ts';
@@ -54,6 +56,8 @@ export interface RunDeps {
    * trong cùng giao dịch complete (và worker mới nhận việc `records`).
    */
   recordsRunner?: (db: Db, input: RecordsRunnerInput) => Promise<RecordsRunnerResult>;
+  /** Runner của việc `select`; có runner thì worker mới nhận việc `select`. */
+  selectRunner?: (db: Db, input: SelectRunnerInput) => Promise<SelectRunnerResult>;
   /** Đồng hồ cho nhịp sống; test truyền mốc cố định. */
   clock?: () => Date;
   workerId?: string;
@@ -71,6 +75,9 @@ export interface RunOutcome {
   records: number;
   /** Số sự kiện đã ghi (chỉ có ở việc `records`). */
   events?: number;
+  /** Số đề xuất đã chọn và số thẻ bị cách ly (chỉ có ở việc `select`). */
+  selected?: number;
+  quarantined?: number;
   costMicroUsd: number | null;
   reasons?: string[];
 }
@@ -186,7 +193,20 @@ async function runRecordsJob(
       sourceId,
       runId: runIdFromPayload(job),
     });
-    complete(db, job.id, leaseToken, [], now);
+    // Đặt tiếp `select` trong CÙNG giao dịch complete: sập giữa chừng không
+    // mất chuỗi records → select. Chỉ đặt khi có mã lần chạy.
+    const next = imported.runId
+      ? [
+          {
+            kind: 'select',
+            sourceId,
+            idemKey: `select:${sourceId}:${imported.runId}`,
+            payload: { runId: imported.runId },
+            runAfter: now,
+          },
+        ]
+      : [];
+    complete(db, job.id, leaseToken, next, now);
     deps.log?.(
       `[records] ${sourceId}: ${imported.records} bản ghi, ${imported.events} sự kiện`,
     );
@@ -221,6 +241,127 @@ async function runRecordsJob(
 }
 
 /**
+ * Một việc `select`: bằng chứng đã nhập xong, chỉ chọn bằng LLM. Không có
+ * ngân sách Apify; phanh bản ghi/token nằm trong `selectRecords`. Nguồn đã lưu
+ * trữ hoặc bản khai bị từ chối thì không chọn.
+ */
+async function runSelectJob(
+  db: Db,
+  cfg: WorkerConfig,
+  deps: RunDeps,
+  job: Job,
+  now: Date,
+): Promise<RunOutcome> {
+  const sourceId = job.source_id;
+  const leaseToken = job.lease_token;
+  if (!leaseToken) throw new Error(`Việc ${job.id} không có lease_token sau khi claim`);
+  const blocked = (reason: string): RunOutcome => {
+    markDead(db, job, reason, now);
+    return {
+      sourceId: sourceId ?? '(không rõ)',
+      status: 'blocked',
+      records: 0,
+      costMicroUsd: null,
+      reasons: [reason],
+    };
+  };
+  if (!sourceId) return blocked('missing_source');
+  if (!deps.selectRunner) return blocked('missing_select_runner');
+  const source = getSourceRow(db, sourceId);
+  if (!source) return blocked('unknown_source');
+  if (source.archived_at !== null) return blocked('source_archived');
+  if (source.config_rejected_at !== null) return blocked('source_rejected');
+
+  const clock = deps.clock ?? (() => now);
+  const workerId = deps.workerId ?? 'worker';
+  const ownerToken = deps.ownerToken ?? workerId;
+  const heartbeatMs = deps.heartbeatMs ?? DEFAULT_HEARTBEAT_MS;
+  let leaseLost = false;
+  const timer = setInterval(() => {
+    const at = clock();
+    if (!heartbeat(db, job.id, leaseToken, at)) leaseLost = true;
+    beat(db, workerId, at, ownerToken);
+  }, heartbeatMs);
+  timer.unref();
+
+  try {
+    const result = await deps.selectRunner(db, {
+      sourceId,
+      runId: runIdFromPayload(job),
+    });
+    clearInterval(timer);
+    if (leaseLost) {
+      safeNotify(
+        db,
+        cfg,
+        deps,
+        {
+          kind: 'lease_lost',
+          dedupeKey: `lease_lost:${job.id}`,
+          text: `Nguồn ${sourceId}: mất hạn thuê việc ${job.id}, không đánh dấu chọn xong`,
+        },
+        clock(),
+      );
+      return {
+        sourceId,
+        status: 'error',
+        records: 0,
+        selected: result.selected,
+        quarantined: result.quarantined,
+        costMicroUsd: 0,
+      };
+    }
+    complete(db, job.id, leaseToken, [], clock());
+    if (result.stoppedReason === 'max_tokens_per_day') {
+      safeNotify(
+        db,
+        cfg,
+        deps,
+        {
+          kind: 'select_token_cap',
+          dedupeKey: `select_token_cap:${sourceId}:${vnDay(clock(), cfg.timezone)}`,
+          text: `Nguồn ${sourceId}: chọn tin dừng vì hết trần token trong ngày; giữ hàng chờ, không đăng`,
+        },
+        clock(),
+      );
+    }
+    deps.log?.(
+      `[select] ${sourceId}/${result.runId}: ${result.selected} đề xuất, ` +
+        `${result.quarantined} cách ly`,
+    );
+    return {
+      sourceId,
+      status: 'done',
+      records: 0,
+      selected: result.selected,
+      quarantined: result.quarantined,
+      costMicroUsd: 0,
+    };
+  } catch (error) {
+    clearInterval(timer);
+    const failure = fail(db, job.id, leaseToken, error, clock());
+    safeNotify(
+      db,
+      cfg,
+      deps,
+      failure.status === 'dead'
+        ? {
+            kind: 'job_dead',
+            dedupeKey: `job_dead:${job.id}`,
+            text: `Nguồn ${sourceId}: việc select ${job.id} thất bại sau ${job.attempts} lần, không thử lại`,
+          }
+        : {
+            kind: 'select_error',
+            dedupeKey: `select_error:${sourceId}:${vnDay(clock(), cfg.timezone)}`,
+            text: `Nguồn ${sourceId} lỗi chọn tin lần ${job.attempts}; hàng việc sẽ thử lại`,
+          },
+      clock(),
+    );
+    return { sourceId, status: 'error', records: 0, costMicroUsd: 0 };
+  }
+}
+
+/**
  * Một vòng nhận việc `fetch`: claim → cổng lại → giữ chỗ ngân sách → nhịp sống
  * trong lúc chạy → settle → ghi sức khoẻ → xong. Lỗi runner thì trả việc về
  * hàng với lùi dần; cổng/ngân sách chặn thì việc thành `dead` kèm lý do và
@@ -237,7 +378,9 @@ export async function runOnce(
   const clock = deps.clock ?? (() => now);
   const heartbeatMs = deps.heartbeatMs ?? DEFAULT_HEARTBEAT_MS;
   const runs: RunOutcome[] = [];
-  const kinds = deps.recordsRunner ? ['fetch', 'records'] : ['fetch'];
+  const kinds = ['fetch'];
+  if (deps.recordsRunner) kinds.push('records');
+  if (deps.selectRunner) kinds.push('select');
 
   for (let i = 0; i < MAX_JOBS_PER_CALL; i += 1) {
     // Đã có tín hiệu dừng: không nhận việc mới; việc đang chạy đã trả về trước vòng này.
@@ -247,6 +390,10 @@ export async function runOnce(
     if (!job) break;
     if (job.kind === 'records') {
       runs.push(await runRecordsJob(db, cfg, deps, job, clock()));
+      continue;
+    }
+    if (job.kind === 'select') {
+      runs.push(await runSelectJob(db, cfg, deps, job, clock()));
       continue;
     }
     const leaseToken = job.lease_token;

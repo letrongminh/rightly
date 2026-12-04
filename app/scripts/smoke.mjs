@@ -2,7 +2,7 @@
 // Smoke test S1b: next build → chạy output standalone → GET /api/health.
 // Phải xanh trên máy đang chạy: DB SQLite >= 3.45, vec_version() không rỗng, 2 migration.
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,8 +113,11 @@ async function main() {
   if (typeof health.vec !== 'string' || health.vec.length === 0) {
     fail(`vec phải không rỗng, nhận ${String(health.vec)}`);
   }
-  if (health.migrations !== 5) {
-    fail(`migrations phải bằng 5, nhận ${String(health.migrations)}`);
+  const expectedMigrations = readdirSync(join(appDir, 'migrations')).filter((name) =>
+    name.endsWith('.sql'),
+  ).length;
+  if (health.migrations !== expectedMigrations) {
+    fail(`migrations phải bằng ${String(expectedMigrations)}, nhận ${String(health.migrations)}`);
   }
 
   if (process.exitCode === 1) {

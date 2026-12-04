@@ -1,5 +1,23 @@
 import { readFileSync } from 'node:fs';
 
+/** Phanh của bước chọn tin bằng LLM (kien-truc/05 §4.5). */
+export interface SelectBenchConfig {
+  minRecall: number;
+  maxFalsePublish: number;
+}
+
+export interface SelectConfig {
+  /** Tên model trong `config/ai-providers.json` (llm). */
+  model: string;
+  /** Số bản ghi mỗi lô gọi LLM. */
+  batch: number;
+  /** Trần bản ghi mỗi lượt chọn. */
+  maxRecordsPerRun: number;
+  /** Trần token (vào + ra) mỗi ngày VN, cộng từ `select_batch`. */
+  maxTokensPerDay: number;
+  bench: SelectBenchConfig;
+}
+
 /** Cấu hình worker, đọc từ `config/worker.json` (S2). */
 export interface WorkerConfig {
   timezone: string;
@@ -24,6 +42,8 @@ export interface WorkerConfig {
     /** Xoá tệp thô dưới data/ khi purge; mặc định tắt cho tới khi chạy trên máy chủ. */
     deleteFiles: boolean;
   };
+  /** Phanh chọn tin bằng LLM (S5a). Thiếu khối thì dùng mặc định. */
+  select: SelectConfig;
 }
 
 const TOP_KEYS = new Set([
@@ -37,11 +57,22 @@ const TOP_KEYS = new Set([
   'autoPause',
   'notify',
   'purge',
+  'select',
 ]);
 
 const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
 const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
 const PURGE_KEYS = new Set(['days', 'deleteFiles']);
+const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxTokensPerDay', 'bench']);
+const SELECT_BENCH_KEYS = new Set(['minRecall', 'maxFalsePublish']);
+
+export const DEFAULT_SELECT_CONFIG: SelectConfig = {
+  model: 'fpt-gemma',
+  batch: 20,
+  maxRecordsPerRun: 200,
+  maxTokensPerDay: 400_000,
+  bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
+};
 
 function assertPlainObject(value: unknown, path: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -105,6 +136,41 @@ function validateDailyAt(value: unknown): string {
   return value;
 }
 
+function validateSelectConfig(value: unknown): SelectConfig {
+  if (value === undefined) return DEFAULT_SELECT_CONFIG;
+  const raw = assertPlainObject(value, 'select');
+  assertNoUnknownKeys(raw, SELECT_KEYS, 'select');
+  const benchRaw = raw.bench === undefined ? {} : assertPlainObject(raw.bench, 'select.bench');
+  assertNoUnknownKeys(benchRaw, SELECT_BENCH_KEYS, 'select.bench');
+  if (typeof raw.model !== 'string' || raw.model.trim().length === 0) {
+    throw new Error('worker.json: select.model phải là chuỗi tên model');
+  }
+  return {
+    model: raw.model.trim(),
+    batch: assertNumber(raw.batch, 'select.batch', { min: 1, integer: true }),
+    maxRecordsPerRun: assertNumber(raw.maxRecordsPerRun, 'select.maxRecordsPerRun', {
+      min: 1,
+      integer: true,
+    }),
+    maxTokensPerDay: assertNumber(raw.maxTokensPerDay, 'select.maxTokensPerDay', {
+      min: 1,
+      integer: true,
+    }),
+    bench: {
+      minRecall: assertNumber(
+        benchRaw.minRecall ?? DEFAULT_SELECT_CONFIG.bench.minRecall,
+        'select.bench.minRecall',
+        { min: 0, max: 1 },
+      ),
+      maxFalsePublish: assertNumber(
+        benchRaw.maxFalsePublish ?? DEFAULT_SELECT_CONFIG.bench.maxFalsePublish,
+        'select.bench.maxFalsePublish',
+        { min: 0, max: 1 },
+      ),
+    },
+  };
+}
+
 /** Kiểm cấu hình; khoá lạ hay giá trị sai đều throw (không đoán). */
 export function validateWorkerConfig(raw: unknown): WorkerConfig {
   const object = assertPlainObject(raw, 'gốc');
@@ -161,6 +227,7 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
       days: assertNumber(purgeRaw.days, 'purge.days', { min: 0, integer: true }),
       deleteFiles: purgeRaw.deleteFiles,
     },
+    select: validateSelectConfig(object.select),
   };
 }
 

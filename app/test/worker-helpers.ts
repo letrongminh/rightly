@@ -23,6 +23,7 @@ export function workerConfig(overrides: {
   autoPause?: Partial<WorkerConfig['autoPause']>;
   notify?: Partial<WorkerConfig['notify']>;
   purge?: Partial<WorkerConfig['purge']>;
+  select?: Partial<WorkerConfig['select']>;
 } = {}): WorkerConfig {
   return {
     timezone: overrides.timezone ?? 'Asia/Ho_Chi_Minh',
@@ -46,6 +47,14 @@ export function workerConfig(overrides: {
       days: 30,
       deleteFiles: false,
       ...overrides.purge,
+    },
+    select: {
+      model: 'fpt-gemma',
+      batch: 20,
+      maxRecordsPerRun: 200,
+      maxTokensPerDay: 400_000,
+      bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
+      ...overrides.select,
     },
   };
 }

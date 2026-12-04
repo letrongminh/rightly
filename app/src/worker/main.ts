@@ -1,11 +1,18 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../db/connect.ts';
 import { DEFAULT_MIGRATIONS_DIR, migrate } from '../db/migrate.ts';
 import { createScriptFetchRunner } from '../jobs/fetch.ts';
 import type { FetchRunnerResult } from './run.ts';
-import { createRecordsRunner, importDataDir } from '../jobs/records.ts';
+import { createRecordsRunner, importDataDir, readLatestRunId } from '../jobs/records.ts';
+import { createSelectRunner } from '../jobs/select.ts';
+import { runBench } from '../select/bench.ts';
+import type { SelectionFile } from '../select/bench.ts';
+import { createFakeLlm, FAKE_MODEL_VERSION } from '../select/fake.ts';
+import { createFptLlm } from '../select/llm.ts';
+import { loadRunRecords } from '../select/records.ts';
+import { selectRecords } from '../select/select.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
@@ -181,6 +188,45 @@ function makeRecordsRunner(): ReturnType<typeof createRecordsRunner> {
   });
 }
 
+function dataDir(): string {
+  return process.env.RIGHTLY_DATA_DIR && process.env.RIGHTLY_DATA_DIR.length > 0
+    ? process.env.RIGHTLY_DATA_DIR
+    : join(REPO_ROOT, 'data');
+}
+
+/** Runner `select` cho worker: LLM thật theo `cfg.select.model`, báo lỗi kiểu Telegram khô. */
+function makeSelectRunner(
+  db: ReturnType<typeof openPrepared>,
+  cfg: WorkerConfig,
+): ReturnType<typeof createSelectRunner> {
+  return createSelectRunner({
+    llm: createFptLlm(cfg.select.model),
+    select: cfg.select,
+    log: (message) => console.error(message),
+    notify: (event) => {
+      try {
+        notify(
+          db,
+          cfg,
+          {
+            kind: 'select_failed',
+            dedupeKey: `select_failed:${event.sourceId}:${vnDay(new Date(), cfg.timezone)}`,
+            // Không chép thông điệp lỗi vào Telegram: có thể lẫn email/số từ dịch vụ.
+            text: `Nguồn ${event.sourceId}: chọn tin lỗi, không có đề xuất cho lô hỏng`,
+          },
+          new Date(),
+        );
+      } catch (error) {
+        console.error(
+          `[select] không gửi được thông báo select_failed: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    },
+  });
+}
+
 /** Chốt chi phí còn `pending` từ Apify; thiếu token thì để vòng sau thử lại. */
 async function settleCosts(
   db: ReturnType<typeof openPrepared>,
@@ -244,6 +290,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
       {
         fetchRunner: makeRunner(flag(argv, 'fake-runner')),
         recordsRunner: makeRecordsRunner(),
+        selectRunner: makeSelectRunner(db, cfg),
         clock: () => new Date(),
         workerId,
         ownerToken,
@@ -303,6 +350,7 @@ async function loopCommand(argv: string[]): Promise<void> {
             {
               fetchRunner: makeRunner(flag(argv, 'fake-runner')),
               recordsRunner: makeRecordsRunner(),
+              selectRunner: makeSelectRunner(db, cfg),
               clock: () => new Date(),
               workerId,
               ownerToken,
@@ -597,6 +645,183 @@ function commandDsar(argv: string[]): void {
   }
 }
 
+function latestRunInDb(db: ReturnType<typeof openPrepared>, sourceId: string): string | null {
+  const row = db
+    .prepare('SELECT id FROM source_run WHERE source_id = ? ORDER BY started_at DESC LIMIT 1')
+    .get(sourceId) as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
+function percent(value: number): string {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+/** `worker select --source <id> [--run <id>] [--dry]` */
+async function commandSelect(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    const sourceId = requireOption(argv, 'source');
+    const runId =
+      option(argv, 'run') ?? readLatestRunId(dataDir(), sourceId) ?? latestRunInDb(db, sourceId);
+    if (!runId) {
+      throw new Error(`Nguồn ${sourceId}: chưa biết mã lần chạy — chạy worker import-data trước`);
+    }
+    const records = loadRunRecords(db, sourceId, runId);
+    if (records.length === 0) {
+      throw new Error(
+        `Nguồn ${sourceId}/${runId}: chưa có bản ghi trong DB — chạy worker import-data trước`,
+      );
+    }
+    const common = { packId: 'tu-van-ai', select: cfg.select, now: new Date() };
+
+    if (flag(argv, 'dry')) {
+      const preview = await selectRecords(
+        db,
+        { sourceId, runId, records },
+        {
+          ...common,
+          llm: async () => ({ text: '', tokensIn: 0, tokensOut: 0 }),
+          dryRun: true,
+        },
+      );
+      if (!preview.firstPrompt) throw new Error(`Nguồn ${sourceId}: không có bản ghi để dựng prompt`);
+      console.log(preview.firstPrompt);
+      console.log(
+        `\n[select --dry] nguồn ${sourceId} · lần chạy ${runId} · ` +
+          `${preview.recordsConsidered}/${preview.recordsInRun} bản ghi (bỏ ${preview.skippedRecords}) · ` +
+          `${preview.batches} lô · prompt_version ${preview.promptVersion} · model ${preview.modelVersion} · ` +
+          'KHÔNG gọi LLM.',
+      );
+      return;
+    }
+
+    const result = await selectRecords(
+      db,
+      { sourceId, runId, records },
+      { ...common, llm: createFptLlm(cfg.select.model) },
+    );
+    console.log(
+      `Nguồn ${sourceId}/${runId}: ${result.recordsConsidered} bản ghi, ${result.batches} lô · ` +
+        `${result.selected.length} đề xuất, ${result.quarantined.length} cách ly · ` +
+        `${result.tokensIn + result.tokensOut} token · prompt_version ${result.promptVersion}`,
+    );
+    let index = 0;
+    for (const proposal of result.selected) {
+      index += 1;
+      console.log(
+        `  thẻ ${index}: ${proposal.recordIds.join(', ')} · ${proposal.entityName} · ${proposal.lane}` +
+          (proposal.tags.length > 0 ? ` · ${proposal.tags.join(' ')}` : ''),
+      );
+    }
+    for (const card of result.quarantined) {
+      console.log(`  cách ly: ${card.reason}${card.entityName ? ` · ${card.entityName}` : ''}`);
+    }
+    if (result.stoppedReason) console.log(`  dừng sớm: ${result.stoppedReason}`);
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker select-bench [--sources a,b] [--fake]` */
+async function commandSelectBench(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    const selectionDir = join(REPO_ROOT, 'config', 'selection');
+    const wanted = option(argv, 'sources')
+      ?.split(',')
+      .map((value) => value.trim())
+      .filter((value) => value.length > 0);
+    const selections: SelectionFile[] = [];
+    for (const file of readdirSync(selectionDir)
+      .filter((name) => name.endsWith('.json'))
+      .sort((a, b) => a.localeCompare(b))) {
+      const parsed = JSON.parse(readFileSync(join(selectionDir, file), 'utf8')) as SelectionFile;
+      if (wanted && wanted.length > 0 && !wanted.includes(parsed.source)) continue;
+      // reddit.json có `topics`, không có `entries`: không so thẻ được.
+      if (!Array.isArray(parsed.entries) || parsed.entries.length === 0) continue;
+      selections.push(parsed);
+    }
+    if (selections.length === 0) throw new Error('Không có tệp lựa chọn tay nào để đo');
+
+    const fake = flag(argv, 'fake');
+    if (!fake) {
+      console.error('[select-bench] KHÔNG có --fake: sẽ gọi LLM thật theo cfg.select.model');
+    }
+    const report = await runBench(db, {
+      selections,
+      llm: fake ? createFakeLlm() : createFptLlm(cfg.select.model),
+      select: cfg.select,
+      now: new Date(),
+      modelVersion: fake ? FAKE_MODEL_VERSION : cfg.select.model,
+      ensureImported: (sourceId) => {
+        importDataDir(db, {
+          dataDir: dataDir(),
+          sourceId,
+          now: new Date(),
+          log: (message) => console.log(message),
+        });
+      },
+      log: (message) => console.error(message),
+    });
+
+    console.log(
+      `${pad('nguồn', 12)}${pad('|H|', 5)}${pad('|L|', 5)}${pad('∩', 5)}` +
+        `${pad('recall', 9)}${pad('falsePub', 10)}${pad('entity', 9)}` +
+        `${pad('cách ly', 9)}${pad('token', 10)}kết quả`,
+    );
+    for (const row of report.rows) {
+      const verdict = row.error
+        ? `LỖI ${row.error}`
+        : row.recall >= report.thresholds.minRecall &&
+            row.falsePublish <= report.thresholds.maxFalsePublish
+          ? 'PASS'
+          : 'FAIL';
+      console.log(
+        `${pad(row.sourceId, 12)}${pad(String(row.human), 5)}${pad(String(row.llm), 5)}` +
+          `${pad(String(row.intersection), 5)}${pad(percent(row.recall), 9)}` +
+          `${pad(percent(row.falsePublish), 10)}` +
+          `${pad(row.entityAgreement === null ? '—' : percent(row.entityAgreement), 9)}` +
+          `${pad(String(row.quarantined), 9)}` +
+          `${pad(String(row.tokensIn + row.tokensOut), 10)}${verdict}`,
+      );
+      const reasons = Object.entries(row.quarantineReasons);
+      if (reasons.length > 0) {
+        console.log(`  └ cách ly: ${reasons.map(([reason, n]) => `${reason}×${n}`).join(', ')}`);
+      }
+    }
+    const t = report.totals;
+    console.log(
+      `${pad('TỔNG', 12)}${pad(String(t.human), 5)}${pad(String(t.llm), 5)}` +
+        `${pad(String(t.intersection), 5)}${pad(percent(t.recall), 9)}` +
+        `${pad(percent(t.falsePublish), 10)}` +
+        `${pad(t.entityAgreement === null ? '—' : percent(t.entityAgreement), 9)}` +
+        `${pad(String(t.quarantined), 9)}${pad(String(t.tokensIn + t.tokensOut), 10)}` +
+        `${t.pass ? 'PASS' : 'FAIL'}`,
+    );
+    console.log(
+      `Ngưỡng: recall ≥ ${percent(report.thresholds.minRecall)}, ` +
+        `falsePublish ≤ ${percent(report.thresholds.maxFalsePublish)}` +
+        (fake ? ' · LLM giả (không gọi mạng)' : '') +
+        (t.errors > 0 ? ` · ${t.errors} nguồn lỗi` : ''),
+    );
+
+    const outDir = join(APP_ROOT, '.data');
+    mkdirSync(outDir, { recursive: true });
+    const stamp = report.generatedAt.replace(/[:.]/g, '-');
+    const outPath = join(outDir, `select-bench-${stamp}.json`);
+    writeFileSync(outPath, JSON.stringify({ fake, ...report }, null, 2));
+    console.log(`Báo cáo: ${outPath}`);
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -629,6 +854,14 @@ async function main(): Promise<void> {
   }
   if (command === 'import-data') {
     commandImportData(argv);
+    return;
+  }
+  if (command === 'select') {
+    await commandSelect(argv);
+    return;
+  }
+  if (command === 'select-bench') {
+    await commandSelectBench(argv);
     return;
   }
   if (command === 'purge') {
