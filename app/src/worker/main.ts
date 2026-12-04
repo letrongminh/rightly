@@ -9,13 +9,14 @@ import { createRecordsRunner, importDataDir } from '../jobs/records.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
-import { apifyRunCost, settlePendingCosts } from '../jobs/settle-cost.ts';
-import { assertHumanActor, recordApproval, setSwitch, unpause } from './admin.ts';
+import { apifyRunCost, loadApifyToken, settlePendingCosts } from '../jobs/settle-cost.ts';
+import { assertHumanActor, recordApproval, retryDeadJob, setSwitch, unpause } from './admin.ts';
 import { remainingBudget } from './budget.ts';
 import type { SwitchField } from './admin.ts';
 import { loadWorkerConfig } from './config.ts';
 import type { WorkerConfig } from './config.ts';
 import {
+  connectorIsApify,
   hasZeroCaps,
   isFreeSource,
   legalBlockOf,
@@ -130,8 +131,8 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
     const gate = checkGates(db, source.id, cfg, now, 'schedule');
     const budget = remainingBudget(db, source.id, cfg, now);
     const freeSource = isFreeSource(config);
-    // Actor Apify không đặt trần: cổng cho qua nhưng ngân sách chặn `budget_no_cap`.
-    const noCap = config.spec.connector === 'apify_actor' && hasZeroCaps(config);
+    // Actor Apify (kể cả connector ghép) không đặt trần: cổng cho qua nhưng ngân sách chặn `budget_no_cap`.
+    const noCap = connectorIsApify(config) && hasZeroCaps(config);
     const legal = legalBlockOf(config);
     const daily = legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
     const wouldSchedule = daily && gate.allowed && !noCap;
@@ -187,9 +188,13 @@ async function settleCosts(
   now: Date,
 ): Promise<void> {
   try {
+    // Cùng chỗ đọc token với các script nguồn: biến môi trường trước, rồi
+    // ~/.config/rightly/apify.env. Token không bao giờ được in ra log.
+    const token = loadApifyToken();
     const result = await settlePendingCosts(db, {
       now,
-      getRunCost: apifyRunCost(),
+      providerAvailable: token !== null,
+      getRunCost: apifyRunCost(fetch, token ?? undefined),
       notify: (input) => notify(db, cfg, input, now),
       log: (message) => console.error(message),
     });
@@ -392,6 +397,25 @@ function commandUnpause(argv: string[], sourceId: string): void {
   }
 }
 
+function commandRetry(argv: string[], workerArg: string): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const jobId = Number(workerArg);
+  if (!Number.isInteger(jobId) || jobId <= 0) {
+    throw new Error(`Mã việc không hợp lệ: ${workerArg}`);
+  }
+  const db = openPrepared(dbPath);
+  try {
+    const result = retryDeadJob(db, jobId, requireOption(argv, 'by'), new Date(), cfg);
+    console.log(
+      `Đã đưa việc ${result.jobId} về hàng (nguồn ${result.sourceId ?? '?'}); ` +
+        `lý do trước: ${result.previousReason ?? '—'}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
 function commandImportData(argv: string[]): void {
   const { dbPath, configPath, sourcesDir } = paths();
   // Đọc cấu hình để từ chối file hỏng trước khi ghi DB (cùng quy tắc với worker).
@@ -526,6 +550,10 @@ function commandDsar(argv: string[]): void {
   const dry = flag(argv, 'dry');
   const url = option(argv, 'url');
   const author = option(argv, 'author');
+  const dataDir =
+    process.env.RIGHTLY_DATA_DIR && process.env.RIGHTLY_DATA_DIR.length > 0
+      ? process.env.RIGHTLY_DATA_DIR
+      : join(REPO_ROOT, 'data');
   const db = openPrepared(dbPath);
   try {
     // Ghi yêu cầu mới: cần người thật trong `humans`; chỉ giữ băm + tham chiếu
@@ -545,18 +573,21 @@ function commandDsar(argv: string[]): void {
     if (requestId) {
       const result = processDeletionRequest(db, requestId, {
         dry,
+        dataDir,
         now: new Date(),
         log: (message) => console.log(message),
       });
       console.log(
         `[dsar]${dry ? ' (khô)' : ''} ${result.requestId}: ${result.status} — ` +
           `${result.records} bản ghi, ${result.envelopes} phong bì, ${result.events} sự kiện, ` +
-          `${result.cards} thẻ${result.reason ? ` (${result.reason})` : ''}`,
+          `${result.cards} thẻ, ${result.files} tệp` +
+          `${result.reason ? ` (${result.reason})` : ''}`,
       );
       return;
     }
     const results = processOpenDeletionRequests(db, {
       dry,
+      dataDir,
       now: new Date(),
       log: (message) => console.log(message),
     });
@@ -588,6 +619,12 @@ async function main(): Promise<void> {
     const sourceId = argv[1];
     if (!sourceId) throw new Error('Dùng: worker unpause <nguồn> --by <tên>');
     commandUnpause(argv, sourceId);
+    return;
+  }
+  if (command === 'retry') {
+    const jobArg = argv[1];
+    if (!jobArg) throw new Error('Dùng: worker retry <việc> --by <tên>');
+    commandRetry(argv, jobArg);
     return;
   }
   if (command === 'import-data') {

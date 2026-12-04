@@ -18,6 +18,7 @@ import { enqueue } from '../src/db/queue.ts';
 import { openDb } from '../src/db/connect.ts';
 import { insertCostEvent } from '../src/db/repo.ts';
 import { syncSources } from '../src/worker/sync.ts';
+import { retryDeadJob } from '../src/worker/admin.ts';
 
 const T0 = new Date('2026-12-04T00:00:00.000Z');
 const YESTERDAY = new Date(T0.getTime() - 24 * 60 * 60 * 1000);
@@ -377,6 +378,77 @@ test('ngân sách: nguồn trả tiền chỉ có trần tháng → ước tính
   assert.equal(again.ok, true);
   if (!again.ok) return;
   assert.equal(again.estimateMicroUsd, 500_000, 'có lần chốt → ước tính bằng chi phí chốt gần nhất');
+});
+
+test('ngân sách: thử lại việc sau lỗi có thể bị thu tiền KHÔNG cộng trả khoản giữ chỗ cũ', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  const cfg = workerConfig();
+  const item = job(db, 'fetch:alpha:billable', T0);
+
+  const first = reserve(db, item, 'alpha', cfg, T0);
+  assert.equal(first.ok, true);
+  // Chi phí chưa rõ: giữ `held` (đã tiêu hết hạn mức) và gắn danh tính lần chạy.
+  assert.deepEqual(settle(db, item.id, null, T0, null, { runId: 'r1', providerRunIds: ['ap-1'] }), {
+    status: 'held',
+  });
+
+  const again = reserve(db, item, 'alpha', cfg, T0);
+  assert.equal(again.ok, true, 'dùng lại đúng khoản đang giữ cho lần thử lại');
+  if (!again.ok) return;
+  assert.equal(again.allowanceMicroUsd, 1_000_000, 'không cấp thêm hạn mức ngoài khoản đã giữ');
+  assert.equal(again.maxTotalChargeUsd, 1);
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM budget_reservation').get() as { n: number }).n,
+    1,
+  );
+  const daySpend = spent(db, { sourceId: 'alpha', now: T0 }).day;
+  assert.equal(spendTotal(daySpend), 1_000_000, 'tổng đang giữ vẫn là một hạn mức, không nhân đôi');
+});
+
+test('thử lại việc chết do billable_unknown: chỉ người thật, giữ khoản giữ chỗ, ghi audit', (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  const cfg = workerConfig();
+  const item = job(db, 'fetch:alpha:retry', T0);
+  const reserved = reserve(db, item, 'alpha', cfg, T0);
+  assert.equal(reserved.ok, true);
+  settle(db, item.id, null, T0, null, { runId: 'r1', providerRunIds: ['ap-1'] });
+  db.prepare(
+    `UPDATE job SET status = 'dead', last_error = 'billable_unknown', attempts = 3 WHERE id = ?`,
+  ).run(item.id);
+
+  assert.throws(() => retryDeadJob(db, item.id, 'Claude', T0, cfg), /agent|người/i);
+
+  const result = retryDeadJob(db, item.id, 'CPO', T0, cfg);
+  assert.equal(result.jobId, item.id);
+  const jobRow = db
+    .prepare('SELECT status, attempts, last_error, lease_token FROM job WHERE id = ?')
+    .get(item.id) as {
+    status: string;
+    attempts: number;
+    last_error: string | null;
+    lease_token: string | null;
+  };
+  assert.deepEqual(jobRow, {
+    status: 'queued',
+    attempts: 0,
+    last_error: null,
+    lease_token: null,
+  });
+
+  // Khoản giữ chỗ của lần thử trước vẫn còn: settle-cost đối chiếu đúng lần chạy.
+  const reservation = db
+    .prepare('SELECT status, run_id FROM budget_reservation WHERE job_id = ?')
+    .get(item.id) as { status: string; run_id: string | null };
+  assert.deepEqual(reservation, { status: 'held', run_id: 'r1' });
+
+  const audit = db
+    .prepare("SELECT actor, action FROM audit_log WHERE action = 'job_retry' ORDER BY id DESC LIMIT 1")
+    .get() as { actor: string; action: string } | undefined;
+  assert.deepEqual(audit, { actor: 'CPO', action: 'job_retry' });
 });
 
 test('ngân sách: giữ chỗ gắn lease_token; worker mất hạn thuê không chốt/trả khoản đã bị nhận lại', (t) => {

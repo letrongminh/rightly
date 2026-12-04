@@ -57,11 +57,12 @@ interface ExpiredEnvelope {
   envelope_id: string;
   source_id: string;
   storage_path: string | null;
+  provider_run_id: string | null;
 }
 
 /** Tệp của một lần chạy có thể chứa văn bản thô/normalized. */
 function runFiles(sourceId: string, runId: string): string[] {
-  return ['raw', 'records', 'normalized', 'envelopes'].map(
+  return ['raw', 'records', 'normalized', 'envelopes', 'quarantine', 'curated'].map(
     (kind) => `${sourceId}/${kind}-${runId}.json`,
   );
 }
@@ -87,7 +88,7 @@ export function purgeExpired(db: Db, options: PurgeOptions): PurgeResult {
 
   const expiredEnvelopes = db
     .prepare(
-      `SELECT e.envelope_id, e.source_id, e.storage_path
+      `SELECT e.envelope_id, e.source_id, e.storage_path, e.provider_run_id
          FROM raw_envelope e
          JOIN source s ON s.id = e.source_id
         WHERE s.tier = 'grey'
@@ -122,7 +123,13 @@ export function purgeExpired(db: Db, options: PurgeOptions): PurgeResult {
     for (const name of runFiles(sourceId, runId)) pushInsideDataDir(name, runKey);
   }
   for (const envelope of expiredEnvelopes) {
-    if (envelope.storage_path) pushInsideDataDir(envelope.storage_path, null);
+    if (!envelope.storage_path) continue;
+    // Tệp theo đường dẫn phong bì cũng phải chịu luật "mọi bản ghi của lần chạy
+    // đã quá hạn" — không xoá tệp còn dữ liệu của bản ghi chưa hết hạn.
+    const runKey = envelope.provider_run_id
+      ? `${envelope.source_id}/${envelope.provider_run_id}`
+      : null;
+    pushInsideDataDir(envelope.storage_path, runKey);
   }
   const filePaths = candidates.map((entry) => entry.path);
 

@@ -1,6 +1,8 @@
 import type { Db } from '../db/connect.ts';
 import type { WorkerConfig } from './config.ts';
+import { insertCostEventOnce } from '../db/repo.ts';
 import {
+  connectorIsApify,
   getSourceRow,
   hasZeroCaps,
   isFreeSource,
@@ -205,8 +207,9 @@ export function reserve(
     const free = isFreeSource(config);
     const budget = remainingBudget(db, sourceId, cfg, now);
 
-    // Actor Apify không có trần nào: có thể thu không giới hạn → chặn hẳn.
-    if (config.spec.connector === 'apify_actor' && hasZeroCaps(config)) {
+    // Actor Apify (kể cả connector ghép như `rss + apify_actor`) không có trần
+    // nào: có thể thu không giới hạn → chặn hẳn.
+    if (connectorIsApify(config) && hasZeroCaps(config)) {
       return {
         ok: false,
         reason: 'budget_no_cap',
@@ -216,19 +219,34 @@ export function reserve(
     }
 
     const estimate = estimateMicroUsd(db, sourceId, config);
-    // Việc thử lại (cùng job_id) đã có dòng giữ chỗ (UNIQUE job_id): dùng lại dòng đó.
-    // Nếu dòng cũ còn 'held' trong ngày thì phần đó đang bị tính là đã chi → cộng trả
-    // vào phần còn lại, để lần thử lại dùng chính hạn mức đã giữ chứ không bị chặn bởi nó.
+    // Việc thử lại (cùng job_id) đã có dòng giữ chỗ `held`: dùng lại ĐÚNG khoản
+    // đang giữ, KHÔNG cộng trả nó vào hạn mức rồi cấp thêm. Một lần thử có thể
+    // đã bị nhà cung cấp thu tiền (cost chưa rõ); cộng trả sẽ cho phép chi vượt
+    // trần. Khoản chỉ được giải phóng khi biết chắc chắn không mất tiền.
     const existing = db
       .prepare(
-        "SELECT id, status, estimate_micro_usd, day FROM budget_reservation WHERE job_id = ? AND owner_key = ''",
+        'SELECT id, status, estimate_micro_usd, day FROM budget_reservation WHERE job_id = ? AND owner_key = \'\'',
       )
       .get(jobId) as { id: number; status: string; estimate_micro_usd: number; day: string } | undefined;
-    const ownHeld =
-      existing && existing.status === 'held' && existing.day === vnDay(now, cfg.timezone)
-        ? existing.estimate_micro_usd
-        : 0;
-    const remaining = budget.minMicroUsd + ownHeld;
+    const remaining = budget.minMicroUsd;
+
+    if (existing && existing.status === 'held') {
+      // Đã giữ chỗ cho đúng việc này: giữ nguyên hạn mức, chỉ làm mới token/ngày.
+      db.prepare(
+        `UPDATE budget_reservation
+            SET status = 'held', day = ?, settled_at = NULL, actual_micro_usd = NULL,
+                lease_token = ?, run_id = NULL, provider_run_ids_json = '[]'
+          WHERE id = ?`,
+      ).run(vnDay(now, cfg.timezone), leaseToken, existing.id);
+      return {
+        ok: true,
+        reservationId: existing.id,
+        estimateMicroUsd: estimate,
+        allowanceMicroUsd: existing.estimate_micro_usd,
+        maxTotalChargeUsd: free ? null : usdFromMicro(existing.estimate_micro_usd),
+        free,
+      };
+    }
 
     if (!free && estimate > remaining) {
       return {
@@ -259,7 +277,8 @@ export function reserve(
       db.prepare(
         `UPDATE budget_reservation
             SET estimate_micro_usd = ?, status = 'held', day = ?, settled_at = NULL,
-                actual_micro_usd = NULL, lease_token = ?
+                actual_micro_usd = NULL, lease_token = ?, run_id = NULL,
+                provider_run_ids_json = '[]'
           WHERE id = ?`,
       ).run(allowance, vnDay(now, cfg.timezone), leaseToken, existing.id);
       return {
@@ -298,12 +317,24 @@ export type SettleResult =
       status: 'settled';
       amountMicroUsd: number;
       costEventId: number;
+      /** false = dòng chi phí đã có (import/worker chốt trước); không nhân đôi. */
+      costEventCreated: boolean;
       /** Chi thật vượt khoản đã giữ chỗ: vẫn ghi đủ chi phí, chỉ báo thêm. */
       overAllowance: boolean;
     }
   | { status: 'held' }
   /** Token không khớp: khoản giữ chỗ đã bị lần nhận lại sau chiếm; không đụng. */
   | { status: 'stale' };
+
+/** Danh tính lần thử: mã lần chạy script + mã các lần gọi nhà cung cấp. */
+export interface ReservationIdentity {
+  runId?: string | null;
+  providerRunIds?: string[] | null;
+}
+
+function providerJson(ids: string[] | null | undefined): string {
+  return JSON.stringify(Array.isArray(ids) ? ids : []);
+}
 
 interface ReservationRow {
   id: number;
@@ -332,6 +363,7 @@ export function settle(
   actualMicroUsd: number | null,
   now: Date,
   leaseToken: string | null = null,
+  identity: ReservationIdentity = {},
 ): SettleResult {
   if (actualMicroUsd !== null && (!Number.isInteger(actualMicroUsd) || actualMicroUsd < 0)) {
     throw new Error(`settle: actualMicroUsd phải là số nguyên >= 0, nhận ${String(actualMicroUsd)}`);
@@ -349,28 +381,41 @@ export function settle(
       .get(jobId) as ReservationRow | undefined;
     if (!reservation) throw new Error(`settle: không có reservation cho việc ${jobId}`);
     if (!tokenMatches(reservation.lease_token, leaseToken)) return { status: 'stale' };
-    if (actualMicroUsd === null) return { status: 'held' };
 
     const at = now.toISOString();
+    const runId = identity.runId ?? null;
+
+    // Luôn gắn danh tính lần thử vào khoản giữ chỗ — kể cả khi còn `held` —
+    // để `settle-cost` chốt đúng lần chạy, không đoán theo job_id.
+    db.prepare(
+      `UPDATE budget_reservation
+          SET run_id = ?, provider_run_ids_json = ?
+        WHERE id = ?`,
+    ).run(runId, providerJson(identity.providerRunIds), reservation.id);
+
+    if (actualMicroUsd === null) return { status: 'held' };
+
     db.prepare(
       `UPDATE budget_reservation
           SET status = 'settled', actual_micro_usd = ?, settled_at = ?
         WHERE id = ?`,
     ).run(actualMicroUsd, at, reservation.id);
 
-    const info = db
-      .prepare(
-        `INSERT INTO cost_event
-           (ts, day, run_id, source_id, owner_tenant_id, origin, actor_id, kind,
-            quantity, unit, unit_price_micro_usd, amount_micro_usd, settled, created_at)
-         VALUES (?, ?, NULL, ?, NULL, 'worker', NULL, 'acquire', 1, 'run', NULL, ?, 1, ?)`,
-      )
-      .run(at, reservation.day, reservation.source_id, actualMicroUsd, at);
+    const event = insertCostEventOnce(db, {
+      ts: at,
+      runId,
+      sourceId: reservation.source_id,
+      origin: 'worker',
+      kind: 'acquire',
+      unit: 'run',
+      amountMicroUsd: actualMicroUsd,
+    });
 
     return {
       status: 'settled',
       amountMicroUsd: actualMicroUsd,
-      costEventId: Number(info.lastInsertRowid),
+      costEventId: event.id,
+      costEventCreated: event.created,
       overAllowance: actualMicroUsd > reservation.estimate_micro_usd,
     };
   });
@@ -378,51 +423,116 @@ export function settle(
   return transaction.immediate();
 }
 
+export interface HeldSettleResult {
+  /** `settled` = đóng được khoản giữ chỗ khớp; `recorded` = khoản đã mất, chỉ ghi chi phí. */
+  status: 'settled' | 'recorded' | 'none';
+  amountMicroUsd?: number;
+  costEventId?: number;
+  costEventCreated?: boolean;
+}
+
 /**
- * Chốt một khoản giữ chỗ còn `held` sau khi việc đã xong (chi phí để `null` lúc
- * chạy, `settle-cost` đọc lại sau). Không đòi mã thuê vì việc đã kết thúc; chỉ
- * đụng dòng đang `held` của đúng việc đó. Ghi `cost_event` như `settle`.
+ * Chốt khoản giữ chỗ còn `held` sau khi việc đã xong, theo ĐÚNG lần chạy:
+ * khớp (job_id, run_id) — cùng một việc có thể đã thử nhiều lần, mỗi lần một
+ * khoản. Không đòi mã thuê vì việc đã kết thúc.
+ *
+ * Khoản giữ chỗ đã mất/đã chốt nhưng chi phí thật vẫn phải vào `cost_event`:
+ * ghi một lần theo (source_id, run_id, kind) và trả `recorded`. Không bao giờ
+ * báo `settled` khi chưa có dòng chi phí.
  */
 export function settleHeldReservation(
   db: Db,
-  input: { jobId: number; actualMicroUsd: number; runId?: string | null; now: Date },
-): { status: 'settled' | 'none'; amountMicroUsd?: number } {
+  input: {
+    jobId: number;
+    actualMicroUsd: number;
+    runId?: string | null;
+    sourceId?: string | null;
+    now: Date;
+  },
+): HeldSettleResult {
   const { jobId, actualMicroUsd, now } = input;
+  const runId = input.runId ?? null;
   if (!Number.isInteger(actualMicroUsd) || actualMicroUsd < 0) {
     throw new Error(
       `settleHeldReservation: actualMicroUsd phải là số nguyên >= 0, nhận ${String(actualMicroUsd)}`,
     );
   }
 
-  return db.transaction((): { status: 'settled' | 'none'; amountMicroUsd?: number } => {
-    const reservation = db
-      .prepare(
-        `SELECT id, source_id, day, estimate_micro_usd
-           FROM budget_reservation
-          WHERE job_id = ? AND status = 'held'
-          ORDER BY id DESC
-          LIMIT 1`,
-      )
-      .get(jobId) as
-      | { id: number; source_id: string | null; day: string; estimate_micro_usd: number }
+  return db.transaction((): HeldSettleResult => {
+    type Reservation = {
+      id: number;
+      source_id: string | null;
+      day: string;
+      estimate_micro_usd: number;
+    };
+    const receive = db.prepare(
+      `SELECT id, source_id, day, estimate_micro_usd
+         FROM budget_reservation
+        WHERE job_id = ? AND status = 'held'
+          ${runId === null ? '' : 'AND run_id = ?'}
+        ORDER BY id DESC
+        LIMIT 1`,
+    );
+    let reservation = (runId === null ? receive.get(jobId) : receive.get(jobId, runId)) as
+      | Reservation
       | undefined;
-    if (!reservation) return { status: 'none' };
+    // Dòng cũ (trước 005) chưa có run_id: cùng việc, đang `held`, không mã lần
+    // chạy. Chỉ dùng khi không có dòng khớp (job_id, run_id) — tránh chốt nhầm
+    // khoản của lần thử khác.
+    if (!reservation && runId !== null) {
+      reservation = db
+        .prepare(
+          `SELECT id, source_id, day, estimate_micro_usd
+             FROM budget_reservation
+            WHERE job_id = ? AND status = 'held' AND run_id IS NULL
+            ORDER BY id DESC
+            LIMIT 1`,
+        )
+        .get(jobId) as Reservation | undefined;
+    }
 
     const at = now.toISOString();
+    if (!reservation) {
+      if (runId === null) return { status: 'none' };
+      const event = insertCostEventOnce(db, {
+        ts: at,
+        runId,
+        sourceId: input.sourceId ?? null,
+        origin: 'worker',
+        kind: 'acquire',
+        unit: 'run',
+        amountMicroUsd: actualMicroUsd,
+      });
+      return {
+        status: 'recorded',
+        amountMicroUsd: actualMicroUsd,
+        costEventId: event.id,
+        costEventCreated: event.created,
+      };
+    }
+
     db.prepare(
       `UPDATE budget_reservation
           SET status = 'settled', actual_micro_usd = ?, settled_at = ?
         WHERE id = ? AND status = 'held'`,
     ).run(actualMicroUsd, at, reservation.id);
 
-    db.prepare(
-      `INSERT INTO cost_event
-         (ts, day, run_id, source_id, owner_tenant_id, origin, actor_id, kind,
-          quantity, unit, unit_price_micro_usd, amount_micro_usd, settled, created_at)
-       VALUES (?, ?, ?, ?, NULL, 'worker', NULL, 'acquire', 1, 'run', NULL, ?, 1, ?)`,
-    ).run(at, reservation.day, input.runId ?? null, reservation.source_id, actualMicroUsd, at);
+    const event = insertCostEventOnce(db, {
+      ts: at,
+      runId,
+      sourceId: reservation.source_id ?? input.sourceId ?? null,
+      origin: 'worker',
+      kind: 'acquire',
+      unit: 'run',
+      amountMicroUsd: actualMicroUsd,
+    });
 
-    return { status: 'settled', amountMicroUsd: actualMicroUsd };
+    return {
+      status: 'settled',
+      amountMicroUsd: actualMicroUsd,
+      costEventId: event.id,
+      costEventCreated: event.created,
+    };
   }).immediate();
 }
 

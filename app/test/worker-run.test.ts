@@ -14,6 +14,7 @@ import { checkGates } from '../src/worker/gates.ts';
 import { runOnce } from '../src/worker/run.ts';
 import { syncSources } from '../src/worker/sync.ts';
 import { insertCostEvent } from '../src/db/repo.ts';
+import { FetchError } from '../src/jobs/fetch.ts';
 
 const T0 = new Date('2026-12-04T00:00:00.000Z');
 
@@ -102,7 +103,7 @@ test('runOnce: chạy xong — reservation settled, cost_event, việc done, s�
   assert.match(summary.text, /tháng đã chi \$0\.0000, đang giữ chỗ \$0\.0000/);
 });
 
-test('runOnce: runner lỗi — việc về hàng với lùi, giữ chỗ vẫn held, sức khoẻ tăng lỗi', async (t) => {
+test('runOnce: lỗi chắc chắn không mất tiền — việc về hàng với lùi, trả khoản giữ chỗ, sức khoẻ tăng lỗi', async (t) => {
   const { db, cfg } = setup(t);
   const jobId = fetchJob(db);
 
@@ -111,7 +112,7 @@ test('runOnce: runner lỗi — việc về hàng với lùi, giữ chỗ vẫn 
     cfg,
     {
       fetchRunner: async () => {
-        throw new Error('boom');
+        throw new FetchError('boom', { billable: false });
       },
       clock: () => T0,
       workerId: 'test-worker',
@@ -132,7 +133,7 @@ test('runOnce: runner lỗi — việc về hàng với lùi, giữ chỗ vẫn 
   const reservation = db
     .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
     .get(jobId) as { status: string };
-  assert.equal(reservation.status, 'held');
+  assert.equal(reservation.status, 'released', 'không thể mất tiền thì trả lại khoản giữ chỗ');
 
   const health = db
     .prepare('SELECT consecutive_errors FROM source_health WHERE source_id = ?')
@@ -191,7 +192,7 @@ test('runOnce: lỗi rồi thử lại cùng việc — không đụng UNIQUE gi
   let n = 0;
   const runner = async (_s: string, o: { maxTotalChargeUsd: number | null }) => {
     n += 1;
-    if (n === 1) throw new Error('lỗi mạng tạm thời');
+    if (n === 1) throw new FetchError('lỗi mạng tạm thời', { billable: false });
     assert.ok(
       o.maxTotalChargeUsd !== null && o.maxTotalChargeUsd > 0,
       'lần thử lại vẫn được cấp hạn mức',
@@ -243,7 +244,7 @@ test('runOnce: việc bị cổng chặn khi thử lại — khoản giữ chỗ
     cfg,
     {
       fetchRunner: async () => {
-        throw new Error('lỗi lần đầu');
+        throw new FetchError('lỗi lần đầu', { billable: false });
       },
       clock: () => T0,
       workerId: 'w',
@@ -253,7 +254,7 @@ test('runOnce: việc bị cổng chặn khi thử lại — khoản giữ chỗ
   const held = db.prepare('SELECT status FROM budget_reservation WHERE job_id = ?').get(jobId) as {
     status: string;
   };
-  assert.equal(held.status, 'held');
+  assert.equal(held.status, 'released');
 
   setSwitch(db, 'alpha', 'collect', false, 'CPO', T0, cfg);
   const T1 = new Date(T0.getTime() + 2 * 60 * 1000);
@@ -276,7 +277,7 @@ test('runOnce: việc bị ngân sách chặn khi thử lại — khoản giữ 
     cfg,
     {
       fetchRunner: async () => {
-        throw new Error('lỗi lần đầu');
+        throw new FetchError('lỗi lần đầu', { billable: false });
       },
       clock: () => T0,
       workerId: 'w',
@@ -297,6 +298,11 @@ test('runOnce: việc bị ngân sách chặn khi thử lại — khoản giữ 
     kind: 'acquire',
     amountMicroUsd: 9_500_000,
   });
+  // Lần chạy gần nhất đã chốt tốn trọn trần ngày: ước tính = min(1M, capDay) = 1M,
+  // lớn hơn phần còn lại 0,5M → nhánh ngân sách.
+  db.prepare(
+    `UPDATE source_run SET cost_micro_usd = 1000000, cost_status = 'settled' WHERE source_id = 'alpha'`,
+  ).run();
 
   const T1 = new Date(T0.getTime() + 2 * 60 * 1000);
   const result = await runOnce(
@@ -350,7 +356,7 @@ test('runOnce: lần thử cuối thất bại → job_dead, không báo "sẽ t
     cfg,
     {
       fetchRunner: async () => {
-        throw new Error('boom');
+        throw new FetchError('boom', { billable: false });
       },
       clock: () => T0,
       workerId: 'w',
@@ -373,7 +379,7 @@ test('runOnce: lần thử cuối thất bại → job_dead, không báo "sẽ t
   const reservation = db
     .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
     .get(jobId) as { status: string };
-  assert.equal(reservation.status, 'held', 'lỗi runner chưa chốt được tiền → giữ chỗ vẫn held');
+  assert.equal(reservation.status, 'released', 'lỗi chắc chắn không mất tiền → trả khoản giữ chỗ');
 });
 
 test('runOnce: mất hạn thuê giữa lúc chạy — vẫn settle + recordRun, không complete, báo lease_lost', async (t) => {

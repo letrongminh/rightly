@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FetchRunnerOptions, FetchRunnerResult } from '../worker/run.ts';
+import { connectorIsApify, readSourceConfig } from '../worker/common.ts';
 
 /**
  * Runner thật của việc `fetch`: chạy script nguồn hiện có (scripts/<nguồn>-fetch.mjs)
@@ -87,6 +88,11 @@ export interface ScriptFetchRunnerOptions {
   timeoutMs?: number;
   /** Nơi ghi log stdout/stderr; mặc định <repoRoot>/app/.data/logs. */
   logDir?: string;
+  /**
+   * Nguồn có gọi actor Apify (có thể bị thu tiền)? Mặc định đọc
+   * `config/sources/<id>.json` và kiểm connector CHỨA `apify_actor`.
+   */
+  isPaidSource?: (sourceId: string) => boolean;
   log?: (message: string) => void;
 }
 
@@ -265,6 +271,18 @@ export function createScriptFetchRunner(
   const log = options.log ?? (() => undefined);
   const timeoutMs = options.timeoutMs ?? 25 * 60 * 1000;
   const logDir = options.logDir ?? join(options.repoRoot, 'app', '.data', 'logs');
+  const configDir = join(options.repoRoot, 'config', 'sources');
+  const isPaid =
+    options.isPaidSource ??
+    ((sourceId: string): boolean => {
+      try {
+        if (!existsSync(configDir)) return false;
+        const config = readSourceConfig(configDir, sourceId);
+        return config ? connectorIsApify(config) : false;
+      } catch {
+        return false;
+      }
+    });
 
   return async (sourceId, runnerOptions) => {
     const script = FETCH_SCRIPTS[sourceId];
@@ -280,6 +298,10 @@ export function createScriptFetchRunner(
     if (runnerOptions.maxTotalChargeUsd === null) delete env.RIGHTLY_MAX_TOTAL_USD;
     else env.RIGHTLY_MAX_TOTAL_USD = String(runnerOptions.maxTotalChargeUsd);
 
+    // Nguồn có gọi actor Apify: mọi lần thoát khác 0 đều có thể đã bị thu tiền,
+    // kể cả khi script chưa kịp ghi latest.txt. Chỉ lỗi "chưa chạy" (spawn) và
+    // mã 2 (trần chi) là chắc chắn không mất tiền.
+    const paid = isPaid(sourceId);
     const previousRunId = latestRunIdAt(dataDir, sourceId);
     log(
       `[fetch] ${sourceId}: ${script}` +
@@ -323,14 +345,16 @@ export function createScriptFetchRunner(
       // Quá hạn: script có thể đã gọi nhà cung cấp → coi như có thể đã chi.
       throw new FetchError(
         `Script ${sourceId} quá hạn ${Math.round(timeoutMs / 60_000)} phút; đã dừng (log: ${logPath})`,
-        { billable: true, result: partial },
+        { billable: paid, result: partial },
       );
     }
     if (result.code !== 0) {
       // Mã 2 = CapError (trần chi cấu hình sai/quá nhỏ, thiếu token): kết quả
-      // ngân sách, không phải lỗi nguồn, chưa chạm nhà cung cấp.
+      // ngân sách, không phải lỗi nguồn, chưa chạm nhà cung cấp. Mọi mã khác
+      // của nguồn Apify đều có thể đã bị thu tiền — không đoán dựa vào
+      // latest.txt, vì script có thể chết sau khi actor chạy xong.
       throw new FetchError(`Script ${sourceId} thoát mã ${String(result.code)} (log: ${logPath})`, {
-        billable: result.code !== 2 && newRun,
+        billable: paid && result.code !== 2,
         capBlocked: result.code === 2,
         result: partial,
       });

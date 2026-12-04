@@ -157,6 +157,18 @@ const CLEAR_LATEST = `
     AND owner_key = @owner_key
     AND is_latest = 1
     AND record_id <> @record_id
+    AND content_version <= @content_version
+`;
+
+/** Phiên bản đang là bản mới nhất của cùng khoá chống trùng. */
+const LATEST_VERSION = `
+  SELECT content_version
+    FROM source_record
+   WHERE source_id = @source_id
+     AND external_key = @external_key
+     AND owner_key = @owner_key
+     AND is_latest = 1
+   LIMIT 1
 `;
 
 const UPSERT_SOURCE_RECORD = `
@@ -173,7 +185,7 @@ const UPSERT_SOURCE_RECORD = `
     @published_at, @observed_at, @starts_at, @expires_at, @deadline_at,
     @lang, @title, @text, @quote, @org_name, @org_external_ref,
     @metrics_json, @attrs_json, @envelope_id, @provider_ref, @run_id, @origin, @source_tier,
-    @license_note, 1, @created_at
+    @license_note, @is_latest, @created_at
   )
   ON CONFLICT (source_id, external_key, owner_key, content_version, mapping_version) DO UPDATE SET
     content_hash = excluded.content_hash,
@@ -200,7 +212,7 @@ const UPSERT_SOURCE_RECORD = `
     origin = excluded.origin,
     source_tier = excluded.source_tier,
     license_note = excluded.license_note,
-    is_latest = 1
+    is_latest = excluded.is_latest
 `;
 
 /** Ghi một bản ghi nguồn; bản mới nhất của cùng external_id thay bản cũ, lịch sử giữ nguyên. */
@@ -246,18 +258,25 @@ export function upsertSourceRecord(db: Db, input: SourceRecordInput): string {
     created_at: now,
   };
 
+  const externalKey = dedupeKey(externalId, input.url, input.title);
   const keyParams = {
     source_id: input.sourceId,
-    external_key: dedupeKey(externalId, input.url, input.title),
+    external_key: externalKey,
     owner_key: ownerTenantId ?? '',
     record_id: recordId,
+    content_version: input.contentVersion,
   };
 
-  const clearLatest = db.prepare(CLEAR_LATEST);
-  const upsert = db.prepare(UPSERT_SOURCE_RECORD);
   db.transaction(() => {
-    clearLatest.run(keyParams);
-    upsert.run(params);
+    // Nhập lại lịch sử không theo thứ tự: bản cũ đến sau KHÔNG được cướp
+    // `is_latest` của bản mới hơn (cùng external key). Chỉ chuyển khi
+    // content_version đến >= bản đang mới nhất.
+    const latest = db.prepare(LATEST_VERSION).get(keyParams) as
+      | { content_version: number }
+      | undefined;
+    const isLatest = latest === undefined || input.contentVersion >= latest.content_version ? 1 : 0;
+    db.prepare(CLEAR_LATEST).run(keyParams);
+    db.prepare(UPSERT_SOURCE_RECORD).run({ ...params, is_latest: isLatest });
   }).immediate();
 
   return recordId;
@@ -425,6 +444,67 @@ export function insertCostEvent(db: Db, input: CostEventInput): number {
       created_at: nowIso(),
     });
   return Number(result.lastInsertRowid);
+}
+
+/**
+ * Ghi chi phí của một lần chạy ĐÚNG MỘT LẦN: khoá (source_id, run_id, kind) có
+ * chỉ mục UNIQUE `uq_cost_event_run`. Worker chốt và `import-data` nhập lại
+ * cùng gọi hàm này nên không nhân đôi. `run_id` NULL (chi phí không gắn lần
+ * chạy) vẫn ghi bình thường, ngoài chỉ mục.
+ */
+export function insertCostEventOnce(
+  db: Db,
+  input: CostEventInput,
+): { id: number; created: boolean } {
+  const ts = input.ts ?? nowIso();
+  const runId = input.runId ?? null;
+  if (runId === null) {
+    return { id: insertCostEvent(db, { ...input, ts }), created: true };
+  }
+  const result = db
+    .prepare(
+      `INSERT INTO cost_event (ts, day, run_id, source_id, owner_tenant_id, origin, actor_id,
+                               kind, quantity, unit, unit_price_micro_usd, amount_micro_usd,
+                               settled, created_at)
+       VALUES (@ts, @day, @run_id, @source_id, @owner_tenant_id, @origin, @actor_id,
+               @kind, @quantity, @unit, @unit_price_micro_usd, @amount_micro_usd,
+               @settled, @created_at)
+       ON CONFLICT (source_id, run_id, kind) WHERE run_id IS NOT NULL DO NOTHING`,
+    )
+    .run({
+      ts,
+      day: vnDay(ts),
+      run_id: runId,
+      source_id: input.sourceId ?? null,
+      owner_tenant_id: input.ownerTenantId ?? null,
+      origin: input.origin ?? null,
+      actor_id: input.actorId ?? null,
+      kind: input.kind,
+      quantity: input.quantity ?? 1,
+      unit: input.unit ?? null,
+      unit_price_micro_usd:
+        input.unitPriceMicroUsd === undefined || input.unitPriceMicroUsd === null
+          ? null
+          : assertMicroUsd(input.unitPriceMicroUsd, 'unitPriceMicroUsd'),
+      amount_micro_usd: assertMicroUsd(input.amountMicroUsd, 'amountMicroUsd'),
+      settled: input.settled === false ? 0 : 1,
+      created_at: nowIso(),
+    });
+  if (result.changes === 1) return { id: Number(result.lastInsertRowid), created: true };
+
+  const existing = db
+    .prepare(
+      `SELECT id FROM cost_event
+        WHERE (source_id IS ?) AND run_id = ? AND kind = ?
+        LIMIT 1`,
+    )
+    .get(input.sourceId ?? null, runId, input.kind) as { id: number } | undefined;
+  if (!existing) {
+    throw new Error(
+      `insertCostEventOnce: không ghi được và không thấy chi phí ${input.sourceId ?? '?'}/${runId}/${input.kind}`,
+    );
+  }
+  return { id: existing.id, created: false };
 }
 
 // ============ CARD EVAL (RAD-056) ============

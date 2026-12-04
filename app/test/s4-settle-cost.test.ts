@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Db } from '../src/db/connect.ts';
-import { settlePendingCosts } from '../src/jobs/settle-cost.ts';
+import { ProviderCostError, settlePendingCosts } from '../src/jobs/settle-cost.ts';
+import { insertCostEventOnce } from '../src/db/repo.ts';
 import { createTempDb, seedSource } from './helpers.ts';
 
 const T0 = new Date('2026-12-04T00:00:00.000Z');
@@ -151,7 +152,7 @@ test('settle-cost: lần chạy không có job_id hoặc mã nhà cung cấp →
   assert.equal(still.n, 2);
 });
 
-test('settle-cost: lần chạy xong quá lâu ngoài cửa sổ thì không xét', async (t) => {
+test('settle-cost: lần chạy cũ vẫn được đọc lại — không còn cửa sổ 7 ngày', async (t) => {
   const { db } = createTempDb(t);
   seedSource(db, 'alpha');
   insertPendingRun(db, {
@@ -160,11 +161,136 @@ test('settle-cost: lần chạy xong quá lâu ngoài cửa sổ thì không xé
     providerIds: ['ap-1'],
     finishedAt: '2026-11-01T00:00:00.000Z',
   });
+  insertHeldReservation(db, 7);
   const result = await settlePendingCosts(db, {
     now: T0,
-    lookbackDays: 7,
     getRunCost: async () => 0.01,
   });
-  assert.equal(result.checked, 0);
+  assert.equal(result.checked, 1);
+  assert.equal(result.settled, 1);
+  const run = db
+    .prepare('SELECT cost_status FROM source_run WHERE id = ?')
+    .get('old') as { cost_status: string };
+  assert.equal(run.cost_status, 'settled');
+});
+
+test('settle-cost: thiếu token → giữ pending, không chốt mù, báo một lần', async (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'alpha');
+  insertPendingRun(db, { id: 'r1', jobId: 7, providerIds: ['ap-1'] });
+  insertHeldReservation(db, 7);
+  const notes: { kind: string; dedupeKey: string }[] = [];
+
+  const result = await settlePendingCosts(db, {
+    now: T0,
+    providerAvailable: false,
+    getRunCost: async () => 0.01,
+    notify: (input) => notes.push({ kind: input.kind, dedupeKey: input.dedupeKey }),
+  });
+
+  assert.equal(result.checked, 1);
   assert.equal(result.settled, 0);
+  assert.equal(result.stillPending, 1);
+  assert.equal(result.unknownSettled, 0);
+  assert.deepEqual(notes, [
+    { kind: 'settle_cost_failed', dedupeKey: 'settle_cost_failed:missing_token:2026-12-04' },
+  ]);
+  const reservation = db
+    .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
+    .get(7) as { status: string };
+  assert.equal(reservation.status, 'held');
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
+    0,
+  );
+});
+
+test('settle-cost: 401/HTTP lỗi → giữ pending, không chốt mù', async (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'alpha');
+  insertPendingRun(db, { id: 'r1', jobId: 7, providerIds: ['ap-1'] });
+  insertHeldReservation(db, 7);
+  const noteKinds: string[] = [];
+
+  const result = await settlePendingCosts(db, {
+    now: T0,
+    getRunCost: async () => {
+      throw new ProviderCostError('http_401', 'Unauthorized');
+    },
+    notify: (input) => noteKinds.push(input.kind),
+  });
+
+  assert.equal(result.settled, 0);
+  assert.equal(result.stillPending, 1);
+  assert.deepEqual(noteKinds, ['settle_cost_failed']);
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
+    0,
+  );
+});
+
+test('settle-cost: khoản giữ chỗ đã mất vẫn ghi cost_event một lần theo (nguồn, lần chạy)', async (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'alpha');
+  insertPendingRun(db, { id: 'r1', jobId: 7, providerIds: ['ap-1'] });
+  insertJob(db, 7); // không có budget_reservation `held`
+
+  const first = await settlePendingCosts(db, {
+    now: T0,
+    getRunCost: async () => 0.51,
+  });
+  assert.equal(first.settled, 1);
+
+  const cost = db
+    .prepare('SELECT amount_micro_usd, run_id FROM cost_event')
+    .all() as { amount_micro_usd: number; run_id: string }[];
+  assert.deepEqual(cost, [{ amount_micro_usd: 510_000, run_id: 'r1' }]);
+
+  // Nhập lại cùng lần chạy (import-data chạy sau) không nhân đôi dòng chi phí.
+  insertCostEventOnce(db, {
+    ts: T0.toISOString(),
+    runId: 'r1',
+    sourceId: 'alpha',
+    origin: 'import',
+    kind: 'acquire',
+    unit: 'run',
+    amountMicroUsd: 510_000,
+  });
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
+    1,
+  );
+});
+
+test('settle-cost: chốt mù 24 giờ chỉ cho khoản KHÔNG có mã nhà cung cấp', async (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'alpha');
+  insertJob(db, 7);
+  const oldAt = '2026-12-02T00:00:00.000Z';
+  const insert = db.prepare(
+    `INSERT INTO budget_reservation
+       (job_id, source_id, owner_tenant_id, estimate_micro_usd, actual_micro_usd,
+        status, day, created_at, settled_at, lease_token, run_id, provider_run_ids_json)
+     VALUES (?, 'alpha', NULL, ?, NULL, 'held', '2026-12-02', ?, NULL, NULL, ?, ?)`,
+  );
+  insert.run(7, 1_000_000, oldAt, null, '[]');
+  // Khoản có mã nhà cung cấp: KHÔNG được chốt mù, kể cả khi đã quá 24 giờ.
+  insertJob(db, 8);
+  insert.run(8, 2_000_000, oldAt, 'r8', JSON.stringify(['ap-8']));
+
+  const result = await settlePendingCosts(db, {
+    now: T0,
+    providerAvailable: false,
+    getRunCost: async () => 0.01,
+  });
+
+  assert.equal(result.unknownSettled, 1);
+  assert.equal(result.unknownMicroUsd, 1_000_000);
+  const rows = db
+    .prepare('SELECT job_id, status, actual_micro_usd FROM budget_reservation ORDER BY job_id')
+    .all() as { job_id: number; status: string; actual_micro_usd: number | null }[];
+  assert.deepEqual(rows, [
+    { job_id: 7, status: 'settled', actual_micro_usd: 1_000_000 },
+    { job_id: 8, status: 'held', actual_micro_usd: null },
+  ]);
 });

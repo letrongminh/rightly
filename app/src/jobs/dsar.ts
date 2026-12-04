@@ -8,7 +8,9 @@ import {
   findRecordIdsByLink,
   scrubEvidence,
   scrubRecordText,
+  scrubSourceFiles,
 } from './lifecycle.ts';
+import type { SourceFileScrub } from './lifecycle.ts';
 
 /**
  * Việc `dsar` (kien-truc/05 §4.7, prd/06 điều #4): yêu cầu xoá theo người hay
@@ -24,6 +26,8 @@ import {
 export interface DsarOptions {
   now?: Date;
   dry?: boolean;
+  /** Gốc `data/` cấu hình; DSAR viết lại tệp của các lần chạy bị ảnh hưởng. */
+  dataDir?: string | null;
   log?: (message: string) => void;
 }
 
@@ -36,6 +40,8 @@ export interface DsarResult {
   /** Sự kiện bị xoá vì chỉ dựa vào bản ghi đã xoá. */
   events: number;
   cards: number;
+  /** Số tệp JSON dưới `data/` đã viết lại (bỏ mục của đối tượng). */
+  files: number;
   reason?: string;
   /** Hoàn tất sau hạn 72 giờ (vẫn ghi để người vận hành thấy). */
   late?: boolean;
@@ -132,6 +138,61 @@ function finish(
   });
 }
 
+/** Dựng danh tính tệp cho từng bản ghi vừa xoá, rồi viết lại tệp của lần chạy. */
+function scrubDataFiles(
+  db: Db,
+  dataDir: string | null,
+  recordIds: string[],
+  log: (message: string) => void,
+): { files: number; removed: number } {
+  if (dataDir === null || recordIds.length === 0) return { files: 0, removed: 0 };
+  const marks = recordIds.map(() => '?').join(',');
+  const rows = db
+    .prepare(
+      `SELECT record_id, source_id, external_id, url, lookup_hint, envelope_id, run_id
+         FROM source_record WHERE record_id IN (${marks})`,
+    )
+    .all(...recordIds) as {
+    record_id: string;
+    source_id: string;
+    external_id: string | null;
+    url: string | null;
+    lookup_hint: string | null;
+    envelope_id: string | null;
+    run_id: string | null;
+  }[];
+
+  const entries: SourceFileScrub[] = rows.map((row) => {
+    const identities = new Set<string>();
+    const add = (value: string | null): void => {
+      if (typeof value === 'string' && value !== '') identities.add(value);
+    };
+    add(row.record_id);
+    add(row.external_id);
+    add(row.url);
+    add(row.lookup_hint);
+    add(row.envelope_id);
+    // record_id dạng `<nguồn>:<external>:<phiên bản>:<ánh xạ>`; external có thể
+    // kèm tiền tố chủ sở hữu. Thêm cả phần sau dấu ':' để khớp id thô.
+    const parts = row.record_id.split(':');
+    const external = parts.length > 1 ? parts[1] : undefined;
+    if (external) {
+      add(external);
+      const slash = external.lastIndexOf('/');
+      if (slash >= 0) add(external.slice(slash + 1));
+    }
+    return {
+      sourceId: row.source_id,
+      runIds: [row.run_id],
+      identities: [...identities],
+    };
+  });
+
+  const result = scrubSourceFiles(dataDir, entries);
+  log(`[dsar] viết lại ${result.files} tệp, bỏ ${result.removed} mục`);
+  return result;
+}
+
 export function processDeletionRequest(
   db: Db,
   requestId: string,
@@ -154,6 +215,7 @@ export function processDeletionRequest(
       envelopes: 0,
       events: 0,
       cards: 0,
+      files: 0,
       reason: row.status,
     };
   }
@@ -168,6 +230,7 @@ export function processDeletionRequest(
         envelopes: 0,
         events: 0,
         cards: 0,
+        files: 0,
         reason: 'dry',
       };
     }
@@ -182,6 +245,7 @@ export function processDeletionRequest(
       envelopes: 0,
       events: 0,
       cards: 0,
+      files: 0,
       reason: 'no_matching_records',
     };
   }
@@ -194,6 +258,7 @@ export function processDeletionRequest(
       envelopes: 0,
       events: 0,
       cards: 0,
+      files: 0,
       reason: 'dry',
     };
   }
@@ -201,10 +266,16 @@ export function processDeletionRequest(
   let cards = 0;
   let envelopes = 0;
   let events = 0;
+  let files = 0;
   let scrubbed: string[] = [];
   db.transaction(() => {
     for (const recordId of recordIds) {
-      const done = scrubRecordText(db, recordId, { now, keepQuote: false });
+      // DSAR theo người: xoá cả định danh tác giả trong attrs_json/lookup_hint.
+      const done = scrubRecordText(db, recordId, {
+        now,
+        keepQuote: false,
+        nullAuthorFields: true,
+      });
       if (done) scrubbed.push(done.recordId);
     }
     if (scrubbed.length === 0) {
@@ -219,13 +290,17 @@ export function processDeletionRequest(
       deleteCards(db, cardIds);
       cards = cardIds.length;
     }
+    // Viết lại tệp JSON NGAY trong giao dịch: tệp lỗi thì cả yêu cầu chưa
+    // được đánh dấu xong, vòng sau xử lý lại (vẫn trong hạn 72 giờ).
+    files = scrubDataFiles(db, options.dataDir ?? null, scrubbed, log).files;
     const late = now.getTime() > Date.parse(row.due_at);
+    // Audit chỉ giữ số đếm + số tệp, không giữ mã bản ghi/đường dẫn.
     finish(db, row, now, 'done', {
       records: scrubbed.length,
       envelopes,
       events,
       cards,
-      recordIds: scrubbed,
+      files,
       late,
     });
   }).immediate();
@@ -239,6 +314,7 @@ export function processDeletionRequest(
       envelopes: 0,
       events: 0,
       cards: 0,
+      files: 0,
       reason: 'no_matching_records',
     };
   }
@@ -246,7 +322,7 @@ export function processDeletionRequest(
   const late = now.getTime() > Date.parse(row.due_at);
   log(
     `[dsar] ${requestId}: xoá ${scrubbed.length} bản ghi, ${envelopes} phong bì, ` +
-      `${events} sự kiện, ${cards} thẻ` +
+      `${events} sự kiện, ${cards} thẻ, ${files} tệp` +
       (late ? ' (quá hạn 72 giờ)' : ''),
   );
   return {
@@ -256,6 +332,7 @@ export function processDeletionRequest(
     envelopes,
     events,
     cards,
+    files,
     late,
   };
 }

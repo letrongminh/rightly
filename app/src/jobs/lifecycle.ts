@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
 import type { Db } from '../db/connect.ts';
 import { insertAudit } from '../db/repo.ts';
 
@@ -18,7 +20,16 @@ export interface ScrubRecordOptions {
   now: Date;
   /** `purge` giữ câu trích ≤ 300 ký tự; `dsar` xoá cả câu trích. */
   keepQuote: boolean;
+  /**
+   * DSAR theo người: xoá cả định danh tác giả trong `attrs_json` và
+   * `lookup_hint` để yêu cầu lần hai không tìm lại được. Chỉ giữ số liệu
+   * tổng hợp không định danh.
+   */
+  nullAuthorFields?: boolean;
 }
+
+/** Khoá `attrs_json` mang định danh tác giả/chủ sở hữu. */
+export const AUTHOR_ATTR_KEYS = ['author', 'author_name', 'handle', 'owner', 'username'] as const;
 
 export interface ScrubbedRecord {
   recordId: string;
@@ -31,6 +42,7 @@ interface RecordRow {
   record_id: string;
   source_id: string;
   quote: string | null;
+  attrs_json: string | null;
   envelope_id: string | null;
   run_id: string | null;
 }
@@ -43,21 +55,43 @@ export function scrubRecordText(
 ): ScrubbedRecord | null {
   const row = db
     .prepare(
-      `SELECT record_id, source_id, quote, envelope_id, run_id
+      `SELECT record_id, source_id, quote, attrs_json, envelope_id, run_id
          FROM source_record WHERE record_id = ?`,
     )
     .get(recordId) as RecordRow | undefined;
   if (!row) return null;
 
   const at = options.now.toISOString();
+  let attrsJson = row.attrs_json;
+  if (options.nullAuthorFields && attrsJson) {
+    try {
+      const parsed = JSON.parse(attrsJson) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const attrs = { ...(parsed as Record<string, unknown>) };
+        for (const key of AUTHOR_ATTR_KEYS) delete attrs[key];
+        attrsJson = JSON.stringify(attrs);
+      }
+    } catch {
+      // attrs_json hỏng: xoá hẳn để không còn định danh kẹt lại.
+      attrsJson = '{}';
+    }
+  }
   db.prepare(
     `UPDATE source_record
         SET text = NULL,
             title = NULL,
             quote = ?,
+            attrs_json = ?,
+            lookup_hint = CASE WHEN ? = 1 THEN NULL ELSE lookup_hint END,
             purged_at = COALESCE(purged_at, ?)
       WHERE record_id = ?`,
-  ).run(options.keepQuote ? truncateQuote(row.quote) : null, at, recordId);
+  ).run(
+    options.keepQuote ? truncateQuote(row.quote) : null,
+    attrsJson,
+    options.nullAuthorFields ? 1 : 0,
+    at,
+    recordId,
+  );
 
   if (row.envelope_id) {
     db.prepare(
@@ -165,9 +199,28 @@ export function scrubEvidence(
   );
   for (const envelopeId of envelopeIds) markEnvelope.run(at, envelopeId);
 
-  const deleted = db
-    .prepare(`DELETE FROM event WHERE record_id IN (${marks})`)
-    .run(...recordIds).changes;
+  // Sự kiện trích bản ghi ở BẤT KỲ vị trí evidence[] (bảng event_evidence do
+  // lúc nhập ghi), hoặc cột record_id cũ. Xoá dòng chứng cứ trước cho chắc,
+  // kể cả khi bảng chưa khai ON DELETE CASCADE.
+  const eventIds = new Set<string>();
+  const byColumn = db
+    .prepare(`SELECT event_id FROM event WHERE record_id IN (${marks})`)
+    .all(...recordIds) as { event_id: string }[];
+  for (const row of byColumn) eventIds.add(row.event_id);
+  const byEvidence = db
+    .prepare(
+      `SELECT DISTINCT event_id FROM event_evidence WHERE record_id IN (${marks})`,
+    )
+    .all(...recordIds) as { event_id: string }[];
+  for (const row of byEvidence) eventIds.add(row.event_id);
+
+  let deleted = 0;
+  const deleteEvidence = db.prepare('DELETE FROM event_evidence WHERE event_id = ?');
+  const deleteEvent = db.prepare('DELETE FROM event WHERE event_id = ?');
+  for (const eventId of eventIds) {
+    deleteEvidence.run(eventId);
+    deleted += deleteEvent.run(eventId).changes;
+  }
 
   return { envelopes: envelopeIds.length, events: deleted };
 }
@@ -197,6 +250,121 @@ export function findRecordIdsByAuthor(db: Db, author: string): string[] {
     )
     .all(author, author, author, author) as { record_id: string }[];
   return rows.map((row) => row.record_id);
+}
+
+/** Tệp JSON của một lần chạy mà DSAR phải viết lại. */
+export const DSAR_FILE_KINDS = [
+  'raw',
+  'normalized',
+  'records',
+  'events',
+  'envelopes',
+  'quarantine',
+  'curated',
+] as const;
+
+/** Một bản ghi trong tệp tham chiếu tới định danh nào đó (đệ quy). */
+function referencesIdentity(value: unknown, identities: Set<string>): boolean {
+  if (typeof value === 'string') return identities.has(value);
+  if (typeof value === 'number' || typeof value === 'bigint') {
+    return identities.has(String(value));
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => referencesIdentity(item, identities));
+  }
+  if (value && typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some((item) =>
+      referencesIdentity(item, identities),
+    );
+  }
+  return false;
+}
+
+export interface SourceFileScrub {
+  sourceId: string;
+  /** `null` = mọi lần chạy của nguồn (bản ghi không có run_id). */
+  runIds: (string | null)[];
+  /** Mã bản ghi, external_id và url của đối tượng cần xoá. */
+  identities: string[];
+}
+
+/**
+ * DSAR: viết lại tệp JSON của các lần chạy bị ảnh hưởng, bỏ mọi mục tham chiếu
+ * tới đối tượng — độc lập `purge.deleteFiles` (yêu cầu xoá phải xong trong 72
+ * giờ, không chờ 30 ngày). Chỉ đụng trong `dataDir` cấu hình; ghi tệp tạm rồi
+ * đổi tên để không để lại tệp nửa vời.
+ */
+export function scrubSourceFiles(
+  dataDir: string | null,
+  entries: SourceFileScrub[],
+): { files: number; removed: number } {
+  if (dataDir === null) return { files: 0, removed: 0 };
+  const root = resolve(dataDir);
+  const insideRoot = (path: string): boolean => path === root || path.startsWith(root + sep);
+
+  // Gộp theo nguồn: nhiều bản ghi cùng nguồn, có thể khác lần chạy.
+  const perSource = new Map<
+    string,
+    { runIds: Set<string>; allRuns: boolean; identities: Set<string> }
+  >();
+  for (const entry of entries) {
+    let bucket = perSource.get(entry.sourceId);
+    if (!bucket) {
+      bucket = { runIds: new Set(), allRuns: false, identities: new Set() };
+      perSource.set(entry.sourceId, bucket);
+    }
+    for (const runId of entry.runIds) {
+      if (runId === null) bucket.allRuns = true;
+      else bucket.runIds.add(runId);
+    }
+    for (const value of entry.identities) {
+      if (typeof value === 'string' && value !== '') bucket.identities.add(value);
+    }
+  }
+
+  let files = 0;
+  let removed = 0;
+  for (const [sourceId, bucket] of perSource) {
+    if (bucket.identities.size === 0) continue;
+    const dir = resolve(root, sourceId);
+    if (!insideRoot(dir) || !existsSync(dir)) continue;
+
+    const targets: string[] = [];
+    if (bucket.allRuns) {
+      for (const name of readdirSync(dir)) {
+        if (
+          DSAR_FILE_KINDS.some((kind) => name.startsWith(`${kind}-`)) &&
+          name.endsWith('.json')
+        ) {
+          targets.push(name);
+        }
+      }
+    } else {
+      for (const runId of bucket.runIds) {
+        for (const kind of DSAR_FILE_KINDS) targets.push(`${kind}-${runId}.json`);
+      }
+    }
+
+    for (const name of targets) {
+      const file = resolve(dir, name);
+      if (!insideRoot(file) || !existsSync(file)) continue;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(parsed)) continue;
+      const kept = parsed.filter((item) => !referencesIdentity(item, bucket.identities));
+      if (kept.length === parsed.length) continue;
+      const temp = `${file}.tmp-${process.pid}-${Date.now()}`;
+      writeFileSync(temp, JSON.stringify(kept), 'utf8');
+      renameSync(temp, file);
+      files += 1;
+      removed += parsed.length - kept.length;
+    }
+  }
+  return { files, removed };
 }
 
 export interface AddDeletionRequestInput {

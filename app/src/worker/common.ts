@@ -236,14 +236,20 @@ export function sourceCapsMicro(config: SourceConfig): { dayMicroUsd: number; mo
 }
 
 /**
- * Nguồn miễn phí: KHÔNG phải actor Apify và không đặt trần ngày/tháng. Actor
- * Apify luôn có thể thu tiền, nên một actor không trần KHÔNG phải miễn phí —
- * nó bị chặn `budget_no_cap` thay vì chạy không giới hạn.
+ * Nguồn có gọi actor Apify: connector CHỨA `apify_actor`, không so khớp tuyệt
+ * đối. `ph` khai `rss + apify_actor`; so khớp tuyệt đối từng làm nó lọt lưới
+ * "nguồn miễn phí" và bỏ qua trần hệ thống.
  */
+export function connectorIsApify(config: SourceConfig): boolean {
+  const connector = config.spec.connector;
+  return typeof connector === 'string' && connector.includes('apify_actor');
+}
+
+/** Nguồn miễn phí: KHÔNG gọi actor Apify và không đặt trần ngày/tháng. */
 export function isFreeSource(config: SourceConfig): boolean {
   const caps = sourceCapsMicro(config);
   return (
-    config.spec.connector !== 'apify_actor' &&
+    !connectorIsApify(config) &&
     caps.dayMicroUsd === 0 &&
     caps.monthMicroUsd === 0
   );

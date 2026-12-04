@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Db } from '../db/connect.ts';
-import { insertAudit, upsertEvent, upsertSourceRecord } from '../db/repo.ts';
+import { insertAudit, insertCostEventOnce, upsertEvent, upsertSourceRecord } from '../db/repo.ts';
 import type { LinkStatus, SourceTier } from '../db/repo.ts';
-import { vnDay } from '../worker/time.ts';
+import { truncateQuote } from './lifecycle.ts';
 import type { ScriptExec } from './fetch.ts';
 import { spawnExec } from './fetch.ts';
 
@@ -31,6 +31,8 @@ export interface ImportRunResult {
   quarantine: number;
   /** Đếm theo lý do cách ly, để lưu lên `source_run`. */
   quarantineReasons: Record<string, number>;
+  /** Số câu trích dài hơn 300 ký tự đã cắt (không làm hỏng cả lần nhập). */
+  truncatedQuotes: number;
   /** Số bản ghi/sự kiện đọc từ tệp (trước khi ghi; trùng với tệp JSON). */
   files: { records: number; events: number; envelopes: number; quarantine: number };
 }
@@ -263,8 +265,14 @@ function writeEnvelopes(
   return written.size;
 }
 
-function writeRecords(db: Db, input: ImportRunInput, records: JsonRecord[], now: string): number {
+function writeRecords(
+  db: Db,
+  input: ImportRunInput,
+  records: JsonRecord[],
+  now: string,
+): { written: number; truncatedQuotes: number } {
   let written = 0;
+  let truncatedQuotes = 0;
   for (const record of records) {
     const sourceId = str(record.source_id);
     const contentVersion = num(record.content_version);
@@ -292,6 +300,9 @@ function writeRecords(db: Db, input: ImportRunInput, records: JsonRecord[], now:
     }
     const org = asObject(record.org);
     const provenance = asObject(record.provenance);
+    const rawQuote = str(record.quote);
+    const quote = truncateQuote(rawQuote);
+    if (rawQuote !== null && quote !== rawQuote) truncatedQuotes += 1;
     const tier = provenance ? str(provenance.source_tier) : null;
     const provenanceOut =
       provenance && str(provenance.envelope_id) && str(provenance.run_id) && str(provenance.origin)
@@ -327,7 +338,7 @@ function writeRecords(db: Db, input: ImportRunInput, records: JsonRecord[], now:
       lang: str(record.lang),
       title: str(record.title),
       text: str(record.text),
-      quote: str(record.quote),
+      quote,
       org: org && str(org.name) ? { name: str(org.name) as string, externalRef: str(org.external_ref) } : null,
       metrics: (asObject(record.metrics) as Record<string, number> | null) ?? {},
       attrs: asObject(record.attrs) ?? {},
@@ -336,7 +347,7 @@ function writeRecords(db: Db, input: ImportRunInput, records: JsonRecord[], now:
     });
     written += 1;
   }
-  return written;
+  return { written, truncatedQuotes };
 }
 
 function writeEvents(db: Db, input: ImportRunInput, events: JsonEvent[], now: string): number {
@@ -360,10 +371,16 @@ function writeEvents(db: Db, input: ImportRunInput, events: JsonEvent[], now: st
     const externalKey = eventId.startsWith(prefix) ? eventId.slice(prefix.length) : eventId;
 
     const evidence = Array.isArray(event.evidence) ? event.evidence : [];
-    const firstRecord = asObject(evidence[0]) ? str((evidence[0] as Record<string, unknown>).record_id) : null;
-    const recordExists =
-      firstRecord !== null &&
-      db.prepare('SELECT 1 AS ok FROM source_record WHERE record_id = ?').get(firstRecord) !== undefined;
+    // Lưu MỌI mã bản ghi trong evidence[], không chỉ phần tử đầu: DSAR phải xoá
+    // được sự kiện trích bản ghi đã xoá ở bất kỳ vị trí nào.
+    const evidenceRecordIds: string[] = [];
+    for (const entry of evidence) {
+      const id = asObject(entry) ? str((entry as Record<string, unknown>).record_id) : null;
+      if (id && !evidenceRecordIds.includes(id)) evidenceRecordIds.push(id);
+    }
+    const existsStmt = db.prepare('SELECT 1 AS ok FROM source_record WHERE record_id = ?');
+    const linkedRecord =
+      evidenceRecordIds.find((id) => existsStmt.get(id) !== undefined) ?? null;
 
     upsertEvent(db, {
       eventId,
@@ -378,7 +395,7 @@ function writeEvents(db: Db, input: ImportRunInput, events: JsonEvent[], now: st
       objects: Array.isArray(event.objects) ? event.objects : [],
       fields: asObject(event.fields) ?? {},
       occurredAt,
-      recordId: recordExists ? firstRecord : null,
+      recordId: linkedRecord,
       strength: strength as 0 | 1 | 2 | 3,
       producer: {
         extractor: str(producer.extractor) ?? 'unknown',
@@ -388,6 +405,11 @@ function writeEvents(db: Db, input: ImportRunInput, events: JsonEvent[], now: st
       },
       now,
     });
+    db.prepare('DELETE FROM event_evidence WHERE event_id = ?').run(eventId);
+    const addEvidence = db.prepare(
+      'INSERT OR IGNORE INTO event_evidence (event_id, record_id) VALUES (?, ?)',
+    );
+    for (const id of evidenceRecordIds) addEvidence.run(eventId, id);
     written += 1;
   }
   return written;
@@ -417,15 +439,16 @@ export function importRunFiles(db: Db, input: ImportRunInput): ImportRunResult {
   }
 
   const envelopeCount = writeEnvelopes(db, input, records, envelopes, log, now);
-  const recordCount = writeRecords(db, input, records, now);
+  const written = writeRecords(db, input, records, now);
   const eventCount = writeEvents(db, input, events, now);
 
   return {
-    records: recordCount,
+    records: written.written,
     events: eventCount,
     envelopes: envelopeCount,
     quarantine: quarantine.length,
     quarantineReasons,
+    truncatedQuotes: written.truncatedQuotes,
     files: {
       records: records.length,
       events: events.length,
@@ -474,11 +497,21 @@ export function upsertSourceRunFromLog(
        fetched_count = excluded.fetched_count,
        valid_count = excluded.valid_count,
        duplicate_count = excluded.duplicate_count,
-       cost_micro_usd = excluded.cost_micro_usd,
-       cost_status = excluded.cost_status,
+       -- Chi phí đã chốt là sự thật (worker đọc lại từ nhà cung cấp); nhật ký
+       -- script thiếu cost_usd hoặc chỉ có ước tính KHÔNG được lật ngược nó.
+       cost_micro_usd = CASE
+         WHEN source_run.cost_status = 'settled' THEN source_run.cost_micro_usd
+         ELSE excluded.cost_micro_usd END,
+       cost_status = CASE
+         WHEN source_run.cost_status = 'settled' THEN 'settled'
+         ELSE excluded.cost_status END,
        actor_id = excluded.actor_id,
        actor_build = excluded.actor_build,
-       provider_run_ids_json = excluded.provider_run_ids_json`,
+       provider_run_ids_json = CASE
+         WHEN source_run.cost_status = 'settled' AND source_run.cost_micro_usd IS NOT NULL
+           AND source_run.provider_run_ids_json <> '[]'
+           THEN source_run.provider_run_ids_json
+         ELSE excluded.provider_run_ids_json END`,
   ).run(
     input.runId,
     input.sourceId,
@@ -597,7 +630,8 @@ export function createRecordsRunner(
       detail: { sourceId: input.sourceId, records: imported.records, events: imported.events },
     });
     log(
-      `[records] ${input.sourceId} run ${runId}: ${imported.records} bản ghi, ${imported.events} sự kiện`,
+      `[records] ${input.sourceId} run ${runId}: ${imported.records} bản ghi, ${imported.events} sự kiện` +
+        (imported.truncatedQuotes > 0 ? `, ${imported.truncatedQuotes} câu trích đã cắt` : ''),
     );
     return { runId, records: imported.records, events: imported.events };
   };
@@ -617,6 +651,8 @@ export interface SourceImportSummary {
   envelopesWritten: number;
   /** Số mục cách ly của các lần chạy có tệp. */
   quarantine: number;
+  /** Số câu trích > 300 ký tự đã cắt khi nhập. */
+  truncatedQuotes: number;
   /** Tổng chi phí đã chốt của các lần chạy (micro-USD). */
   costMicroUsd: number;
   /** Lần chạy thiếu tệp L1/L2 (chỉ nhập `source_run`, không nhập bản ghi). */
@@ -652,20 +688,18 @@ function recordImportedCost(db: Db, sourceId: string, runId: string): void {
       }
     | undefined;
   if (!row || row.cost_status !== 'settled' || row.cost_micro_usd === null) return;
-  const exists = db
-    .prepare(
-      `SELECT 1 AS ok FROM cost_event
-        WHERE source_id = ? AND run_id = ? AND kind = 'acquire' LIMIT 1`,
-    )
-    .get(sourceId, runId);
-  if (exists) return;
   const finished = row.finished_at ?? row.started_at;
-  db.prepare(
-    `INSERT INTO cost_event
-       (ts, day, run_id, source_id, owner_tenant_id, origin, actor_id, kind,
-        quantity, unit, unit_price_micro_usd, amount_micro_usd, settled, created_at)
-     VALUES (?, ?, ?, ?, NULL, 'import', NULL, 'acquire', 1, 'run', NULL, ?, 1, ?)`,
-  ).run(finished, vnDay(new Date(finished)), runId, sourceId, row.cost_micro_usd, finished);
+  // Cùng khoá UNIQUE (source_id, run_id, kind) với worker: nhập lại sau khi
+  // worker đã chốt KHÔNG nhân đôi chi phí.
+  insertCostEventOnce(db, {
+    ts: finished,
+    runId,
+    sourceId,
+    origin: 'import',
+    kind: 'acquire',
+    unit: 'run',
+    amountMicroUsd: row.cost_micro_usd,
+  });
 }
 
 function costOfRun(db: Db, runId: string): number {
@@ -700,6 +734,7 @@ export function importDataDir(db: Db, options: ImportDataOptions): SourceImportS
       eventsWritten: 0,
       envelopesWritten: 0,
       quarantine: 0,
+      truncatedQuotes: 0,
       costMicroUsd: 0,
       missing: [],
       errors: [],
@@ -714,9 +749,17 @@ export function importDataDir(db: Db, options: ImportDataOptions): SourceImportS
       continue;
     }
 
+    // Thứ tự theo `started` trong nhật ký, KHÔNG theo tên tệp: mã lần chạy Apify
+    // không theo thời gian. Nhập đúng thứ tự thì `is_latest` mới đúng.
     const runIds = runFiles
       .map((name) => name.slice('run-'.length, -'.json'.length))
-      .sort((a, b) => a.localeCompare(b));
+      .map((runId) => {
+        const log = loadRunLog(options.dataDir, sourceId, runId);
+        const started = log ? isoOrNull(log.started) : null;
+        return { runId, startedMs: started === null ? Number.NEGATIVE_INFINITY : Date.parse(started) };
+      })
+      .sort((a, b) => a.startedMs - b.startedMs || a.runId.localeCompare(b.runId))
+      .map((entry) => entry.runId);
 
     try {
       for (const runId of runIds) {
@@ -762,11 +805,13 @@ export function importDataDir(db: Db, options: ImportDataOptions): SourceImportS
       summary.eventsWritten += imported.events;
       summary.envelopesWritten += imported.envelopes;
       summary.quarantine += imported.quarantine;
+      summary.truncatedQuotes += imported.truncatedQuotes;
       summary.costMicroUsd += costOfRun(db, runId);
       log(
         `[import-data] ${sourceId}/${runId}: ${imported.records}/${imported.files.records} bản ghi, ` +
           `${imported.events}/${imported.files.events} sự kiện, ${imported.envelopes} phong bì, ` +
-          `${imported.quarantine} cách ly`
+          `${imported.quarantine} cách ly` +
+          (imported.truncatedQuotes > 0 ? `, ${imported.truncatedQuotes} câu trích đã cắt` : ''),
       );
     }
     } catch (error) {

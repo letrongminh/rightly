@@ -358,8 +358,15 @@ export async function runOnce(
       // Chỉ giữ khoản giữ chỗ khi nhà cung cấp có thể đã tính tiền. Lỗi chắc
       // chắn trước khi gọi mạng (mã cấu hình, script không chạy được) thì trả lại.
       const billable = fetchError === null ? true : fetchError.billable;
+      const partial = fetchError?.result ?? null;
       if (billable) {
-        settle(db, job.id, fetchError?.result?.costMicroUsd ?? null, clock(), leaseToken);
+        // Chi phí chưa rõ: giữ `held` (tính như đã tiêu hết hạn mức) và gắn
+        // danh tính lần thử (run_id + mã nhà cung cấp) để `settle-cost` chốt
+        // đúng lần chạy, không đoán theo việc.
+        settle(db, job.id, null, clock(), leaseToken, {
+          runId: partial?.runId ?? null,
+          providerRunIds: partial?.providerRunIds ?? null,
+        });
       } else {
         releaseReservation(db, job.id, clock(), leaseToken);
       }
@@ -370,9 +377,10 @@ export async function runOnce(
           ok: false,
           records: 0,
           error: message,
-          runId: fetchError?.result?.runId ?? null,
-          costMicroUsd: billable ? (fetchError?.result?.costMicroUsd ?? undefined) : 0,
-          providerRunIds: fetchError?.result?.providerRunIds ?? null,
+          runId: partial?.runId ?? null,
+          // Chi phí chưa rõ để `pending` (settle-cost đọc lại), không ghi 0.
+          costMicroUsd: billable ? undefined : 0,
+          providerRunIds: partial?.providerRunIds ?? null,
           jobId: job.id,
         },
         clock(),
@@ -390,6 +398,25 @@ export async function runOnce(
             kind: 'lease_lost',
             dedupeKey: `lease_lost:${job.id}`,
             text: `Nguồn ${sourceId}: mất hạn thuê việc ${job.id} khi đang chạy lỗi`,
+          },
+          clock(),
+        );
+      } else if (billable) {
+        // Đã có thể bị thu tiền: KHÔNG tự thử lại (mỗi lần thử có thể chi
+        // thêm và khoản giữ chỗ cũ đang giữ hạn mức). Việc chết chờ người đối
+        // chiếu chi phí rồi `settle-cost` hoặc `worker retry <việc> --by <tên>`.
+        markDead(db, job, 'billable_unknown', clock());
+        safeNotify(
+          db,
+          cfg,
+          deps,
+          {
+            kind: 'job_dead_billable',
+            dedupeKey: `job_dead_billable:${job.id}`,
+            text:
+              `Nguồn ${sourceId}: việc ${job.id} lỗi sau khi có thể đã bị thu tiền; ` +
+              'giữ khoản giữ chỗ và không tự thử lại. Đối chiếu chi phí (settle-cost) ' +
+              'rồi thử lại bằng tay nếu cần.',
           },
           clock(),
         );
@@ -427,7 +454,10 @@ export async function runOnce(
     clearInterval(timer);
 
     const finishedAt = clock();
-    const settled = settle(db, job.id, fetched.costMicroUsd, finishedAt, leaseToken);
+    const settled = settle(db, job.id, fetched.costMicroUsd, finishedAt, leaseToken, {
+      runId: fetched.runId ?? null,
+      providerRunIds: fetched.providerRunIds ?? null,
+    });
     if (settled.status === 'settled' && settled.overAllowance) {
       safeNotify(
         db,

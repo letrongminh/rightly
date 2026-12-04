@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -368,6 +368,10 @@ test('purge: --delete-files chỉ xoá tệp của lần chạy mà mọi bản 
   mkdirSync(join(dataDir, 'grey-src'), { recursive: true });
   const file = join(dataDir, 'grey-src', 'records-run1.json');
   writeFileSync(file, '[]');
+  const quarantine = join(dataDir, 'grey-src', 'quarantine-run1.json');
+  writeFileSync(quarantine, '[]');
+  const curated = join(dataDir, 'grey-src', 'curated-run1.json');
+  writeFileSync(curated, '[]');
 
   const result = purgeExpired(db, {
     now: T0,
@@ -377,8 +381,12 @@ test('purge: --delete-files chỉ xoá tệp của lần chạy mà mọi bản 
   });
   assert.equal(result.records, 1);
   assert.ok(result.files.includes(file));
+  assert.ok(result.files.includes(quarantine), 'purge phải xét cả quarantine');
+  assert.ok(result.files.includes(curated), 'purge phải xét cả curated');
   assert.ok(result.files.every((path) => path.includes('run1')));
   assert.equal(existsSync(file), false);
+  assert.equal(existsSync(quarantine), false);
+  assert.equal(existsSync(curated), false);
 
   // Còn một bản ghi còn hạn trong cùng lần chạy → giữ tệp.
   const { db: db2 } = createTempDb(t);
@@ -395,6 +403,193 @@ test('purge: --delete-files chỉ xoá tệp của lần chạy mà mọi bản 
   const second = purgeExpired(db2, { now: T0, days: 30, deleteFiles: true, dataDir });
   assert.equal(second.files.includes(shared), false);
   assert.equal(existsSync(shared), true);
+});
+
+test('purge: tệp theo đường dẫn phong bì cũng chịu luật mọi bản ghi của lần chạy đã quá hạn', (t) => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'rightly-purge-envelope-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true }));
+  mkdirSync(join(dataDir, 'raw'), { recursive: true });
+
+  const { db } = createTempDb(t);
+  seedSource(db, 'grey-src', 'grey');
+  seedEnvelope(db, 'env1', 'grey-src', 'run1');
+  seedRecord(db, { id: 'grey-src:old', sourceId: 'grey-src', envelopeId: 'env1', runId: 'run1' });
+  const expired = join(dataDir, 'raw', 'env1.json');
+  writeFileSync(expired, '{}');
+
+  const first = purgeExpired(db, { now: T0, days: 30, deleteFiles: true, dataDir });
+  assert.ok(first.files.includes(expired));
+  assert.equal(existsSync(expired), false, 'mọi bản ghi của run1 đã quá hạn → xoá được');
+
+  // Lần chạy còn bản ghi trong hạn: giữ tệp của phong bì dù phong bì đã hết hạn lưu.
+  const { db: db2 } = createTempDb(t);
+  seedSource(db2, 'grey-src', 'grey');
+  seedEnvelope(db2, 'env2', 'grey-src', 'run2');
+  seedRecord(db2, {
+    id: 'grey-src:fresh',
+    sourceId: 'grey-src',
+    envelopeId: 'env2',
+    runId: 'run2',
+    observedAt: '2026-12-01T00:00:00.000Z',
+  });
+  const kept = join(dataDir, 'raw', 'env2.json');
+  writeFileSync(kept, '{}');
+  const second = purgeExpired(db2, { now: T0, days: 30, deleteFiles: true, dataDir });
+  assert.equal(second.files.includes(kept), false);
+  assert.equal(existsSync(kept), true);
+});
+
+test('dsar: viết lại mọi tệp của lần chạy, độc lập purge.deleteFiles', (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'grey-src', 'grey');
+  seedEnvelope(db, 'env1', 'grey-src', 'run1');
+  seedRecord(db, {
+    id: 'grey-src:1',
+    sourceId: 'grey-src',
+    envelopeId: 'env1',
+    runId: 'run1',
+    url: 'https://example.test/post/1',
+  });
+  const dataDir = mkdtempSync(join(tmpdir(), 'rightly-dsar-files-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true }));
+  const dir = join(dataDir, 'grey-src');
+  mkdirSync(dir, { recursive: true });
+
+  const other = {
+    record_id: 'grey-src:2',
+    external_id: '2',
+    url: 'https://example.test/post/2',
+    text: 'giữ lại',
+  };
+  const target = {
+    record_id: 'grey-src:1',
+    external_id: '1',
+    url: 'https://example.test/post/1',
+    text: 'phải xoá',
+  };
+  writeFileSync(join(dir, 'records-run1.json'), JSON.stringify([target, other]));
+  writeFileSync(join(dir, 'normalized-run1.json'), JSON.stringify([target, other]));
+  writeFileSync(join(dir, 'raw-run1.json'), JSON.stringify([{ id: 'grey-src:1', text: 'thô phải xoá' }, { id: 'grey-src:2', text: 'thô giữ' }]));
+  writeFileSync(
+    join(dir, 'events-run1.json'),
+    JSON.stringify([
+      { event_id: 'e-keep', evidence: [{ record_id: 'grey-src:2' }] },
+      { event_id: 'e-drop', evidence: [{ record_id: 'grey-src:1' }] },
+    ]),
+  );
+  writeFileSync(
+    join(dir, 'envelopes-run1.json'),
+    JSON.stringify([
+      { envelope_id: 'env1', payload: { external_id: '1', text: 'phải xoá' } },
+      { envelope_id: 'env9', payload: { external_id: '9', text: 'giữ' } },
+    ]),
+  );
+  writeFileSync(join(dir, 'quarantine-run1.json'), JSON.stringify([target, other]));
+  writeFileSync(join(dir, 'curated-run1.json'), JSON.stringify([{ ids: ['grey-src:1'] }, { ids: ['grey-src:2'] }]));
+
+  db.prepare(
+    `INSERT INTO deletion_request
+       (id, subject_ref_hash, received_at, due_at, status, downstream_json, created_at)
+     VALUES ('dsar-files', ?, ?, ?, 'open', ?, ?)`,
+  ).run(
+    fakeHash('p6'),
+    T0.toISOString(),
+    '2026-12-06T00:00:00.000Z',
+    JSON.stringify({ recordIds: ['grey-src:1'] }),
+    T0.toISOString(),
+  );
+
+  const result = processDeletionRequest(db, 'dsar-files', { now: T0, dataDir });
+  assert.equal(result.status, 'done');
+  assert.ok(result.files >= 7, `phải viết lại cả 7 tệp, nhận ${String(result.files)}`);
+
+  const read = (name: string): unknown[] =>
+    JSON.parse(readFileSync(join(dir, name), 'utf8')) as unknown[];
+  for (const name of ['records-run1.json', 'normalized-run1.json', 'raw-run1.json', 'quarantine-run1.json']) {
+    const kept = read(name);
+    assert.equal(kept.length, 1, `${name} chỉ còn mục không liên quan`);
+    assert.equal(JSON.stringify(kept).includes('phải xoá'), false, `${name} không còn dữ liệu đối tượng`);
+  }
+  const events = read('events-run1.json') as { event_id: string }[];
+  assert.deepEqual(events.map((event) => event.event_id), ['e-keep']);
+  const envelopes = read('envelopes-run1.json') as { envelope_id: string }[];
+  assert.deepEqual(envelopes.map((envelope) => envelope.envelope_id), ['env9']);
+  const curated = read('curated-run1.json') as { ids: string[] }[];
+  assert.deepEqual(curated, [{ ids: ['grey-src:2'] }]);
+
+  // Audit chỉ giữ số đếm + số tệp, không giữ mã bản ghi/đường dẫn.
+  const audit = db
+    .prepare("SELECT detail_json FROM audit_log WHERE action = 'dsar_done'")
+    .get() as { detail_json: string };
+  assert.equal(audit.detail_json.includes('grey-src:1'), false);
+  assert.equal(audit.detail_json.includes(dataDir), false);
+});
+
+test('dsar: xoá sự kiện khi mã bản ghi nằm ở bất kỳ vị trí evidence[]', (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'grey-src', 'grey');
+  seedRecord(db, { id: 'grey-src:1', sourceId: 'grey-src' });
+  seedRecord(db, { id: 'grey-src:2', sourceId: 'grey-src' });
+  db.prepare(
+    `INSERT INTO event
+       (event_id, source_id, event_type, external_id, external_key, occurred_at,
+        record_id, strength, extractor, extractor_version, created_at)
+     VALUES ('discussion:multi', 'grey-src', 'discussion', 'multi', 'multi', ?, 'grey-src:2', 2,
+             'test', 'test@1', ?)`,
+  ).run(OLD, OLD);
+  db.prepare(
+    "INSERT INTO event_evidence (event_id, record_id) VALUES ('discussion:multi', 'grey-src:2')",
+  ).run();
+  db.prepare(
+    "INSERT INTO event_evidence (event_id, record_id) VALUES ('discussion:multi', 'grey-src:1')",
+  ).run();
+  db.prepare(
+    `INSERT INTO deletion_request
+       (id, subject_ref_hash, received_at, due_at, status, downstream_json, created_at)
+     VALUES ('dsar-evidence', ?, ?, ?, 'open', ?, ?)`,
+  ).run(
+    fakeHash('p7'),
+    T0.toISOString(),
+    '2026-12-06T00:00:00.000Z',
+    JSON.stringify({ recordIds: ['grey-src:1'] }),
+    T0.toISOString(),
+  );
+
+  const result = processDeletionRequest(db, 'dsar-evidence', { now: T0 });
+  assert.equal(result.events, 1);
+  assert.equal(count(db, 'SELECT count(*) AS n FROM event'), 0);
+  assert.equal(count(db, 'SELECT count(*) AS n FROM event_evidence'), 0);
+});
+
+test('dsar: theo tác giả xoá cả định danh trong attrs_json và lookup_hint', (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'grey-src', 'grey');
+  seedRecord(db, { id: 'grey-src:1', sourceId: 'grey-src' });
+  db.prepare(
+    `UPDATE source_record
+        SET attrs_json = '{"author":"Nguyễn A","handle":"nguyena","owner":"Nguyễn A",
+                          "username":"nguyena","community":"sales"}',
+            lookup_hint = 'Nguyễn A'
+      WHERE record_id = 'grey-src:1'`,
+  ).run();
+  db.prepare(
+    `INSERT INTO deletion_request
+       (id, subject_ref_hash, received_at, due_at, status, downstream_json, created_at)
+     VALUES ('dsar-author', ?, ?, ?, 'open', ?, ?)`,
+  ).run(
+    fakeHash('p8'),
+    T0.toISOString(),
+    '2026-12-06T00:00:00.000Z',
+    JSON.stringify({ author: 'Nguyễn A' }),
+    T0.toISOString(),
+  );
+
+  assert.equal(processDeletionRequest(db, 'dsar-author', { now: T0 }).status, 'done');
+  const row = db
+    .prepare('SELECT attrs_json, lookup_hint FROM source_record WHERE record_id = ?')
+    .get('grey-src:1') as { attrs_json: string; lookup_hint: string | null };
+  assert.equal(row.lookup_hint, null);
+  assert.deepEqual(JSON.parse(row.attrs_json), { community: 'sales' });
 });
 
 test('dsar: xoá request_json của phong bì và sự kiện dựa vào bản ghi', (t) => {

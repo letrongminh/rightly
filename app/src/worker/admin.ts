@@ -33,6 +33,58 @@ export function assertHumanActor(by: string, humans: readonly string[]): string 
   return name;
 }
 
+export interface RetryJobResult {
+  jobId: number;
+  sourceId: string | null;
+  previousReason: string | null;
+}
+
+/**
+ * Thử lại một việc đã `dead` do lỗi có thể đã bị thu tiền. Chỉ người thật
+ * (điều #8) được gọi; khoản giữ chỗ cũ KHÔNG được trả lại — nó còn giữ hạn mức
+ * cho lần thử và `settle-cost` vẫn đối chiếu được chi phí của lần trước.
+ * `attempts` đặt lại 0 vì đây là quyết định của người, không phải tự thử lại.
+ */
+export function retryDeadJob(
+  db: Db,
+  jobId: number,
+  by: string,
+  now: Date,
+  cfg: WorkerConfig,
+): RetryJobResult {
+  const actor = assertHumanActor(by, cfg.humans);
+  const job = db
+    .prepare('SELECT id, source_id, status, last_error FROM job WHERE id = ?')
+    .get(jobId) as
+    | { id: number; source_id: string | null; status: string; last_error: string | null }
+    | undefined;
+  if (!job) throw new Error(`Không có việc ${jobId}`);
+  if (job.status !== 'dead') {
+    throw new Error(`Việc ${jobId} đang "${job.status}", chỉ thử lại việc đã chết`);
+  }
+
+  const at = now.toISOString();
+  db.transaction(() => {
+    db.prepare(
+      `UPDATE job
+          SET status = 'queued', attempts = 0, run_after = ?, last_error = NULL,
+              finished_at = NULL, lease_token = NULL, locked_until = NULL,
+              locked_by = NULL, updated_at = ?
+        WHERE id = ? AND status = 'dead'`,
+    ).run(at, at, jobId);
+    insertAudit(db, {
+      ts: at,
+      actor,
+      action: 'job_retry',
+      objectType: 'job',
+      objectId: String(jobId),
+      detail: { sourceId: job.source_id, previousReason: job.last_error },
+    });
+  }).immediate();
+
+  return { jobId, sourceId: job.source_id, previousReason: job.last_error };
+}
+
 export interface ApprovalInput {
   by: string;
   approver: string;
