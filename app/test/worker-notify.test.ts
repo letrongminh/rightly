@@ -35,9 +35,22 @@ test('notify: từ chối text có "@" hoặc dãy 9+ chữ số', (t) => {
     () => notify(db, cfg, { kind: 'test', dedupeKey: 'k1', text: 'liên hệ a@b.test' }, T0),
     /@/,
   );
+  for (const text of [
+    'SĐT 0901234567',
+    'SĐT 090.123.4567',
+    'SĐT 090 123 4567',
+    'SĐT +84 90 123 4567',
+    'SĐT +84 (90) 123-4567',
+  ]) {
+    assert.throws(
+      () => notify(db, cfg, { kind: 'test', dedupeKey: 'k2', text }, T0),
+      /9\+ chữ số/,
+      `phải chặn "${text}"`,
+    );
+  }
   assert.throws(
-    () => notify(db, cfg, { kind: 'test', dedupeKey: 'k2', text: 'SĐT 0901234567' }, T0),
-    /9\+ chữ số/,
+    () => notify(db, cfg, { kind: 'test', dedupeKey: 'k3', text: 'liên hệ lev@rightly.vn' }, T0),
+    /email/,
   );
   assert.equal((db.prepare('SELECT count(*) AS n FROM notify_log').get() as { n: number }).n, 0);
 });

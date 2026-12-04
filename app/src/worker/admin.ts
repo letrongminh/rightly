@@ -1,18 +1,30 @@
 import type { Db } from '../db/connect.ts';
 import { insertAudit } from '../db/repo.ts';
 import { getSourceRow, nonEmptyString } from './common.ts';
+import type { WorkerConfig } from './config.ts';
 
 /** Điều #8: agent không được tự duyệt, tự bật, tự điền "đã đọc". */
-const AGENT_ACTOR = /agent|claude|opencode|gpt|llm|bot|system/i;
+export const AGENT_ACTOR =
+  /agent|claude|opencode|gpt|llm|bot|system|assistant|\bai\b|deepseek|openai|gemini|anthropic|gemma/i;
 
-/** Tên người thao tác: khác rỗng và không phải tên agent. */
-export function assertHumanActor(by: string): string {
+/** Tên người hợp lệ: khớp chính xác (sau trim) danh sách `humans` và không phải tên agent. */
+export function isHumanName(name: string, humans: readonly string[]): boolean {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) return false;
+  if (AGENT_ACTOR.test(trimmed)) return false;
+  return humans.includes(trimmed);
+}
+
+/** Tên người thao tác: khác rỗng, trong danh sách duyệt, và không phải tên agent. */
+export function assertHumanActor(by: string, humans: readonly string[]): string {
   const name = typeof by === 'string' ? by.trim() : '';
   if (name.length === 0) {
     throw new Error('Cần tên người thao tác (--by <tên>)');
   }
-  if (AGENT_ACTOR.test(name)) {
-    throw new Error(`"${name}" không phải người thật: agent/system không được tự duyệt hay bật nguồn (điều #8)`);
+  if (!isHumanName(name, humans)) {
+    throw new Error(
+      `"${name}" không phải người thật trong danh sách duyệt (worker.json: humans); agent/system không được tự duyệt hay bật nguồn (điều #8)`,
+    );
   }
   return name;
 }
@@ -41,8 +53,14 @@ interface ApprovalRow {
  * Ghi duyệt pháp lý với `legal_hash` HIỆN TẠI của nguồn. Config đổi khối legal
  * → hash đổi → duyệt cũ không còn khớp, phải duyệt lại.
  */
-export function recordApproval(db: Db, sourceId: string, input: ApprovalInput, now: Date): ApprovalRow {
-  const by = assertHumanActor(input.by);
+export function recordApproval(
+  db: Db,
+  sourceId: string,
+  input: ApprovalInput,
+  now: Date,
+  cfg: WorkerConfig,
+): ApprovalRow {
+  const by = assertHumanActor(input.by, cfg.humans);
   const source = getSourceRow(db, sourceId);
   if (!source) throw new Error(`Không có nguồn ${sourceId}; chạy sync trước`);
   if (nonEmptyString(source.legal_hash) === null) {
@@ -57,6 +75,16 @@ export function recordApproval(db: Db, sourceId: string, input: ApprovalInput, n
   if (!approver || !approvedAt || !reader || !readAt || !cadence) {
     throw new Error(
       `Duyệt ${sourceId} thiếu approver/approvedAt/reader/readAt/cadence; agent không được tự điền (điều #8)`,
+    );
+  }
+  if (!isHumanName(approver, cfg.humans)) {
+    throw new Error(
+      `Duyệt ${sourceId}: approver "${approver}" không phải người thật trong danh sách duyệt (điều #8)`,
+    );
+  }
+  if (!isHumanName(reader, cfg.humans)) {
+    throw new Error(
+      `Duyệt ${sourceId}: reader "${reader}" không phải người thật trong danh sách duyệt (điều #8)`,
     );
   }
 
@@ -139,8 +167,9 @@ export function setSwitch(
   value: boolean | number,
   by: string,
   now: Date,
+  cfg: WorkerConfig,
 ): SwitchRow {
-  const actor = assertHumanActor(by);
+  const actor = assertHumanActor(by, cfg.humans);
   if (!SWITCH_FIELDS.includes(field)) throw new Error(`Công tắc không hợp lệ: ${String(field)}`);
   const source = getSourceRow(db, sourceId);
   if (!source) throw new Error(`Không có nguồn ${sourceId}`);
@@ -195,8 +224,14 @@ export interface HealthRow {
 }
 
 /** Người bỏ tạm dừng: xoá cờ và hai bộ đếm, ghi audit. */
-export function unpause(db: Db, sourceId: string, by: string, now: Date): HealthRow {
-  const actor = assertHumanActor(by);
+export function unpause(
+  db: Db,
+  sourceId: string,
+  by: string,
+  now: Date,
+  cfg: WorkerConfig,
+): HealthRow {
+  const actor = assertHumanActor(by, cfg.humans);
   const source = getSourceRow(db, sourceId);
   if (!source) throw new Error(`Không có nguồn ${sourceId}`);
 

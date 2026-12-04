@@ -5,6 +5,7 @@
   "systemCapDayUsd": 2,
   "systemCapMonthUsd": 45,
   "alertAtPct": 80,
+  "humans": ["CPO", "Lev"],
   "autoPause": {
     "consecutiveErrors": 3,
     "consecutiveZero": 2,

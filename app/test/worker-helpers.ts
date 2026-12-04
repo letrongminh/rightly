@@ -19,6 +19,7 @@ export function workerConfig(overrides: {
   systemCapDayUsd?: number;
   systemCapMonthUsd?: number;
   alertAtPct?: number;
+  humans?: string[];
   autoPause?: Partial<WorkerConfig['autoPause']>;
   notify?: Partial<WorkerConfig['notify']>;
 } = {}): WorkerConfig {
@@ -28,6 +29,7 @@ export function workerConfig(overrides: {
     systemCapDayUsd: overrides.systemCapDayUsd ?? 2,
     systemCapMonthUsd: overrides.systemCapMonthUsd ?? 45,
     alertAtPct: overrides.alertAtPct ?? 80,
+    humans: overrides.humans ?? ['CPO', 'Lev'],
     autoPause: {
       consecutiveErrors: 3,
       consecutiveZero: 2,
@@ -77,7 +79,13 @@ export function writeSource(dir: string, file: string, data: unknown): void {
 }
 
 /** Duyệt mọi nguồn có khối legal đầy đủ (bỏ qua nguồn thiếu reader). */
-export function approveAll(db: Db, configDir: string, now: Date, by = 'CPO'): void {
+export function approveAll(
+  db: Db,
+  configDir: string,
+  now: Date,
+  by = 'CPO',
+  cfg: WorkerConfig = workerConfig(),
+): void {
   syncSources(db, configDir, now);
   const rows = db.prepare('SELECT id, config_json FROM source ORDER BY id').all() as {
     id: string;
@@ -101,11 +109,18 @@ export function approveAll(db: Db, configDir: string, now: Date, by = 'CPO'): vo
         cadence: fields[4] as string,
       },
       now,
+      cfg,
     );
   }
 }
 
-export function approveSource(db: Db, sourceId: string, now: Date, by = 'CPO'): void {
+export function approveSource(
+  db: Db,
+  sourceId: string,
+  now: Date,
+  by = 'CPO',
+  cfg: WorkerConfig = workerConfig(),
+): void {
   const row = db.prepare('SELECT config_json FROM source WHERE id = ?').get(sourceId) as
     | { config_json: string }
     | undefined;
@@ -124,11 +139,18 @@ export function approveSource(db: Db, sourceId: string, now: Date, by = 'CPO'): 
       cadence: nonEmptyString(legal.cadence) ?? '',
     },
     now,
+    cfg,
   );
 }
 
-export function enableCollect(db: Db, sourceId: string, now: Date, by = 'CPO'): void {
-  setSwitch(db, sourceId, 'collect', true, by, now);
+export function enableCollect(
+  db: Db,
+  sourceId: string,
+  now: Date,
+  by = 'CPO',
+  cfg: WorkerConfig = workerConfig(),
+): void {
+  setSwitch(db, sourceId, 'collect', true, by, now, cfg);
 }
 
 export function count(db: Db, table: string): number {

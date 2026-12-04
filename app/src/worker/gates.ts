@@ -1,13 +1,17 @@
 import type { Db } from '../db/connect.ts';
 import type { WorkerConfig } from './config.ts';
 import {
+  findLoginInput,
   getSourceRow,
   legalBlockOf,
   nonEmptyString,
   parseSourceConfig,
 } from './common.ts';
 import type { SourceConfig } from './common.ts';
+import { isHumanName } from './admin.ts';
 import { vnDay } from './time.ts';
+
+export { findLoginInput, assertNoLoginInput } from './common.ts';
 
 export type GateStage = 'schedule' | 'run';
 
@@ -17,43 +21,17 @@ export interface GateResult {
 }
 
 export const GATE_REASONS = {
+  unknownSource: 'unknown_source',
+  archived: 'archived',
   legalMissing: 'legal_missing',
   legalHashMismatch: 'legal_hash_mismatch',
   cadenceNotDaily: 'cadence_not_daily',
   switchOff: 'switch_off',
   autoPaused: 'auto_paused',
   loginInput: 'login_input',
+  approverNotHuman: 'approver_not_human',
   budget: 'budget',
 } as const;
-
-const LOGIN_KEY = /cookie|session.?token|login|password|passwd/i;
-
-/** Đường dẫn tới khoá đầu tiên giống cookie/session/login/password (duyệt sâu). */
-export function findLoginInput(value: unknown, path = '$'): string | null {
-  if (Array.isArray(value)) {
-    for (let index = 0; index < value.length; index += 1) {
-      const found = findLoginInput(value[index], `${path}[${index}]`);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (value && typeof value === 'object') {
-    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-      if (LOGIN_KEY.test(key)) return `${path}.${key}`;
-      const found = findLoginInput(child, `${path}.${key}`);
-      if (found) return found;
-    }
-  }
-  return null;
-}
-
-/** Điều #1: từ chối input có cookies/sessionToken/login/password… */
-export function assertNoLoginInput(value: unknown): void {
-  const found = findLoginInput(value);
-  if (found) {
-    throw new Error(`Input có trường đăng nhập (${found}); điều #1 cấm dùng cookie/tài khoản để lấy dữ liệu`);
-  }
-}
 
 function loginInputIn(config: SourceConfig): string | null {
   for (const candidate of [config.spec?.params, config.spec?.input, config.params, config.input]) {
@@ -98,12 +76,21 @@ function approvalMatches(db: Db, sourceId: string, legalHash: string, legal: Rec
  * Cổng §4.4: pháp lý + hash duyệt, nhịp hằng ngày, kill switch, tự tạm dừng,
  * và điều #1 (không input đăng nhập). Luôn ghi `gate_decision`.
  */
+export interface GateOptions {
+  /**
+   * `always`: ghi mỗi lần kiểm (bước chạy, --dry). `if-changed`: chỉ ghi khi
+   * kết quả khác lần gần nhất cùng nguồn + ngày + bước (bước đặt lịch).
+   */
+  record?: 'always' | 'if-changed';
+}
+
 export function checkGates(
   db: Db,
   sourceId: string,
   cfg: WorkerConfig,
   now: Date,
   stage: GateStage,
+  options: GateOptions = {},
 ): GateResult {
   if (stage !== 'schedule' && stage !== 'run') {
     throw new Error(`stage không hợp lệ: ${String(stage)}`);
@@ -112,7 +99,11 @@ export function checkGates(
   const reasons: string[] = [];
   const source = getSourceRow(db, sourceId);
   if (!source) {
-    reasons.push(GATE_REASONS.legalMissing);
+    // gate_decision.source_id có khoá ngoại tới source: nguồn lạ không được ghi.
+    return { allowed: false, reasons: [GATE_REASONS.unknownSource] };
+  }
+  if (source.archived_at !== null) {
+    reasons.push(GATE_REASONS.archived);
   }
 
   let config: SourceConfig | null = null;
@@ -135,8 +126,17 @@ export function checkGates(
 
   if (!completeLegal) {
     reasons.push(GATE_REASONS.legalMissing);
-  } else if (source && !approvalMatches(db, sourceId, source.legal_hash ?? '', legal)) {
+  } else if (!approvalMatches(db, sourceId, source.legal_hash ?? '', legal)) {
     reasons.push(GATE_REASONS.legalHashMismatch);
+  }
+
+  const approverName = nonEmptyString(legal?.approver);
+  const readerName = nonEmptyString(legal?.reader);
+  if (
+    (approverName !== null && !isHumanName(approverName, cfg.humans)) ||
+    (readerName !== null && !isHumanName(readerName, cfg.humans))
+  ) {
+    reasons.push(GATE_REASONS.approverNotHuman);
   }
 
   if (nonEmptyString(legal?.cadence) !== 'Hằng ngày') {
@@ -162,18 +162,30 @@ export function checkGates(
   }
 
   const allowed = reasons.length === 0;
+  const day = vnDay(now, cfg.timezone);
+  const reasonsJson = JSON.stringify(reasons);
+  const record = options.record ?? 'always';
 
-  db.prepare(
-    `INSERT INTO gate_decision (ts, day_vn, source_id, stage, allowed, reasons_json)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  ).run(
-    now.toISOString(),
-    vnDay(now, cfg.timezone),
-    sourceId,
-    stage,
-    allowed ? 1 : 0,
-    JSON.stringify(reasons),
-  );
+  let shouldRecord = true;
+  if (record === 'if-changed') {
+    const last = db
+      .prepare(
+        `SELECT allowed, reasons_json
+           FROM gate_decision
+          WHERE source_id = ? AND day_vn = ? AND stage = ?
+          ORDER BY id DESC
+          LIMIT 1`,
+      )
+      .get(sourceId, day, stage) as { allowed: number; reasons_json: string } | undefined;
+    shouldRecord = !last || last.allowed !== (allowed ? 1 : 0) || last.reasons_json !== reasonsJson;
+  }
+
+  if (shouldRecord) {
+    db.prepare(
+      `INSERT INTO gate_decision (ts, day_vn, source_id, stage, allowed, reasons_json)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(now.toISOString(), day, sourceId, stage, allowed ? 1 : 0, reasonsJson);
+  }
 
   return { allowed, reasons };
 }

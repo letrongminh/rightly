@@ -48,8 +48,8 @@ test('lịch: sau 06:00 VN đặt một việc cho nguồn hằng ngày đã qua
   assert.equal(first.scheduled[0]?.created, true);
   const blocked = new Map(first.blocked.map((item) => [item.source, item.reasons]));
   assert.deepEqual(blocked.get('gamma'), ['legal_missing']);
-  assert.deepEqual(blocked.get('delta'), ['switch_off', 'login_input']);
-  assert.equal(first.blocked.length, 3, 'delta, epsilon, gamma bị chặn');
+  assert.deepEqual(blocked.get('epsilon'), ['switch_off']);
+  assert.equal(first.blocked.length, 2, 'epsilon, gamma bị chặn');
 
   const jobs = db.prepare('SELECT kind, source_id, idem_key, run_after FROM job').all() as {
     kind: string;
@@ -63,7 +63,15 @@ test('lịch: sau 06:00 VN đặt một việc cho nguồn hằng ngày đã qua
   assert.equal(jobs[0]?.idem_key, 'fetch:alpha:2026-12-04');
   assert.equal(jobs[0]?.run_after, '2026-12-03T23:00:00.000Z');
 
+  const decisionsAfterFirst = (
+    db.prepare('SELECT count(*) AS n FROM gate_decision').get() as { n: number }
+  ).n;
   const second = scheduleDay(db, cfg, new Date('2026-12-03T23:45:00.000Z'));
-  assert.equal(second.scheduled[0]?.created, false);
+  assert.deepEqual(second.scheduled, [], 'việc của ngày đã có thì không kiểm cổng/đặt lại');
   assert.equal((db.prepare('SELECT count(*) AS n FROM job').get() as { n: number }).n, 1);
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM gate_decision').get() as { n: number }).n,
+    decisionsAfterFirst,
+    'không ghi thêm gate_decision khi kết quả không đổi',
+  );
 });

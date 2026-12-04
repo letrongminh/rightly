@@ -93,7 +93,8 @@ test('sức khoẻ: unpause xoá cờ và bộ đếm', (t) => {
   recordRun(db, 'alpha', { ok: false, records: 0, error: 'x' }, minutes(2), cfg);
   assert.equal(count(db, 'source_health'), 1);
 
-  const row = unpause(db, 'alpha', 'CPO', minutes(3));
+  const row = unpause(db, 'alpha', 'CPO', minutes(3), cfg);
+
   assert.equal(row.paused, 0);
   assert.equal(row.consecutive_errors, 0);
   assert.equal(row.consecutive_zero, 0);

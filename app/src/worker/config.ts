@@ -7,6 +7,8 @@ export interface WorkerConfig {
   systemCapDayUsd: number;
   systemCapMonthUsd: number;
   alertAtPct: number;
+  /** Danh sách người thật được duyệt/bật/tắt nguồn (điều #8). */
+  humans: string[];
   autoPause: {
     consecutiveErrors: number;
     consecutiveZero: number;
@@ -25,6 +27,7 @@ const TOP_KEYS = new Set([
   'systemCapDayUsd',
   'systemCapMonthUsd',
   'alertAtPct',
+  'humans',
   'autoPause',
   'notify',
 ]);
@@ -73,6 +76,20 @@ function validateTimeZone(value: unknown): string {
   return value;
 }
 
+function validateHumans(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error('worker.json: humans phải là mảng không rỗng tên người (ví dụ ["CPO", "Lev"])');
+  }
+  const humans: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string' || item.trim().length === 0) {
+      throw new Error('worker.json: humans phải là mảng chuỗi khác rỗng');
+    }
+    humans.push(item.trim());
+  }
+  return humans;
+}
+
 function validateDailyAt(value: unknown): string {
   if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     throw new Error('worker.json: dailyAt phải dạng HH:MM (00:00–23:59)');
@@ -93,6 +110,11 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
   if (notifyRaw.mode !== 'dry' && notifyRaw.mode !== 'live') {
     throw new Error('worker.json: notify.mode phải là dry hoặc live');
   }
+  if (notifyRaw.mode === 'live') {
+    throw new Error(
+      "worker.json: notify.mode 'live' chưa hỗ trợ ở S2 (Telegram live thuộc S4); đặt 'dry'",
+    );
+  }
 
   return {
     timezone: validateTimeZone(object.timezone),
@@ -100,6 +122,7 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
     systemCapDayUsd: assertNumber(object.systemCapDayUsd, 'systemCapDayUsd', { min: 0 }),
     systemCapMonthUsd: assertNumber(object.systemCapMonthUsd, 'systemCapMonthUsd', { min: 0 }),
     alertAtPct: assertNumber(object.alertAtPct, 'alertAtPct', { min: 0, max: 100 }),
+    humans: validateHumans(object.humans),
     autoPause: {
       consecutiveErrors: assertNumber(autoPauseRaw.consecutiveErrors, 'autoPause.consecutiveErrors', {
         min: 1,

@@ -14,15 +14,24 @@ export interface NotifyResult {
   reason?: 'dedupe';
 }
 
+/**
+ * Số giống điện thoại: từ 9 chữ số trở lên, cho phép khoảng trắng, dấu chấm,
+ * gạch ngang, ngoặc đơn giữa các chữ số và dấu "+" ở đầu (ví dụ +84 90 123 4567).
+ */
+const PHONE_LIKE = /\+?\d(?:[\s.\-()]*\d){8,}/;
+
+/** Email: token dạng a@b.c (đủ để chặn trong thông báo). */
+const EMAIL_LIKE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+
 /** Chỉ số đếm và tên nguồn: không email, không số điện thoại. */
 export function assertSafeNotifyText(text: string): string {
   if (typeof text !== 'string' || text.trim().length === 0) {
     throw new Error('notify: text rỗng');
   }
-  if (text.includes('@')) {
+  if (text.includes('@') || EMAIL_LIKE.test(text)) {
     throw new Error('notify: không gửi text có "@" (có thể là email)');
   }
-  if (/\d{9,}/.test(text)) {
+  if (PHONE_LIKE.test(text)) {
     throw new Error('notify: không gửi text có dãy 9+ chữ số (có thể là số điện thoại/mã)');
   }
   return text;

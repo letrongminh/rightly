@@ -17,7 +17,9 @@ import {
   usdFromMicro,
 } from './common.ts';
 import { checkGates } from './gates.ts';
-import { acquireWorkerLock, beat, release } from './lock.ts';
+import { acquireWorkerLock, beat, newOwnerToken, release } from './lock.ts';
+import type { StopFlag } from './service.ts';
+import { runServiceLoop } from './service.ts';
 import { runOnce } from './run.ts';
 import { scheduleDay } from './scheduler.ts';
 import { syncSources } from './sync.ts';
@@ -75,7 +77,14 @@ function pad(value: string, width: number): string {
 
 function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sourcesDir: string): void {
   const now = new Date();
-  syncSources(db, sourcesDir, now);
+  const synced = syncSources(db, sourcesDir, now);
+
+  for (const rejected of synced.rejected) {
+    console.log(
+      `[dry] TỪ CHỐI bản khai ${rejected.file} (nguồn ${rejected.id ?? '?'}): ` +
+        `có khoá đăng nhập ${rejected.keyPath} — điều #1 cấm; không ghi DB`,
+    );
+  }
 
   const day = vnDay(now, cfg.timezone);
   const target = atVnTime(day, cfg.dailyAt, cfg.timezone);
@@ -126,10 +135,12 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
   );
 }
 
-function makeRunner(useFake: boolean): (sourceId: string, options: { maxTotalChargeUsd: number }) => Promise<{ records: number; costMicroUsd: number | null }> {
+function makeRunner(useFake: boolean): (sourceId: string, options: { maxTotalChargeUsd: number | null }) => Promise<{ records: number; costMicroUsd: number | null }> {
   if (useFake) {
     return async (_sourceId, options) => {
-      console.log(`[fake-runner] ${_sourceId} maxTotalChargeUsd=${options.maxTotalChargeUsd}`);
+      console.log(
+        `[fake-runner] ${_sourceId} maxTotalChargeUsd=${String(options.maxTotalChargeUsd)}`,
+      );
       return { records: 10, costMicroUsd: 0 };
     };
   }
@@ -143,9 +154,11 @@ async function runOnceCommand(argv: string[]): Promise<void> {
   const cfg = loadWorkerConfig(configPath);
   const db = openPrepared(dbPath);
   const workerId = process.env.RIGHTLY_WORKER_ID ?? 'worker-main';
+  const ownerToken = newOwnerToken();
   const now = new Date();
-  const lock = acquireWorkerLock(db, workerId, now);
+  const lock = acquireWorkerLock(db, workerId, now, { ownerToken });
   if (!lock.ok) {
+    db.close();
     throw new Error(`Không lấy được khoá worker: ${lock.lockedBy ?? '?'} đang chạy`);
   }
   try {
@@ -164,13 +177,14 @@ async function runOnceCommand(argv: string[]): Promise<void> {
         fetchRunner: makeRunner(flag(argv, 'fake-runner')),
         clock: () => new Date(),
         workerId,
+        ownerToken,
       },
       new Date(),
     );
     if (result.runs.length === 0) console.log('Không có việc nào đến hạn.');
     else console.log(`Đã xử lý ${result.runs.length} việc.`);
   } finally {
-    release(db, workerId);
+    release(db, workerId, ownerToken);
     db.close();
   }
 }
@@ -180,56 +194,65 @@ async function loopCommand(argv: string[]): Promise<void> {
   const cfg = loadWorkerConfig(configPath);
   const db = openPrepared(dbPath);
   const workerId = process.env.RIGHTLY_WORKER_ID ?? 'worker-main';
+  const ownerToken = newOwnerToken();
   const now = new Date();
-  const lock = acquireWorkerLock(db, workerId, now);
+  const lock = acquireWorkerLock(db, workerId, now, { ownerToken });
   if (!lock.ok) {
+    db.close();
     throw new Error(`Không lấy được khoá worker: ${lock.lockedBy ?? '?'} đang chạy`);
   }
 
-  let stopping = false;
-  const shutdown = (): void => {
-    if (stopping) return;
-    stopping = true;
-    try {
-      release(db, workerId);
-    } finally {
-      db.close();
-      process.exit(0);
-    }
+  // Tín hiệu dừng: chỉ đặt cờ. sync/đặt lịch/nhận việc dừng sau việc đang chạy
+  // (tối đa 10 phút), rồi mới nhả khoá và đóng DB — không bỏ rơi việc `running`.
+  const stop: StopFlag = { requested: false };
+  const requestStop = (): void => {
+    stop.requested = true;
   };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', requestStop);
+  process.once('SIGTERM', requestStop);
 
   try {
     syncSources(db, sourcesDir, new Date());
-  } catch (error) {
-    release(db, workerId);
+    console.log(`[worker] ${workerId} bắt đầu; lịch ${cfg.dailyAt} ${cfg.timezone}`);
+    await runServiceLoop(
+      {
+        beat: (at) => {
+          beat(db, workerId, at, ownerToken);
+        },
+        // Mỗi tick đồng bộ lại: sửa/xoá bản khai có hiệu lực ngay khi đang chạy.
+        sync: () => {
+          syncSources(db, sourcesDir, new Date());
+        },
+        schedule: (at) => {
+          scheduleDay(db, cfg, at);
+        },
+        run: (at) =>
+          runOnce(
+            db,
+            cfg,
+            {
+              fetchRunner: makeRunner(flag(argv, 'fake-runner')),
+              clock: () => new Date(),
+              workerId,
+              ownerToken,
+            },
+            at,
+          ).then(() => undefined),
+        log: (message) => {
+          console.error(message);
+        },
+      },
+      stop,
+    );
+  } finally {
+    release(db, workerId, ownerToken);
     db.close();
-    throw error;
-  }
-  console.log(`[worker] ${workerId} bắt đầu; lịch ${cfg.dailyAt} ${cfg.timezone}`);
-
-  while (!stopping) {
-    const at = new Date();
-    beat(db, workerId, at);
-    try {
-      scheduleDay(db, cfg, at);
-      await runOnce(
-        db,
-        cfg,
-        { fetchRunner: makeRunner(flag(argv, 'fake-runner')), clock: () => new Date(), workerId },
-        at,
-      );
-    } catch (error) {
-      console.error(`[worker] lỗi vòng chạy: ${error instanceof Error ? error.message : String(error)}`);
-    }
-    await new Promise<void>((resolve) => setTimeout(resolve, 60_000));
   }
 }
 
 function commandApprove(argv: string[], sourceId: string): void {
   const { dbPath, configPath, sourcesDir } = paths();
-  loadWorkerConfig(configPath);
+  const cfg = loadWorkerConfig(configPath);
   const db = openPrepared(dbPath);
   try {
     syncSources(db, sourcesDir, new Date());
@@ -249,6 +272,7 @@ function commandApprove(argv: string[], sourceId: string): void {
         cadence: nonEmptyString(legal.cadence) ?? '',
       },
       new Date(),
+      cfg,
     );
     console.log(`Đã ghi duyệt ${sourceId} cho legal_hash ${row.legal_hash}`);
   } finally {
@@ -258,7 +282,7 @@ function commandApprove(argv: string[], sourceId: string): void {
 
 function commandSwitch(argv: string[], sourceId: string, field: string, value: string): void {
   const { dbPath, configPath, sourcesDir } = paths();
-  loadWorkerConfig(configPath);
+  const cfg = loadWorkerConfig(configPath);
   const db = openPrepared(dbPath);
   try {
     syncSources(db, sourcesDir, new Date());
@@ -273,6 +297,7 @@ function commandSwitch(argv: string[], sourceId: string, field: string, value: s
       value === 'on',
       requireOption(argv, 'by'),
       new Date(),
+      cfg,
     );
     console.log(`Đã đặt ${sourceId}.${field} = ${String(row[field as SwitchField])}`);
   } finally {
@@ -282,11 +307,11 @@ function commandSwitch(argv: string[], sourceId: string, field: string, value: s
 
 function commandUnpause(argv: string[], sourceId: string): void {
   const { dbPath, configPath, sourcesDir } = paths();
-  loadWorkerConfig(configPath);
+  const cfg = loadWorkerConfig(configPath);
   const db = openPrepared(dbPath);
   try {
     syncSources(db, sourcesDir, new Date());
-    const row = unpause(db, sourceId, requireOption(argv, 'by'), new Date());
+    const row = unpause(db, sourceId, requireOption(argv, 'by'), new Date(), cfg);
     console.log(`Đã bỏ tạm dừng ${sourceId} (paused=${String(row.paused)})`);
   } finally {
     db.close();

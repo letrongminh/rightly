@@ -1,7 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import { insertAudit, upsertSource } from '../db/repo.ts';
-import { legalHashOf, readSourceConfigs } from './common.ts';
-import type { SourceTier } from './common.ts';
+import { legalHashOf, readSourceConfigs, redactConfigJson, redactSecrets } from './common.ts';
+import type { RejectedSource, SourceTier } from './common.ts';
 
 export interface SyncedSource {
   id: string;
@@ -11,6 +11,10 @@ export interface SyncedSource {
 
 export interface SyncResult {
   sources: SyncedSource[];
+  /** Nguồn có trong DB nhưng không còn trong `config/sources/` (đã lưu trữ). */
+  archived: string[];
+  /** Bản khai bị từ chối vì có khoá đăng nhập; chỉ có đường dẫn khoá, không có nội dung. */
+  rejected: RejectedSource[];
 }
 
 interface ExistingSource {
@@ -18,25 +22,36 @@ interface ExistingSource {
   config_json: string;
   legal_hash: string | null;
   provider_ref: string | null;
+  archived_at: string | null;
 }
 
 /**
  * Đồng bộ `config/sources/*.json` → bảng `source`.
  *
- * Chỉ ghi `source` (bản khai, tầng, kiểu kết nối, legal_hash) và `audit_log` khi
- * config_json hoặc legal_hash đổi. KHÔNG ghi `source_approval`, `source_health`;
- * `source_switch` chỉ được TẠO với mặc định khi còn thiếu, không sửa.
+ * Chỉ ghi `source` (bản khai, tầng, kiểu kết nối, legal_hash, archived_at) và
+ * `audit_log` khi config_json/legal_hash đổi hoặc nguồn bị lưu trữ/gỡ lưu trữ.
+ * KHÔNG ghi `source_approval`, `source_health`; `source_switch` chỉ được TẠO với
+ * mặc định khi còn thiếu, không sửa.
+ *
+ * Nguồn không còn trong thư mục config KHÔNG bị xoá: đặt `archived_at` để cổng
+ * và lịch bỏ qua; gỡ dấu khi bản khai quay lại. Bản khai có khoá đăng nhập bị
+ * từ chối trước mọi lần ghi DB (điều #1), chỉ trả về đường dẫn khoá.
  */
 export function syncSources(db: Db, configDir: string, now: Date): SyncResult {
-  const configs = readSourceConfigs(configDir);
+  const { configs, rejected } = readSourceConfigs(configDir);
   const at = now.toISOString();
 
   const transaction = db.transaction((): SyncResult => {
     const sources: SyncedSource[] = [];
+    const archived: string[] = [];
+    const seen = new Set<string>();
 
     for (const config of configs) {
+      seen.add(config.id);
       const existing = db
-        .prepare('SELECT id, config_json, legal_hash, provider_ref FROM source WHERE id = ?')
+        .prepare(
+          'SELECT id, config_json, legal_hash, provider_ref, archived_at FROM source WHERE id = ?',
+        )
         .get(config.id) as ExistingSource | undefined;
 
       const legalHash = legalHashOf(config);
@@ -63,6 +78,21 @@ export function syncSources(db: Db, configDir: string, now: Date): SyncResult {
          ON CONFLICT (source_id) DO NOTHING`,
       ).run(config.id, at);
 
+      if (existing?.archived_at !== null && existing !== undefined) {
+        db.prepare('UPDATE source SET archived_at = NULL, updated_at = ? WHERE id = ?').run(
+          at,
+          config.id,
+        );
+        insertAudit(db, {
+          ts: at,
+          actor: 'system',
+          action: 'source_unarchive',
+          objectType: 'source',
+          objectId: config.id,
+          detail: { before: { archivedAt: existing.archived_at }, after: { archivedAt: null } },
+        });
+      }
+
       const changed =
         !existing || existing.config_json !== configJson || existing.legal_hash !== legalHash;
 
@@ -75,9 +105,9 @@ export function syncSources(db: Db, configDir: string, now: Date): SyncResult {
           objectId: config.id,
           detail: {
             before: existing
-              ? { legalHash: existing.legal_hash, config: existing.config_json }
+              ? { legalHash: existing.legal_hash, config: redactConfigJson(existing.config_json) }
               : null,
-            after: { legalHash, config: configJson },
+            after: { legalHash, config: redactSecrets(config) },
           },
         });
       }
@@ -85,7 +115,28 @@ export function syncSources(db: Db, configDir: string, now: Date): SyncResult {
       sources.push({ id: config.id, changed, legalHash });
     }
 
-    return { sources };
+    const rows = db
+      .prepare('SELECT id, archived_at FROM source ORDER BY id')
+      .all() as { id: string; archived_at: string | null }[];
+    for (const row of rows) {
+      if (seen.has(row.id) || row.archived_at !== null) continue;
+      db.prepare('UPDATE source SET archived_at = ?, updated_at = ? WHERE id = ?').run(
+        at,
+        at,
+        row.id,
+      );
+      insertAudit(db, {
+        ts: at,
+        actor: 'system',
+        action: 'source_archive',
+        objectType: 'source',
+        objectId: row.id,
+        detail: { before: { archivedAt: null }, after: { archivedAt: at } },
+      });
+      archived.push(row.id);
+    }
+
+    return { sources, archived, rejected };
   });
 
   return transaction.immediate();

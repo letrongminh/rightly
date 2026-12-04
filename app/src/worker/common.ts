@@ -32,8 +32,66 @@ export interface SourceRow {
   provider_ref: string | null;
   config_json: string;
   legal_hash: string | null;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** Khoá giống đăng nhập (điều #1): dùng để TỪ CHỐI lưu bản khai. */
+const LOGIN_KEY = /cookie|session.?token|login|password|passwd/i;
+
+/** Khoá có thể chứa bí mật: dùng để CHE trong diff audit. */
+const SECRET_KEY = /token|secret|key|cookie|password/i;
+
+/** Đường dẫn tới khoá đầu tiên giống cookie/session/login/password (duyệt sâu). */
+export function findLoginInput(value: unknown, path = '$'): string | null {
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      const found = findLoginInput(value[index], `${path}[${index}]`);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      if (LOGIN_KEY.test(key)) return `${path}.${key}`;
+      const found = findLoginInput(child, `${path}.${key}`);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/** Điều #1: từ chối input có cookies/sessionToken/login/password… */
+export function assertNoLoginInput(value: unknown): void {
+  const found = findLoginInput(value);
+  if (found) {
+    throw new Error(
+      `Input có trường đăng nhập (${found}); điều #1 cấm dùng cookie/tài khoản để lấy dữ liệu`,
+    );
+  }
+}
+
+/** Bản sao đã che mọi giá trị dưới khoá giống token/bí mật (cho audit diff). */
+export function redactSecrets(value: unknown, path = '$'): unknown {
+  if (Array.isArray(value)) return value.map((item, index) => redactSecrets(item, `${path}[${index}]`));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = SECRET_KEY.test(key) ? '[redacted]' : redactSecrets(child, `${path}.${key}`);
+    }
+    return out;
+  }
+  return value;
+}
+
+/** Che bí mật trong một `config_json` đọc từ DB; JSON hỏng thì không trả nội dung. */
+export function redactConfigJson(json: string): unknown {
+  try {
+    return redactSecrets(JSON.parse(json) as unknown);
+  } catch {
+    return '[unparseable]';
+  }
 }
 
 const TIERS: readonly SourceTier[] = ['green', 'grey', 'capture'];
@@ -100,26 +158,47 @@ function validateSourceConfig(raw: unknown, file: string): SourceConfig {
   return config;
 }
 
-/** Đọc mọi `config/sources/*.json` theo thứ tự tên file; bản khai hỏng → throw. */
-export function readSourceConfigs(configDir: string): SourceConfig[] {
+/** Bản khai bị từ chối trước khi ghi DB: chỉ giữ đường dẫn khoá, không giữ nội dung. */
+export interface RejectedSource {
+  file: string;
+  id: string | null;
+  keyPath: string;
+}
+
+export interface ReadSourcesResult {
+  configs: SourceConfig[];
+  rejected: RejectedSource[];
+}
+
+/**
+ * Đọc mọi `config/sources/*.json` theo thứ tự tên file; bản khai hỏng → throw.
+ * Bản khai có khoá giống đăng nhập (điều #1) bị TỪ CHỐI, không trả về để ghi DB.
+ */
+export function readSourceConfigs(configDir: string): ReadSourcesResult {
   const files = readdirSync(configDir)
     .filter((name) => name.endsWith('.json'))
     .sort((a, b) => a.localeCompare(b));
 
   const configs: SourceConfig[] = [];
+  const rejected: RejectedSource[] = [];
   const seen = new Set<string>();
   for (const file of files) {
     const raw = JSON.parse(readFileSync(join(configDir, file), 'utf8')) as unknown;
     const config = validateSourceConfig(raw, file);
+    const keyPath = findLoginInput(config);
+    if (keyPath !== null) {
+      rejected.push({ file, id: config.id, keyPath });
+      continue;
+    }
     if (seen.has(config.id)) throw new Error(`Bản khai trùng id "${config.id}" (${file})`);
     seen.add(config.id);
     configs.push(config);
   }
-  return configs;
+  return { configs, rejected };
 }
 
 export function readSourceConfig(configDir: string, sourceId: string): SourceConfig | undefined {
-  return readSourceConfigs(configDir).find((config) => config.id === sourceId);
+  return readSourceConfigs(configDir).configs.find((config) => config.id === sourceId);
 }
 
 export function getSourceRow(db: Db, sourceId: string): SourceRow | undefined {

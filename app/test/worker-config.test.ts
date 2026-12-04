@@ -10,6 +10,7 @@ test('config/worker.json thật đọc và kiểm được', () => {
   assert.equal(cfg.systemCapDayUsd, 2);
   assert.equal(cfg.systemCapMonthUsd, 45);
   assert.equal(cfg.alertAtPct, 80);
+  assert.deepEqual(cfg.humans, ['CPO', 'Lev']);
   assert.deepEqual(cfg.autoPause, { consecutiveErrors: 3, consecutiveZero: 2, dropVs7dPct: 50 });
   assert.deepEqual(cfg.notify, { mode: 'dry', dedupeMinutes: 60 });
 });
@@ -32,4 +33,17 @@ test('khoá lạ hoặc giá trị sai đều throw', () => {
     /systemCapDayUsd/,
   );
   assert.throws(() => validateWorkerConfig([]), /object/);
+});
+
+test('config: humans phải là mảng không rỗng chuỗi; notify live bị từ chối ở S2', () => {
+  const base = workerConfig();
+  assert.deepEqual(validateWorkerConfig({ ...base, humans: [' CPO ', 'Lev'] }).humans, ['CPO', 'Lev']);
+  assert.throws(() => validateWorkerConfig({ ...base, humans: [] }), /humans/);
+  assert.throws(() => validateWorkerConfig({ ...base, humans: 'CPO' }), /humans/);
+  assert.throws(() => validateWorkerConfig({ ...base, humans: ['CPO', 3] }), /humans/);
+  assert.throws(() => validateWorkerConfig({ ...base, humans: ['  '] }), /humans/);
+  assert.throws(
+    () => validateWorkerConfig({ ...base, notify: { mode: 'live', dedupeMinutes: 60 } }),
+    /live.*S2/,
+  );
 });

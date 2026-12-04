@@ -45,12 +45,13 @@ export function scheduleDay(db: Db, cfg: WorkerConfig, now: Date): ScheduleResul
   };
   if (result.beforeDaily) return result;
 
-  const sources = db.prepare('SELECT id, config_json FROM source ORDER BY id').all() as {
-    id: string;
-    config_json: string;
-  }[];
+  const sources = db
+    .prepare('SELECT id, config_json, archived_at FROM source ORDER BY id')
+    .all() as { id: string; config_json: string; archived_at: string | null }[];
 
   for (const source of sources) {
+    // Nguồn đã lưu trữ (bản khai bị xoá khỏi config) không vào lịch, không ghi quyết định.
+    if (source.archived_at !== null) continue;
     let daily = false;
     try {
       daily = isDaily(parseSourceConfig(source));
@@ -60,7 +61,13 @@ export function scheduleDay(db: Db, cfg: WorkerConfig, now: Date): ScheduleResul
     // web_research và nguồn không có nhịp hằng ngày không bao giờ vào lịch.
     if (!daily) continue;
 
-    const gate = checkGates(db, source.id, cfg, now, 'schedule');
+    // Việc của ngày đã có (kể cả đã xong) → không kiểm cổng lại, không ghi quyết định.
+    const existingJob = db
+      .prepare("SELECT 1 AS found FROM job WHERE idem_key = ? AND owner_key = '' LIMIT 1")
+      .get(`fetch:${source.id}:${day}`) as { found: number } | undefined;
+    if (existingJob) continue;
+
+    const gate = checkGates(db, source.id, cfg, now, 'schedule', { record: 'if-changed' });
     if (!gate.allowed) {
       result.blocked.push({ source: source.id, reasons: gate.reasons });
       continue;

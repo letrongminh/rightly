@@ -11,7 +11,9 @@ const T0 = new Date('2026-12-04T00:00:00.000Z');
 test('config/sources thật: vnw/unikorn thiếu reader → legal_missing, web_research không vào lịch', (t) => {
   const { db } = createTempDb(t);
   const cfg = workerConfig();
-  syncSources(db, REAL_SOURCES_DIR, T0);
+  const synced = syncSources(db, REAL_SOURCES_DIR, T0);
+  assert.deepEqual(synced.rejected, [], 'bản khai thật không có khoá đăng nhập');
+  assert.deepEqual(synced.archived, []);
 
   const ids = (db.prepare('SELECT id FROM source ORDER BY id').all() as { id: string }[]).map(
     (row) => row.id,

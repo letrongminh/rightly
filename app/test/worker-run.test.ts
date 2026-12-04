@@ -10,8 +10,10 @@ import {
   workerConfig,
 } from './worker-helpers.ts';
 import { setSwitch } from '../src/worker/admin.ts';
+import { checkGates } from '../src/worker/gates.ts';
 import { runOnce } from '../src/worker/run.ts';
 import { syncSources } from '../src/worker/sync.ts';
+import { insertCostEvent } from '../src/db/repo.ts';
 
 const T0 = new Date('2026-12-04T00:00:00.000Z');
 
@@ -31,7 +33,7 @@ function fetchJob(db: Db, key = 'fetch:alpha:2026-12-04'): number {
 test('runOnce: chạy xong — reservation settled, cost_event, việc done, sức khoẻ cập nhật', async (t) => {
   const { db, cfg } = setup(t);
   const jobId = fetchJob(db);
-  const calls: { sourceId: string; maxTotalChargeUsd: number }[] = [];
+  const calls: { sourceId: string; maxTotalChargeUsd: number | null }[] = [];
 
   const result = await runOnce(
     db,
@@ -96,6 +98,8 @@ test('runOnce: chạy xong — reservation settled, cost_event, việc done, s�
     .prepare("SELECT text FROM notify_log WHERE kind = 'daily_summary'")
     .get() as { text: string };
   assert.match(summary.text, /10 bản ghi/);
+  assert.match(summary.text, /đã chi \$0\.0000, đang giữ chỗ \$0\.0000/);
+  assert.match(summary.text, /tháng đã chi \$0\.0000, đang giữ chỗ \$0\.0000/);
 });
 
 test('runOnce: runner lỗi — việc về hàng với lùi, giữ chỗ vẫn held, sức khoẻ tăng lỗi', async (t) => {
@@ -144,7 +148,7 @@ test('runOnce: runner lỗi — việc về hàng với lùi, giữ chỗ vẫn 
 test('runOnce: công tắc tắt giữa đặt lịch và chạy — việc dead, không gọi runner', async (t) => {
   const { db, cfg } = setup(t);
   const jobId = fetchJob(db);
-  setSwitch(db, 'alpha', 'collect', false, 'CPO', T0);
+  setSwitch(db, 'alpha', 'collect', false, 'CPO', T0, cfg);
 
   let called = 0;
   const result = await runOnce(
@@ -185,10 +189,13 @@ test('runOnce: lỗi rồi thử lại cùng việc — không đụng UNIQUE gi
   const { db, cfg } = setup(t);
   const jobId = fetchJob(db);
   let n = 0;
-  const runner = async (_s: string, o: { maxTotalChargeUsd: number }) => {
+  const runner = async (_s: string, o: { maxTotalChargeUsd: number | null }) => {
     n += 1;
     if (n === 1) throw new Error('lỗi mạng tạm thời');
-    assert.ok(o.maxTotalChargeUsd > 0, 'lần thử lại vẫn được cấp hạn mức');
+    assert.ok(
+      o.maxTotalChargeUsd !== null && o.maxTotalChargeUsd > 0,
+      'lần thử lại vẫn được cấp hạn mức',
+    );
     return { records: 5, costMicroUsd: 120_000 };
   };
   await runOnce(db, cfg, { fetchRunner: runner, clock: () => T0, workerId: 'w' }, T0);
@@ -198,4 +205,302 @@ test('runOnce: lỗi rồi thử lại cùng việc — không đụng UNIQUE gi
   assert.equal(r2.runs[0]?.status, 'done');
   const res = db.prepare('SELECT count(*) AS c, max(status) AS s, max(actual_micro_usd) AS a FROM budget_reservation WHERE job_id = ?').get(jobId) as { c: number; s: string; a: number };
   assert.deepEqual(res, { c: 1, s: 'settled', a: 120_000 });
+});
+
+test('runOnce: nguồn miễn phí — runner nhận maxTotalChargeUsd null', async (t) => {
+  const { db } = createTempDb(t);
+  const dir = tempSourceDir(t);
+  syncSources(db, dir, T0);
+  approveSource(db, 'epsilon', T0);
+  enableCollect(db, 'epsilon', T0);
+  const cfg = workerConfig();
+  enqueue(db, { kind: 'fetch', sourceId: 'epsilon', idemKey: 'fetch:epsilon:2026-12-04' }, T0);
+
+  let seen: number | null | undefined;
+  const result = await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async (_sourceId, options) => {
+        seen = options.maxTotalChargeUsd;
+        return { records: 3, costMicroUsd: 0 };
+      },
+      clock: () => T0,
+      workerId: 'test-worker',
+    },
+    T0,
+  );
+  assert.equal(seen, null);
+  assert.equal(result.runs[0]?.status, 'done');
+});
+
+test('runOnce: việc bị cổng chặn khi thử lại — khoản giữ chỗ cũ được trả lại', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = fetchJob(db);
+
+  await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        throw new Error('lỗi lần đầu');
+      },
+      clock: () => T0,
+      workerId: 'w',
+    },
+    T0,
+  );
+  const held = db.prepare('SELECT status FROM budget_reservation WHERE job_id = ?').get(jobId) as {
+    status: string;
+  };
+  assert.equal(held.status, 'held');
+
+  setSwitch(db, 'alpha', 'collect', false, 'CPO', T0, cfg);
+  const T1 = new Date(T0.getTime() + 2 * 60 * 1000);
+  await runOnce(db, cfg, { fetchRunner: async () => ({ records: 1, costMicroUsd: 0 }), clock: () => T1, workerId: 'w' }, T1);
+
+  const job = db.prepare('SELECT status FROM job WHERE id = ?').get(jobId) as { status: string };
+  assert.equal(job.status, 'dead');
+  const released = db
+    .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
+    .get(jobId) as { status: string };
+  assert.equal(released.status, 'released');
+});
+
+test('runOnce: việc bị ngân sách chặn khi thử lại — khoản giữ chỗ cũ được trả lại', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = fetchJob(db);
+
+  await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        throw new Error('lỗi lần đầu');
+      },
+      clock: () => T0,
+      workerId: 'w',
+    },
+    T0,
+  );
+
+  // Khoản giữ chỗ cũ là của NGÀY TRƯỚC và tháng này đã gần hết trần: lần thử
+  // lại không được cộng lại khoản giữ chỗ cũ (khác ngày) nên rơi vào nhánh ngân sách.
+  db.prepare('UPDATE budget_reservation SET day = ?, estimate_micro_usd = ? WHERE job_id = ?').run(
+    '2026-12-03',
+    400_000,
+    jobId,
+  );
+  insertCostEvent(db, {
+    ts: '2026-12-03T00:00:00.000Z',
+    sourceId: 'alpha',
+    kind: 'acquire',
+    amountMicroUsd: 9_500_000,
+  });
+
+  const T1 = new Date(T0.getTime() + 2 * 60 * 1000);
+  const result = await runOnce(
+    db,
+    cfg,
+    { fetchRunner: async () => ({ records: 1, costMicroUsd: 0 }), clock: () => T1, workerId: 'w' },
+    T1,
+  );
+  assert.equal(result.runs[0]?.status, 'budget');
+  const released = db
+    .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
+    .get(jobId) as { status: string };
+  assert.equal(released.status, 'released');
+});
+
+test('runOnce: tự tạm dừng → gửi thông báo source_paused', async (t) => {
+  const { db } = setup(t);
+  const cfg = workerConfig({ autoPause: { consecutiveErrors: 1 } });
+  fetchJob(db);
+
+  await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        throw new Error('boom');
+      },
+      clock: () => T0,
+      workerId: 'w',
+    },
+    T0,
+  );
+
+  const row = db
+    .prepare("SELECT text FROM notify_log WHERE kind = 'source_paused'")
+    .get() as { text: string } | undefined;
+  assert.ok(row, 'phải có thông báo source_paused');
+  assert.match(row.text, /tự tạm dừng: error_streak/);
+});
+
+test('runOnce: lần thử cuối thất bại → job_dead, không báo "sẽ thử lại"', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = enqueue(
+    db,
+    { kind: 'fetch', sourceId: 'alpha', idemKey: 'fetch:alpha:2026-12-04', maxAttempts: 1 },
+    T0,
+  ).id;
+
+  await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        throw new Error('boom');
+      },
+      clock: () => T0,
+      workerId: 'w',
+    },
+    T0,
+  );
+
+  const job = db.prepare('SELECT status FROM job WHERE id = ?').get(jobId) as { status: string };
+  assert.equal(job.status, 'dead');
+  const dead = db
+    .prepare("SELECT text FROM notify_log WHERE kind = 'job_dead'")
+    .get() as { text: string } | undefined;
+  assert.ok(dead, 'phải có thông báo job_dead');
+  assert.equal(
+    (db.prepare("SELECT count(*) AS n FROM notify_log WHERE kind = 'run_error'").get() as { n: number })
+      .n,
+    0,
+    'việc đã dead thì không báo sẽ thử lại',
+  );
+  const reservation = db
+    .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
+    .get(jobId) as { status: string };
+  assert.equal(reservation.status, 'held', 'lỗi runner chưa chốt được tiền → giữ chỗ vẫn held');
+});
+
+test('runOnce: mất hạn thuê giữa lúc chạy — vẫn settle + recordRun, không complete, báo lease_lost', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = fetchJob(db);
+
+  const result = await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => {
+        db.prepare('UPDATE job SET lease_token = ? WHERE id = ?').run('stolen', jobId);
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        return { records: 4, costMicroUsd: 50_000 };
+      },
+      clock: () => T0,
+      workerId: 'w',
+      heartbeatMs: 1,
+    },
+    T0,
+  );
+
+  assert.equal(result.runs[0]?.status, 'done');
+  const job = db.prepare('SELECT status, lease_token FROM job WHERE id = ?').get(jobId) as {
+    status: string;
+    lease_token: string | null;
+  };
+  assert.equal(job.status, 'running');
+  assert.equal(job.lease_token, 'stolen');
+  const reservation = db
+    .prepare('SELECT status, actual_micro_usd FROM budget_reservation WHERE job_id = ?')
+    .get(jobId) as { status: string; actual_micro_usd: number };
+  assert.equal(reservation.status, 'settled');
+  assert.equal(reservation.actual_micro_usd, 50_000);
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM source_run WHERE source_id = ?').get('alpha') as { n: number }).n,
+    1,
+  );
+  assert.ok(
+    db.prepare("SELECT 1 AS found FROM notify_log WHERE kind = 'lease_lost'").get(),
+    'phải báo lease_lost',
+  );
+});
+
+test('cổng/runOnce: nguồn lạ trả unknown_source, không ghi gate_decision, việc thành dead', async (t) => {
+  const { db, cfg } = setup(t);
+
+  const gate = checkGates(db, 'ghost', cfg, T0, 'run');
+  assert.deepEqual(gate, { allowed: false, reasons: ['unknown_source'] });
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM gate_decision').get() as { n: number }).n,
+    0,
+    'không được ghi gate_decision cho nguồn không có trong source (FK)',
+  );
+
+  const jobId = enqueue(db, { kind: 'fetch', sourceId: 'ghost', idemKey: 'fetch:ghost:2026-12-04' }, T0).id;
+  const result = await runOnce(
+    db,
+    cfg,
+    { fetchRunner: async () => ({ records: 0, costMicroUsd: 0 }), clock: () => T0, workerId: 'w' },
+    T0,
+  );
+  assert.deepEqual(result.runs[0]?.reasons, ['unknown_source']);
+  const job = db.prepare('SELECT status, last_error FROM job WHERE id = ?').get(jobId) as {
+    status: string;
+    last_error: string;
+  };
+  assert.equal(job.status, 'dead');
+  assert.equal(job.last_error, 'gate:unknown_source');
+});
+
+test('runOnce: chi thật vượt khoản giữ chỗ → báo over_allowance, vẫn ghi đủ chi phí', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = fetchJob(db);
+
+  const result = await runOnce(
+    db,
+    cfg,
+    {
+      fetchRunner: async () => ({ records: 1, costMicroUsd: 1_500_000 }),
+      clock: () => T0,
+      workerId: 'w',
+    },
+    T0,
+  );
+
+  assert.equal(result.runs[0]?.status, 'done');
+  const cost = db.prepare('SELECT amount_micro_usd FROM cost_event').get() as {
+    amount_micro_usd: number;
+  };
+  assert.equal(cost.amount_micro_usd, 1_500_000);
+  const row = db
+    .prepare("SELECT text FROM notify_log WHERE kind = 'over_allowance'")
+    .get() as { text: string } | undefined;
+  assert.ok(row, 'phải báo over_allowance');
+  assert.match(row.text, /vượt khoản giữ chỗ/);
+  assert.equal(
+    (db.prepare('SELECT status FROM budget_reservation WHERE job_id = ?').get(jobId) as { status: string })
+      .status,
+    'settled',
+  );
+});
+
+test('runOnce: việc không còn nguồn — dead và trả khoản giữ chỗ cũ', async (t) => {
+  const { db, cfg } = setup(t);
+  const jobId = enqueue(db, { kind: 'fetch', sourceId: null, idemKey: 'fetch:missing:1' }, T0).id;
+  db.prepare(
+    `INSERT INTO budget_reservation (job_id, source_id, estimate_micro_usd, status, day, created_at)
+     VALUES (?, NULL, 100000, 'held', '2026-12-04', ?)`,
+  ).run(jobId, T0.toISOString());
+
+  const result = await runOnce(
+    db,
+    cfg,
+    { fetchRunner: async () => ({ records: 0, costMicroUsd: 0 }), clock: () => T0, workerId: 'w' },
+    T0,
+  );
+
+  assert.deepEqual(result.runs[0]?.reasons, ['missing_source']);
+  const job = db.prepare('SELECT status, last_error FROM job WHERE id = ?').get(jobId) as {
+    status: string;
+    last_error: string;
+  };
+  assert.equal(job.status, 'dead');
+  assert.equal(job.last_error, 'missing_source');
+  const reservation = db
+    .prepare('SELECT status FROM budget_reservation WHERE job_id = ?')
+    .get(jobId) as { status: string };
+  assert.equal(reservation.status, 'released');
 });

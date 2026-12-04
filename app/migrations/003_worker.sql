@@ -8,6 +8,10 @@
 --
 -- Tiền vẫn là INTEGER micro-USD ở các bảng khác; bảng ở file này không chứa tiền.
 
+-- Nguồn bị xoá khỏi config/sources/ không bị xoá dòng: đánh dấu archived_at.
+-- sync gỡ dấu khi bản khai quay lại; cổng và lịch bỏ qua nguồn đã lưu trữ.
+ALTER TABLE source ADD COLUMN archived_at TEXT NULL;
+
 CREATE TABLE source_health (
   source_id        TEXT PRIMARY KEY REFERENCES source(id),
   paused           INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0, 1)),
@@ -20,6 +24,7 @@ CREATE TABLE source_health (
 
 CREATE TABLE worker_heartbeat (
   worker_id        TEXT PRIMARY KEY,
+  owner_token      TEXT NOT NULL DEFAULT '',            -- token ngẫu nhiên mỗi tiến trình; beat/release phải khớp
   pid              INTEGER NOT NULL,
   host             TEXT NOT NULL,
   started_at       TEXT NOT NULL,

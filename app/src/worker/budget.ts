@@ -13,13 +13,23 @@ import { vnDay, vnMonth } from './time.ts';
 /**
  * Ngân sách theo micro-USD (kien-truc/05 §4.4).
  *
- * Đã chi = cost_event đã chốt + budget_reservation đang 'held' (khoản giữ chỗ,
- * `estimate_micro_usd` = toàn bộ hạn mức được cấp). Chi phí chưa chốt (`null`)
- * giữ 'held' nên vẫn tính như đã chạm trần.
+ * Mỗi kỳ tách hai phần: `settled` (cost_event đã chốt) và `held` (khoản giữ
+ * chỗ đang chờ chốt). Cổng ngân sách dùng tổng hai phần; báo cáo và cảnh báo
+ * hiển thị riêng để người vận hành thấy tiền thật và tiền đang giữ.
  */
+export interface SpendAmounts {
+  settledMicroUsd: number;
+  heldMicroUsd: number;
+}
+
 export interface PeriodSpend {
-  dayMicroUsd: number;
-  monthMicroUsd: number;
+  day: SpendAmounts;
+  month: SpendAmounts;
+}
+
+/** Tổng dùng để chặn ngân sách: đã chốt + đang giữ chỗ. */
+export function spendTotal(amounts: SpendAmounts): number {
+  return amounts.settledMicroUsd + amounts.heldMicroUsd;
 }
 
 function sumCost(
@@ -27,7 +37,7 @@ function sumCost(
   expression: 'day = ?' | "substr(day, 1, 7) = ?",
   key: string,
   sourceId: string | null,
-): number {
+): SpendAmounts {
   const filter = sourceId === null ? '' : ' AND source_id = ?';
   const params = sourceId === null ? [key] : [key, sourceId];
   const settled = db
@@ -44,10 +54,10 @@ function sumCost(
         WHERE status = 'held' AND ${expression}${filter}`,
     )
     .get(...params) as { total: number };
-  return settled.total + held.total;
+  return { settledMicroUsd: settled.total, heldMicroUsd: held.total };
 }
 
-/** Đã chi ngày/tháng của một nguồn, hoặc toàn hệ thống khi `sourceId` null. */
+/** Đã chi + đang giữ chỗ ngày/tháng của một nguồn, hoặc toàn hệ thống khi `sourceId` null. */
 export function spent(
   db: Db,
   options: { sourceId?: string | null; now: Date; timeZone?: string },
@@ -57,8 +67,8 @@ export function spent(
   const month = vnMonth(options.now, timeZone);
   const sourceId = options.sourceId ?? null;
   return {
-    dayMicroUsd: sumCost(db, 'day = ?', day, sourceId),
-    monthMicroUsd: sumCost(db, "substr(day, 1, 7) = ?", month, sourceId),
+    day: sumCost(db, 'day = ?', day, sourceId),
+    month: sumCost(db, "substr(day, 1, 7) = ?", month, sourceId),
   };
 }
 
@@ -78,11 +88,17 @@ export function lastSettledRunCostMicro(db: Db, sourceId: string): number | null
   return row ? row.cost_micro_usd : null;
 }
 
-/** Ước tính lần chạy: chi phí chốt gần nhất, không có thì capDay của nguồn. */
+/**
+ * Ước tính lần chạy: `min(chi phí chốt gần nhất, capDay của nguồn)`.
+ * Chưa có lần chốt nào → capDay. Nguồn trả tiền có capDay 0 (chỉ trần tháng)
+ * → dùng chi phí chốt gần nhất; chưa có thì 0.
+ */
 export function estimateMicroUsd(db: Db, sourceId: string, config: SourceConfig): number {
+  const caps = sourceCapsMicro(config);
   const last = lastSettledRunCostMicro(db, sourceId);
-  if (last !== null) return last;
-  return sourceCapsMicro(config).dayMicroUsd;
+  if (caps.dayMicroUsd === 0) return last ?? 0;
+  if (last === null) return caps.dayMicroUsd;
+  return Math.min(last, caps.dayMicroUsd);
 }
 
 export interface Remaining {
@@ -105,22 +121,35 @@ export function remainingBudget(
   const sourceSpend = spent(db, { sourceId, now, timeZone: cfg.timezone });
   const systemSpend = spent(db, { sourceId: null, now, timeZone: cfg.timezone });
 
-  // Phần còn lại không âm: đã vượt trần thì còn 0. Nhờ vậy nguồn miễn phí
-  // (ước tính 0) vẫn qua được khi hệ thống đã tiêu hết trần.
-  const values = {
-    sourceDayMicroUsd: Math.max(0, caps.dayMicroUsd - sourceSpend.dayMicroUsd),
-    sourceMonthMicroUsd: Math.max(0, caps.monthMicroUsd - sourceSpend.monthMicroUsd),
-    systemDayMicroUsd: Math.max(0, microFromUsd(cfg.systemCapDayUsd) - systemSpend.dayMicroUsd),
-    systemMonthMicroUsd: Math.max(0, microFromUsd(cfg.systemCapMonthUsd) - systemSpend.monthMicroUsd),
-  };
+  // cap 0 nghĩa là "không đặt trần ở kỳ đó" (nguồn miễn phí có cả hai 0):
+  // phần còn lại của kỳ đó là null và không tham gia phép min.
+  const sourceDayRoom =
+    caps.dayMicroUsd === 0
+      ? null
+      : Math.max(0, caps.dayMicroUsd - spendTotal(sourceSpend.day));
+  const sourceMonthRoom =
+    caps.monthMicroUsd === 0
+      ? null
+      : Math.max(0, caps.monthMicroUsd - spendTotal(sourceSpend.month));
+  const systemDayRoom = Math.max(
+    0,
+    microFromUsd(cfg.systemCapDayUsd) - spendTotal(systemSpend.day),
+  );
+  const systemMonthRoom = Math.max(
+    0,
+    microFromUsd(cfg.systemCapMonthUsd) - spendTotal(systemSpend.month),
+  );
+
+  const rooms = [sourceDayRoom, sourceMonthRoom, systemDayRoom, systemMonthRoom].filter(
+    (value): value is number => value !== null,
+  );
+
   return {
-    ...values,
-    minMicroUsd: Math.min(
-      values.sourceDayMicroUsd,
-      values.sourceMonthMicroUsd,
-      values.systemDayMicroUsd,
-      values.systemMonthMicroUsd,
-    ),
+    sourceDayMicroUsd: sourceDayRoom ?? systemDayRoom,
+    sourceMonthMicroUsd: sourceMonthRoom ?? systemMonthRoom,
+    systemDayMicroUsd: systemDayRoom,
+    systemMonthMicroUsd: systemMonthRoom,
+    minMicroUsd: rooms.length === 0 ? 0 : Math.min(...rooms),
   };
 }
 
@@ -130,7 +159,9 @@ export type ReserveResult =
       reservationId: number;
       estimateMicroUsd: number;
       allowanceMicroUsd: number;
-      maxTotalChargeUsd: number;
+      /** Trần Apify được gửi cho runner; null = nguồn miễn phí, không gửi tham số. */
+      maxTotalChargeUsd: number | null;
+      free: boolean;
     }
   | {
       ok: false;
@@ -142,6 +173,10 @@ export type ReserveResult =
 /**
  * Giữ chỗ ngân sách trong MỘT `BEGIN IMMEDIATE`: tính lại đã chi + held, so ước
  * tính với phần còn lại nhỏ nhất (nguồn ngày/tháng, hệ thống ngày/tháng).
+ *
+ * Khoản giữ chỗ = TOÀN BỘ hạn mức còn cấp được (deliberate: đó là mức Apify có
+ * thể thu tối đa), không phải ước tính. Nguồn trả tiền phải còn hạn mức > 0;
+ * nguồn miễn phí (capDay = capMonth = 0) được chạy với 0 giữ chỗ.
  */
 export function reserve(
   db: Db,
@@ -157,19 +192,24 @@ export function reserve(
     if (!source) throw new Error(`Không có nguồn ${sourceId}`);
     const config = parseSourceConfig(source);
     const caps = sourceCapsMicro(config);
+    const free = caps.dayMicroUsd === 0 && caps.monthMicroUsd === 0;
     const estimate = estimateMicroUsd(db, sourceId, config);
     const budget = remainingBudget(db, sourceId, cfg, now);
     // Việc thử lại (cùng job_id) đã có dòng giữ chỗ (UNIQUE job_id): dùng lại dòng đó.
-    // Nếu dòng cũ còn 'held' thì phần đó đang bị tính là đã chi → cộng trả vào phần còn lại,
-    // để lần thử lại dùng chính hạn mức đã giữ chứ không bị chặn bởi chính nó.
+    // Nếu dòng cũ còn 'held' trong ngày thì phần đó đang bị tính là đã chi → cộng trả
+    // vào phần còn lại, để lần thử lại dùng chính hạn mức đã giữ chứ không bị chặn bởi nó.
     const existing = db
-      .prepare('SELECT id, status, estimate_micro_usd, day FROM budget_reservation WHERE job_id = ? AND owner_key = \'\'')
+      .prepare(
+        "SELECT id, status, estimate_micro_usd, day FROM budget_reservation WHERE job_id = ? AND owner_key = ''",
+      )
       .get(jobId) as { id: number; status: string; estimate_micro_usd: number; day: string } | undefined;
-    const ownHeld = existing && existing.status === 'held' && existing.day === vnDay(now, cfg.timezone)
-      ? existing.estimate_micro_usd : 0;
+    const ownHeld =
+      existing && existing.status === 'held' && existing.day === vnDay(now, cfg.timezone)
+        ? existing.estimate_micro_usd
+        : 0;
     const remaining = budget.minMicroUsd + ownHeld;
 
-    if (estimate > remaining) {
+    if (!free && estimate > remaining) {
       return {
         ok: false,
         reason: 'budget',
@@ -178,11 +218,27 @@ export function reserve(
       };
     }
 
-    const allowance = Math.max(0, Math.min(remaining, caps.dayMicroUsd));
+    let allowance = 0;
+    if (!free) {
+      const dayRoom =
+        caps.dayMicroUsd > 0 ? Math.min(remaining, caps.dayMicroUsd) : remaining;
+      allowance = Math.max(0, dayRoom);
+      if (allowance <= 0) {
+        return {
+          ok: false,
+          reason: 'budget',
+          estimateMicroUsd: estimate,
+          remainingMicroUsd: Math.max(0, remaining),
+        };
+      }
+    }
+    const maxTotalChargeUsd = free ? null : usdFromMicro(allowance);
+
     if (existing) {
       db.prepare(
         `UPDATE budget_reservation
-            SET estimate_micro_usd = ?, status = 'held', day = ?, settled_at = NULL
+            SET estimate_micro_usd = ?, status = 'held', day = ?, settled_at = NULL,
+                actual_micro_usd = NULL
           WHERE id = ?`,
       ).run(allowance, vnDay(now, cfg.timezone), existing.id);
       return {
@@ -190,7 +246,8 @@ export function reserve(
         reservationId: existing.id,
         estimateMicroUsd: estimate,
         allowanceMicroUsd: allowance,
-        maxTotalChargeUsd: usdFromMicro(allowance),
+        maxTotalChargeUsd,
+        free,
       };
     }
     const id = db
@@ -207,7 +264,8 @@ export function reserve(
       reservationId: Number(id.lastInsertRowid),
       estimateMicroUsd: estimate,
       allowanceMicroUsd: allowance,
-      maxTotalChargeUsd: usdFromMicro(allowance),
+      maxTotalChargeUsd,
+      free,
     };
   });
 
@@ -215,7 +273,13 @@ export function reserve(
 }
 
 export type SettleResult =
-  | { status: 'settled'; amountMicroUsd: number; costEventId: number }
+  | {
+      status: 'settled';
+      amountMicroUsd: number;
+      costEventId: number;
+      /** Chi thật vượt khoản đã giữ chỗ: vẫn ghi đủ chi phí, chỉ báo thêm. */
+      overAllowance: boolean;
+    }
   | { status: 'held' };
 
 interface ReservationRow {
@@ -228,7 +292,8 @@ interface ReservationRow {
 
 /**
  * Chốt chi phí: biết số thật → reservation 'settled' + một dòng cost_event;
- * `null` → giữ 'held' (tính như đã tiêu hết hạn mức).
+ * `null` → giữ 'held' (tính như đã tiêu hết hạn mức). Số thật lớn hơn khoản
+ * giữ chỗ vẫn được ghi đủ, kèm cờ `overAllowance` để báo người vận hành.
  */
 export function settle(
   db: Db,
@@ -273,18 +338,37 @@ export function settle(
       status: 'settled',
       amountMicroUsd: actualMicroUsd,
       costEventId: Number(info.lastInsertRowid),
+      overAllowance: actualMicroUsd > reservation.estimate_micro_usd,
     };
   });
 
   return transaction.immediate();
 }
 
+/**
+ * Trả khoản giữ chỗ khi chắc chắn không thể phát sinh chi phí (việc bị cổng
+ * chặn, hết ngân sách, hoặc mất nguồn). S4 `settle-cost` đối chiếu sau.
+ */
+export function releaseReservation(db: Db, jobId: number, now: Date): boolean {
+  const info = db
+    .prepare(
+      `UPDATE budget_reservation
+          SET status = 'released', settled_at = ?
+        WHERE job_id = ? AND status = 'held'`,
+    )
+    .run(now.toISOString(), jobId);
+  return info.changes > 0;
+}
+
 export interface BudgetAlert {
   scope: 'source' | 'system';
   sourceId: string | null;
   period: 'day' | 'month';
-  spentMicroUsd: number;
+  settledMicroUsd: number;
+  heldMicroUsd: number;
+  totalMicroUsd: number;
   capMicroUsd: number;
+  /** % tính trên đã chốt + đang giữ chỗ. */
   pct: number;
 }
 
@@ -296,19 +380,29 @@ function alertsFor(
   alertAtPct: number,
 ): BudgetAlert[] {
   const alerts: BudgetAlert[] = [];
-  const check = (period: 'day' | 'month', spentMicro: number, capMicro: number): void => {
+  const check = (period: 'day' | 'month', amounts: SpendAmounts, capMicro: number): void => {
     if (capMicro <= 0) return;
-    const pct = (spentMicro / capMicro) * 100;
+    const total = spendTotal(amounts);
+    const pct = (total / capMicro) * 100;
     if (pct >= alertAtPct) {
-      alerts.push({ scope, sourceId, period, spentMicroUsd: spentMicro, capMicroUsd: capMicro, pct });
+      alerts.push({
+        scope,
+        sourceId,
+        period,
+        settledMicroUsd: amounts.settledMicroUsd,
+        heldMicroUsd: amounts.heldMicroUsd,
+        totalMicroUsd: total,
+        capMicroUsd: capMicro,
+        pct,
+      });
     }
   };
-  check('day', spend.dayMicroUsd, caps.dayMicroUsd);
-  check('month', spend.monthMicroUsd, caps.monthMicroUsd);
+  check('day', spend.day, caps.dayMicroUsd);
+  check('month', spend.month, caps.monthMicroUsd);
   return alerts;
 }
 
-/** Danh sách nguồn/hệ thống đã chạm ngưỡng cảnh báo (mặc định 80%). */
+/** Danh sách nguồn/hệ thống đã chạm ngưỡng cảnh báo (mặc định 80%, tính cả giữ chỗ). */
 export function budgetAlerts(db: Db, cfg: WorkerConfig, now: Date): BudgetAlert[] {
   const alerts: BudgetAlert[] = [];
 
