@@ -100,3 +100,25 @@ test('cùng event_key từ nguồn khác không đè nhau', (t) => {
 
   assert.equal(countEvents(db), 2);
 });
+
+test('sự kiện không có external_id: hai tin khác nhau là hai sự kiện', (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db);
+  for (const k of ['h:aaa', 'h:bbb']) {
+    upsertEvent(db, {
+      eventId: `post:test:${k}`,
+      sourceId: 'test',
+      eventType: 'social_post',
+      externalId: null,
+      externalKey: k,
+      occurredAt: '2026-12-04T00:00:00.000Z',
+      strength: 1,
+      producer: { extractor: 'test', extractorVersion: '1' },
+    });
+  }
+  assert.equal(countEvents(db), 2, 'không dồn về một khoá event_type:');
+  assert.throws(() => upsertEvent(db, {
+    eventId: 'post:test:none', sourceId: 'test', eventType: 'social_post', externalId: null,
+    occurredAt: '2026-12-04T00:00:00.000Z', strength: 1, producer: { extractor: 'test', extractorVersion: '1' },
+  }), /externalKey/);
+});

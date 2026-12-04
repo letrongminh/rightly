@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Db } from './connect.ts';
 
 /** Tiền luôn là số nguyên micro-USD (USD × 10^6) — 01 §8.2. */
@@ -124,6 +125,16 @@ export interface SourceRecordInput {
 }
 
 /**
+ * Khoá chống trùng (prd/06 §4): external_id nếu có, không thì 'h:' + sha256(url + tiêu đề).
+ * Không dùng content_hash: nội dung đổi thì hash đổi, tin cũ sẽ quay lại thành bản ghi mới.
+ */
+export function dedupeKey(externalId: string | null | undefined, url: string | null | undefined, title: string | null | undefined): string {
+  if (externalId) return externalId;
+  if (!url && !title) throw new Error('dedupeKey: cần external_id, hoặc url/tiêu đề');
+  return 'h:' + createHash('sha256').update(`${url ?? ''}\n${title ?? ''}`).digest('hex').slice(0, 32);
+}
+
+/**
  * record_id = source_id : external_id : content_version : mapping_version (04 §2.2).
  * Bản ghi riêng tenant thêm tiền tố owner vào phần external_id để không đụng
  * bản dùng chung của cùng nguồn (record_id là khoá chính toàn cục).
@@ -134,7 +145,7 @@ export function sourceRecordId(
     'sourceId' | 'externalId' | 'ownerTenantId' | 'contentVersion' | 'mappingVersion' | 'contentHash'
   >,
 ): string {
-  const base = input.externalId ?? `h-${input.contentHash.slice(0, 16)}`;
+  const base = input.externalId ?? `h-${input.contentHash.slice(0, 16)}`; // chỉ để đặt tên; khoá chống trùng là external_key
   const external = input.ownerTenantId ? `${input.ownerTenantId}/${base}` : base;
   return `${input.sourceId}:${external}:${input.contentVersion}:${input.mappingVersion}`;
 }
@@ -150,14 +161,14 @@ const CLEAR_LATEST = `
 
 const UPSERT_SOURCE_RECORD = `
   INSERT INTO source_record (
-    record_id, source_id, owner_tenant_id, external_id, content_version, content_hash,
+    record_id, source_id, owner_tenant_id, external_id, external_key, content_version, content_hash,
     mapping_version, record_type, url, link_status, lookup_hint,
     published_at, observed_at, starts_at, expires_at, deadline_at,
     lang, title, text, quote, org_name, org_external_ref,
     metrics_json, attrs_json, envelope_id, provider_ref, run_id, origin, source_tier,
     license_note, is_latest, created_at
   ) VALUES (
-    @record_id, @source_id, @owner_tenant_id, @external_id, @content_version, @content_hash,
+    @record_id, @source_id, @owner_tenant_id, @external_id, @external_key, @content_version, @content_hash,
     @mapping_version, @record_type, @url, @link_status, @lookup_hint,
     @published_at, @observed_at, @starts_at, @expires_at, @deadline_at,
     @lang, @title, @text, @quote, @org_name, @org_external_ref,
@@ -205,6 +216,7 @@ export function upsertSourceRecord(db: Db, input: SourceRecordInput): string {
     source_id: input.sourceId,
     owner_tenant_id: ownerTenantId,
     external_id: externalId,
+    external_key: dedupeKey(externalId, input.url, input.title),
     content_version: input.contentVersion,
     content_hash: input.contentHash,
     mapping_version: input.mappingVersion,
@@ -236,7 +248,7 @@ export function upsertSourceRecord(db: Db, input: SourceRecordInput): string {
 
   const keyParams = {
     source_id: input.sourceId,
-    external_key: externalId ?? '',
+    external_key: dedupeKey(externalId, input.url, input.title),
     owner_key: ownerTenantId ?? '',
     record_id: recordId,
   };
@@ -258,6 +270,8 @@ export interface EventInput {
   sourceId: string;
   eventType: string;
   externalId?: string | null;
+  /** Khoá chống trùng; bỏ trống thì bằng externalId (bắt buộc có một trong hai). */
+  externalKey?: string | null;
   ownerTenantId?: string | null;
   subject?: { partyId?: string | null; entityId?: string | null };
   objects?: unknown[];
@@ -277,12 +291,12 @@ export interface EventInput {
 
 const UPSERT_EVENT = `
   INSERT INTO event (
-    event_id, source_id, event_type, external_id, owner_tenant_id,
+    event_id, source_id, event_type, external_id, external_key, owner_tenant_id,
     subject_party_id, subject_entity_id, objects_json, fields_json,
     occurred_at, record_id, strength, extractor, extractor_version, model, prompt_version,
     created_at
   ) VALUES (
-    @event_id, @source_id, @event_type, @external_id, @owner_tenant_id,
+    @event_id, @source_id, @event_type, @external_id, @external_key, @owner_tenant_id,
     @subject_party_id, @subject_entity_id, @objects_json, @fields_json,
     @occurred_at, @record_id, @strength, @extractor, @extractor_version, @model, @prompt_version,
     @created_at
@@ -307,6 +321,7 @@ export function upsertEvent(db: Db, input: EventInput): void {
     source_id: input.sourceId,
     event_type: input.eventType,
     external_id: input.externalId ?? null,
+    external_key: input.externalKey ?? input.externalId ?? (() => { throw new Error('upsertEvent: cần externalKey hoặc externalId'); })(),
     owner_tenant_id: input.ownerTenantId ?? null,
     subject_party_id: input.subject?.partyId ?? null,
     subject_entity_id: input.subject?.entityId ?? null,

@@ -9,7 +9,7 @@ function count(db: Db, table: 'source_record' | 'event'): number {
   return row.n;
 }
 
-test('upsert bản ghi có external_id NULL và owner NULL hai lần: 1 dòng', (t) => {
+test('external_id NULL: cùng url + tiêu đề là 1 dòng, khác url là 2 dòng', (t) => {
   const { db } = createTempDb(t);
   seedSource(db);
 
@@ -23,13 +23,17 @@ test('upsert bản ghi có external_id NULL và owner NULL hai lần: 1 dòng', 
     recordType: 'post',
     linkStatus: 'verified' as const,
     dates: { observedAt: '2026-12-04T00:00:00.000Z' },
+    url: 'https://example.com/a',
+    title: 'Tin A',
     text: 'nội dung',
   };
 
   upsertSourceRecord(db, input);
   upsertSourceRecord(db, input);
+  assert.equal(count(db, 'source_record'), 1, 'cùng url + tiêu đề không nhân đôi');
 
-  assert.equal(count(db, 'source_record'), 1);
+  upsertSourceRecord(db, { ...input, url: 'https://example.com/b', title: 'Tin B', contentHash: fakeHash('b') });
+  assert.equal(count(db, 'source_record'), 2, 'bản ghi khác không có id không bị dồn về một khoá');
 });
 
 test('owner_tenant_id NULL và chuỗi khác tenant không đè nhau', (t) => {

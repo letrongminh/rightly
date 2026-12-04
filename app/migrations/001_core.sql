@@ -124,7 +124,10 @@ CREATE TABLE source_record (
   license_note   TEXT NULL,
   is_latest      INTEGER NOT NULL DEFAULT 1 CHECK (is_latest IN (0, 1)),
   created_at     TEXT NOT NULL,
-  external_key   TEXT GENERATED ALWAYS AS (ifnull(external_id, '')) VIRTUAL,
+  -- Khoá chống trùng (prd/06 §4): external_id nếu có, không thì 'h:' + băm(url + tiêu đề).
+  -- Do tầng ứng dụng tính (repo.dedupeKey); KHÔNG dùng ifnull(external_id,''), vì mọi bản ghi
+  -- không có id sẽ dồn về một khoá.
+  external_key   TEXT NOT NULL,
   owner_key      TEXT GENERATED ALWAYS AS (ifnull(owner_tenant_id, '')) VIRTUAL,
   -- Lịch sử: một (source, external, owner, content_version, mapping_version) chỉ một dòng.
   UNIQUE (source_id, external_key, owner_key, content_version, mapping_version)
@@ -147,7 +150,8 @@ CREATE TABLE event (
   event_id       TEXT NOT NULL UNIQUE,
   source_id      TEXT NOT NULL REFERENCES source(id),
   event_type     TEXT NOT NULL,
-  external_id    TEXT NULL,                           -- id ổn định gốc của nguồn
+  external_id    TEXT NULL,                           -- id ổn định gốc của nguồn (có thể rỗng)
+  external_key   TEXT NOT NULL,                       -- như source_record.external_key (repo.dedupeKey)
   owner_tenant_id TEXT NULL,
   subject_party_id  TEXT NULL,
   subject_entity_id TEXT NULL,
@@ -161,7 +165,7 @@ CREATE TABLE event (
   model          TEXT NULL,
   prompt_version TEXT NULL,
   created_at     TEXT NOT NULL,
-  event_key      TEXT GENERATED ALWAYS AS (event_type || ':' || ifnull(external_id, '')) VIRTUAL,
+  event_key      TEXT GENERATED ALWAYS AS (event_type || ':' || external_key) VIRTUAL,
   owner_key      TEXT GENERATED ALWAYS AS (ifnull(owner_tenant_id, '')) VIRTUAL,
   UNIQUE (source_id, event_key, owner_key)
 );
