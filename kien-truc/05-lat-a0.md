@@ -52,6 +52,7 @@ scripts/, config/            giữ nguyên; job gọi lại script và thư vi�
   - `busy_timeout` 3 giây ở web, truy vấn ngắn, có chỉ mục; worker ghi theo lô, giao dịch ngắn;
   - `output: 'standalone'` phải chép theo `better-sqlite3` và `vec0` (thư viện native).
   - Phải có **smoke test `next build && next start`** đọc được DB và gọi được `vec_version()`, chạy ở S1b, trước khi viết giao diện.
+- **Cài gói không chạy script** (`app/.npmrc`: `ignore-scripts=true`, kiểm 04/12/2026): `better-sqlite3` 13.2.0 có sẵn bản dựng cho darwin, linux (glibc, musl) x64/arm64 và tự nạp lúc chạy, nhưng npm vẫn gọi `node-gyp rebuild` khi cài vì gói có `binding.gyp`, nên máy không có Python/trình biên dịch thì hỏng. Tắt script lúc cài thì máy chủ không cần công cụ build và không gói nào chạy code lúc cài.
 - Worker: TypeScript chạy thẳng trên Node 24 (bỏ kiểu khi chạy). tsconfig bật `erasableSyntaxOnly`, không dùng `enum`, `namespace`, path alias. Ghim Node 24 LTS, `npm ci --omit=dev`.
 - Phiên bản ghim (kiểm 04/12/2026): `better-sqlite3` 13.2.0, `sqlite-vec` 0.1.9 (có bản dựng sẵn linux-x64, linux-arm64, darwin-arm64), `next` 16.5.0, `react` 19.3.1.
 - Model tại chỗ dùng lại `scripts/lib/sidecar.mjs`, `scripts/lib/ai.mjs`. Chỉ worker giữ sidecar.
