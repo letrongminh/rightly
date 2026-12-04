@@ -16,7 +16,7 @@ Bản đồ repo và quy ước tài liệu: [`README.md`](README.md). Sản ph�
    - PRD hoặc hợp đồng liên quan, nếu đổi hành vi sản phẩm.
 
    Sau đó chạy `node scripts/docs-sync.mjs --check`.
-4. **Outside voice** khi việc thuộc §4. Sửa mọi phát hiện P1/P2 đúng, ghi lại phát hiện bị bác và lý do.
+4. **Outside voice** chỉ khi phản biện plan (§4); phiên thi công thì Claude tự kiểm (§4). Sửa mọi phát hiện P1/P2 đúng, ghi lại phát hiện bị bác và lý do.
 5. **Commit và push lên `main`** khi mọi kiểm tra đã xanh (xem §5). Không cần hỏi.
 6. **Dọn** mọi thứ việc này để lại (xem §10).
 7. **Báo cáo ngắn** bằng tiếng Việt:
@@ -53,13 +53,21 @@ Model `console-neo-fci/DeepSeek-V4.1-Flash` phải viết đúng như trên, **k
 
 ## 4. Khi nào gọi outside voice
 
-**Bắt buộc với:**
-- thay đổi PRD, hợp đồng (`prd/0x`) hoặc kiến trúc;
-- dữ liệu thật mới (tin, cơ hội, nguồn);
-- quy tắc trong trang quản trị;
-- mọi việc lớn hơn khoảng 1 giờ.
+Outside voice chỉ dùng để **phản biện plan** (CPO chốt 04/12/2026), không dùng cho phiên thi công.
 
-**Không cần với:** sửa chữ, sửa CSS, sửa lỗi nhỏ đã kiểm bằng ảnh chụp.
+**Dùng với (phản biện plan):**
+- thay đổi PRD, hợp đồng (`prd/0x`) hoặc kiến trúc;
+- kế hoạch thi công trước khi giao việc (ví dụ `kien-truc/05-lat-a0.md`);
+- quyết định về dữ liệu thật mới (nguồn mới, cách lấy, pháp lý);
+- quy tắc trong trang quản trị.
+
+**Không dùng với phiên thi công** (code, script, prototype, nhập dữ liệu). Claude tự kiểm sau mỗi phiên, đủ mới được merge:
+- chạy lại toàn bộ test, typecheck, smoke; kiểm trên Linux khi đụng thư viện native hay máy chủ;
+- đọc diff, nhất là chỗ có tiền, pháp lý, xoá dữ liệu, bí mật;
+- thử tay trên dữ liệu thật (DB tạm) và đối chiếu số với nguồn; ảnh chụp với prototype (§3);
+- sửa lỗi tìm thấy, ghi lại trong nhật ký `ROADMAP.md` §7.
+
+**Không cần với:** sửa chữ, sửa CSS, sửa lỗi nhỏ.
 
 ```bash
 opencode run --model "console-neo-fci/DeepSeek-V4.1-Flash" --agent plan "<prompt>" < /dev/null
