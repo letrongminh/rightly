@@ -99,7 +99,7 @@ Một lần: mọi lần chạy trong `data/` (01–03/12/2026) và `config/sele
 
 ### 4.4. Cổng trước mỗi lần thu thập (chặn bằng code)
 
-1. **Pháp lý** (điều #3, #8, #10):
+1. **Pháp lý** (điều #3, #8, #10). Đã làm ở S2: `config/worker.json` có danh sách người (`humans`, mặc định CPO, Lev); người gõ lệnh, người duyệt, người đọc trong bản khai đều phải có trong danh sách và không phải tên agent; bản khai bị xoá thì nguồn được lưu trữ (không chạy); bản khai có khoá bí mật (cookie, mật khẩu, `Authorization`, token…) bị từ chối **trước khi** ghi DB và nguồn bị chặn (`config_rejected`) kèm thông báo:
    - Bản khai đủ `approver`, `approvedAt`, `reader`, `readAt`, `cadence` trong khối `legal` hiện có. Hiện VietnamWorks, Unikorn thiếu `reader` nên **chưa chạy**.
    - `legal_hash` = băm khối `legal` + tầng + kiểu kết nối. Đồng bộ từ config sang DB **không** được ghi bảng duyệt hay công tắc. Khối `legal` đổi (hash khác) thì nguồn về "Chờ duyệt" cho tới khi có duyệt mới khớp hash, ghi `audit_log` (`prd/06` §6).
    - Có test: đổi một chữ trong `legal` → bị chặn; sửa `approver` trong file không tự thành duyệt mới nếu chưa qua bước ghi duyệt.
@@ -111,6 +111,7 @@ Một lần: mọi lần chạy trong `data/` (01–03/12/2026) và `config/sele
    - Chi phí chưa chốt (`null`) **coi như chạm trần** của lần đó; việc `settle-cost` đọc lại chi phí thật.
    - LLM có trần riêng: số bản ghi tối đa mỗi lượt chọn, token tối đa, lô 20, cache theo `content_hash`.
    - Báo Telegram ở 80% trần.
+   - **Đã làm ở S2 (04/12/2026):** khoản giữ chỗ bằng **cả hạn mức cấp cho lần chạy** (đúng số gửi Apify), không bằng ước tính, vì đó là số tiền có thể mất thật; báo cáo và cảnh báo tách "đã chi" và "đang giữ chỗ". Việc chết trước khi gọi nguồn (cổng, ngân sách, nguồn lạ) thì trả lại phần giữ chỗ; runner lỗi thì giữ nguyên tới khi `settle-cost` (S4) đọc chi phí thật. Ước tính = min(chi phí chốt gần nhất, trần ngày). Nguồn miễn phí khi kiểu kết nối không phải Apify và cả hai trần bằng 0; nguồn Apify không đặt trần thì không chạy (`budget_no_cap`). Giữ chỗ gắn mã thuê của việc.
 4. **Tự tạm dừng** (`prd/06` §4): lỗi 3 lần liền; 0 bản ghi 2 lần liền; rơi > 50% so với trung bình 7 ngày.
 5. **Không đăng nhập** (điều #1): từ chối input actor có `cookies`, `sessionToken`, `login`, `password`.
 
