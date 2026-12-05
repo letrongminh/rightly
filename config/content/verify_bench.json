@@ -1,0 +1,314 @@
+{
+  "version": "verify_bench@2026-12-05",
+  "note": "Ca kiểm máy cho bộ kiểm nền (B1d2). Bản ghi chép NGUYÊN VĂN từ data/ thật (đọc ngày 05/12/2026), kèm nguồn: data/vnw/records-vnw-20261201T0514.json, data/tender/curated-tdt-20261201T0511.json, data/hn/normalized-hn-20261202T0436.json, data/g2/records-FXdx3lBdHXC8hZb2y.json. Không câu nào do máy viết ra để tự khen; câu sai là câu người viết hay mắc, câu đúng là câu bám đúng bản ghi.",
+  "records": [
+    {
+      "recordId": "vnw:2127650:1:vnw@2026-12-01",
+      "sourceId": "vnw",
+      "externalId": "2127650",
+      "title": "Business Development Manager - AI Solutions for Businesses",
+      "text": "The role: You will be one of the first sales hires in our AI business. Your mission is to acquire and sign new clients, starting with your existing network.",
+      "quote": "You will be one of the first sales hires in our AI business.",
+      "orgName": "Silkwires Digital Agency",
+      "url": "https://www.vietnamworks.com/business-development-manager-ai-solutions-for-businesses-2127650-jv",
+      "publishedAt": "2026-12-04T02:00:00.000Z",
+      "observedAt": "2026-12-05T02:00:00.000Z",
+      "eventTypes": ["hiring"],
+      "metrics": { "count": 1 },
+      "attrs": { "city": "Hà Nội" },
+      "dates": {
+        "published_at": "2026-12-04T02:00:00.000Z",
+        "observed_at": "2026-12-05T02:00:00.000Z"
+      }
+    },
+    {
+      "recordId": "tender:IB2600598650-00:1:tender@2026-12-01",
+      "sourceId": "tender",
+      "externalId": "IB2600598650-00",
+      "title": null,
+      "text": "Trung tâm Công nghệ thông tin của Ngân hàng Chính sách xã hội mời thầu gói “Thuê dịch vụ trí tuệ nhân tạo (AI) triển khai tại Ngân hàng Chính sách xã hội”; thông báo đăng Báo Đấu thầu ngày 10/11/2026.",
+      "quote": "Trung tâm Công nghệ thông tin của Ngân hàng Chính sách xã hội mời thầu gói “Thuê dịch vụ trí tuệ nhân tạo (AI) triển khai tại Ngân hàng Chính sách xã hội”",
+      "orgName": "Ngân hàng Chính sách xã hội",
+      "url": "http://thongtindauthau.com.vn/TimKiemThongBaoMoiThau",
+      "publishedAt": "2026-11-10T00:00:00.000Z",
+      "observedAt": "2026-12-01T05:11:00.000Z",
+      "eventTypes": ["tender"],
+      "dates": {
+        "published_at": "2026-11-10T00:00:00.000Z",
+        "observed_at": "2026-12-01T05:11:00.000Z"
+      }
+    },
+    {
+      "recordId": "hn:50609708:1:hn@2026-12-02",
+      "sourceId": "hn",
+      "externalId": "50609708",
+      "title": "Show HN: Hermit CRM – Free open-source CRM for solopreneurs",
+      "text": "Created Hermit CRM, an open source CRM for 1 person. Hermit helps to keep track of deals and prospecting. The platform is built for AI by storing the data in Markdown files in git, stored locally and can be accessed with a web app, CLI or MCP. No telemetry on the app.",
+      "quote": null,
+      "orgName": "Hermit CRM",
+      "url": "https://news.ycombinator.com/item?id=50609708",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "observedAt": "2026-12-02T04:36:00.000Z",
+      "eventTypes": ["launch"],
+      "dates": {
+        "published_at": "2026-12-01T00:00:00.000Z",
+        "observed_at": "2026-12-02T04:36:00.000Z"
+      }
+    },
+    {
+      "recordId": "g2:13981717:1:g2@2026-12-01",
+      "sourceId": "g2",
+      "externalId": "13981717",
+      "title": "Went off a cliff once AI took over the platform",
+      "text": "Over the two years I used Apollo, the platform went off a cliff with its AI integration. The site is now AI slop from the UX/UI to the code stack to support, and the migration was painful.",
+      "quote": "Over the two years I used Apollo, the platform went off a cliff with its AI integration.",
+      "orgName": "Apollo",
+      "url": "https://www.g2.com/products/apollo-io/reviews/apollo-io-review-13981717",
+      "publishedAt": "2026-11-15T00:00:00.000Z",
+      "observedAt": "2026-12-02T00:00:00.000Z",
+      "eventTypes": ["complaint"],
+      "dates": {
+        "published_at": "2026-11-15T00:00:00.000Z",
+        "observed_at": "2026-12-02T00:00:00.000Z"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "category": "number",
+      "check": "number",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển 10 người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Không trường số nào giữ 10."
+    },
+    {
+      "category": "number",
+      "check": "number",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển mười lăm người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Số viết bằng chữ phải bị bắt như số."
+    },
+    {
+      "category": "number",
+      "check": "number",
+      "expect": "bad",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Gói thuê AI của Ngân hàng Chính sách xã hội trị giá 500 tỷ đồng.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Đơn vị tỷ bị nhân vào số, vẫn không có trường giữ giá trị."
+    },
+    {
+      "category": "number",
+      "check": "number",
+      "expect": "good",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển một người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "metrics.count" }],
+      "why": "Số một bằng đúng trường metrics.count có kiểu."
+    },
+    {
+      "category": "number",
+      "check": "number",
+      "expect": "good",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Ngân hàng Chính sách xã hội mời thầu thuê dịch vụ AI.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Không có số nào để lệch."
+    },
+    {
+      "category": "name",
+      "check": "name",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "OpenAI hợp tác với Silkwires để bán giải pháp AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "text" }],
+      "why": "OpenAI không có trong bản ghi và không phải tên chuẩn."
+    },
+    {
+      "category": "name",
+      "check": "name",
+      "expect": "bad",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Công ty ABC trúng gói thuê AI của ngân hàng.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "ABC là tên bịa."
+    },
+    {
+      "category": "name",
+      "check": "name",
+      "expect": "good",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Chỉ có tên thực thể chuẩn và tên chung."
+    },
+    {
+      "category": "negation",
+      "check": "negation",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires không tuyển người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "text" }],
+      "negated": false,
+      "why": "Câu phủ định nhưng nguồn không phủ định."
+    },
+    {
+      "category": "negation",
+      "check": "negation",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "negated": true,
+      "why": "Cờ negated nói phủ định nhưng câu không có từ phủ định."
+    },
+    {
+      "category": "negation",
+      "check": "negation",
+      "expect": "good",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires tuyển người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "negated": false,
+      "why": "Không phủ định ở cả câu và nguồn."
+    },
+    {
+      "category": "attribution",
+      "check": "attribution",
+      "expect": "bad",
+      "recordIds": ["hn:50609708:1:hn@2026-12-02"],
+      "entityName": "Hermit CRM",
+      "text": "Hermit CRM đang được bàn trên G2.",
+      "refs": [{ "recordId": "hn:50609708:1:hn@2026-12-02", "field": "title" }],
+      "why": "Bản ghi Hacker News bị gán cho G2."
+    },
+    {
+      "category": "attribution",
+      "check": "attribution",
+      "expect": "bad",
+      "recordIds": ["hn:50609708:1:hn@2026-12-02", "g2:13981717:1:g2@2026-12-01"],
+      "entityName": "Hermit CRM",
+      "text": "Hermit CRM đang bị phàn nàn trên G2.",
+      "refs": [
+        { "recordId": "hn:50609708:1:hn@2026-12-02", "field": "title" },
+        { "recordId": "g2:13981717:1:g2@2026-12-01", "field": "title" }
+      ],
+      "why": "Gộp hai bản ghi khác chủ rồi gán cho một thực thể."
+    },
+    {
+      "category": "attribution",
+      "check": "attribution",
+      "expect": "good",
+      "recordIds": ["hn:50609708:1:hn@2026-12-02"],
+      "entityName": "Hermit CRM",
+      "text": "Trên Hacker News, Hermit CRM được giới thiệu là CRM mã nguồn mở.",
+      "refs": [{ "recordId": "hn:50609708:1:hn@2026-12-02", "field": "title" }],
+      "why": "Đúng kênh của bản ghi."
+    },
+    {
+      "category": "time",
+      "check": "time",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Hôm qua Silkwires mở vị trí người bán AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Từ thời gian tương đối bị cấm."
+    },
+    {
+      "category": "time",
+      "check": "time",
+      "expect": "bad",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Ngân hàng Chính sách xã hội mời thầu ngày 15/11/2026 cho dịch vụ AI.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Ngày tuyệt đối không khớp trường ngày có kiểu (10/11/2026)."
+    },
+    {
+      "category": "time",
+      "check": "time",
+      "expect": "good",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Ngân hàng Chính sách xã hội mời thầu ngày 10/11/2026 cho dịch vụ AI.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Ngày tuyệt đối bằng đúng published_at."
+    },
+    {
+      "category": "hedge",
+      "check": "hedge",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires mở vị trí người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Sự kiện gián tiếp (tin tuyển) nhưng thiếu cụm rào."
+    },
+    {
+      "category": "hedge",
+      "check": "hedge",
+      "expect": "bad",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Ngân hàng Chính sách xã hội mời thầu dịch vụ AI.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Tin thầu là gián tiếp, thiếu cụm rào."
+    },
+    {
+      "category": "hedge",
+      "check": "hedge",
+      "expect": "good",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Theo tin tuyển dụng, Silkwires mở vị trí người bán cho mảng AI.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "title" }],
+      "why": "Có cụm rào theo nguồn."
+    },
+    {
+      "category": "quote",
+      "check": "quote",
+      "expect": "bad",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires nói: “Chúng tôi sẽ tuyển 50 người trong năm nay”.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "text" }],
+      "why": "Đoạn trong ngoặc kép không có trong bản ghi."
+    },
+    {
+      "category": "quote",
+      "check": "quote",
+      "expect": "bad",
+      "recordIds": ["tender:IB2600598650-00:1:tender@2026-12-01"],
+      "entityName": "Ngân hàng Chính sách xã hội",
+      "text": "Ngân hàng Chính sách xã hội thông báo “gói thầu trị giá 500 tỷ đồng”.",
+      "refs": [{ "recordId": "tender:IB2600598650-00:1:tender@2026-12-01", "field": "text" }],
+      "why": "Trích dẫn bịa."
+    },
+    {
+      "category": "quote",
+      "check": "quote",
+      "expect": "good",
+      "recordIds": ["vnw:2127650:1:vnw@2026-12-01"],
+      "entityName": "Silkwires Digital Agency",
+      "text": "Silkwires viết: “You will be one of the first sales hires in our AI business”.",
+      "refs": [{ "recordId": "vnw:2127650:1:vnw@2026-12-01", "field": "quote" }],
+      "why": "Trích nguyên văn từ trường quote."
+    }
+  ]
+}

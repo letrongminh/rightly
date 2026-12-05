@@ -21,8 +21,10 @@ import {
   loadProposalRecords,
 } from '../compose/index.ts';
 import { createFakeComposeLlm, FAKE_COMPOSE_MODEL } from '../compose/fake.ts';
+import { countSelectionSets, parseBenchSet, selectionEntryInSet } from '../compose/holdout.ts';
 import { listComposeCandidates } from '../compose/proposal.ts';
 import { loadContentConfig, seedTemplateActive } from '../compose/templates.ts';
+import { loadVerifyFixtures, runVerifyBench } from '../compose/verify-bench.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
 import { removeCard, restoreCard } from '../cards/lifecycle.ts';
@@ -977,7 +979,45 @@ async function commandCompose(argv: string[]): Promise<void> {
   }
 }
 
-/** `worker compose-bench [--fake] [--limit n]` trên tin người đã chọn trong config/selection/ */
+/**
+ * `worker verify-bench` — bộ ca kiểm MÁY (không LLM) cho bộ kiểm nền B1d2.
+ * In tỷ lệ bắt câu sai và tỷ lệ cho qua câu đúng theo từng nhóm.
+ */
+function commandVerifyBench(): void {
+  const fixtures = loadVerifyFixtures(join(REPO_ROOT, 'config', 'content', 'verify_bench.json'));
+  const files = loadContentConfig();
+  const stats = runVerifyBench(fixtures, files.genericNames);
+  let bad = 0;
+  let badCaught = 0;
+  let good = 0;
+  let goodPassed = 0;
+  console.log('nhóm                 kiểm                  bắt/ sai   qua/ đúng');
+  for (const row of stats) {
+    bad += row.bad;
+    badCaught += row.badCaught;
+    good += row.good;
+    goodPassed += row.goodPassed;
+    const recall = row.bad === 0 ? '—' : percent(row.badCaught / row.bad);
+    const pass = row.good === 0 ? '—' : percent(row.goodPassed / row.good);
+    console.log(
+      `${pad(row.category, 21)}${pad(row.check, 18)}` +
+        `${pad(`${row.badCaught}/${row.bad}`, 11)}${pad(`${row.goodPassed}/${row.good}`, 10)}` +
+        `  recall ${recall} · qua ${pass}`,
+    );
+  }
+  console.log(
+    `Tổng: bắt ${badCaught}/${bad} câu sai (${bad === 0 ? '—' : percent(badCaught / bad)}) · ` +
+      `cho qua ${goodPassed}/${good} câu đúng (${good === 0 ? '—' : percent(goodPassed / good)})`,
+  );
+  if (badCaught !== bad || goodPassed !== good) {
+    process.exitCode = 1;
+    console.log('✖ bộ kiểm máy chưa đạt 100% ở mọi nhóm');
+  } else {
+    console.log('✓ bộ kiểm máy bắt 100% câu sai và cho qua 100% câu đúng');
+  }
+}
+
+/** `worker compose-bench [--fake] [--limit n] [--set tune|holdout|all]` trên tin người đã chọn */
 async function commandComposeBench(argv: string[]): Promise<void> {
   const { dbPath, configPath, sourcesDir } = paths();
   const cfg = loadWorkerConfig(configPath);
@@ -987,6 +1027,7 @@ async function commandComposeBench(argv: string[]): Promise<void> {
     const selectionDir = join(REPO_ROOT, 'config', 'selection');
     const limit = positiveIntOption(argv, 'limit', 20);
     const fake = flag(argv, 'fake');
+    const set = parseBenchSet(option(argv, 'set'));
     const llm = fake ? createFakeComposeLlm() : createFptLlm(cfg.select.model);
     // Tuổi tin trong bộ đo tính theo lúc chụp dữ liệu, không theo hôm nay. `--as-of <ISO>` để ghi đè.
     const asOf = option(argv, 'as-of');
@@ -1000,13 +1041,17 @@ async function commandComposeBench(argv: string[]): Promise<void> {
     let deferredCards = 0;
     let tokens = 0;
 
-    for (const file of readdirSync(selectionDir)
+    const selections = readdirSync(selectionDir)
       .filter((name) => name.endsWith('.json'))
-      .sort((a, b) => a.localeCompare(b))) {
+      .sort((a, b) => a.localeCompare(b))
+      .map((file) => JSON.parse(readFileSync(join(selectionDir, file), 'utf8')) as SelectionFile);
+    const setCounts = countSelectionSets(selections);
+    console.log(
+      `[compose-bench] bộ ${set}: tune ${setCounts.tune} · holdout ${setCounts.holdout} · all ${setCounts.all}`,
+    );
+
+    for (const selection of selections) {
       if (cards >= limit) break;
-      const selection = JSON.parse(
-        readFileSync(join(selectionDir, file), 'utf8'),
-      ) as SelectionFile;
       if (!Array.isArray(selection.entries) || selection.entries.length === 0) continue;
 
       let records = loadRunRecords(db, selection.source, selection.run);
@@ -1024,6 +1069,7 @@ async function commandComposeBench(argv: string[]): Promise<void> {
 
       for (const entry of selection.entries) {
         if (cards >= limit) break;
+        if (!selectionEntryInSet(selection, entry, set)) continue;
         const externalIds = entry.ids.map(String);
         const idMap = recordIdsByExternal(db, selection.source, selection.run, externalIds);
         const recordIds = [...new Set(externalIds.flatMap((id) => idMap.get(id) ?? []))];
@@ -1342,6 +1388,10 @@ async function main(): Promise<void> {
   }
   if (command === 'compose-bench') {
     await commandComposeBench(argv);
+    return;
+  }
+  if (command === 'verify-bench') {
+    commandVerifyBench();
     return;
   }
   if (command === 'purge') {

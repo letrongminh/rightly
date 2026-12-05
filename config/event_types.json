@@ -7,6 +7,7 @@
   "hiring": {
    "status": "đang dùng",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "tuyen_dung",
     "label": "Tuyển dụng"
@@ -154,6 +155,7 @@
   "tender": {
    "status": "đang dùng",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "mo_thau",
     "label": "Mời thầu"
@@ -247,6 +249,7 @@
   "ad_running": {
    "status": "đang dùng",
    "evidence_class": "secondary",
+   "freshness": "observed",
    "reason": {
     "code": "quang_cao",
     "label": "Đang chạy quảng cáo"
@@ -344,6 +347,7 @@
   "discussion": {
    "status": "đang dùng",
    "evidence_class": "firsthand",
+   "freshness": "occurred",
    "reason": {
     "code": "thao_luan",
     "label": "Thảo luận"
@@ -444,6 +448,7 @@
   "complaint": {
    "status": "đang dùng",
    "evidence_class": "firsthand",
+   "freshness": "occurred",
    "reason": {
     "code": "than_phien",
     "label": "Than phiền"
@@ -543,6 +548,7 @@
   "tender_award": {
    "status": "chờ nguồn",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "ket_qua_thau",
     "label": "Kết quả thầu"
@@ -635,6 +641,7 @@
   "funding": {
    "status": "chờ nguồn",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "goi_von",
     "label": "Gọi vốn"
@@ -729,6 +736,7 @@
   "launch": {
    "status": "đang dùng",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "ra_mat",
     "label": "Ra mắt"
@@ -927,6 +935,7 @@
   "price_change": {
    "status": "chờ nguồn",
    "evidence_class": "secondary",
+   "freshness": "observed",
    "reason": {
     "code": "doi_gia",
     "label": "Đổi giá"
@@ -1006,6 +1015,7 @@
   "leadership_change": {
    "status": "chờ nguồn",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "thay_doi_lanh_dao",
     "label": "Thay đổi lãnh đạo"
@@ -1079,6 +1089,7 @@
   "social_post": {
    "status": "đang dùng",
    "evidence_class": "firsthand",
+   "freshness": "occurred",
    "reason": {
     "code": "mang_xa_hoi",
     "label": "Bài trên mạng xã hội"
@@ -1222,6 +1233,7 @@
   "attention": {
    "status": "đang dùng",
    "evidence_class": "secondary",
+   "freshness": "occurred",
    "reason": {
     "code": "duoc_ban",
     "label": "Được chú ý"
@@ -1340,6 +1352,7 @@
   "repo_launch": {
    "status": "đang dùng",
    "evidence_class": "firsthand",
+   "freshness": "occurred",
    "reason": {
     "code": "ma_nguon_mo_moi",
     "label": "Mã nguồn mở mới"

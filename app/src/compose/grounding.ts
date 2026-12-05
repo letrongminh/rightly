@@ -283,6 +283,12 @@ function wordNumberMentions(text: string): NumberMention[] {
     const prev = tokens[start - 1]?.word ?? '';
     const next = tokens[i]?.word ?? '';
     const wordCount = meaningful.length;
+    // Đơn vị đứng một mình: "tỷ lệ" là danh từ, không phải 1 tỷ; "500 tỷ" đã
+    // được số chữ số bắt rồi. Chỉ nhận khi đứng trước một đơn vị đếm được.
+    if (!meaningful.some((word) => isDigitWord(word))) {
+      if (/^\d/u.test(prev)) continue;
+      if (!CLASSIFIERS.has(next)) continue;
+    }
     const contextual =
       isMộtNửa ||
       wordCount > 1 ||
