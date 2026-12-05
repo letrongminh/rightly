@@ -171,7 +171,32 @@ function validateSourceConfig(raw: unknown, file: string): SourceConfig {
   if (spec.capMonth !== undefined && (typeof spec.capMonth !== 'number' || !Number.isFinite(spec.capMonth) || spec.capMonth < 0)) {
     throw new Error(`Bản khai ${config.id}: spec.capMonth phải là số >= 0`);
   }
+  // Cờ pháp lý công khai (D11): nếu có thì phải là boolean; thiếu = tắt.
+  for (const key of ['publicDisplay', 'publicIndex'] as const) {
+    if (config[key] !== undefined && typeof config[key] !== 'boolean') {
+      throw new Error(`Bản khai ${config.id}: ${key} phải là true hoặc false`);
+    }
+    if (spec[key] !== undefined && typeof spec[key] !== 'boolean') {
+      throw new Error(`Bản khai ${config.id}: spec.${key} phải là true hoặc false`);
+    }
+  }
   return config;
+}
+
+/** Cờ hiển thị/lập chỉ mục công khai theo nguồn (D11); mặc định TẮT, thiếu = tắt. */
+export interface PublicFlags {
+  publicDisplay: boolean;
+  publicIndex: boolean;
+}
+
+/**
+ * Đọc `publicDisplay` / `publicIndex` từ bản khai. Nhận cả khoá ở gốc lẫn trong
+ * `spec`; chỉ đúng `true` mới bật (agent không tự bật — điều #8, D11).
+ */
+export function publicFlagsOf(config: SourceConfig): PublicFlags {
+  const flag = (key: 'publicDisplay' | 'publicIndex'): boolean =>
+    config[key] === true || config.spec[key] === true;
+  return { publicDisplay: flag('publicDisplay'), publicIndex: flag('publicIndex') };
 }
 
 /** Bản khai bị từ chối trước khi ghi DB: chỉ giữ đường dẫn khoá, không giữ nội dung. */

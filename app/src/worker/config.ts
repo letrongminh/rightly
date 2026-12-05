@@ -20,6 +20,29 @@ export interface SelectConfig {
   bench: SelectBenchConfig;
 }
 
+/**
+ * Bộ viết `compose` (kien-truc/07 §5, B1d1). B1a1 chỉ khai cấu hình; ngân sách
+ * token chung đọc `reserveTokens` để `select` chừa phần cho compose.
+ */
+export interface ComposeConfig {
+  /** Token/ngày chừa lại cho compose; select chỉ dùng tới trần trừ phần này. */
+  reserveTokens: number;
+  /** Model cho lượt kiểm chéo; bỏ trống thì dùng cùng model với compose. */
+  verifierModel: string | null;
+  /** Hạn cuối thử lại compose (giờ VN); quá hạn thì đăng bằng chữ mẫu. */
+  fallbackDeadline: string;
+}
+
+/** Khuôn bản tin (kien-truc/06 §7, §8): mặc định nếu CPO chưa chốt. */
+export interface IssueConfig {
+  /** Giờ tự chốt số (giờ VN). */
+  closeAt: string;
+  /** Giờ gửi số (giờ VN). */
+  sendAt: string;
+  /** Số thẻ tối đa mỗi số; thẻ dư sang số sau. */
+  maxCards: number;
+}
+
 /** Cấu hình worker, đọc từ `config/worker.json` (S2). */
 export interface WorkerConfig {
   timezone: string;
@@ -46,6 +69,10 @@ export interface WorkerConfig {
   };
   /** Phanh chọn tin bằng LLM (S5a). Thiếu khối thì dùng mặc định. */
   select: SelectConfig;
+  /** Bộ viết `compose`. Thiếu khối thì dùng mặc định. */
+  compose: ComposeConfig;
+  /** Khuôn bản tin. Thiếu khối thì dùng mặc định. */
+  issue: IssueConfig;
 }
 
 const TOP_KEYS = new Set([
@@ -60,6 +87,8 @@ const TOP_KEYS = new Set([
   'notify',
   'purge',
   'select',
+  'compose',
+  'issue',
 ]);
 
 const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
@@ -67,6 +96,8 @@ const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
 const PURGE_KEYS = new Set(['days', 'deleteFiles']);
 const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxPublishPerBatch', 'maxTokensPerDay', 'bench']);
 const SELECT_BENCH_KEYS = new Set(['minRecall', 'maxFalsePublish']);
+const COMPOSE_KEYS = new Set(['reserveTokens', 'verifierModel', 'fallbackDeadline']);
+const ISSUE_KEYS = new Set(['closeAt', 'sendAt', 'maxCards']);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
   model: 'fpt-gemma',
@@ -75,6 +106,18 @@ export const DEFAULT_SELECT_CONFIG: SelectConfig = {
   maxPublishPerBatch: 3,
   maxTokensPerDay: 400_000,
   bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
+};
+
+export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
+  reserveTokens: 60_000,
+  verifierModel: null,
+  fallbackDeadline: '07:30',
+};
+
+export const DEFAULT_ISSUE_CONFIG: IssueConfig = {
+  closeAt: '07:45',
+  sendAt: '08:00',
+  maxCards: 10,
 };
 
 function assertPlainObject(value: unknown, path: string): Record<string, unknown> {
@@ -132,11 +175,56 @@ function validateHumans(value: unknown): string[] {
   return humans;
 }
 
-function validateDailyAt(value: unknown): string {
+function validateClock(value: unknown, path: string): string {
   if (typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
-    throw new Error('worker.json: dailyAt phải dạng HH:MM (00:00–23:59)');
+    throw new Error(`worker.json: ${path} phải dạng HH:MM (00:00–23:59)`);
   }
   return value;
+}
+
+function validateDailyAt(value: unknown): string {
+  return validateClock(value, 'dailyAt');
+}
+
+function validateComposeConfig(value: unknown): ComposeConfig {
+  if (value === undefined) return DEFAULT_COMPOSE_CONFIG;
+  const raw = assertPlainObject(value, 'compose');
+  assertNoUnknownKeys(raw, COMPOSE_KEYS, 'compose');
+  let verifierModel: string | null = DEFAULT_COMPOSE_CONFIG.verifierModel;
+  if (raw.verifierModel === null) {
+    verifierModel = null;
+  } else if (raw.verifierModel !== undefined) {
+    if (typeof raw.verifierModel !== 'string' || raw.verifierModel.trim().length === 0) {
+      throw new Error('worker.json: compose.verifierModel phải là chuỗi tên model (null nếu không dùng)');
+    }
+    verifierModel = raw.verifierModel.trim();
+  }
+  return {
+    reserveTokens: assertNumber(
+      raw.reserveTokens ?? DEFAULT_COMPOSE_CONFIG.reserveTokens,
+      'compose.reserveTokens',
+      { min: 0, integer: true },
+    ),
+    verifierModel,
+    fallbackDeadline: validateClock(
+      raw.fallbackDeadline ?? DEFAULT_COMPOSE_CONFIG.fallbackDeadline,
+      'compose.fallbackDeadline',
+    ),
+  };
+}
+
+function validateIssueConfig(value: unknown): IssueConfig {
+  if (value === undefined) return DEFAULT_ISSUE_CONFIG;
+  const raw = assertPlainObject(value, 'issue');
+  assertNoUnknownKeys(raw, ISSUE_KEYS, 'issue');
+  return {
+    closeAt: validateClock(raw.closeAt ?? DEFAULT_ISSUE_CONFIG.closeAt, 'issue.closeAt'),
+    sendAt: validateClock(raw.sendAt ?? DEFAULT_ISSUE_CONFIG.sendAt, 'issue.sendAt'),
+    maxCards: assertNumber(raw.maxCards ?? DEFAULT_ISSUE_CONFIG.maxCards, 'issue.maxCards', {
+      min: 1,
+      integer: true,
+    }),
+  };
 }
 
 function validateSelectConfig(value: unknown): SelectConfig {
@@ -236,6 +324,8 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
       deleteFiles: purgeRaw.deleteFiles,
     },
     select: validateSelectConfig(object.select),
+    compose: validateComposeConfig(object.compose),
+    issue: validateIssueConfig(object.issue),
   };
 }
 

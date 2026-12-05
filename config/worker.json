@@ -29,5 +29,14 @@
       "minRecall": 0.7,
       "maxFalsePublish": 0.2
     }
+  },
+  "compose": {
+    "reserveTokens": 60000,
+    "fallbackDeadline": "07:30"
+  },
+  "issue": {
+    "closeAt": "07:45",
+    "sendAt": "08:00",
+    "maxCards": 10
   }
 }

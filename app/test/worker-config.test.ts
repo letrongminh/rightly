@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadWorkerConfig, validateWorkerConfig } from '../src/worker/config.ts';
+import {
+  DEFAULT_COMPOSE_CONFIG,
+  DEFAULT_ISSUE_CONFIG,
+  loadWorkerConfig,
+  validateWorkerConfig,
+} from '../src/worker/config.ts';
 import { REAL_WORKER_CONFIG, workerConfig } from './worker-helpers.ts';
 
 test('config/worker.json thật đọc và kiểm được', () => {
@@ -13,6 +18,8 @@ test('config/worker.json thật đọc và kiểm được', () => {
   assert.deepEqual(cfg.humans, ['CPO', 'Lev']);
   assert.deepEqual(cfg.autoPause, { consecutiveErrors: 3, consecutiveZero: 2, dropVs7dPct: 50 });
   assert.deepEqual(cfg.notify, { mode: 'dry', dedupeMinutes: 60 });
+  assert.deepEqual(cfg.compose, DEFAULT_COMPOSE_CONFIG);
+  assert.deepEqual(cfg.issue, DEFAULT_ISSUE_CONFIG);
 });
 
 test('khoá lạ hoặc giá trị sai đều throw', () => {
@@ -45,5 +52,70 @@ test('config: humans phải là mảng không rỗng chuỗi; notify live bị t
   assert.throws(
     () => validateWorkerConfig({ ...base, notify: { mode: 'live', dedupeMinutes: 60 } }),
     /live.*S2/,
+  );
+});
+
+test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai bị từ chối', () => {
+  const { compose: _compose, issue: _issue, ...withoutBlocks } = workerConfig();
+  const defaults = validateWorkerConfig(withoutBlocks);
+  assert.deepEqual(defaults.compose, {
+    reserveTokens: 60_000,
+    verifierModel: null,
+    fallbackDeadline: '07:30',
+  });
+  assert.deepEqual(defaults.issue, { closeAt: '07:45', sendAt: '08:00', maxCards: 10 });
+
+  const base = workerConfig();
+  assert.equal(
+    validateWorkerConfig({ ...base, compose: { ...base.compose, reserveTokens: 0 } }).compose
+      .reserveTokens,
+    0,
+    '0 hợp lệ (không chừa token)',
+  );
+  assert.equal(
+    validateWorkerConfig({ ...base, compose: { ...base.compose, verifierModel: ' gemma ' } }).compose
+      .verifierModel,
+    'gemma',
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, compose: { ...base.compose, reserveTokens: -1 } }),
+    /compose.reserveTokens/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, compose: { ...base.compose, reserveTokens: 1.5 } }),
+    /compose.reserveTokens/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, compose: { ...base.compose, verifierModel: '  ' } }),
+    /compose.verifierModel/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, compose: { ...base.compose, fallbackDeadline: '7:30' } }),
+    /compose.fallbackDeadline/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, compose: { ...base.compose, extra: 1 } }),
+    /khoá lạ/,
+  );
+
+  assert.throws(
+    () => validateWorkerConfig({ ...base, issue: { ...base.issue, closeAt: '24:00' } }),
+    /issue.closeAt/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, issue: { ...base.issue, sendAt: '08:0' } }),
+    /issue.sendAt/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, issue: { ...base.issue, maxCards: 0 } }),
+    /issue.maxCards/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, issue: { ...base.issue, maxCards: 2.5 } }),
+    /issue.maxCards/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, issue: { ...base.issue, extra: 1 } }),
+    /khoá lạ/,
   );
 });

@@ -24,6 +24,8 @@ export function workerConfig(overrides: {
   notify?: Partial<WorkerConfig['notify']>;
   purge?: Partial<WorkerConfig['purge']>;
   select?: Partial<WorkerConfig['select']>;
+  compose?: Partial<WorkerConfig['compose']>;
+  issue?: Partial<WorkerConfig['issue']>;
 } = {}): WorkerConfig {
   return {
     timezone: overrides.timezone ?? 'Asia/Ho_Chi_Minh',
@@ -56,6 +58,18 @@ export function workerConfig(overrides: {
       maxTokensPerDay: 400_000,
       bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
       ...overrides.select,
+    },
+    compose: {
+      reserveTokens: 60_000,
+      verifierModel: null,
+      fallbackDeadline: '07:30',
+      ...overrides.compose,
+    },
+    issue: {
+      closeAt: '07:45',
+      sendAt: '08:00',
+      maxCards: 10,
+      ...overrides.issue,
     },
   };
 }
