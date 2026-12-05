@@ -69,6 +69,10 @@ import type { StopFlag } from './service.ts';
 import { attachStopSignals, runServiceLoop } from './service.ts';
 import { runOnce } from './run.ts';
 import { scheduleDay } from './scheduler.ts';
+import { runDailyTasks } from './daily.ts';
+import { closeIssue, issueCandidates, rankIssueCards } from '../publish/issue.ts';
+import { deleteReader } from '../readers/retention.ts';
+import type { DailyState } from './daily.ts';
 import { syncSources } from './sync.ts';
 import { atVnTime, vnDay } from './time.ts';
 
@@ -333,6 +337,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
   try {
     syncSources(db, sourcesDir, new Date());
     const schedule = scheduleDay(db, cfg, new Date());
+    runDailyTasks(db, cfg, new Date(), {}, (message) => console.log(message));
     if (schedule.scheduled.length > 0) {
       console.log(
         `Đã đặt ${schedule.scheduled.filter((item) => item.created).length} việc mới; ` +
@@ -382,6 +387,7 @@ async function loopCommand(argv: string[]): Promise<void> {
   const stop: StopFlag = { requested: false };
   const detachSignals = attachStopSignals(stop);
   let lastSettleAt = 0;
+  const dailyState: DailyState = {};
 
   try {
     syncSources(db, sourcesDir, new Date());
@@ -398,6 +404,8 @@ async function loopCommand(argv: string[]): Promise<void> {
         },
         schedule: (at) => {
           scheduleDay(db, cfg, at);
+          // Chốt số 07:45 và xoá dữ liệu người đọc quá hạn (B1c).
+          runDailyTasks(db, cfg, at, dailyState, (message) => console.log(message));
         },
         run: async (at) => {
           await runOnce(
@@ -1347,6 +1355,82 @@ function commandReaderInvite(argv: string[]): void {
 }
 
 /** `worker issue send <số> [--base <url>]` — in link ký cho người chưa /start. */
+function atOption(argv: string[]): Date {
+  const raw = option(argv, 'at');
+  const at = raw ? new Date(raw) : new Date();
+  if (Number.isNaN(at.getTime())) throw new Error(`--at không phải mốc thời gian: ${raw ?? ''}`);
+  return at;
+}
+
+/** `worker issue close [--at <ISO>] [--force]` — chốt số của ngày VN (B1c). */
+function commandIssueClose(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    const result = closeIssue(db, cfg, atOption(argv), {
+      force: flag(argv, 'force'),
+      actor: option(argv, 'by') ?? 'cli',
+    });
+    const label = {
+      closed: `chốt số #${result.issueNo ?? '?'}`,
+      exists: `số #${result.issueNo ?? '?'} đã có (bất biến)`,
+      skipped: `không chốt (${result.reason ?? '—'})`,
+      wait: `chưa chốt: ${result.reason ?? ''}`,
+      early: `chưa tới giờ chốt ${cfg.issue.closeAt} (dùng --force để chốt ngay)`,
+    }[result.status];
+    console.log(`[issue close] ${result.day}: ${label}`);
+    if (result.cardIds.length > 0) console.log(`  thẻ: ${result.cardIds.join(', ')}`);
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker issue preview [--at <ISO>]` — xem top N sẽ vào số, không ghi gì. */
+function commandIssuePreview(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    const candidates = issueCandidates(db);
+    const ranked = rankIssueCards(candidates, { maxCards: cfg.issue.maxCards, now: atOption(argv) });
+    const headline = db.prepare('SELECT headline_vi FROM card WHERE id = ?');
+    console.log(`[issue preview] ${candidates.length} thẻ đủ điều kiện, lấy ${ranked.length}:`);
+    for (const card of ranked) {
+      const title = (headline.get(card.id) as { headline_vi: string | null } | undefined)?.headline_vi ?? '';
+      console.log(
+        `  ${card.rank}. #${card.id} ${card.sourceId}/${card.lane ?? '—'} điểm ${card.total.toFixed(1)} ` +
+          `(chuyện ${card.score.toFixed(1)} + mới ${card.freshness}) ${title}`,
+      );
+    }
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker reader delete <mã người đọc> --by <tên>` — DSAR người đọc, xoá cứng ngay. */
+function commandReaderDelete(argv: string[]): void {
+  const readerId = argv[2];
+  const by = option(argv, 'by');
+  if (!readerId || !by) throw new Error('Dùng: worker reader delete <mã người đọc> --by <tên>');
+  const { dbPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    const result = deleteReader(db, readerId, { actor: by });
+    if (!result.found) {
+      console.log(`[reader delete] không có người đọc ${readerId}`);
+      return;
+    }
+    console.log(
+      `[reader delete] đã xoá: ${Object.entries(result.rows)
+        .map(([table, n]) => `${table} ${n}`)
+        .join(' · ')}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
 function commandIssueSend(argv: string[], issueArg: string | undefined): void {
   const { dbPath, configPath } = paths();
   const cfg = loadWorkerConfig(configPath);
@@ -1556,14 +1640,26 @@ async function main(): Promise<void> {
       commandReaderInvite(argv);
       return;
     }
-    throw new Error('Dùng: worker reader invite <tên hiển thị> | --file <đường dẫn>');
+    if (argv[1] === 'delete') {
+      commandReaderDelete(argv);
+      return;
+    }
+    throw new Error('Dùng: worker reader invite <tên hiển thị> | --file <đường dẫn> | delete <mã> --by <tên>');
   }
   if (command === 'issue') {
     if (argv[1] === 'send') {
       commandIssueSend(argv, argv[2]);
       return;
     }
-    throw new Error('Dùng: worker issue send <số>');
+    if (argv[1] === 'close') {
+      commandIssueClose(argv);
+      return;
+    }
+    if (argv[1] === 'preview') {
+      commandIssuePreview(argv);
+      return;
+    }
+    throw new Error('Dùng: worker issue close [--at <ISO>] [--force] | preview [--at <ISO>] | send <số>');
   }
   if (command === 'publish') {
     await commandPublish(argv);

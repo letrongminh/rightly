@@ -31,6 +31,16 @@ export default async function LoginPage() {
               Đăng xuất
             </button>
           </form>
+          <h2>Xoá tài khoản</h2>
+          <p>
+            Xoá ngay tài khoản và mọi dữ liệu gắn với nó: phiên đăng nhập, phản hồi, hồ sơ, lượt đọc.
+            Không khôi phục được.
+          </p>
+          <form method="post" action="/api/xoa-tai-khoan" data-confirm="Xoá tài khoản và mọi dữ liệu? Không khôi phục được.">
+            <button className="btn" type="submit">
+              Xoá tài khoản và dữ liệu
+            </button>
+          </form>
           <p>
             <a href="/">Về Radar →</a>
           </p>

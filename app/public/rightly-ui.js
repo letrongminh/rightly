@@ -229,6 +229,13 @@
       });
   });
 
+  /* Hành động không hoàn tác được (xoá tài khoản) hỏi lại trước khi gửi. */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var message = form && form.getAttribute ? form.getAttribute('data-confirm') : null;
+    if (message && !window.confirm(message)) event.preventDefault();
+  });
+
   /* ---------- beacon đo đọc (kien-truc/07 §6.4) ---------- */
 
   var params = new URLSearchParams(location.search);

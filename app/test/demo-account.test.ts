@@ -135,3 +135,23 @@ test('phản hồi: khách bị từ chối; người đăng nhập ghi, đổi,
   const guest = (await handleFeedbackState(db, new Request('http://localhost/api/phan-hoi'), NOW).json()) as { signedIn: boolean };
   assert.equal(guest.signedIn, false);
 });
+
+test('xoá tài khoản trên web: khách bị đưa về đăng nhập; người đăng nhập bị xoá cứng và mất phiên', async (t) => {
+  const { db } = createTempDb(t);
+  const { handleAccountDelete } = await import('../src/reader/session-http.ts');
+  const readerId = ensureDemoReader(db, NOW);
+  const { token } = createSession(db, readerId, NOW);
+  const req = (cookie?: string) =>
+    new Request('http://localhost/api/xoa-tai-khoan', {
+      method: 'POST',
+      headers: { host: 'localhost', ...(cookie ? { cookie: `rightly_session=${cookie}` } : {}) },
+    });
+  const guest = handleAccountDelete(db, req(), NOW);
+  assert.equal(guest.headers.get('location'), '/dang-nhap');
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM reader').get() as { n: number }).n, 1);
+  const done = handleAccountDelete(db, req(token), NOW);
+  assert.equal(done.status, 303);
+  assert.match(done.headers.get('set-cookie') ?? '', /Max-Age=0/u);
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM reader').get() as { n: number }).n, 0);
+  assert.equal(readerOfSession(db, token, NOW), null);
+});

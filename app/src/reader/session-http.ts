@@ -1,4 +1,5 @@
 import type { Db } from '../db/connect.ts';
+import { deleteReader } from '../readers/retention.ts';
 import {
   SESSION_COOKIE,
   createSession,
@@ -91,4 +92,13 @@ export async function handleFeedbackPost(db: Db, request: Request, now = new Dat
   if (value !== null && value !== 'worth' && value !== 'not_fit') return json({ error: 'value' }, 400);
   if (!setFeedback(db, reader.id, cardId, value as FeedbackValue | null, now)) return json({ error: 'card' }, 404);
   return json({ ok: true, card_id: cardId, value });
+}
+
+/** POST /api/xoa-tai-khoan — người đọc tự xoá tài khoản và mọi dữ liệu gắn với mình (DSAR, xoá cứng ngay). */
+export function handleAccountDelete(db: Db, request: Request, now = new Date()): Response {
+  if (!sameOrigin(request)) return new Response('Sai nguồn yêu cầu.', { status: 403 });
+  const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
+  if (!reader) return redirect('/dang-nhap');
+  deleteReader(db, reader.id, { now, actor: 'reader' });
+  return redirect('/?da-xoa=1', sessionCookie(request, '', 0));
 }

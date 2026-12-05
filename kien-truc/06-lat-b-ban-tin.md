@@ -448,12 +448,12 @@ Lane A: B1a1 → B1a2 → B1c. Lane B: B1d1 → B1d2. Lane C: B1b. Lane D: B2a. 
 
 ### 14.9. Việc thi công
 
-- [ ] **T1 (P1, người ~1 ngày / CC ~2 giờ)** — B1a1 — migration 007 và CLI. Từ: E-A3, OV 1, 9, 10. Kiểm: test migration + upsert thật.
+- [x] **T1 (P1, người ~1 ngày / CC ~2 giờ)** — B1a1 — migration 007 và CLI. Từ: E-A3, OV 1, 9, 10. Kiểm: test migration + upsert thật.
 - [ ] **T2 (P1, ~1 ngày / ~2 giờ)** — B1a2 — Telegram thật, long polling, bộ gửi riêng. Từ: E-A1, E-A2, OV 7, 8, 17. Kiểm: test server giả.
-- [ ] **T3 (P1, ~1 ngày / ~2 giờ)** — B1b — publish tự động, khoá chuyện, chỉ mục, sửa `pipeline.mjs`. Từ: OV 3, 6, 16. Kiểm: `feed-check --db` 0 lỗi.
-- [ ] **T4 (P1, ~1 ngày / ~2 giờ)** — B1d1 — bộ viết compose, ngân sách chung. Từ: E-A5, OV 4, 12. Kiểm: một template trọn đường.
+- [x] **T3 (P1, ~1 ngày / ~2 giờ)** — B1b — publish tự động, khoá chuyện, chỉ mục, sửa `pipeline.mjs`. Từ: OV 3, 6, 16. Kiểm: `feed-check --db` 0 lỗi.
+- [x] **T4 (P1, ~1 ngày / ~2 giờ)** — B1d1 — bộ viết compose, ngân sách chung. Từ: E-A5, OV 4, 12. Kiểm: một template trọn đường.
 - [ ] **T5 (P1, ~1 ngày / ~2 giờ)** — B1d2 — kiểm còn lại, kiểm chéo, compose-bench ≥ 70%. Từ: E-A4, E-A6, OV 13. Kiểm: compose-bench thật.
-- [ ] **T6 (P1, ~4 giờ / ~1 giờ)** — B1c — chốt số theo lịch. Từ: OV 5. Kiểm: test lịch.
+- [x] **T6 (P1, ~4 giờ / ~1 giờ)** — B1c — chốt số theo lịch. Từ: OV 5. Kiểm: test lịch. (05/12/2026: chốt số 07:45/hạn chót 08:30, bộ xếp hạng tất định, DSAR người đọc, xoá theo thời hạn lưu; phần gửi link ký qua Telegram chờ B1a2.)
 - [ ] **T7 (P1, ~4 giờ / ~1 giờ)** — B3a — deploy mỏng 09/12. Từ: OV 2. Kiểm: số thử mở trên tên miền thật.
 - [ ] **T8 (P2, ~2 giờ / ~20 phút)** — B5 — bot nhắn khảo sát 21/12, 23/12. Từ: E-A6. Kiểm: test lịch.
 

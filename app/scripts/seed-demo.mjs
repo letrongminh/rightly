@@ -410,31 +410,14 @@ async function seedLlmMode(db) {
       `(vào ${summary.tokensIn}/ra ${summary.tokensOut})`,
   );
 
-  // Khẳng định #1 của seed-demo: số #1 phải có thẻ đã đăng.
-  const top = db
-    .prepare(
-      `SELECT id, published_at, score FROM card
-        WHERE status = 'published'
-        ORDER BY score DESC, published_at DESC, id ASC
-        LIMIT 10`,
-    )
-    .all();
-  if (top.length === 0) {
-    problem('số #1 không có thẻ nào đã đăng');
+  // Số #1 chốt bằng ĐÚNG hàm chốt số của Publisher (B1c), không ghép tay.
+  const { closeIssue } = await import('../src/publish/issue.ts');
+  const closed = closeIssue(db, cfg, new Date(), { force: true, actor: 'seed-demo' });
+  if (closed.status !== 'closed' && closed.status !== 'exists') {
+    problem(`số #1 không chốt được (${closed.status}: ${closed.reason ?? '—'})`);
     return;
   }
-  const day = vnDay(top[0].published_at) || vnDay(nowIso());
-  db.prepare(
-    `INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at)
-     VALUES (1, ?, ?, NULL, ?)`,
-  ).run(day, nowIso(), nowIso());
-  top.forEach((row, index) => {
-    db.prepare('INSERT INTO issue_card (issue_no, card_id, position) VALUES (1, ?, ?)').run(
-      row.id,
-      index + 1,
-    );
-  });
-  console.log(`✓ khẳng định #1: số #1 có ${top.length} thẻ đã đăng (ngày ${day})`);
+  console.log(`✓ khẳng định #1: số #${closed.issueNo} có ${closed.cardIds.length} thẻ đã đăng (ngày ${closed.day})`);
   const origins = db
     .prepare(
       `SELECT text_origin, COUNT(*) AS n FROM card WHERE status = 'published'
