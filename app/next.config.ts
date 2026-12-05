@@ -10,6 +10,23 @@ const librarySuffix =
 const nextConfig: NextConfig = {
   output: 'standalone',
   serverExternalPackages: ['better-sqlite3', 'sqlite-vec'],
+  async headers() {
+    return [
+      {
+        // Link ký `/b/<số>?r=` không được rò mã sang nguồn khi bấm ra ngoài (07 §6.4).
+        source: '/b/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
+      {
+        source: '/',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=60, s-maxage=60' }],
+      },
+      {
+        source: '/nguon',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=300, s-maxage=300' }],
+      },
+    ];
+  },
   outputFileTracingIncludes: {
     '/*': [
       `./node_modules/better-sqlite3/prebuilds/${process.platform}-${process.arch}.node`,

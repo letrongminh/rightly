@@ -1,0 +1,98 @@
+/** Tiện ích hiển thị cho app đọc: ngày giờ Việt Nam, nhãn làn/chủ đề, cắt chữ, escape HTML. */
+
+export const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+const DATE_FORMATTER = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+const WEEKDAY_FORMATTER = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: TIME_ZONE,
+  weekday: 'long',
+});
+
+/** "02/12/2026" theo giờ Việt Nam; chuỗi hỏng trả "—". */
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return DATE_FORMATTER.format(date);
+}
+
+/** "Thứ Tư 02/12/2026" từ ngày VN dạng YYYY-MM-DD. */
+export function formatVnDay(day: string): string {
+  const date = new Date(`${day}T12:00:00+07:00`);
+  if (Number.isNaN(date.getTime())) return day;
+  const weekday = WEEKDAY_FORMATTER.format(date);
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatDate(date.toISOString())}`;
+}
+
+/** Ngày của một mốc ISO nếu chỉ cần phần ngày. */
+export function dateOf(iso: string | null | undefined): string {
+  return formatDate(iso);
+}
+
+export const LANE_LABELS: Record<string, string> = {
+  product: 'Sản phẩm',
+  invest: 'Đầu tư',
+  event: 'Sự kiện',
+  demand: 'Nỗi đau đang lên',
+};
+
+export const LANE_ORDER = ['product', 'invest', 'event'] as const;
+
+export function laneLabel(lane: string | null | undefined): string {
+  if (!lane) return 'Tin';
+  return LANE_LABELS[lane] ?? lane;
+}
+
+export function laneClass(lane: string | null | undefined): string {
+  return lane && LANE_LABELS[lane] ? `lane-${lane}` : 'lane-event';
+}
+
+const TAG_LABELS: Record<string, string> = {
+  'segment:saas': 'SaaS',
+  'segment:ai-consulting': 'Tư vấn AI',
+  'segment:public-sector': 'Khu vực công',
+  'product:competitor-tool': 'Công cụ đối thủ',
+  'topic:ai-tooling': 'Công cụ AI',
+  'topic:market': 'Thị trường',
+  'topic:ai-adoption': 'Ứng dụng AI',
+  'segment:public_sector': 'Khu vực công',
+};
+
+/** Nhãn đọc được của một nhãn chọn tin trong `config/selection`; lạ thì lấy phần sau dấu hai chấm. */
+export function tagLabel(tag: string): string {
+  if (TAG_LABELS[tag]) return TAG_LABELS[tag];
+  const index = tag.indexOf(':');
+  return index >= 0 ? tag.slice(index + 1) : tag;
+}
+
+/** Cắt ở ranh giới từ, không cắt giữa từ (DESIGN §4, F12). */
+export function clipWords(text: string, max: number): string {
+  const clean = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const head = (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.!?-]+$/, '');
+  return `${head}…`;
+}
+
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** ISO ngắn gọn cho thuộc tính thời gian; rỗng nếu hỏng. */
+export function isoOrEmpty(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}

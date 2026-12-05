@@ -1,0 +1,68 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Chính sách riêng tư',
+  description: 'RIGHTLY giữ dữ liệu đọc trong bao lâu và dùng cookie nào.',
+};
+
+/** `/chinh-sach` — bản nháp, câu chữ chờ CPO duyệt (kien-truc/06 §4). */
+export default function PrivacyPage() {
+  return (
+    <main className="wrap" data-page="privacy">
+      <div className="page-head">
+        <h1>Chính sách riêng tư</h1>
+        <p className="sub">Bản nháp · câu chữ chờ CPO duyệt</p>
+      </div>
+      <p className="draft-note">Bản nháp, CPO duyệt câu chữ.</p>
+
+      <div className="prose">
+        <h2>RIGHTLY đo gì</h2>
+        <p>
+          RIGHTLY ghi lượt mở số, lượt mở một tin và lượt bấm sang nguồn để biết bản tin có được đọc
+          không. Không ghi nội dung bạn đọc, không dựng hồ sơ quảng cáo, không bán dữ liệu.
+        </p>
+        <p>
+          Khách chưa đăng nhập: mặc định chỉ đếm gộp. Nếu bạn bấm <strong>Đồng ý</strong> ở banner
+          cookie, RIGHTLY đặt một mã ngẫu nhiên (<code>anon_id</code>) để đếm lượt đọc của cùng một
+          trình duyệt. Không đồng ý thì các dòng đo vẫn được ghi nhưng không có mã trình duyệt.
+        </p>
+
+        <h2>Cookie RIGHTLY đặt</h2>
+        <ul>
+          <li>
+            <code>rightly_consent</code>: lựa chọn đồng ý hoặc không đồng ý, giữ 1 năm.
+          </li>
+          <li>
+            <code>anon_id</code>: mã ngẫu nhiên cho trình duyệt đã đồng ý, giữ 90 ngày.
+          </li>
+          <li>
+            <code>rightly-theme</code>: chế độ sáng/tối bạn chọn, lưu trong trình duyệt (localStorage).
+          </li>
+        </ul>
+
+        <h2>Thời hạn lưu</h2>
+        <ul>
+          <li>Lượt đọc (<code>read_event</code>) và cookie <code>anon_id</code>: 90 ngày.</li>
+          <li>Câu nối cá nhân sinh sẵn: tới khi tin bị gỡ, tối đa 90 ngày.</li>
+          <li>Bản ghi gửi số và cập nhật Telegram: 90 ngày.</li>
+          <li>Phiên đăng nhập: tới khi hết hạn hoặc bị thu hồi, rồi xoá.</li>
+          <li>Câu trả lời khảo sát: 12 tháng.</li>
+          <li>
+            Tài khoản, hồ sơ, phản hồi tin và liên kết chia sẻ: tới khi bạn xoá tài khoản hoặc gửi
+            yêu cầu xoá dữ liệu.
+          </li>
+          <li>Bản sao lưu Litestream: 30 ngày.</li>
+        </ul>
+
+        <h2>Xoá dữ liệu</h2>
+        <p>
+          Yêu cầu xoá dữ liệu được xử lý trong vòng 72 giờ và xoá cứng khỏi các bảng liên quan. Bản
+          đã xoá có thể còn trong bản sao lưu tối đa 30 ngày.
+        </p>
+
+        <h2>Liên hệ</h2>
+        <p>RIGHTLY sẽ công bố địa chỉ liên hệ chính thức trước khi mở đăng nhập cho người đọc.</p>
+      </div>
+    </main>
+  );
+}

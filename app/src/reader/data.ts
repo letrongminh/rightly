@@ -1,0 +1,317 @@
+import type { Db } from '../db/connect.ts';
+import { demoPublicEnabled, filterPublicCards, flagsOfSource, sourceIdsOfRecordIds } from './public.ts';
+import type { PublicFlags, SourceFlagRow } from './public.ts';
+import { laneLabel, tagLabel } from './format.ts';
+
+/**
+ * Truy vấn đọc cho app công khai (B2a). Chỉ đọc; không ghi.
+ *
+ * Nguồn của một thẻ suy ra từ `card.record_ids_json` (record_id bắt đầu bằng
+ * source_id, xem `repo.sourceRecordId`). Thẻ dựa vào nhiều nguồn thì hiện khi
+ * MỌI nguồn đều bật `publicDisplay` (D11).
+ */
+
+export interface CardRow {
+  id: number;
+  entity_id: string;
+  story_id: string;
+  headline_vi: string | null;
+  body_vi: string | null;
+  consequence_vi: string | null;
+  record_ids_json: string;
+  lane: string | null;
+  tags_json: string;
+  score: number | null;
+  status: string;
+  removed_at: string | null;
+  published_at: string | null;
+  created_at: string;
+  text_origin: string | null;
+}
+
+export interface SourceRowView extends SourceFlagRow {
+  tier: string;
+  kind: string;
+  provider_ref: string | null;
+  updated_at: string;
+  flags: PublicFlags;
+  lane: string | null;
+  connector: string | null;
+  legalPurpose: string | null;
+}
+
+export interface SourceRecordRow {
+  record_id: string;
+  source_id: string;
+  url: string | null;
+  title: string | null;
+  quote: string | null;
+  published_at: string | null;
+  link_status: string;
+}
+
+export interface CardView extends CardRow {
+  sourceIds: string[];
+  sourceId: string | null;
+  sourceName: string;
+  sourceUrl: string | null;
+  sourceQuote: string | null;
+  sourceDate: string | null;
+  tags: string[];
+  tagLabels: string[];
+}
+
+export interface ReaderSnapshot {
+  sources: SourceRowView[];
+  sourceMap: Map<string, SourceRowView>;
+  cards: CardView[];
+  visible: CardView[];
+  hidden: CardView[];
+  hiddenBySource: Record<string, number>;
+  demoPublic: boolean;
+}
+
+const CARD_COLUMNS = `id, entity_id, story_id, headline_vi, body_vi, consequence_vi,
+  record_ids_json, lane, tags_json, score, status, removed_at, published_at,
+  created_at, text_origin`;
+
+function parseJsonArray(text: string): unknown[] {
+  try {
+    const value = JSON.parse(text) as unknown;
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+export function loadSources(db: Db): SourceRowView[] {
+  const rows = db
+    .prepare(
+      `SELECT id, name, tier, kind, provider_ref, config_json, updated_at
+         FROM source
+        WHERE archived_at IS NULL
+        ORDER BY name COLLATE NOCASE, id`,
+    )
+    .all() as Array<{
+    id: string;
+    name: string;
+    tier: string;
+    kind: string;
+    provider_ref: string | null;
+    config_json: string;
+    updated_at: string;
+  }>;
+
+  return rows.map((row) => {
+    let config: Record<string, unknown> = {};
+    try {
+      const parsed = JSON.parse(row.config_json) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        config = parsed as Record<string, unknown>;
+      }
+    } catch {
+      config = {};
+    }
+    const spec =
+      config.spec && typeof config.spec === 'object' && !Array.isArray(config.spec)
+        ? (config.spec as Record<string, unknown>)
+        : {};
+    const source =
+      config.source && typeof config.source === 'object' && !Array.isArray(config.source)
+        ? (config.source as Record<string, unknown>)
+        : {};
+    const legal =
+      spec.legal && typeof spec.legal === 'object' && !Array.isArray(spec.legal)
+        ? (spec.legal as Record<string, unknown>)
+        : {};
+    return {
+      id: row.id,
+      name: row.name,
+      tier: row.tier,
+      kind: row.kind,
+      provider_ref: row.provider_ref,
+      config_json: row.config_json,
+      updated_at: row.updated_at,
+      flags: flagsOfSource(row),
+      lane: typeof source.lane === 'string' ? source.lane : null,
+      connector: typeof spec.connector === 'string' ? spec.connector : null,
+      legalPurpose: typeof legal.purpose === 'string' ? legal.purpose : null,
+    };
+  });
+}
+
+export function listCardRows(db: Db, options: { publishedOnly?: boolean } = {}): CardRow[] {
+  const where = options.publishedOnly === false ? '' : "WHERE status = 'published'";
+  return db
+    .prepare(
+      `SELECT ${CARD_COLUMNS}
+         FROM card
+         ${where}
+        ORDER BY (score IS NULL), score DESC, published_at DESC, id DESC`,
+    )
+    .all() as CardRow[];
+}
+
+export function getCardRow(db: Db, id: number): CardRow | undefined {
+  return db.prepare(`SELECT ${CARD_COLUMNS} FROM card WHERE id = ?`).get(id) as CardRow | undefined;
+}
+
+function loadRecords(db: Db, recordIds: string[]): Map<string, SourceRecordRow> {
+  const map = new Map<string, SourceRecordRow>();
+  const unique = [...new Set(recordIds)].filter((id) => id.length > 0);
+  for (let start = 0; start < unique.length; start += 400) {
+    const chunk = unique.slice(start, start + 400);
+    const placeholders = chunk.map(() => '?').join(', ');
+    const rows = db
+      .prepare(
+        `SELECT record_id, source_id, url, title, quote, published_at, link_status
+           FROM source_record
+          WHERE record_id IN (${placeholders})`,
+      )
+      .all(...chunk) as SourceRecordRow[];
+    for (const row of rows) map.set(row.record_id, row);
+  }
+  return map;
+}
+
+export function buildCardViews(
+  db: Db,
+  rows: CardRow[],
+  sourcesInput?: SourceRowView[],
+): { cards: CardView[]; sources: SourceRowView[]; sourceMap: Map<string, SourceRowView> } {
+  const sources = sourcesInput ?? loadSources(db);
+  const sourceMap = new Map(sources.map((source) => [source.id, source]));
+  const allRecordIds: string[] = [];
+  const parsedIds = new Map<number, string[]>();
+  for (const row of rows) {
+    const ids = parseJsonArray(row.record_ids_json).filter(
+      (item): item is string => typeof item === 'string',
+    );
+    parsedIds.set(row.id, ids);
+    allRecordIds.push(...ids);
+  }
+  const records = loadRecords(db, allRecordIds);
+
+  const cards = rows.map((row): CardView => {
+    const sourceIds = sourceIdsOfRecordIds(row.record_ids_json);
+    const ids = parsedIds.get(row.id) ?? [];
+    const primaryRecordId = ids[0] ?? null;
+    const primary = primaryRecordId ? records.get(primaryRecordId) : undefined;
+    const linked = ids
+      .map((id) => records.get(id))
+      .find((record) => record !== undefined && typeof record.url === 'string' && record.url.length > 0);
+    const primarySourceId = primary?.source_id ?? sourceIds[0] ?? null;
+    const tags = parseJsonArray(row.tags_json).filter((item): item is string => typeof item === 'string');
+    return {
+      ...row,
+      sourceIds,
+      sourceId: primarySourceId,
+      sourceName: primarySourceId ? (sourceMap.get(primarySourceId)?.name ?? primarySourceId) : 'Không rõ nguồn',
+      sourceUrl: linked?.url ?? null,
+      sourceQuote: linked?.quote ?? null,
+      sourceDate: row.published_at ?? linked?.published_at ?? null,
+      tags,
+      tagLabels: tags.map(tagLabel),
+    };
+  });
+
+  return { cards, sources, sourceMap };
+}
+
+export interface SnapshotOptions {
+  demoPublic?: boolean;
+  env?: NodeJS.ProcessEnv;
+}
+
+export function loadSnapshot(db: Db, options: SnapshotOptions = {}): ReaderSnapshot {
+  const sources = loadSources(db);
+  const sourceMap = new Map(sources.map((source) => [source.id, source]));
+  const { cards } = buildCardViews(db, listCardRows(db), sources);
+  const demoPublic = options.demoPublic ?? demoPublicEnabled(options.env ?? process.env);
+  const filtered = filterPublicCards(cards, sourceMap, { demoPublic });
+  return {
+    sources,
+    sourceMap,
+    cards,
+    visible: filtered.visible,
+    hidden: filtered.hidden,
+    hiddenBySource: filtered.hiddenBySource,
+    demoPublic,
+  };
+}
+
+export interface IssueRow {
+  issue_no: number;
+  day_vn: string;
+  closed_at: string | null;
+  sent_at: string | null;
+  created_at: string;
+}
+
+/** Số đã chốt mới nhất (Radar dùng cho mục "Số gần nhất"). */
+export function latestClosedIssue(db: Db): IssueRow | null {
+  const row = db
+    .prepare(
+      `SELECT issue_no, day_vn, closed_at, sent_at, created_at
+         FROM issue
+        WHERE closed_at IS NOT NULL
+        ORDER BY issue_no DESC
+        LIMIT 1`,
+    )
+    .get() as IssueRow | undefined;
+  return row ?? null;
+}
+
+/** Số công khai: chỉ tồn tại khi đã chốt; chưa chốt/không có → null (trang trả 404). */
+export function getClosedIssue(db: Db, issueNo: number): IssueRow | null {
+  if (!Number.isInteger(issueNo) || issueNo <= 0) return null;
+  const row = db
+    .prepare(
+      `SELECT issue_no, day_vn, closed_at, sent_at, created_at
+         FROM issue
+        WHERE issue_no = ? AND closed_at IS NOT NULL`,
+    )
+    .get(issueNo) as IssueRow | undefined;
+  return row ?? null;
+}
+
+export function issueCardRows(db: Db, issueNo: number): CardRow[] {
+  return db
+    .prepare(
+      `SELECT ${CARD_COLUMNS
+        .split(',')
+        .map((column) => `c.${column.trim()}`)
+        .join(', ')}
+         FROM issue_card ic
+         JOIN card c ON c.id = ic.card_id
+        WHERE ic.issue_no = ?
+        ORDER BY ic.position ASC, c.id ASC`,
+    )
+    .all(issueNo) as CardRow[];
+}
+
+export function removedIssueCards(db: Db, issueNo: number): number {
+  const row = db
+    .prepare(
+      `SELECT count(*) AS n
+         FROM issue_card ic
+         JOIN card c ON c.id = ic.card_id
+        WHERE ic.issue_no = ? AND c.status = 'removed'`,
+    )
+    .get(issueNo) as { n: number };
+  return row.n;
+}
+
+/** Thẻ cùng chuyện (cùng `story_id`), đã lọc công khai. */
+export function sameStoryCards(
+  snapshot: ReaderSnapshot,
+  storyId: string,
+  excludeId: number,
+  limit = 4,
+): CardView[] {
+  return snapshot.visible.filter((card) => card.story_id === storyId && card.id !== excludeId).slice(0, limit);
+}
+
+export function cardLaneLabel(lane: string | null): string {
+  return laneLabel(lane);
+}
