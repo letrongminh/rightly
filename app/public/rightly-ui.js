@@ -212,7 +212,8 @@
     openTimer = setTimeout(function () {
       openSent = true;
       openTimer = null;
-      beacon(openKind);
+      var cardId = openKind === 'card_open' && main ? main.getAttribute('data-card') : null;
+      beacon(openKind, cardId);
     }, 5000);
   }
 
