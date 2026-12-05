@@ -11,8 +11,16 @@ import { runBench } from '../select/bench.ts';
 import type { SelectionFile } from '../select/bench.ts';
 import { createFakeLlm, FAKE_MODEL_VERSION } from '../select/fake.ts';
 import { createFptLlm } from '../select/llm.ts';
-import { loadRunRecords } from '../select/records.ts';
+import { loadRunRecords, recordIdsByExternal } from '../select/records.ts';
 import { selectRecords } from '../select/select.ts';
+import {
+  applyComposedText,
+  composeCard,
+  loadProposal,
+  loadProposalRecords,
+} from '../compose/index.ts';
+import { createFakeComposeLlm, FAKE_COMPOSE_MODEL } from '../compose/fake.ts';
+import { listComposeCandidates } from '../compose/proposal.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
 import { removeCard, restoreCard } from '../cards/lifecycle.ts';
@@ -689,7 +697,12 @@ async function commandSelect(argv: string[]): Promise<void> {
         `Nguồn ${sourceId}/${runId}: chưa có bản ghi trong DB — chạy worker import-data trước`,
       );
     }
-    const common = { packId: 'tu-van-ai', select: cfg.select, now: new Date() };
+    const common = {
+      packId: 'tu-van-ai',
+      select: cfg.select,
+      compose: cfg.compose,
+      now: new Date(),
+    };
 
     if (flag(argv, 'dry')) {
       const preview = await selectRecords(
@@ -774,6 +787,7 @@ async function commandSelectBench(argv: string[]): Promise<void> {
       selections,
       llm: fake ? createFakeLlm() : createFptLlm(cfg.select.model),
       select: cfg.select,
+      compose: cfg.compose,
       now: new Date(),
       modelVersion: fake ? FAKE_MODEL_VERSION : cfg.select.model,
       ensureImported: (sourceId) => {
@@ -838,6 +852,222 @@ async function commandSelectBench(argv: string[]): Promise<void> {
     const outPath = join(outDir, `select-bench-${stamp}.json`);
     writeFileSync(outPath, JSON.stringify({ fake, ...report }, null, 2));
     console.log(`Báo cáo: ${outPath}`);
+  } finally {
+    db.close();
+  }
+}
+
+function positiveIntOption(argv: string[], name: string, fallback: number): number {
+  const raw = option(argv, name);
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error(`--${name} phải là số nguyên > 0, nhận ${raw}`);
+  }
+  return value;
+}
+
+/** `worker compose [--source s] [--limit n] [--proposal id] [--template id] [--dry]` */
+async function commandCompose(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    const sourceId = option(argv, 'source');
+    const limit = positiveIntOption(argv, 'limit', 20);
+    const templateId = option(argv, 'template');
+    const proposalArg = option(argv, 'proposal');
+    const cardArg = option(argv, 'card');
+    const cardId = cardArg === undefined ? null : Number(cardArg);
+    if (cardArg !== undefined && (!Number.isInteger(cardId) || (cardId as number) <= 0)) {
+      throw new Error(`--card phải là số nguyên > 0, nhận ${cardArg}`);
+    }
+    const sectionOption = option(argv, 'section');
+    if (sectionOption !== undefined && sectionOption !== 'lead' && sectionOption !== 'item') {
+      throw new Error('--section chỉ nhận lead hoặc item');
+    }
+    const section = sectionOption === 'lead' ? 'lead' : 'item';
+
+    const single = proposalArg ? loadProposal(db, Number(proposalArg)) : null;
+    const proposals = single ? [single] : proposalArg ? [] : listComposeCandidates(db, { sourceId, limit });
+    if (proposalArg && proposals.length === 0) {
+      throw new Error(`Không có đề xuất id ${proposalArg}`);
+    }
+    if (proposals.length === 0) {
+      console.log('[compose] không có đề xuất nào đang chờ viết');
+      return;
+    }
+
+    const dry = flag(argv, 'dry');
+    const fake = flag(argv, 'fake');
+    const llm = dry
+      ? async () => ({ text: '', tokensIn: 0, tokensOut: 0 })
+      : fake
+        ? createFakeComposeLlm()
+        : createFptLlm(cfg.select.model);
+    const modelVersion = fake ? FAKE_COMPOSE_MODEL : cfg.select.model;
+    if (!dry && !fake) {
+      console.error('[compose] KHÔNG có --fake: sẽ gọi LLM thật theo cfg.select.model');
+    }
+
+    let ready = 0;
+    let deferred = 0;
+    for (const proposal of proposals) {
+      const records = loadProposalRecords(db, proposal);
+      const result = await composeCard(db, proposal, {
+        llm,
+        now: new Date(),
+        compose: cfg.compose,
+        modelVersion,
+        templateId,
+        section,
+        cardId,
+        dryRun: dry,
+        records,
+        log: (message) => console.error(message),
+      });
+      if (dry) {
+        console.log(result.status === 'deferred' && result.prompt ? result.prompt : '(không có prompt)');
+        console.log(
+          `\n[compose --dry] đề xuất ${proposal.id ?? '—'} · template ${result.templateId ?? '—'}@` +
+            `${result.templateVersion ?? '—'} · KHÔNG gọi LLM.`,
+        );
+        return;
+      }
+      if (result.status === 'published-ready') {
+        ready += 1;
+        console.log(
+          `  đề xuất ${proposal.id}: ĐẠT · ${result.text.templateId}@${result.text.templateVersion} · ` +
+            `${result.tokensIn + result.tokensOut} token`,
+        );
+        console.log(`    ${result.text.tieuDe}`);
+        console.log(`    ${result.text.tomTat}`);
+        console.log(`    ${result.text.nhanDinh}`);
+        if (cardId !== null) {
+          applyComposedText(db, cardId, result);
+          console.log(`    đã ghi chữ vào thẻ ${cardId} (text_origin=llm)`);
+          break;
+        }
+      } else {
+        deferred += 1;
+        console.log(
+          `  đề xuất ${proposal.id}: HOÃN (${result.reason}) · ${result.issues
+            .map((issue) => issue.message)
+            .join('; ')}`,
+        );
+      }
+    }
+    console.log(`[compose] ${ready} đạt · ${deferred} hoãn · ${proposals.length} đề xuất`);
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker compose-bench [--fake] [--limit n]` trên tin người đã chọn trong config/selection/ */
+async function commandComposeBench(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    const selectionDir = join(REPO_ROOT, 'config', 'selection');
+    const limit = positiveIntOption(argv, 'limit', 20);
+    const fake = flag(argv, 'fake');
+    const llm = fake ? createFakeComposeLlm() : createFptLlm(cfg.select.model);
+    const modelVersion = fake ? FAKE_COMPOSE_MODEL : cfg.select.model;
+    if (!fake) console.error('[compose-bench] KHÔNG có --fake: sẽ gọi LLM thật');
+
+    const perCheck = new Map<string, { pass: number; fail: number }>();
+    const reasons = new Map<string, number>();
+    let cards = 0;
+    let full = 0;
+    let deferredCards = 0;
+    let tokens = 0;
+
+    for (const file of readdirSync(selectionDir)
+      .filter((name) => name.endsWith('.json'))
+      .sort((a, b) => a.localeCompare(b))) {
+      if (cards >= limit) break;
+      const selection = JSON.parse(
+        readFileSync(join(selectionDir, file), 'utf8'),
+      ) as SelectionFile;
+      if (!Array.isArray(selection.entries) || selection.entries.length === 0) continue;
+
+      let records = loadRunRecords(db, selection.source, selection.run);
+      if (records.length === 0) {
+        importDataDir(db, {
+          dataDir: dataDir(),
+          sourceId: selection.source,
+          now: new Date(),
+          log: (message) => console.log(message),
+        });
+        records = loadRunRecords(db, selection.source, selection.run);
+      }
+      if (records.length === 0) continue;
+      const byId = new Map(records.map((record) => [record.recordId, record]));
+
+      for (const entry of selection.entries) {
+        if (cards >= limit) break;
+        const externalIds = entry.ids.map(String);
+        const idMap = recordIdsByExternal(db, selection.source, selection.run, externalIds);
+        const recordIds = [...new Set(externalIds.flatMap((id) => idMap.get(id) ?? []))];
+        if (recordIds.length === 0) continue;
+        const entryRecords = recordIds
+          .map((id) => byId.get(id))
+          .filter((record): record is NonNullable<typeof record> => record !== undefined);
+        const proposal = {
+          id: null,
+          sourceId: selection.source,
+          runId: selection.run,
+          recordIds,
+          entityId: null,
+          entityName: entry.name,
+          lane: entry.lane ?? null,
+          tags: entry.tags ?? [],
+          reason: null,
+        };
+        const result = await composeCard(db, proposal, {
+          llm,
+          now: new Date(),
+          compose: cfg.compose,
+          modelVersion,
+          records: entryRecords,
+          section: 'item',
+        });
+        cards += 1;
+        tokens += result.tokensIn + result.tokensOut;
+        if (result.status === 'published-ready') full += 1;
+        else {
+          deferredCards += 1;
+          reasons.set(result.reason, (reasons.get(result.reason) ?? 0) + 1);
+        }
+        for (const check of result.checks) {
+          if (!check.blocking) continue;
+          const row = perCheck.get(check.name) ?? { pass: 0, fail: 0 };
+          if (check.passed) row.pass += 1;
+          else row.fail += 1;
+          perCheck.set(check.name, row);
+        }
+      }
+    }
+
+    console.log('kiểm                     đạt     trượt   tỷ lệ đạt');
+    for (const [name, row] of perCheck) {
+      const total = row.pass + row.fail;
+      console.log(
+        `${pad(name, 24)}${pad(String(row.pass), 8)}${pad(String(row.fail), 8)}` +
+          `${total === 0 ? '—' : percent(row.pass / total)}`,
+      );
+    }
+    console.log(
+      `Đạt trọn: ${full}/${cards} (${cards === 0 ? '—' : percent(full / cards)}) · ` +
+        `hoãn ${deferredCards} · ${tokens} token` +
+        (reasons.size > 0
+          ? ` · lý do: ${[...reasons].map(([reason, n]) => `${reason}×${n}`).join(', ')}`
+          : '') +
+        (fake ? ' · LLM giả (không gọi mạng)' : ''),
+    );
   } finally {
     db.close();
   }
@@ -1089,6 +1319,14 @@ async function main(): Promise<void> {
   }
   if (command === 'select-bench') {
     await commandSelectBench(argv);
+    return;
+  }
+  if (command === 'compose') {
+    await commandCompose(argv);
+    return;
+  }
+  if (command === 'compose-bench') {
+    await commandComposeBench(argv);
     return;
   }
   if (command === 'purge') {

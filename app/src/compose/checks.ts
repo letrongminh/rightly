@@ -1,0 +1,232 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { allSentences, joinSentences } from './parse.ts';
+import type {
+  ComposeCheck,
+  ComposeCheckContext,
+  ComposeCheckResult,
+  ComposeIssue,
+  ComposeOutput,
+} from './types.ts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const VOICE_LINT_PATH = join(HERE, '..', '..', '..', 'config', 'voice_lint.json');
+
+interface VoiceLint {
+  banned_phrases?: string[];
+  banned_patterns?: { id: string; pattern: string; label?: string }[];
+  max_words_per_sentence?: number;
+  sentence_separators?: string;
+}
+
+let voiceCache: VoiceLint | null = null;
+
+export function loadVoiceLint(path: string = VOICE_LINT_PATH): VoiceLint {
+  if (voiceCache && path === VOICE_LINT_PATH) return voiceCache;
+  const config = JSON.parse(readFileSync(path, 'utf8')) as VoiceLint;
+  if (path === VOICE_LINT_PATH) voiceCache = config;
+  return config;
+}
+
+/**
+ * Tách câu đúng đặc tả 07 §5: `(?<=[.!?;])\\s+`. Dấu chấm giữa hai chữ số
+ * (`1.000.000`) và viết tắt (`TP.HCM`) không có khoảng trắng ngay sau dấu chấm
+ * nên không bị tách; không dùng split theo từng dấu câu như voiceLint cũ.
+ */
+export function splitSentences(text: string): string[] {
+  const value = String(text ?? '').trim();
+  if (value.length === 0) return [];
+  return value
+    .split(/(?<=[.!?;])\s+/u)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+}
+
+function wordCount(sentence: string): number {
+  return sentence.split(/\s+/u).filter(Boolean).length;
+}
+
+function issue(check: string, message: string, offendingText?: string, warning = false): ComposeIssue {
+  return offendingText === undefined
+    ? { check, message, warning }
+    : { check, message, offendingText, warning };
+}
+
+function outputText(output: ComposeOutput): string {
+  return [output.tieuDe.text, joinSentences(output.tomTat), joinSentences(output.nhanDinh)]
+    .filter(Boolean)
+    .join(' ');
+}
+
+const shapeCheck: ComposeCheck = {
+  name: 'shape',
+  blocking: true,
+  run: (context) => context.shapeIssues,
+};
+
+const lengthCheck: ComposeCheck = {
+  name: 'length',
+  blocking: true,
+  run: (context) => {
+    if (!context.output) return [];
+    const issues: ComposeIssue[] = [];
+    const limits: [string, string, number | undefined][] = [
+      ['tieu_de', context.output.tieuDe.text, context.template.output.tieu_de?.max_chars],
+      ['tom_tat', joinSentences(context.output.tomTat), context.template.output.tom_tat?.max_chars],
+      [
+        'nhan_dinh',
+        joinSentences(context.output.nhanDinh),
+        context.template.output.nhan_dinh?.max_chars,
+      ],
+    ];
+    for (const [name, text, max] of limits) {
+      if (max !== undefined && text.length > max) {
+        issues.push(
+          issue('length', `${name} dài ${text.length} ký tự, tối đa ${max}`, text.slice(0, 200)),
+        );
+      }
+    }
+    return issues;
+  },
+};
+
+const voiceCheck: ComposeCheck = {
+  name: 'voice',
+  blocking: true,
+  run: (context) => {
+    if (!context.output) return [];
+    const config = loadVoiceLint();
+    const text = outputText(context.output);
+    const low = text.toLowerCase();
+    const issues: ComposeIssue[] = [];
+    for (const phrase of config.banned_phrases ?? []) {
+      if (low.includes(phrase.toLowerCase())) {
+        issues.push(issue('voice', `cụm bị cấm "${phrase}"`, phrase));
+      }
+    }
+    for (const pattern of config.banned_patterns ?? []) {
+      const found = new RegExp(pattern.pattern, 'iu').exec(text);
+      if (found) {
+        issues.push(
+          issue('voice', `mẫu bị cấm "${pattern.label ?? pattern.id}"`, found[0]),
+        );
+      }
+    }
+    if (text.includes('!')) issues.push(issue('voice', 'dấu "!" ngoài câu trích gốc', '!'));
+    const maxWords = config.max_words_per_sentence ?? 25;
+    // Kiểm từng câu của từng trường: tiêu đề không có dấu chấm cuối nên nếu nối
+    // cả bài lại sẽ bị tính chung với câu đầu của Tóm tắt (báo lỗi sai).
+    for (const sentence of allSentences(context.output).flatMap((item) =>
+      splitSentences(item.text),
+    )) {
+      const words = wordCount(sentence);
+      if (words > maxWords) {
+        issues.push(issue('voice', `câu dài ${words} từ (tối đa ${maxWords})`, sentence));
+      }
+    }
+    return issues;
+  },
+};
+
+const linkCheck: ComposeCheck = {
+  name: 'link',
+  blocking: true,
+  run: (context) => {
+    if (!context.output) return [];
+    const text = outputText(context.output);
+    const match = /(?:https?:\/\/|www\.)\S+/iu.exec(text);
+    return match ? [issue('link', 'chữ có URL; link nguồn do code gắn', match[0])] : [];
+  },
+};
+
+const VIETNAMESE_LETTER =
+  /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/iu;
+
+const languageCheck: ComposeCheck = {
+  name: 'language',
+  blocking: false,
+  run: (context) => {
+    if (!context.output) return [];
+    const text = outputText(context.output);
+    const words = text.split(/\s+/u).filter((word) => /[a-zà-ỹ]/iu.test(word));
+    if (words.length < 8) return [];
+    const vietnamese = words.filter((word) => VIETNAMESE_LETTER.test(word)).length;
+    if (vietnamese / words.length >= 0.2) return [];
+    return [
+      issue(
+        'language',
+        `tỷ lệ từ tiếng Việt thấp (${vietnamese}/${words.length}); chỉ cảnh báo, không chặn`,
+        text.slice(0, 200),
+        true,
+      ),
+    ];
+  },
+};
+
+function ageDays(iso: string, now: Date): number | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return Math.max(0, Math.floor((now.getTime() - date.getTime()) / 86_400_000));
+}
+
+const eventAgeCheck: ComposeCheck = {
+  name: 'event_age',
+  blocking: true,
+  run: (context) => {
+    if (context.records.length === 0) return [];
+    const ages = context.records
+      .map((record) => record.publishedAt ?? record.observedAt)
+      .map((date) => (date ? ageDays(date, context.now) : null))
+      .filter((age): age is number => age !== null);
+    if (ages.length === 0) return [];
+    const oldest = Math.max(...ages);
+    if (oldest <= context.maxEventAgeDays) return [];
+    return [
+      issue(
+        'event_age',
+        `sự kiện đã ${oldest} ngày, quá hạn ${context.maxEventAgeDays} ngày; hoãn tin`,
+      ),
+    ];
+  },
+};
+
+/** Bộ kiểm của B1d1. B1d2 thêm số/tên/phủ định/gán nhầm/thời gian/chắc chắn/trích dẫn. */
+export const B1D1_CHECKS: ComposeCheck[] = [
+  shapeCheck,
+  lengthCheck,
+  voiceCheck,
+  linkCheck,
+  languageCheck,
+  eventAgeCheck,
+];
+
+/** Điểm mở rộng: B1d2 nối thêm bộ kiểm vào mảng này. */
+export const COMPOSE_CHECKS: ComposeCheck[] = [...B1D1_CHECKS];
+
+export function runChecks(
+  context: ComposeCheckContext,
+  extra: ComposeCheck[] = [],
+): ComposeCheckResult[] {
+  const byName = new Map<string, ComposeCheck>();
+  for (const check of [...COMPOSE_CHECKS, ...extra]) byName.set(check.name, check);
+  return [...byName.values()].map((check) => {
+    const issues = check.run(context);
+    return {
+      name: check.name,
+      blocking: check.blocking,
+      passed: issues.filter((item) => item.warning !== true).length === 0,
+      issues,
+    };
+  });
+}
+
+export function blockingIssues(results: ComposeCheckResult[]): ComposeIssue[] {
+  return results.flatMap((result) =>
+    result.blocking ? result.issues.filter((item) => item.warning !== true) : [],
+  );
+}
+
+export function warningIssues(results: ComposeCheckResult[]): ComposeIssue[] {
+  return results.flatMap((result) => result.issues.filter((item) => item.warning === true));
+}

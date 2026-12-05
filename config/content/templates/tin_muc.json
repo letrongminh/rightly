@@ -1,0 +1,44 @@
+{
+  "id": "tin_muc",
+  "version": 1,
+  "section": "item",
+  "applies_to": {
+    "event_types": ["*"],
+    "lanes": ["product", "invest", "event"]
+  },
+  "inputs": ["record.title", "record.text", "record.url", "record.org_name", "entities", "event_type", "lane"],
+  "output": {
+    "tieu_de": { "max_chars": 90 },
+    "tom_tat": { "max_chars": 220 },
+    "nhan_dinh": { "max_chars": 160 }
+  },
+  "rules": [
+    "Chỉ dùng số và tên có trong DATA.",
+    "Tiêu đề: chủ ngữ là thực thể, động từ là sự kiện.",
+    "Tóm tắt chỉ nói lại điều nguồn nói; không thêm sự kiện mới.",
+    "Nhận định trả lời: người làm sản phẩm AI/automation nên làm gì hay để ý gì.",
+    "Không viết link, không viết địa chỉ email hay số điện thoại.",
+    "Mỗi câu tiếng Việt ngắn, tối đa 25 từ."
+  ],
+  "voice": "prd/00-brand.md §6.2",
+  "examples": [
+    {
+      "input_ref": "data/vnw/records-vnw-20261201T0514.json#vnw:2127650:1:vnw@2026-12-01",
+      "source": {
+        "url": "https://www.vietnamworks.com/business-development-manager-ai-solutions-for-businesses-2127650-jv",
+        "quote": "The role\n• You will be one of the first sales hires in our AI business. Your mission is to acquire and sign new clients, starting with your existing network."
+      },
+      "good": {
+        "tieu_de": "Silkwires tuyển người bán đầu tiên cho mảng giải pháp AI",
+        "tom_tat": "Vị trí Business Development Manager phụ trách mảng AI, bắt đầu từ mạng lưới quen biết rồi mở sang nhà hàng, khách sạn, bán lẻ, sản xuất.",
+        "nhan_dinh": "Đội làm sản phẩm AI nên để ý cách một agency Việt xây kênh bán cho giải pháp AI."
+      },
+      "bad": {
+        "tieu_de": "Silkwires bứt phá với 10 khách hàng mới",
+        "tom_tat": "Silkwires vừa ký 10 khách hàng lớn cho mảng AI.",
+        "nhan_dinh": "Đây là cú đột phá của thị trường AI Việt Nam!"
+      },
+      "why_bad": "Bịa số 10 khách hàng, không có trong nguồn; dùng cụm bị cấm (bứt phá, đột phá) và dấu chấm than."
+    }
+  ]
+}

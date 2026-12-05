@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from '../db/connect.ts';
 import { insertCostEventOnce } from '../db/repo.ts';
-import { DEFAULT_SELECT_CONFIG } from '../worker/config.ts';
+import { llmTokensSpentToday, selectTokenCap } from '../compose/budget.ts';
+import { DEFAULT_COMPOSE_CONFIG, DEFAULT_SELECT_CONFIG } from '../worker/config.ts';
 import type { SelectConfig } from '../worker/config.ts';
 import { sha256Hex } from '../worker/common.ts';
 import { vnDay } from '../worker/time.ts';
@@ -118,6 +119,8 @@ export interface SelectDeps {
   now?: Date;
   /** Ghi đè phanh (test / CLI). Mặc định `DEFAULT_SELECT`. */
   select?: Partial<SelectConfig>;
+  /** Phần token giữ cho `compose`; select chỉ dùng tới trần trừ phần này. */
+  compose?: { reserveTokens?: number };
   /** Tên model ghi vào DB; mặc định `select.model`. */
   modelVersion?: string;
   /** Chỉ dựng prompt lô đầu, không gọi LLM, không ghi DB. */
@@ -572,17 +575,6 @@ function sourceFeedOff(db: Db, sourceId: string): boolean {
   }
 }
 
-function tokensSpentToday(db: Db, today: string): number {
-  const rows = db
-    .prepare('SELECT tokens_in, tokens_out, created_at FROM select_batch')
-    .all() as { tokens_in: number; tokens_out: number; created_at: string }[];
-  let total = 0;
-  for (const row of rows) {
-    if (vnDay(new Date(row.created_at)) === today) total += row.tokens_in + row.tokens_out;
-  }
-  return total;
-}
-
 function insertBatch(
   db: Db,
   input: {
@@ -695,6 +687,11 @@ export async function selectRecords(
   const now = deps.now ?? new Date();
   const nowIso = now.toISOString();
   const today = vnDay(now);
+  // Trần select = trần ngày − phần giữ chỗ cho compose (07 §0.4 mục 2).
+  const tokenCap = selectTokenCap({
+    maxTokensPerDay: config.maxTokensPerDay,
+    reserveTokens: deps.compose?.reserveTokens ?? DEFAULT_COMPOSE_CONFIG.reserveTokens,
+  });
   const allowedTagSet = new Set(tags);
 
   const ordered = [...input.records].sort((a, b) => a.recordId.localeCompare(b.recordId));
@@ -744,10 +741,10 @@ export async function selectRecords(
   }
 
   const result = baseResult();
-  let tokensToday = tokensSpentToday(db, today);
+  let tokensToday = llmTokensSpentToday(db, today);
 
   for (let index = 0; index < batches.length; index += 1) {
-    if (tokensToday >= config.maxTokensPerDay) {
+    if (tokensToday >= tokenCap) {
       result.stoppedReason = 'max_tokens_per_day';
       break;
     }
@@ -918,7 +915,7 @@ export async function selectRecords(
       });
     }
 
-    if (tokensToday >= config.maxTokensPerDay && index < batches.length - 1) {
+    if (tokensToday >= tokenCap && index < batches.length - 1) {
       result.stoppedReason = 'max_tokens_per_day';
       break;
     }

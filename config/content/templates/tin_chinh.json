@@ -1,0 +1,44 @@
+{
+  "id": "tin_chinh",
+  "version": 1,
+  "section": "lead",
+  "applies_to": {
+    "event_types": ["*"],
+    "lanes": ["product", "invest", "event"]
+  },
+  "inputs": ["record.title", "record.text", "record.quote", "record.url", "entities", "event_type", "lane"],
+  "output": {
+    "tieu_de": { "max_chars": 90 },
+    "tom_tat": { "max_chars": 220 },
+    "nhan_dinh": { "max_chars": 280 }
+  },
+  "rules": [
+    "Chỉ dùng số và tên có trong DATA.",
+    "Tiêu đề nêu sự kiện, chủ ngữ là thực thể.",
+    "Tóm tắt chỉ nói lại điều nguồn nói; không thêm sự kiện mới.",
+    "Nhận định dài hơn tin mục, trả lời vì sao người làm AI/automation nên để ý.",
+    "Không viết link, không viết địa chỉ email hay số điện thoại.",
+    "Mỗi câu tiếng Việt ngắn, tối đa 25 từ."
+  ],
+  "voice": "prd/00-brand.md §6.2",
+  "examples": [
+    {
+      "input_ref": "data/tender/records-tdt-20261201T0511.json#tender:IB2600623822-00:1:tender@2026-12-01",
+      "source": {
+        "url": "http://thongtindauthau.com.vn/TimKiemThongBaoMoiThau",
+        "quote": "Mua sắm thường xuyên của Trung tâm Kỹ thuật Thông tấn năm 2026"
+      },
+      "good": {
+        "tieu_de": "Trung tâm Kỹ thuật Thông tấn mua bản quyền phần mềm an toàn thông tin",
+        "tom_tat": "Trung tâm Kỹ thuật Thông tấn mở gói mua sắm thường xuyên năm 2026 cho bản quyền các phần mềm đảm bảo an toàn thông tin.",
+        "nhan_dinh": "Nhà cung cấp phần mềm an toàn thông tin nên xem gói mua sắm này như một điểm vào khu vực cơ quan báo chí."
+      },
+      "bad": {
+        "tieu_de": "Gói thầu 500 tỷ đồng của Trung tâm Kỹ thuật Thông tấn",
+        "tom_tat": "Trung tâm Kỹ thuật Thông tấn chi 500 tỷ đồng mua phần mềm.",
+        "nhan_dinh": "Đây là cơ hội lớn nhất năm cho các nhà cung cấp."
+      },
+      "why_bad": "Bịa số 500 tỷ đồng và dùng lời khẳng định không có trong nguồn."
+    }
+  ]
+}

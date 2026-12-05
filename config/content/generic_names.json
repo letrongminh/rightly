@@ -1,0 +1,24 @@
+{
+  "version": "generic_names@2026-12-05",
+  "note": "Tên chung được miễn kiểm tên riêng ở kien-truc/07 §5 (B1d2). So khớp không phân biệt hoa/thường, theo nguyên token.",
+  "names": [
+    "AI",
+    "API",
+    "B2B",
+    "B2C",
+    "CRM",
+    "ERP",
+    "SaaS",
+    "SDK",
+    "LLM",
+    "RAG",
+    "SEO",
+    "UI",
+    "UX",
+    "Việt Nam",
+    "Hà Nội",
+    "TP.HCM",
+    "Hồ Chí Minh",
+    "Đà Nẵng"
+  ]
+}

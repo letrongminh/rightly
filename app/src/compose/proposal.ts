@@ -1,0 +1,157 @@
+import type { Db } from '../db/connect.ts';
+import { eventTypesByRecord } from '../select/records.ts';
+import type { ComposeIssue, ComposeProposal, ComposeRecord } from './types.ts';
+
+interface ProposalRow {
+  id: number;
+  source_id: string;
+  run_id: string;
+  record_ids_json: string;
+  entity_id: string | null;
+  entity_name: string;
+  lane: string | null;
+  tags_json: string;
+  reason: string | null;
+  status: string;
+  defer_count: number;
+}
+
+function parseIds(value: string): string[] {
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseTags(value: string): string[] {
+  return parseIds(value);
+}
+
+export function proposalFromRow(row: ProposalRow): ComposeProposal {
+  return {
+    id: row.id,
+    sourceId: row.source_id,
+    runId: row.run_id,
+    recordIds: parseIds(row.record_ids_json),
+    entityId: row.entity_id,
+    entityName: row.entity_name,
+    lane: row.lane,
+    tags: parseTags(row.tags_json),
+    reason: row.reason,
+  };
+}
+
+export function loadProposal(db: Db, id: number): ComposeProposal | null {
+  const row = db
+    .prepare(
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
+              tags_json, reason, status, defer_count
+         FROM selection_proposal
+        WHERE id = ?`,
+    )
+    .get(id) as ProposalRow | undefined;
+  return row ? proposalFromRow(row) : null;
+}
+
+/** Đề xuất đang chờ viết: `proposed` (chưa viết) và `compose_deferred` đã tới hạn thử lại. */
+export function listComposeCandidates(
+  db: Db,
+  options: { sourceId?: string; limit?: number; now?: Date } = {},
+): ComposeProposal[] {
+  const limit = options.limit ?? 20;
+  const nowIso = (options.now ?? new Date()).toISOString();
+  const rows = db
+    .prepare(
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
+              tags_json, reason, status, defer_count
+         FROM selection_proposal
+        WHERE status IN ('proposed', 'compose_deferred')
+          AND publish = 1
+          AND (status = 'proposed' OR next_retry_at IS NULL OR next_retry_at <= ?)
+          AND (? IS NULL OR source_id = ?)
+        ORDER BY
+          CASE status WHEN 'compose_deferred' THEN 0 ELSE 1 END,
+          COALESCE(next_retry_at, '') ASC,
+          id ASC
+        LIMIT ?`,
+    )
+    .all(nowIso, options.sourceId ?? null, options.sourceId ?? null, limit) as ProposalRow[];
+  return rows.map(proposalFromRow);
+}
+
+/** Đọc bản ghi của đề xuất từ đúng lần chạy đã chọn tin. */
+export function loadProposalRecords(db: Db, proposal: ComposeProposal): ComposeRecord[] {
+  if (proposal.recordIds.length === 0) return [];
+  const placeholders = proposal.recordIds.map(() => '?').join(', ');
+  const rows = db
+    .prepare(
+      `SELECT record_id, source_id, external_id, title, text, quote, org_name, url,
+              published_at, observed_at
+         FROM source_record
+        WHERE record_id IN (${placeholders})
+        ORDER BY record_id`,
+    )
+    .all(...proposal.recordIds) as {
+    record_id: string;
+    source_id: string;
+    external_id: string | null;
+    title: string | null;
+    text: string | null;
+    quote: string | null;
+    org_name: string | null;
+    url: string | null;
+    published_at: string | null;
+    observed_at: string;
+  }[];
+  const eventTypes = eventTypesByRecord(
+    db,
+    rows.map((row) => row.record_id),
+  );
+  return rows.map((row) => ({
+    recordId: row.record_id,
+    sourceId: row.source_id,
+    externalId: row.external_id,
+    title: row.title,
+    text: row.text,
+    quote: row.quote,
+    orgName: row.org_name,
+    url: row.url,
+    publishedAt: row.published_at,
+    observedAt: row.observed_at,
+    eventTypes: eventTypes.get(row.record_id) ?? [],
+  }));
+}
+
+const RETRY_DELAY_MINUTES = [30, 120, 360, 720];
+
+/** Ghi trạng thái hoãn thật: đếm lần, lý do JSON, hẹn thử lại có giãn cách. */
+export function markComposeDeferred(
+  db: Db,
+  proposalId: number,
+  reason: string,
+  issues: ComposeIssue[],
+  now: Date,
+): { deferCount: number; nextRetryAt: string } {
+  const row = db
+    .prepare('SELECT defer_count FROM selection_proposal WHERE id = ?')
+    .get(proposalId) as { defer_count: number } | undefined;
+  const deferCount = (row?.defer_count ?? 0) + 1;
+  const delay = RETRY_DELAY_MINUTES[Math.min(deferCount - 1, RETRY_DELAY_MINUTES.length - 1)] ?? 720;
+  const nextRetryAt = new Date(now.getTime() + delay * 60_000).toISOString();
+  const payload = JSON.stringify({
+    reason,
+    at: now.toISOString(),
+    issues,
+  });
+  db.prepare(
+    `UPDATE selection_proposal
+        SET status = 'compose_deferred',
+            defer_count = ?,
+            next_retry_at = ?,
+            last_error_json = ?
+      WHERE id = ?`,
+  ).run(deferCount, nextRetryAt, payload.slice(0, 20_000), proposalId);
+  return { deferCount, nextRetryAt };
+}

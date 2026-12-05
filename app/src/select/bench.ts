@@ -76,6 +76,8 @@ export interface BenchOptions {
   selections: SelectionFile[];
   llm: Llm;
   select: SelectConfig;
+  /** Phần token giữ cho compose; bộ đo select cũng không được ăn vào phần này. */
+  compose?: { reserveTokens?: number };
   now: Date;
   packId?: string;
   modelVersion?: string;
@@ -176,6 +178,7 @@ export async function runBench(db: Db, options: BenchOptions): Promise<BenchRepo
           packId,
           now: options.now,
           select: options.select,
+          compose: options.compose,
           modelVersion: options.modelVersion,
           config: options.config,
           log: options.log,
