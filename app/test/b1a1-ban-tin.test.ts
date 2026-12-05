@@ -12,6 +12,7 @@ import { inviteReader, inviteReaders, readInviteNamesFile } from '../src/readers
 import { sendIssue, readerIssueLink } from '../src/readers/issue.ts';
 import { signReaderCode, verifyReaderCode } from '../src/readers/signing.ts';
 import { computeMetrics } from '../src/metrics/metrics.ts';
+import { insertCostEventOnce } from '../src/db/repo.ts';
 import { publicFlagsOf, readSourceConfigs } from '../src/worker/common.ts';
 import type { SourceConfig } from '../src/worker/common.ts';
 import { createTempDb, seedSource } from './helpers.ts';
@@ -499,8 +500,32 @@ test('metrics §5: bỏ read_event sau 23:59 25/12 (giờ VN)', (t) => {
   assert.equal(m.readMet, 0, 'đọc sau hạn không tính');
 });
 
-// ===== Cờ công khai theo nguồn (D11) =====
+// ===== cost_event: khoá chống trùng có origin (OV 12) =====
 
+test('cost_event: cùng (nguồn, lần chạy, loại) khác origin giữ cả hai dòng', (t) => {
+  const { db } = createTempDb(t);
+  seedSource(db, 'alpha');
+  insertSourceRun(db, 'alpha', 1, T0);
+  const runId = (db.prepare('SELECT id FROM source_run LIMIT 1').get() as { id: string }).id;
+  const input = { ts: T0.toISOString(), runId, sourceId: 'alpha', kind: 'llm' as const, amountMicroUsd: 0 };
+
+  const selectCost = insertCostEventOnce(db, { ...input, origin: 'select' });
+  assert.equal(selectCost.created, true);
+  const composeCost = insertCostEventOnce(db, { ...input, origin: 'compose' });
+  assert.equal(composeCost.created, true, 'origin khác → dòng riêng (select vs compose)');
+  assert.equal(insertCostEventOnce(db, { ...input, origin: 'select' }).created, false, 'cùng origin → không nhân đôi');
+
+  // origin NULL vẫn chống trùng với chính nó như trước 007.
+  assert.equal(insertCostEventOnce(db, { ...input, origin: null }).created, true);
+  assert.equal(insertCostEventOnce(db, { ...input, origin: null }).created, false);
+
+  assert.equal(
+    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
+    3,
+  );
+});
+
+// ===== Cờ công khai theo nguồn (D11) =====
 test('publicDisplay/publicIndex: thiếu = tắt, chỉ true mới bật, kiểu sai bị từ chối', (t) => {
   const off = publicFlagsOf({ id: 'x', spec: {} } as SourceConfig);
   assert.deepEqual(off, { publicDisplay: false, publicIndex: false });
