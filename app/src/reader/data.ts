@@ -38,6 +38,15 @@ export interface SourceRowView extends SourceFlagRow {
   lane: string | null;
   connector: string | null;
   legalPurpose: string | null;
+  /** Tên ngắn cho dòng meta: `source.name` của bản khai, bỏ phần trong ngoặc ("VietnamWorks"). */
+  shortName: string;
+}
+
+/** "VietnamWorks (tin tuyển dụng)" → "VietnamWorks"; "X (Twitter) qua Apify" → "X". */
+export function shortSourceName(name: string | undefined | null, fallback: string): string {
+  if (!name) return fallback;
+  const short = name.replace(/\s*\(.*$/, '').replace(/\s+qua\s+.*$/i, '').trim();
+  return short.length > 0 ? short : fallback;
 }
 
 export interface SourceRecordRow {
@@ -136,6 +145,7 @@ export function loadSources(db: Db): SourceRowView[] {
       lane: typeof source.lane === 'string' ? source.lane : null,
       connector: typeof spec.connector === 'string' ? spec.connector : null,
       legalPurpose: typeof legal.purpose === 'string' ? legal.purpose : null,
+      shortName: shortSourceName(typeof source.name === 'string' ? source.name : null, row.name),
     };
   });
 }
@@ -206,7 +216,7 @@ export function buildCardViews(
       ...row,
       sourceIds,
       sourceId: primarySourceId,
-      sourceName: primarySourceId ? (sourceMap.get(primarySourceId)?.name ?? primarySourceId) : 'Không rõ nguồn',
+      sourceName: primarySourceId ? (sourceMap.get(primarySourceId)?.shortName ?? primarySourceId) : 'Không rõ nguồn',
       sourceUrl: linked?.url ?? null,
       sourceQuote: linked?.quote ?? null,
       sourceDate: row.published_at ?? linked?.published_at ?? null,

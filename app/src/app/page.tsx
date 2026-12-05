@@ -103,6 +103,16 @@ export default async function RadarPage({
 
   return (
     <main className="wrap" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
+      <h1 className="screen-label">
+        Radar ·{' '}
+        {new Intl.DateTimeFormat('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          weekday: 'long',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        }).format(new Date())}
+      </h1>
       {filterLabel ? (
         <div className="filter-status">
           <span>Đang xem {filterLabel}</span>
