@@ -41,6 +41,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
       '005_s4_fix.sql',
       '006_select.sql',
       '007_ban_tin.sql',
+      '008_agentic.sql',
     ],
   );
 });

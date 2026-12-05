@@ -64,7 +64,7 @@ test('007: chạy trên DB có dữ liệu S5a — giữ dòng, giữ UNIQUE, gi
     .filter((name) => name.endsWith('.sql'))
     .sort((a, b) => a.localeCompare(b));
   for (const file of files) {
-    if (file === '007_ban_tin.sql') continue;
+    if (file >= '007_ban_tin.sql') continue;
     copyFileSync(join(DEFAULT_MIGRATIONS_DIR, file), join(dir, file));
   }
   migrate(db, dir); // 001–006: lược đồ cũ

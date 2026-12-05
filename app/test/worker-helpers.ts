@@ -63,6 +63,7 @@ export function workerConfig(overrides: {
       reserveTokens: 60_000,
       verifierModel: null,
       fallbackDeadline: '07:30',
+      maxEventAgeDays: 14,
       ...overrides.compose,
     },
     issue: {

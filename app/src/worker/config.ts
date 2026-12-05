@@ -31,6 +31,8 @@ export interface ComposeConfig {
   verifierModel: string | null;
   /** Hạn cuối thử lại compose (giờ VN); quá hạn thì đăng bằng chữ mẫu. */
   fallbackDeadline: string;
+  /** Tuổi tối đa của sự kiện (ngày); quá thì hoãn tin (07 §5). */
+  maxEventAgeDays: number;
 }
 
 /** Khuôn bản tin (kien-truc/06 §7, §8): mặc định nếu CPO chưa chốt. */
@@ -96,7 +98,12 @@ const NOTIFY_KEYS = new Set(['mode', 'dedupeMinutes']);
 const PURGE_KEYS = new Set(['days', 'deleteFiles']);
 const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxPublishPerBatch', 'maxTokensPerDay', 'bench']);
 const SELECT_BENCH_KEYS = new Set(['minRecall', 'maxFalsePublish']);
-const COMPOSE_KEYS = new Set(['reserveTokens', 'verifierModel', 'fallbackDeadline']);
+const COMPOSE_KEYS = new Set([
+  'reserveTokens',
+  'verifierModel',
+  'fallbackDeadline',
+  'maxEventAgeDays',
+]);
 const ISSUE_KEYS = new Set(['closeAt', 'sendAt', 'maxCards']);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
@@ -112,6 +119,7 @@ export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
   reserveTokens: 60_000,
   verifierModel: null,
   fallbackDeadline: '07:30',
+  maxEventAgeDays: 14,
 };
 
 export const DEFAULT_ISSUE_CONFIG: IssueConfig = {
@@ -209,6 +217,11 @@ function validateComposeConfig(value: unknown): ComposeConfig {
     fallbackDeadline: validateClock(
       raw.fallbackDeadline ?? DEFAULT_COMPOSE_CONFIG.fallbackDeadline,
       'compose.fallbackDeadline',
+    ),
+    maxEventAgeDays: assertNumber(
+      raw.maxEventAgeDays ?? DEFAULT_COMPOSE_CONFIG.maxEventAgeDays,
+      'compose.maxEventAgeDays',
+      { min: 1, integer: true },
     ),
   };
 }

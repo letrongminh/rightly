@@ -62,6 +62,7 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
     reserveTokens: 60_000,
     verifierModel: null,
     fallbackDeadline: '07:30',
+    maxEventAgeDays: 14,
   });
   assert.deepEqual(defaults.issue, { closeAt: '07:45', sendAt: '08:00', maxCards: 10 });
 
