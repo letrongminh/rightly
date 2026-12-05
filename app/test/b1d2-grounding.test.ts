@@ -501,3 +501,82 @@ test('tên bịa ghép với AI/API bị bắt; tên lẫn từ chung có thật
   assert.equal(nameIssues(s('Garimpo dùng Google Maps API.'), [rec], 'Garimpo', generic).length, 0);
   assert.equal(nameIssues(s('AI Agent giúp Garimpo.'), [rec], 'Garimpo', generic).length, 0);
 });
+
+// ===== Claude review B1d3: liệt kê tên cách bằng dấu phẩy là nhiều tên =====
+test('liệt kê "A, B, C" kiểm từng tên; tên bịa trong danh sách vẫn bị bắt', async () => {
+  const { nameIssues, namesNeedingEvidence } = await import('../src/compose/grounding.ts');
+  const rec = {
+    recordId: 'r1', sourceId: 'reddit', title: 'Lead tools compared',
+    text: 'We tried HubSpot, Apollo and Clay before moving to Salesforce.',
+    observedAt: '2026-12-01T00:00:00Z', metrics: {}, attrs: {}, dates: {},
+  };
+  const s = (text: string) => ({ text, valueRefs: [{ recordId: 'r1', field: 'text' }], entityRefs: ['e1'], negated: false });
+  assert.deepEqual(namesNeedingEvidence('Nhóm dùng HubSpot, Apollo, Clay và Salesforce.', []), ['HubSpot', 'Apollo', 'Clay', 'Salesforce']);
+  assert.equal(nameIssues(s('Nhóm dùng HubSpot, Apollo, Clay và Salesforce.'), [rec], '', []).length, 0);
+  const bad = nameIssues(s('Nhóm dùng HubSpot, Fooco, Clay.'), [rec], '', []);
+  assert.equal(bad.length, 1);
+  assert.match(bad[0]?.message ?? '', /Fooco/u);
+  // Hai từ viết hoa liền nhau không dấu câu vẫn là một tên.
+  assert.deepEqual(namesNeedingEvidence('Họ chuyển sang Google Maps.', []), ['Google Maps']);
+});
+
+// ===== Claude review B1d3: Auditor đổi dấu gạch/khoảng trắng hay đếm sai vị trí =====
+test('định vị đoạn chứng theo nội dung: dấu gạch, khoảng trắng, đoạn ngắn', async () => {
+  const { locateEvidence } = await import('../src/compose/verifier.ts');
+  const text = 'In 2025 the report lists Vietnam - $5.6B and  Singapore – $13.2B.';
+  const dash = locateEvidence(text, 'Vietnam – $5.6B', 0);
+  assert.ok(dash);
+  assert.equal(text.slice(dash.start, dash.end), 'Vietnam - $5.6B');
+  const space = locateEvidence(text, 'and Singapore', 0);
+  assert.ok(space);
+  assert.equal(text.slice(space.start, space.end), 'and  Singapore');
+  const short = locateEvidence(text, '2025', 40);
+  assert.ok(short);
+  assert.equal(short.start, 3);
+  assert.equal(locateEvidence(text, 'Thailand – $3B', 0), null);
+});
+
+test('kiểm chéo: đoạn chứng bịa bị bỏ; câu có số mà chỉ có đoạn bịa vẫn bị chặn', () => {
+  const { prompt } = verifierPromptFor();
+  prompt.sentences[0] = {
+    ...(prompt.sentences[0] as (typeof prompt.sentences)[number]),
+    text: 'tuyển 3 người bán cho mảng AI',
+  };
+  const raw = {
+    verdicts: [
+      {
+        index: 0,
+        spans: [{ record_id: 'r1', field: 'text', start: 0, end: 12, evidence: '3 sales hires' }],
+        verdict: 'supported',
+      },
+    ],
+  };
+  const result = validateVerdicts(raw, prompt, ['AI'], 'Silkwires Digital Agency');
+  const blocking = result.issues.filter((item) => item.warning !== true);
+  assert.ok(blocking.some((item) => /số "3"/u.test(item.message)));
+  assert.ok(result.issues.some((item) => item.warning === true && /bỏ đoạn này/u.test(item.message)));
+});
+
+// ===== Claude review B1d3: số theo giá trị, chữ số trong mã =====
+test('số trong mã B2B/H100 không phải số; 1.800 khớp 1,800 theo giá trị', async () => {
+  const { numberMentions } = await import('../src/compose/grounding.ts');
+  assert.deepEqual(numberMentions('Bán B2B và B2G trên H100.'), []);
+  assert.deepEqual(numberMentions('GPT-4 ra mắt.').map((m) => m.value), [4]);
+  const { prompt } = verifierPromptFor();
+  const text = 'The role: You will be one of the first sales hires in our AI business.';
+  prompt.sentences[0] = {
+    ...(prompt.sentences[0] as (typeof prompt.sentences)[number]),
+    text: 'gửi 1.800 email mỗi ngày',
+  };
+  const fields = prompt.fields.get('r1') as Record<string, string>;
+  prompt.fields.set('r1', { ...fields, text: `${text} It sends 1,800 emails a day.` });
+  const evidence = 'sends 1,800 emails a day';
+  const raw = {
+    verdicts: [{ index: 0, spans: [{ record_id: 'r1', field: 'text', start: 0, end: 1, evidence }], verdict: 'supported' }],
+  };
+  const ok = validateVerdicts(raw, prompt, ['AI'], 'Silkwires Digital Agency');
+  assert.deepEqual(ok.issues.filter((item) => item.warning !== true), []);
+  prompt.sentences[0] = { ...(prompt.sentences[0] as (typeof prompt.sentences)[number]), text: 'gửi 1.900 email mỗi ngày' };
+  const bad = validateVerdicts(raw, prompt, ['AI'], 'Silkwires Digital Agency');
+  assert.ok(bad.issues.some((item) => item.warning !== true && /1\.900/u.test(item.message)));
+});

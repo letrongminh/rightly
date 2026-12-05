@@ -60,8 +60,10 @@ Với MỖI câu, trả về một mảng "spans" (có thể rỗng) gồm các 
 - field: title | text | quote | org_name;
 - start, end: vị trí ký tự trong đúng trường đó (tính từ 0, end không gồm ký tự cuối);
 - evidence: đúng chuỗi con từ start đến end (nguyên văn).
+Mỗi đoạn chứng là một cụm hay một mệnh đề liền (thường 3–25 từ) chứa số/tên cần chứng; không tách từng từ.
+Tối đa 4 đoạn cho mỗi câu.
 Câu đạt khi MỌI số và MỌI tên trong câu nằm trong HỢP các đoạn chứng. Câu chỉ diễn đạt lại, không có số/tên, được qua dù spans rỗng.
-Trả về DUY NHẤT một khối JSON:
+Trả về DUY NHẤT một khối JSON viết gọn trên một dòng, không thụt lề:
 {"verdicts":[{"index":0,"spans":[{"record_id":"r1","field":"text","start":0,"end":12,"evidence":"…"}],"verdict":"supported"}]}
 verdict: supported | unsupported | contradicted. Không trả 0 phán quyết.`;
 
@@ -195,7 +197,10 @@ function numberInSpan(mention: { raw: string; value: number; kind: 'digit' | 'wo
     String(mention.value),
     mention.raw.replace(/[.,]/gu, ''),
   ]);
-  return [...forms].some((form) => hasToken(lower, form.toLowerCase()));
+  if ([...forms].some((form) => hasToken(lower, form.toLowerCase()))) return true;
+  // So theo giá trị, cùng bộ đọc số với kiểm máy: "1.800" (vi) = "1,800" (en),
+  // "5,6" = "$5.6B" (hậu tố đơn vị chưa quy đổi ở cả hai phía, xem 07 rào B1e+).
+  return numberMentions(span).some((other) => Math.abs(other.value - mention.value) < 1e-9);
 }
 
 function spanTexts(verdict: Verdict): string[] {
@@ -225,28 +230,48 @@ function parseSpan(
   const text = fields[field] as string;
   const evidence = typeof raw.evidence === 'string' ? raw.evidence : null;
   if (evidence === null || evidence.length === 0) return null;
-  let start = Number(raw.start);
-  let end = Number(raw.end);
-  // Tự định vị khi LLM đếm vị trí kém; đoạn ngắn hơn 8 ký tự không tự định vị
-  // để tránh khớp tình cờ.
-  if (evidence.length >= 8 && text.slice(start, end) !== evidence) {
-    const at = text.indexOf(evidence);
-    if (at >= 0) {
-      start = at;
-      end = at + evidence.length;
-    }
-  }
+  const start = Number(raw.start);
+  const end = Number(raw.end);
   if (
-    !Number.isInteger(start) ||
-    !Number.isInteger(end) ||
-    start < 0 ||
-    end <= start ||
-    end > text.length ||
-    text.slice(start, end) !== evidence
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 0 &&
+    end > start &&
+    end <= text.length &&
+    text.slice(start, end) === evidence
   ) {
-    return null;
+    return { recordId, field, start, end, evidence };
   }
-  return { recordId, field, start, end, evidence };
+  // LLM đếm vị trí kém hay đổi dấu gạch/nháy/khoảng trắng: định vị theo nội dung.
+  // Đoạn chứng luôn là chữ cắt từ trường thật, nên khớp ở đâu trong trường cũng
+  // không thêm sự thật nào ngoài trường (kiểm số/tên vẫn chạy trên đoạn cắt này).
+  const located = locateEvidence(text, evidence, Number.isInteger(start) ? start : 0);
+  if (!located) return null;
+  return { recordId, field, start: located.start, end: located.end, evidence: text.slice(located.start, located.end) };
+}
+
+const DASH_CLASS = '[-\u2010-\u2015\u2212]';
+const QUOTE_CLASS = '["\'\u2018\u2019\u201C\u201D]';
+
+/** Tìm `evidence` trong `text`, coi các dấu gạch, dấu nháy, khoảng trắng là tương đương; chọn chỗ gần `hint` nhất. */
+export function locateEvidence(text: string, evidence: string, hint = 0): { start: number; end: number } | null {
+  const trimmed = evidence.trim();
+  if (trimmed.length === 0) return null;
+  let pattern = '';
+  for (const char of trimmed) {
+    if (/\s/u.test(char)) {
+      if (!pattern.endsWith('\\s+')) pattern += '\\s+';
+    } else if (/[-\u2010-\u2015\u2212]/u.test(char)) pattern += DASH_CLASS;
+    else if (/["'\u2018\u2019\u201C\u201D]/u.test(char)) pattern += QUOTE_CLASS;
+    else pattern += char.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  }
+  let best: { start: number; end: number } | null = null;
+  for (const match of text.matchAll(new RegExp(pattern, 'gu'))) {
+    const at = match.index ?? 0;
+    const candidate = { start: at, end: at + match[0].length };
+    if (!best || Math.abs(at - hint) < Math.abs(best.start - hint)) best = candidate;
+  }
+  return best;
 }
 
 /**
@@ -318,7 +343,9 @@ export function validateVerdicts(
       const parsed = parseSpan(rawSpan, prompt, sentence);
       if (parsed) spans.push(parsed);
       else {
-        issues.push(issue(`câu ${index}: một đoạn chứng không phải nguyên văn của trường được tham chiếu`));
+        // Đoạn không có trong trường thì bỏ, không chặn: số/tên của câu vẫn phải nằm
+        // trong hợp các đoạn hợp lệ còn lại (kiểm bên dưới).
+        issues.push(issue(`câu ${index}: một đoạn chứng không phải nguyên văn của trường được tham chiếu; bỏ đoạn này`, undefined, true));
       }
     }
     byIndex.set(index, {

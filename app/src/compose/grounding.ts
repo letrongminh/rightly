@@ -313,6 +313,8 @@ function digitNumberMentions(text: string): NumberMention[] {
     const raw = match[0];
     if (raw === undefined) continue;
     const index = match.index ?? 0;
+    // Chữ số dính sau chữ cái là một phần của tên/mã ("B2B", "B2G", "H100"), không phải số.
+    if (index > 0 && /\p{L}/u.test(text[index - 1] ?? '')) continue;
     let value = normaliseDigit(raw);
     if (!Number.isFinite(value)) continue;
     // Hậu tố đơn vị: "500 tỷ" → 500 × 1e9.
@@ -425,14 +427,15 @@ interface NameCandidate {
 
 function nameCandidates(text: string): NameCandidate[] {
   const tokenPattern = /[\p{L}\p{N}][\p{L}\p{N}'’.\-&]*/gu;
-  const tokens: { word: string; upper: boolean; index: number }[] = [];
+  const tokens: { word: string; upper: boolean; index: number; end: number }[] = [];
   for (const match of text.matchAll(tokenPattern)) {
     // "AI." ở cuối câu không phải tên "AI." — bỏ dấu chấm cuối token.
     const word = match[0].replace(/\.+$/u, '');
     if (word.length === 0) continue;
     const first = word[0] ?? '';
     const upper = /\p{Lu}/u.test(first) || (/^\p{Lu}{2,}/u.test(word) && word.length >= 2);
-    tokens.push({ word, upper, index: match.index ?? 0 });
+    const index = match.index ?? 0;
+    tokens.push({ word, upper, index, end: index + match[0].length });
   }
   const candidates: NameCandidate[] = [];
   let i = 0;
@@ -446,6 +449,11 @@ function nameCandidates(text: string): NameCandidate[] {
     while (i < tokens.length && tokens[i]?.upper) {
       run.push(tokens[i]?.word ?? '');
       i += 1;
+      // Liệt kê "HubSpot, Apollo, Clay" là ba tên, không phải một: dấu câu giữa hai từ
+      // (phẩy, gạch chéo, ngoặc, hai chấm…) cắt chuỗi. Chỉ khoảng trắng mới nối tên.
+      const prev = tokens[i - 1];
+      const next = tokens[i];
+      if (prev && next && /\S/u.test(text.slice(prev.end, next.index))) break;
     }
     // Từ đầu câu viết hoa vì ngữ pháp ("Hệ thống…", "Độ trễ…"): bỏ token đầu nếu là từ
     // tiếng Việt có dấu hay từ chung, trừ khi viết hoa toàn bộ (OMICall, USD giữ nguyên).

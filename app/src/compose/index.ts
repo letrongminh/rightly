@@ -285,7 +285,8 @@ export async function composeCard(
     deps.auditorLlm ??
     deps.verifierLlm ??
     (deps.roleLlm ? deps.roleLlm('auditor') : null);
-  const auditorModel = deps.auditorModel ?? modelVersion;
+  // Không gán nhãn model của vai Viết cho bản kiểm chéo: thiếu tên thì ghi rõ là chưa rõ.
+  const auditorModel = deps.auditorModel ?? 'auditor-model-unknown';
   const auditedBy = `auditor:${auditorModel}`;
   const contentMode = deps.contentMode ?? 'llm';
 
@@ -541,7 +542,8 @@ export async function composeCard(
           });
           const auditorStartedAt = Date.now();
           try {
-            const verifierResult = await auditor(verifierInput.prompt, { temperature: 0 });
+            // Lần thử lại đổi nhiệt độ: ở 0 model trả y hệt lần đầu (kể cả khi lặp vô tận tới trần token).
+            const verifierResult = await auditor(verifierInput.prompt, { temperature: auditAttempt === 0 ? 0 : 0.3 });
             const verifierIn = Number.isFinite(verifierResult.tokensIn)
               ? Math.max(0, Math.trunc(verifierResult.tokensIn))
               : 0;
@@ -600,7 +602,8 @@ export async function composeCard(
                 audit_attempt: auditAttempt,
               },
               evidence: { verdicts: result.verdicts, audited_by: auditedBy },
-              rawOutputText: result.verdicts.length > 0 ? verifierResult.text : null,
+              // Giữ chữ thô cả khi đọc lỗi: lỗi hạ tầng cần xem được (giữ 90 ngày, rồi chỉ còn hash).
+              rawOutputText: verifierResult.text,
               modelVersion: auditorModel,
               promptVersion: verifierTemplate.resolvedId ?? `${verifierTemplate.id}@${verifierTemplate.version}`,
               promptHash: verifierInput.promptHash,
