@@ -33,7 +33,15 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
     .all() as { name: string }[];
   assert.deepEqual(
     rows.map((row) => row.name),
-    ['001_core.sql', '002_queue_search.sql', '003_worker.sql', '004_s4.sql', '005_s4_fix.sql', '006_select.sql'],
+    [
+      '001_core.sql',
+      '002_queue_search.sql',
+      '003_worker.sql',
+      '004_s4.sql',
+      '005_s4_fix.sql',
+      '006_select.sql',
+      '007_ban_tin.sql',
+    ],
   );
 });
 

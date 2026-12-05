@@ -447,10 +447,12 @@ export function insertCostEvent(db: Db, input: CostEventInput): number {
 }
 
 /**
- * Ghi chi phí của một lần chạy ĐÚNG MỘT LẦN: khoá (source_id, run_id, kind) có
- * chỉ mục UNIQUE `uq_cost_event_run`. Worker chốt và `import-data` nhập lại
- * cùng gọi hàm này nên không nhân đôi. `run_id` NULL (chi phí không gắn lần
- * chạy) vẫn ghi bình thường, ngoài chỉ mục.
+ * Ghi chi phí của một lần chạy ĐÚNG MỘT LẦN: khoá (source_id, run_id, kind, origin)
+ * có chỉ mục UNIQUE `uq_cost_event_run` (007 thêm `origin`, OV 12 — chi phí
+ * `compose` không bị chống trùng nhầm với chi phí `select` của cùng lần chạy).
+ * `origin` NULL được coi là '' trong khoá để vẫn chống trùng như trước.
+ * Worker chốt và `import-data` nhập lại cùng gọi hàm này nên không nhân đôi.
+ * `run_id` NULL (chi phí không gắn lần chạy) vẫn ghi bình thường, ngoài chỉ mục.
  */
 export function insertCostEventOnce(
   db: Db,
@@ -469,7 +471,7 @@ export function insertCostEventOnce(
        VALUES (@ts, @day, @run_id, @source_id, @owner_tenant_id, @origin, @actor_id,
                @kind, @quantity, @unit, @unit_price_micro_usd, @amount_micro_usd,
                @settled, @created_at)
-       ON CONFLICT (source_id, run_id, kind) WHERE run_id IS NOT NULL DO NOTHING`,
+       ON CONFLICT (source_id, run_id, kind, ifnull(origin, '')) WHERE run_id IS NOT NULL DO NOTHING`,
     )
     .run({
       ts,
@@ -495,13 +497,15 @@ export function insertCostEventOnce(
   const existing = db
     .prepare(
       `SELECT id FROM cost_event
-        WHERE (source_id IS ?) AND run_id = ? AND kind = ?
+        WHERE (source_id IS ?) AND run_id = ? AND kind = ? AND ifnull(origin, '') = ?
         LIMIT 1`,
     )
-    .get(input.sourceId ?? null, runId, input.kind) as { id: number } | undefined;
+    .get(input.sourceId ?? null, runId, input.kind, input.origin ?? '') as
+    | { id: number }
+    | undefined;
   if (!existing) {
     throw new Error(
-      `insertCostEventOnce: không ghi được và không thấy chi phí ${input.sourceId ?? '?'}/${runId}/${input.kind}`,
+      `insertCostEventOnce: không ghi được và không thấy chi phí ${input.sourceId ?? '?'}/${runId}/${input.kind}/${input.origin ?? '—'}`,
     );
   }
   return { id: existing.id, created: false };
