@@ -1,5 +1,5 @@
 {
-  "_doc": "Nhà cung cấp cho embed, rerank, LLM (kien-truc/01-nen-tang.md §8.2). kind 'local' = sidecar llama.cpp (config/local-models.json); kind 'openai' = API OpenAI-compatible online. Chọn mặc định ở 'default'; đổi khi chạy bằng --embed=<id> --rerank=<id> --llm=<id> hoặc RIGHTLY_EMBED / RIGHTLY_RERANK / RIGHTLY_LLM. Key chỉ đọc từ biến môi trường hoặc file ngoài repo, không bao giờ in ra. Vector của hai model không so được với nhau: khoá cache và ngưỡng cosine (params) đi theo từng nhà cung cấp embed.",
+  "_doc": "Nhà cung cấp cho embed, rerank, LLM (kien-truc/01-nen-tang.md §8.2). kind 'local' = sidecar llama.cpp (config/local-models.json); kind 'openai' = API OpenAI-compatible online. Chọn mặc định ở 'default'; đổi khi chạy bằng --embed=<id> --rerank=<id> --llm=<id> hoặc RIGHTLY_EMBED / RIGHTLY_RERANK / RIGHTLY_LLM. Key chỉ đọc từ biến môi trường hoặc file ngoài repo, không bao giờ in ra. Vector của hai model không so được với nhau: khoá cache và ngưỡng cosine (params) đi theo từng nhà cung cấp embed. Khối roles (B1d3) ghim năm vai Writer/Editor/Auditor/Publisher/Manager (kien-truc/07 §0.5): mỗi vai một provider, model và params riêng; Auditor dùng Qwen thinking tắt.",
   "default": { "embed": "local-eg2", "rerank": "local-bge", "llm": "fpt-gemma" },
   "accounts": {
     "fpt": { "base_url": "https://token-api.fpt.ai/v1", "key_env": "FPT_API_KEY", "key_file": "~/.config/rightly/fpt.env" }
@@ -26,6 +26,40 @@
     "fpt-bge": { "kind": "openai", "account": "fpt", "model": "bge-reranker-v2-m3", "label": "bge-reranker-v2-m3 · FPT AI (online)", "score": "prob" }
   },
   "llm": {
-    "fpt-gemma": { "kind": "openai", "account": "fpt", "model": "gemma-4-31B-it", "label": "gemma-4-31B-it · FPT AI (online)" }
+    "fpt-gemma": { "kind": "openai", "account": "fpt", "model": "gemma-4-31B-it", "label": "gemma-4-31B-it · FPT AI (online)" },
+    "fpt-qwen": { "kind": "openai", "account": "fpt", "model": "Qwen3.8-27B", "label": "Qwen3.8-27B · FPT AI (online, thinking tắt)" }
+  },
+  "roles": {
+    "_doc": "Năm vai nội dung (kien-truc/07 §0.5) cùng vai kỹ thuật select. params.max_tokens/timeout_ms/chat_template_kwargs được ai.mjs chuyển nguyên vào lời gọi chat/completions.",
+    "writer": {
+      "provider": "fpt-gemma",
+      "model": "gemma-4-31B-it",
+      "params": { "temperature": 0, "max_tokens": 1500, "timeout_ms": 120000 }
+    },
+    "editor": {
+      "provider": "fpt-gemma",
+      "model": "gemma-4-31B-it",
+      "params": { "temperature": 0.4, "max_tokens": 1500, "timeout_ms": 120000 }
+    },
+    "auditor": {
+      "provider": "fpt-qwen",
+      "model": "Qwen3.8-27B",
+      "params": { "temperature": 0, "max_tokens": 1200, "timeout_ms": 180000, "chat_template_kwargs": { "enable_thinking": false } }
+    },
+    "publisher": {
+      "provider": "fpt-gemma",
+      "model": "gemma-4-31B-it",
+      "params": { "temperature": 0.2, "max_tokens": 400, "timeout_ms": 120000 }
+    },
+    "manager": {
+      "provider": "fpt-gemma",
+      "model": "gemma-4-31B-it",
+      "params": { "temperature": 0, "max_tokens": 800, "timeout_ms": 120000 }
+    },
+    "select": {
+      "provider": "fpt-gemma",
+      "model": "gemma-4-31B-it",
+      "params": { "temperature": 0, "max_tokens": 1500, "timeout_ms": 120000 }
+    }
   }
 }

@@ -1,8 +1,23 @@
 {
   "version": "template_active@2026-12-05",
-  "note": "Con trỏ template mặc định (B1d2). DB template_active thắng cấu hình này; cấu hình thắng ngầm định của section. Khi chưa có dòng DB, worker gieo các dòng này bằng seedTemplateActive().",
+  "active": {
+    "id": "radar",
+    "version": 3,
+    "hash": "74abac99c4f84e591f74acd6d9c7a5035784f572fb157d5f5ea4ef0ccccce464",
+    "previous": null
+  },
   "pointers": [
-    { "section": "item", "event_type": "*", "template_id": "tin_muc", "template_version": 2 },
-    { "section": "lead", "event_type": "*", "template_id": "tin_chinh", "template_version": 2 }
+    {
+      "section": "item",
+      "event_type": "*",
+      "template_id": "radar",
+      "template_version": 3
+    },
+    {
+      "section": "lead",
+      "event_type": "*",
+      "template_id": "radar",
+      "template_version": 3
+    }
   ]
 }
