@@ -9,8 +9,139 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { createRequire } from "node:module";
 import { ROOT, SNAP, SOURCES, loadSource, loadConfigs, voiceLint } from "./lib/pipeline.mjs";
+import { checkItemCard, vnDayText } from "./lib/card-checks.mjs";
 let nDeadlineOk = 0;
+
+// --db <file>: kiểm các thẻ ĐÃ ĐĂNG trong DB bằng cùng thư viện luật của thẻ
+// (kien-truc/06 B1b). Chỉ đọc. Đường này không cần khối RIGHTLY_* trong HTML.
+const dbArg = process.argv.indexOf("--db");
+if (dbArg > 0) {
+  const dbFile = process.argv[dbArg + 1];
+  if (!dbFile) {
+    console.error("--db cần đường dẫn tệp SQLite.");
+    process.exit(2);
+  }
+  const requireApp = createRequire(path.join(ROOT, "app", "package.json"));
+  const Database = requireApp("better-sqlite3");
+  const allCfg = loadConfigs(ROOT);
+  const bannedText = allCfg.voiceLint.banned_phrases;
+  const db = new Database(path.resolve(dbFile), { readonly: true });
+  try {
+    const cards = db
+      .prepare(
+        `SELECT id, entity_id, story_id, headline_vi, body_vi, consequence_vi,
+                record_ids_json, published_at, text_origin
+           FROM card
+          WHERE status = 'published'
+          ORDER BY id`,
+      )
+      .all();
+    const allIds = [...new Set(cards.flatMap((card) => {
+      try { return JSON.parse(card.record_ids_json || "[]"); } catch { return []; }
+    }).filter((id) => typeof id === "string"))];
+    const recordsById = new Map();
+    const events = [];
+    if (allIds.length > 0) {
+      const placeholders = allIds.map(() => "?").join(",");
+      const rows = db
+        .prepare(
+          `SELECT record_id, source_id, url, title, text, quote, published_at, observed_at,
+                  starts_at, expires_at, deadline_at, org_name, metrics_json, attrs_json,
+                  origin, source_tier, license_note
+             FROM source_record
+            WHERE record_id IN (${placeholders})`,
+        )
+        .all(...allIds);
+      for (const row of rows) {
+        recordsById.set(row.record_id, {
+          record_id: row.record_id,
+          source_id: row.source_id,
+          url: row.url,
+          title: row.title,
+          text: row.text,
+          quote: row.quote,
+          dates: {
+            published_at: row.published_at,
+            observed_at: row.observed_at,
+            starts_at: row.starts_at,
+            expires_at: row.expires_at,
+            deadline_at: row.deadline_at,
+          },
+          org: row.org_name ? { name: row.org_name } : null,
+          metrics: jsonOf(row.metrics_json),
+          attrs: jsonOf(row.attrs_json),
+          provenance: { origin: row.origin, source_tier: row.source_tier, license_note: row.license_note },
+        });
+      }
+      const evRows = db
+        .prepare(
+          `SELECT DISTINCT e.event_id, e.event_type, e.fields_json
+             FROM event e
+             JOIN event_evidence ee ON ee.event_id = e.event_id
+            WHERE ee.record_id IN (${placeholders})`,
+        )
+        .all(...allIds);
+      const evidenceStmt = db.prepare("SELECT record_id FROM event_evidence WHERE event_id = ?");
+      for (const row of evRows) {
+        events.push({
+          event_id: row.event_id,
+          event_type: row.event_type,
+          fields: jsonOf(row.fields_json),
+          evidence: evidenceStmt.all(row.event_id),
+        });
+      }
+    }
+
+    const fails = [];
+    for (const card of cards) {
+      const ids = (() => { try { return JSON.parse(card.record_ids_json || "[]"); } catch { return []; } })()
+        .filter((id) => typeof id === "string");
+      const recs = ids.map((id) => recordsById.get(id)).filter(Boolean);
+      const dates = recs.flatMap((r) => Object.values(r.dates || {})).filter(Boolean).sort();
+      const newest = dates.length ? dates[dates.length - 1] : card.published_at;
+      const leadRec = recs[0] ?? null;
+      const text = [card.headline_vi, card.body_vi, card.consequence_vi].filter(Boolean).join(" \n ");
+      const item = {
+        id: `card-${card.id}`,
+        what: text,
+        facts: [],
+        quote: {
+          text: leadRec?.quote || "",
+          foot: newest ? `Cập nhật ${vnDayText(newest)}` : "",
+        },
+        links: recs.filter((r) => r.url).map((r) => ({ url: r.url })),
+        records: ids,
+      };
+      if (!card.story_id) fails.push(`card-${card.id} thiếu story_id`);
+      fails.push(...checkItemCard(item, { recordsById, events }));
+      const low = text.toLowerCase();
+      for (const phrase of bannedText) if (low.includes(phrase.toLowerCase())) fails.push(`card-${card.id}: cụm bị cấm "${phrase}"`);
+      if (text.includes("!")) fails.push(`card-${card.id}: dấu "!" ngoài câu trích gốc`);
+    }
+    console.log(`${cards.length} thẻ đã đăng · ${recordsById.size} bản ghi · ${events.length} sự kiện`);
+    if (fails.length) {
+      console.error(`\n${fails.length} lỗi:`);
+      for (const fail of fails.slice(0, 40)) console.error(`  - ${fail}`);
+      process.exitCode = 1;
+    } else {
+      console.log("✓ Mọi thẻ đã đăng đạt bộ kiểm thẻ");
+    }
+  } finally {
+    db.close();
+  }
+  process.exit(process.exitCode ?? 0);
+}
+
+function jsonOf(value) {
+  try {
+    const parsed = JSON.parse(value || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 // --html <file>: kiểm một bản khác (dùng để thử với bản sai cố ý); mặc định prototype/rightly.html
 const htmlArg = process.argv.indexOf("--html");

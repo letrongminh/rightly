@@ -615,9 +615,15 @@ export function groupStories(events, feedCfg, eventTypes, opts = {}) {
       const window = Math.max(...ch.map((e) => eventTypes.types[e.event_type]?.story_window_days ?? feedCfg.story_window_days));
       const days = ageDays(last_at);
       const relevance = opts.relevanceOf ? opts.relevanceOf(ch) : 0;
+      // Khoá chuyện = chủ thể + tuần ISO + DẤU VÂN TAY của chuỗi. Chỉ tuần ISO thì
+      // hai chuỗi sự kiện KHÁC NHAU của cùng thực thể trong cùng tuần bị gộp làm
+      // một, rồi `card` UNIQUE (entity_id, story_id, owner_key) nuốt mất thẻ thứ hai
+      // (kien-truc/06 B1b, OV 6). Dấu vân tay lấy từ sự kiện ĐẦU của chuỗi: sự kiện
+      // thêm sau không đổi khoá; hai chuỗi khác nhau có sự kiện đầu khác nhau.
+      const chainPrint = sha256(`chain:${ch[0].event_id}`).slice(0, 10);
       const story = {
         schema_version: "story@1",
-        story_id: `story:${key}:${isoWeek(first_at)}`,
+        story_id: `story:${key}:${isoWeek(first_at)}:${chainPrint}`,
         subject: opts.subjectOf ? (opts.subjectObject?.(key) || ch[0].subject) : ch[0].subject,
         window_anchor: isoWeek(first_at),
         window_days: window,
@@ -648,11 +654,35 @@ export function scoreOf(lead, last_at, feedCfg, { relevance = 0, tier = "grey", 
 
 // ---------- trình bày ----------
 
+/**
+ * Số theo cách viết Việt Nam: phân cách nghìn bằng dấu chấm, thập phân bằng dấu
+ * phẩy (1.000.000 · 2,5). Bản cũ `String(v).replace(".", ",")` chỉ đổi dấu chấm
+ * ĐẦU TIÊN và để nguyên số nguyên không phân cách (kien-truc/07 §11 P3).
+ */
+export function vnNumber(v) {
+  if (typeof v === "number") {
+    if (!Number.isFinite(v)) return String(v);
+    return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 6 }).format(v);
+  }
+  const s = String(v ?? "").trim();
+  if (s === "") return "";
+  const plain = s.replace(/\s/g, "");
+  // Chuỗi số thuần (kể cả đã có phân cách) thì chuẩn hoá lại; chuỗi khác giữ nguyên.
+  if (/^-?\d+(?:[.,]\d+)?$/.test(plain)) {
+    const normalized = plain.replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
+    const n = Number(normalized);
+    if (Number.isFinite(n)) {
+      return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 6 }).format(n);
+    }
+  }
+  return s;
+}
+
 export function renderParts(parts, vars) {
   const fmt = (v, format) => {
     if (v == null || v === "") return "";
     if (format === "vn_date") return vnDate(v);
-    if (format === "number") return typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(v).replace(".", ",")) : String(v);
+    if (format === "number") return vnNumber(v);
     return String(v);
   };
   const interp = (text) => String(text).replace(/\{([a-z0-9_]+)\}/gi, (_, k) => fmt(vars[k]));
@@ -672,7 +702,11 @@ export function voiceLint(text, cfg, opts = {}) {
   if (s.includes("!")) out.push('dấu "!" ngoài câu trích gốc');
   // Độ dài câu chỉ kiểm trên chữ RIGHTLY tự viết; chuỗi có giá trị chép từ nguồn thì không ép
   if (opts.maxWords !== false) {
-    for (const sentence of s.split(new RegExp(cfg.sentence_separators || "[.!?;]", "u"))) {
+    // Chỉ tách khi dấu ngăn câu có KHOẢNG TRẮNG sau nó: "1.000.000" và "TP.HCM"
+    // không bị cắt thành nhiều "câu" (kien-truc/07 §5 hàng Giọng, §11 phát hiện 4).
+    const separators = cfg.sentence_separators || "[.!?;]";
+    const splitter = new RegExp(`(?<=${separators})\\s+`, "u");
+    for (const sentence of s.split(splitter)) {
       const words = sentence.trim().split(/\s+/).filter(Boolean);
       if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ (tối đa ${cfg.max_words_per_sentence})`);
     }
@@ -723,7 +757,12 @@ export function renderCard(story, ctx) {
   vars.org = leadRec.org?.name ?? null;
   vars.entity_name = entity?.name ?? null;   // tên thực thể đã duyệt (lớp biên tập), không phải chữ của nguồn
   vars.title = vars.title ?? leadRec.title ?? null;
-  vars.observed_vn = vnDate(ctx.observedAt);
+  // Ngày điền vào {observed_vn} phải khớp loại sự kiện (event_types.json → freshness):
+  // việc ĐÃ XẢY RA (launch/repo_launch) dùng ngày xảy ra, không dùng ngày quét lại —
+  // nếu không, tin cũ trông như mới (kien-truc/07 §5 hàng Tuổi tin, §11 phát hiện 9).
+  const eventDay = type.freshness === "observed" ? ctx.observedAt : lead.occurred_at;
+  vars.observed_vn = vnDate(eventDay);
+  vars.occurred_vn = vnDate(lead.occurred_at);
 
   const errors = [];
   const check = (label, text, { exempt = false, maxWords = true } = {}) => {
@@ -741,7 +780,7 @@ export function renderCard(story, ctx) {
   for (const f of type.facts) {
     const v = vars[f.key];
     if (v == null || v === "") continue;
-    const shown = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? (Number.isInteger(Number(v)) ? String(v) : String(v).replace(".", ",")) : String(v);
+    const shown = f.format === "vn_date" ? vnDate(v) : f.format === "number" ? vnNumber(v) : String(v);
     // Trường suy luận bắt buộc mang nhãn "Suy ra" (kien-truc/04 §2.3, prd/07 §4)
     const text = lead.fields[f.key]?.origin === "inferred" ? `Suy ra: ${shown}` : shown;
     facts.push([f.label, text]);
