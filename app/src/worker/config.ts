@@ -27,8 +27,6 @@ export interface SelectConfig {
 export interface ComposeConfig {
   /** Token/ngày chừa lại cho compose; select chỉ dùng tới trần trừ phần này. */
   reserveTokens: number;
-  /** Model cho lượt kiểm chéo; bỏ trống thì dùng cùng model với compose. */
-  verifierModel: string | null;
   /** Hạn cuối thử lại compose (giờ VN); quá hạn thì đăng bằng chữ mẫu. */
   fallbackDeadline: string;
   /** Tuổi tối đa của sự kiện (ngày); quá thì hoãn tin (07 §5). */
@@ -100,7 +98,6 @@ const SELECT_KEYS = new Set(['model', 'batch', 'maxRecordsPerRun', 'maxPublishPe
 const SELECT_BENCH_KEYS = new Set(['minRecall', 'maxFalsePublish']);
 const COMPOSE_KEYS = new Set([
   'reserveTokens',
-  'verifierModel',
   'fallbackDeadline',
   'maxEventAgeDays',
 ]);
@@ -117,7 +114,6 @@ export const DEFAULT_SELECT_CONFIG: SelectConfig = {
 
 export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
   reserveTokens: 200_000,
-  verifierModel: null,
   fallbackDeadline: '07:30',
   maxEventAgeDays: 14,
 };
@@ -198,22 +194,12 @@ function validateComposeConfig(value: unknown): ComposeConfig {
   if (value === undefined) return DEFAULT_COMPOSE_CONFIG;
   const raw = assertPlainObject(value, 'compose');
   assertNoUnknownKeys(raw, COMPOSE_KEYS, 'compose');
-  let verifierModel: string | null = DEFAULT_COMPOSE_CONFIG.verifierModel;
-  if (raw.verifierModel === null) {
-    verifierModel = null;
-  } else if (raw.verifierModel !== undefined) {
-    if (typeof raw.verifierModel !== 'string' || raw.verifierModel.trim().length === 0) {
-      throw new Error('worker.json: compose.verifierModel phải là chuỗi tên model (null nếu không dùng)');
-    }
-    verifierModel = raw.verifierModel.trim();
-  }
   return {
     reserveTokens: assertNumber(
       raw.reserveTokens ?? DEFAULT_COMPOSE_CONFIG.reserveTokens,
       'compose.reserveTokens',
       { min: 0, integer: true },
     ),
-    verifierModel,
     fallbackDeadline: validateClock(
       raw.fallbackDeadline ?? DEFAULT_COMPOSE_CONFIG.fallbackDeadline,
       'compose.fallbackDeadline',

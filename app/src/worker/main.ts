@@ -11,7 +11,7 @@ import { createSelectRunner } from '../jobs/select.ts';
 import { runBench } from '../select/bench.ts';
 import type { SelectionFile } from '../select/bench.ts';
 import { createFakeLlm, FAKE_MODEL_VERSION } from '../select/fake.ts';
-import { createFptLlm } from '../select/llm.ts';
+import { createFptLlm, createRoleLlm, pingRole, roleSpec } from '../select/llm.ts';
 import { loadRunRecords, recordIdsByExternal } from '../select/records.ts';
 import { selectRecords } from '../select/select.ts';
 import {
@@ -23,7 +23,17 @@ import {
 import { createFakeComposeLlm, FAKE_COMPOSE_MODEL } from '../compose/fake.ts';
 import { countSelectionSets, parseBenchSet, selectionEntryInSet } from '../compose/holdout.ts';
 import { listComposeCandidates } from '../compose/proposal.ts';
-import { loadContentConfig, seedTemplateActive } from '../compose/templates.ts';
+import {
+  loadContentConfig,
+  seedTemplateActive,
+  activateTemplate,
+  parseTemplateFile,
+} from '../compose/templates.ts';
+import {
+  validateTemplateEdit,
+  writePromptDiffArtifact,
+} from '../compose/template-edit.ts';
+import type { FreezeWindow, VerifyBenchResult } from '../compose/template-edit.ts';
 import { loadVerifyFixtures, runVerifyBench } from '../compose/verify-bench.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
@@ -920,10 +930,18 @@ async function commandCompose(argv: string[]): Promise<void> {
       ? async () => ({ text: '', tokensIn: 0, tokensOut: 0 })
       : fake
         ? createFakeComposeLlm()
-        : createFptLlm(cfg.select.model);
-    const modelVersion = fake ? FAKE_COMPOSE_MODEL : cfg.select.model;
+        : createRoleLlm('writer');
+    const auditorLlm = dry
+      ? async () => ({ text: '', tokensIn: 0, tokensOut: 0 })
+      : fake
+        ? createFakeComposeLlm()
+        : createRoleLlm('auditor');
+    const modelVersion = fake ? FAKE_COMPOSE_MODEL : roleSpec('writer').model;
+    const auditorModel = fake ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model;
     if (!dry && !fake) {
-      console.error('[compose] KHÔNG có --fake: sẽ gọi LLM thật theo cfg.select.model');
+      console.error(
+        `[compose] KHÔNG có --fake: vai Viết ${modelVersion}, vai Auditor ${auditorModel} (LLM thật)`,
+      );
     }
 
     let ready = 0;
@@ -932,6 +950,9 @@ async function commandCompose(argv: string[]): Promise<void> {
       const records = loadProposalRecords(db, proposal);
       const result = await composeCard(db, proposal, {
         llm,
+        auditorLlm,
+        auditorModel,
+        contentMode: 'llm',
         now: new Date(),
         compose: cfg.compose,
         modelVersion,
@@ -980,9 +1001,106 @@ async function commandCompose(argv: string[]): Promise<void> {
 }
 
 /**
+ * `worker roles ping [writer editor auditor publisher manager]` — gọi thử ĐÚNG
+ * MỘT lần mỗi vai để chắc model + params sống. Trả rỗng là lỗi hạ tầng (F4).
+ */
+async function commandRolesPing(argv: string[]): Promise<void> {
+  const known = ['writer', 'editor', 'auditor', 'publisher', 'manager'] as const;
+  const wanted = argv
+    .slice(2)
+    .filter((item) => !item.startsWith('-'))
+    .filter((item) => (known as readonly string[]).includes(item));
+  const roles = wanted.length > 0 ? (wanted as (typeof known)[number][]) : [...known];
+  let failed = 0;
+  for (const role of roles) {
+    const spec = roleSpec(role);
+    try {
+      const startedAt = Date.now();
+      const result = await pingRole(role);
+      console.log(
+        `✓ ${role}  ${spec.provider}/${result.model}  ${Date.now() - startedAt}ms  → ${result.text.slice(0, 40)}`,
+      );
+    } catch (error) {
+      failed += 1;
+      console.error(
+        `✖ ${role}  ${spec.provider}/${spec.model}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  if (failed > 0) process.exitCode = 1;
+}
+
+/**
  * `worker verify-bench` — bộ ca kiểm MÁY (không LLM) cho bộ kiểm nền B1d2.
  * In tỷ lệ bắt câu sai và tỷ lệ cho qua câu đúng theo từng nhóm.
  */
+/** Tổng kết verify-bench để đưa vào kiểm sửa template (phải giữ 100%). */
+function verifyBenchTotals(): VerifyBenchResult {
+  const fixtures = loadVerifyFixtures(join(REPO_ROOT, 'config', 'content', 'verify_bench.json'));
+  const stats = runVerifyBench(fixtures, loadContentConfig().genericNames);
+  const total: VerifyBenchResult = { badCaught: 0, bad: 0, goodPassed: 0, good: 0 };
+  for (const row of stats) {
+    total.badCaught += row.badCaught;
+    total.bad += row.bad;
+    total.goodPassed += row.goodPassed;
+    total.good += row.good;
+  }
+  return total;
+}
+
+/**
+ * `worker template check|activate [--file <path>] [--at <ISO>] [--freeze HH:MM-HH:MM]`
+ * — kiểm một lần sửa template trước khi kích hoạt (07 §0.5 mục 9): schema,
+ * khoá gắn nguồn, cụm làm lỏng luật, cửa sổ đóng băng, verify-bench 100%,
+ * version tăng; ghi diff prompt thành artifact.
+ */
+function commandTemplate(argv: string[]): void {
+  const action = argv[1];
+  if (action !== 'check' && action !== 'activate') {
+    throw new Error('Dùng: worker template check|activate [--file <path>] [--at <ISO>] [--freeze HH:MM-HH:MM]');
+  }
+  const filePath = option(argv, 'file') ?? join(REPO_ROOT, 'config', 'content', 'template.json');
+  const atRaw = option(argv, 'at');
+  const at = atRaw ? new Date(atRaw) : new Date();
+  if (Number.isNaN(at.getTime())) throw new Error(`--at không phải mốc thời gian: ${atRaw ?? ''}`);
+  const freezeWindows: FreezeWindow[] = [];
+  for (let index = 0; index < argv.length; index += 1) {
+    if (argv[index] !== '--freeze') continue;
+    const value = argv[index + 1] ?? '';
+    const [start, end] = value.split('-');
+    if (!start || !end) throw new Error(`--freeze phải dạng HH:MM-HH:MM: ${value}`);
+    freezeWindows.push({ start, end });
+  }
+
+  const previous = loadContentConfig().templateFile;
+  const nextRaw = JSON.parse(readFileSync(filePath, 'utf8')) as unknown;
+  const report = validateTemplateEdit({
+    previous,
+    nextRaw,
+    at,
+    freezeWindows,
+    verifyBench: verifyBenchTotals(),
+  });
+
+  for (const warning of report.warnings) console.error(`! ${warning}`);
+  for (const error of report.errors) console.error(`✖ ${error}`);
+  if (!report.ok) {
+    console.error('✖ không kích hoạt: bản sửa chưa đạt kiểm');
+    process.exitCode = 1;
+    return;
+  }
+
+  const diffsDir = join(REPO_ROOT, 'config', 'content', 'diffs');
+  const nextFile = parseTemplateFile(nextRaw);
+  const diffPath = writePromptDiffArtifact(report, diffsDir, nextFile, at);
+  console.log(`✓ bản sửa đạt kiểm; diff: ${diffPath}`);
+  if (action === 'activate') {
+    const activated = activateTemplate();
+    console.log(`✓ kích hoạt ${activated.id}@v${activated.version} hash ${activated.hash}`);
+    console.log(`  bản chụp: ${activated.snapshot}`);
+  }
+}
+
 function commandVerifyBench(): void {
   const fixtures = loadVerifyFixtures(join(REPO_ROOT, 'config', 'content', 'verify_bench.json'));
   const files = loadContentConfig();
@@ -1028,10 +1146,12 @@ async function commandComposeBench(argv: string[]): Promise<void> {
     const limit = positiveIntOption(argv, 'limit', 20);
     const fake = flag(argv, 'fake');
     const set = parseBenchSet(option(argv, 'set'));
-    const llm = fake ? createFakeComposeLlm() : createFptLlm(cfg.select.model);
+    const llm = fake ? createFakeComposeLlm() : createRoleLlm('writer');
+    const auditorLlm = fake ? createFakeComposeLlm() : createRoleLlm('auditor');
     // Tuổi tin trong bộ đo tính theo lúc chụp dữ liệu, không theo hôm nay. `--as-of <ISO>` để ghi đè.
     const asOf = option(argv, 'as-of');
-    const modelVersion = fake ? FAKE_COMPOSE_MODEL : cfg.select.model;
+    const modelVersion = fake ? FAKE_COMPOSE_MODEL : roleSpec('writer').model;
+    const auditorModel = fake ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model;
     if (!fake) console.error('[compose-bench] KHÔNG có --fake: sẽ gọi LLM thật');
 
     const perCheck = new Map<string, { pass: number; fail: number }>();
@@ -1090,6 +1210,10 @@ async function commandComposeBench(argv: string[]): Promise<void> {
         };
         const result = await composeCard(db, proposal, {
           llm,
+          auditorLlm,
+          auditorModel,
+          contentMode: 'llm',
+          benchSet: set,
           now: benchNow(db, selection.run, asOf),
           compose: cfg.compose,
           modelVersion,
@@ -1393,6 +1517,17 @@ async function main(): Promise<void> {
   if (command === 'verify-bench') {
     commandVerifyBench();
     return;
+  }
+  if (command === 'template') {
+    commandTemplate(argv);
+    return;
+  }
+  if (command === 'roles') {
+    if (argv[1] === 'ping') {
+      await commandRolesPing(argv);
+      return;
+    }
+    throw new Error('Dùng: worker roles ping [writer editor auditor publisher manager]');
   }
   if (command === 'purge') {
     commandPurge(argv);
