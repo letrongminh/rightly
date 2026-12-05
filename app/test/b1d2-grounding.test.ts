@@ -204,7 +204,7 @@ test('kiểm trích dẫn: đoạn trong ngoặc kép không có nguyên văn �
 function verifierPromptFor() {
   const r = recordOf();
   const files = loadContentConfig();
-  const template = files.templates.find((item) => item.id === 'kiem_cheo');
+  const template = files.templates.find((item) => item.section === 'verifier');
   assert.ok(template);
   return {
     prompt: buildVerifierPrompt({
@@ -213,7 +213,7 @@ function verifierPromptFor() {
       shortIds: new Map([[r.recordId, 'r1']]),
       output: {
         tieuDe: sentence('tuyển người bán đầu tiên cho mảng AI', refsOf(r.recordId, 'text')),
-        tomTat: [],
+        tomTat: [sentence('tuyển người bán đầu tiên cho mảng AI', refsOf(r.recordId, 'text'))],
         nhanDinh: [],
       },
     }),
@@ -345,7 +345,9 @@ function proposalOf(recordIds: string[]): ComposeProposal {
 }
 
 const rejectingVerifier: Llm = async () => ({
-  text: '{"verdicts":[]}',
+  text: JSON.stringify({
+    verdicts: [{ index: 0, verdict: 'contradicted', spans: [] }],
+  }),
   tokensIn: 10,
   tokensOut: 5,
 });
@@ -378,7 +380,7 @@ test('vòng sửa: lỗi kiểm chéo vào prompt sửa và tin bị hoãn lý d
     'prompt sửa nhận lỗi kiểm chéo',
   );
   const verifierRows = db
-    .prepare("SELECT COUNT(*) AS n FROM agent_action WHERE role = 'verifier'")
+    .prepare("SELECT COUNT(*) AS n FROM agent_action WHERE role = 'auditor'")
     .get() as { n: number };
   assert.equal(verifierRows.n, 3, 'ba lượt kiểm chéo cho ba lượt viết');
 });
@@ -416,24 +418,34 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
   assert.equal(issues[0]?.check, 'event_age');
 });
 
-// ===== Template v2 + con trỏ mặc định =====
+// ===== Template chuẩn hoá + con trỏ mặc định =====
 
-test('template: giữ v1, thêm v2, con trỏ mặc định trỏ v2 và seed chạy hai lần không nhân đôi', (t) => {
+test('template: một file radar v3 phủ 5 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
-  const tinMucV2 = files.templates.find((item) => item.id === 'tin_muc' && item.version === 2);
-  const tinChinhV2 = files.templates.find((item) => item.id === 'tin_chinh' && item.version === 2);
-  assert.ok(tinMucV2);
-  assert.ok(tinChinhV2);
-  assert.ok(files.templates.some((item) => item.id === 'tin_muc' && item.version === 1));
-  assert.ok(files.templates.some((item) => item.id === 'tin_chinh' && item.version === 1));
+  assert.equal(files.templateFile.id, 'radar');
+  assert.equal(files.templateFile.version, 3);
+  assert.deepEqual(
+    files.templates.map((item) => item.section).sort(),
+    ['issue_intro', 'item', 'lead', 'noi_ca_nhan', 'verifier'],
+  );
+  for (const template of files.templates) {
+    assert.equal(template.id, 'radar');
+    assert.ok(template.resolvedHash, 'mỗi section có băm nội dung đã gộp');
+  }
+  assert.deepEqual(
+    files.templateFile.roles?.writer,
+    ['item', 'lead', 'issue_intro', 'noi_ca_nhan'],
+    'file template khai vai Viết phụ trách bốn section',
+  );
+  assert.deepEqual(files.templateFile.roles?.auditor, ['verifier'], 'vai Auditor giữ section kiểm chéo');
+  const item = files.templates.find((template) => template.section === 'item');
   assert.ok(
-    tinMucV2?.rules.some((rule) => rule.includes('Người làm AI nên lưu ý')),
-    'v2 có luật cấm mở bằng công thức cố định',
+    item?.rules.some((rule) => rule.includes('Người làm AI nên lưu ý')),
+    'base có luật cấm mở bằng công thức cố định',
   );
   assert.ok(
     files.templateActive.some(
-      (pointer) =>
-        pointer.section === 'item' && pointer.templateId === 'tin_muc' && pointer.templateVersion === 2,
+      (pointer) => pointer.section === 'item' && pointer.templateId === 'radar' && pointer.templateVersion === 3,
     ),
   );
 
@@ -442,7 +454,7 @@ test('template: giữ v1, thêm v2, con trỏ mặc định trỏ v2 và seed ch
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    2,
+    3,
   );
 });
 

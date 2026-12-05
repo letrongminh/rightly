@@ -1,0 +1,49 @@
+{
+  "id": "kiem_cheo",
+  "version": 1,
+  "section": "verifier",
+  "applies_to": {
+    "event_types": ["*"],
+    "lanes": ["product", "invest", "event"]
+  },
+  "inputs": ["record.text", "record.title", "record.url", "sentences"],
+  "output": {
+    "verdicts": { "max_items": 30 }
+  },
+  "rules": [
+    "Đọc nguồn trước, chữ đã viết sau; không tin lời dẫn của vai Viết.",
+    "Mỗi câu trả supported | unsupported | contradicted kèm đoạn nguồn nguyên văn.",
+    "Đoạn chứng phải là chuỗi con nguyên văn của đúng record.text đã tham chiếu.",
+    "Không có đoạn chứng hợp lệ thì câu là unsupported.",
+    "Chỉ nhận xét từng ý, không viết lại câu."
+  ],
+  "voice": "prd/00-brand.md §6.2",
+  "examples": [
+    {
+      "input_ref": "data/tender/records-tdt-20261201T0511.json#tender:IB2600623822-00:1:tender@2026-12-01",
+      "source": {
+        "url": "http://thongtindauthau.com.vn/TimKiemThongBaoMoiThau",
+        "quote": "Mua sắm thường xuyên của Trung tâm Kỹ thuật Thông tấn năm 2026"
+      },
+      "good": {
+        "verdicts": [
+          {
+            "sentence": "Trung tâm Kỹ thuật Thông tấn mở gói mua sắm thường xuyên năm 2026.",
+            "verdict": "supported",
+            "evidence": "Mua sắm thường xuyên của Trung tâm Kỹ thuật Thông tấn năm 2026"
+          }
+        ]
+      },
+      "bad": {
+        "verdicts": [
+          {
+            "sentence": "Trung tâm Kỹ thuật Thông tấn chi 500 tỷ đồng.",
+            "verdict": "supported",
+            "evidence": "500 tỷ đồng"
+          }
+        ]
+      },
+      "why_bad": "Đoạn chứng không phải chuỗi con nguyên văn của record.text, nên câu phải là unsupported."
+    }
+  ]
+}

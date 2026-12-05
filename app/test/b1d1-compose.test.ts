@@ -240,6 +240,8 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
 
   const result = await composeCard(db, proposalOf(['vnw:2127650:1:vnw@2026-12-01']), {
     llm: createFakeComposeLlm(),
+    auditorLlm: createFakeComposeLlm(),
+    auditorModel: 'qwen-auditor',
     now: T0,
     modelVersion: 'fake-compose',
     section: 'item',
@@ -248,7 +250,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   if (result.status !== 'published-ready') return;
 
   const batch = db
-    .prepare("SELECT * FROM compose_batch WHERE template_id = 'tin_muc' ORDER BY id DESC LIMIT 1")
+    .prepare("SELECT * FROM compose_batch WHERE template_id = 'radar' ORDER BY id DESC LIMIT 1")
     .get() as {
     status: string;
     template_id: string;
@@ -257,7 +259,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
     tokens_out: number;
   };
   assert.equal(batch.status, 'ok');
-  assert.equal(batch.template_id, 'tin_muc');
+  assert.equal(batch.template_id, 'radar');
   assert.ok(batch.prompt_hash.length > 0);
   assert.ok(batch.tokens_in + batch.tokens_out > 0);
 
@@ -275,22 +277,31 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.equal(action.attempt, 0);
   assert.ok(action.raw_output_text.length > 0);
   assert.ok(action.raw_output_hash.length > 0);
-  assert.equal(action.template_id, 'tin_muc');
-  assert.equal(action.template_version, 2);
+  assert.equal(action.template_id, 'radar');
+  assert.equal(action.template_version, 3);
 
   const cost = db
     .prepare("SELECT * FROM cost_event WHERE origin = 'compose'")
-    .all() as { run_id: string | null; quantity: number }[];
+    .all() as { run_id: string | null; quantity: number; actor_id: string }[];
   assert.ok(cost.length >= 1, 'mỗi lượt gọi LLM (viết + kiểm chéo) một dòng chi phí');
   assert.ok(cost.every((row) => row.run_id === null));
   assert.ok(cost.every((row) => row.quantity > 0));
+  assert.ok(
+    cost.some((row) => row.actor_id === 'qwen-auditor'),
+    'dòng chi phí của Auditor mang model Qwen',
+  );
   // Kiểm chéo có dòng agent_action riêng, cùng ngân sách ngày.
   const verifierAction = db
-    .prepare("SELECT * FROM agent_action WHERE role = 'verifier' ORDER BY id DESC LIMIT 1")
-    .get() as { action: string; outcome: string } | undefined;
-  assert.ok(verifierAction, 'có agent_action của vai verifier');
+    .prepare("SELECT * FROM agent_action WHERE role = 'auditor' ORDER BY id DESC LIMIT 1")
+    .get() as { action: string; outcome: string; decision_json: string } | undefined;
+  assert.ok(verifierAction, 'có agent_action của vai auditor');
   assert.equal(verifierAction?.action, 'cross_check');
   assert.equal(verifierAction?.outcome, 'accepted');
+  assert.ok(
+    verifierAction?.decision_json.includes('auditor:qwen-auditor'),
+    'agent_action ghi audited_by',
+  );
+  assert.equal(result.auditedBy, 'auditor:qwen-auditor');
 
   applyComposedText(db, 1, result, { now: T0 });
   const card = db.prepare('SELECT * FROM card WHERE id = 1').get() as {
@@ -305,7 +316,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.equal(card.headline_vi, result.text.tieuDe);
   assert.equal(card.body_vi, result.text.tomTat);
   assert.equal(card.consequence_vi, result.text.nhanDinh);
-  assert.equal(card.template_id, 'tin_muc');
+  assert.equal(card.template_id, 'radar');
   assert.equal(card.prompt_hash, result.promptHash);
 });
 
@@ -446,6 +457,7 @@ test('kiểm ngôn ngữ: chữ tiếng Anh chỉ cảnh báo, vẫn đăng', as
   ]);
   const result = await composeCard(db, proposalOf(['vnw:2127650:1:vnw@2026-12-01']), {
     llm,
+    auditorLlm: llm,
     now: T0,
   });
   assert.equal(result.status, 'published-ready');
@@ -555,6 +567,7 @@ test('sửa thành công ở vòng 2: chữ đạt kiểm được dùng', async
   const { llm, prompts } = llmOf(['bad json', output()]);
   const result = await composeCard(db, proposalOf(['vnw:2127650:1:vnw@2026-12-01'], 1), {
     llm,
+    auditorLlm: llm,
     now: T0,
   });
   assert.equal(result.status, 'published-ready');
@@ -656,13 +669,16 @@ test('ngân sách: compose hết phần giữ chỗ → hoãn budget, không g�
 
 test('template có ví dụ thật trong data/ và generic_names đọc được', () => {
   const files = loadContentConfig();
-  assert.equal(files.templates.length, 7, 'giữ cả v1 lẫn v2 cho tin_muc và tin_chinh');
-  const tinMuc = files.templates.find(
-    (template) => template.id === 'tin_muc' && template.version === 1,
-  );
-  assert.ok(tinMuc);
-  assert.ok(tinMuc?.examples[0]?.source?.quote);
-  assert.ok(tinMuc?.examples[0]?.source?.url);
+  assert.equal(files.templates.length, 5, 'một section một template trong file radar');
+  for (const template of files.templates) {
+    assert.equal(template.id, 'radar');
+  }
+  const withExamples = files.templates.filter((template) => template.examples.length > 0);
+  assert.ok(withExamples.length > 0, 'có section mang ví dụ thật');
+  const example = withExamples[0]?.examples[0];
+  assert.ok(example?.source?.quote);
+  assert.ok(example?.source?.url);
+  assert.ok(example?.selection_key, 'ví dụ có khoá chọn tune/holdout');
   assert.ok(files.genericNames.includes('AI'));
 });
 
@@ -738,26 +754,26 @@ test('008 nâng cấp từ 007: giữ dòng của selection_proposal, compose_ba
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 });
 
-test('chọn template: template_active thắng mặc định, templateId tường minh thắng tất cả', (t) => {
+test('chọn template: một file phủ mọi section, templateId tường minh bám section của nó', (t) => {
   const { db } = createTempDb(t);
   const files = loadContentConfig();
   assert.equal(
-    selectTemplate(db, files, { section: 'item', eventType: 'funding', lane: 'event' })?.id,
-    'tin_muc',
-    'chưa có con trỏ thì dùng mặc định của section',
-  );
-  db.prepare(
-    `INSERT INTO template_active (section, event_type, template_id, template_version, updated_at)
-     VALUES ('item', '*', 'tin_chinh', 1, ?)`,
-  ).run(T0.toISOString());
-  assert.equal(
-    selectTemplate(db, files, { section: 'item', eventType: 'funding', lane: 'event' })?.id,
-    'tin_chinh',
-    'con trỏ template_active được dùng',
+    selectTemplate(db, files, { section: 'item', eventType: 'funding', lane: 'event' })?.section,
+    'item',
+    'chưa có con trỏ thì dùng section mặc định',
   );
   assert.equal(
-    selectTemplate(db, files, { section: 'item', templateId: 'tin_muc' })?.id,
-    'tin_muc',
-    'templateId tường minh thắng con trỏ',
+    selectTemplate(db, files, { section: 'lead', eventType: 'funding', lane: 'event' })?.section,
+    'lead',
+  );
+  assert.equal(
+    selectTemplate(db, files, { section: 'item', templateId: 'tin_muc' })?.section,
+    'item',
+    'tên template cũ tin_muc vẫn trỏ đúng section item',
+  );
+  assert.equal(
+    selectTemplate(db, files, { section: 'verifier' })?.section,
+    'verifier',
+    'section verifier có template riêng, không lẫn vào prompt vai Viết',
   );
 });

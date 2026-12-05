@@ -60,7 +60,6 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
   const defaults = validateWorkerConfig(withoutBlocks);
   assert.deepEqual(defaults.compose, {
     reserveTokens: 200_000,
-    verifierModel: null,
     fallbackDeadline: '07:30',
     maxEventAgeDays: 14,
   });
@@ -73,10 +72,14 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
     0,
     '0 hợp lệ (không chừa token)',
   );
-  assert.equal(
-    validateWorkerConfig({ ...base, compose: { ...base.compose, verifierModel: ' gemma ' } }).compose
-      .verifierModel,
-    'gemma',
+  // Vai kiểm chéo đã chuyển sang `config/ai-providers.json` roles.auditor; khoá cũ bị từ chối.
+  assert.throws(
+    () =>
+      validateWorkerConfig({
+        ...base,
+        compose: { ...base.compose, verifierModel: 'gemma' } as typeof base.compose,
+      }),
+    /compose.verifierModel/,
   );
   assert.throws(
     () => validateWorkerConfig({ ...base, compose: { ...base.compose, reserveTokens: -1 } }),
@@ -85,10 +88,6 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
   assert.throws(
     () => validateWorkerConfig({ ...base, compose: { ...base.compose, reserveTokens: 1.5 } }),
     /compose.reserveTokens/,
-  );
-  assert.throws(
-    () => validateWorkerConfig({ ...base, compose: { ...base.compose, verifierModel: '  ' } }),
-    /compose.verifierModel/,
   );
   assert.throws(
     () => validateWorkerConfig({ ...base, compose: { ...base.compose, fallbackDeadline: '7:30' } }),
