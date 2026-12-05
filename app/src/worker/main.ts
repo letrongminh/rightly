@@ -72,6 +72,7 @@ import { scheduleDay } from './scheduler.ts';
 import { runDailyTasks } from './daily.ts';
 import { closeIssue, issueCandidates, rankIssueCards } from '../publish/issue.ts';
 import { deleteReader } from '../readers/retention.ts';
+import { createFakeIntroLlm, writeMissingIntros } from '../publish/intro.ts';
 import type { DailyState } from './daily.ts';
 import { syncSources } from './sync.ts';
 import { atVnTime, vnDay } from './time.ts';
@@ -359,6 +360,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
       },
       new Date(),
     );
+    await writeIntros(db, (message) => console.log(message));
     if (result.runs.length === 0) console.log('Không có việc nào đến hạn.');
     else console.log(`Đã xử lý ${result.runs.length} việc.`);
     await settleCosts(db, cfg, new Date());
@@ -423,6 +425,8 @@ async function loopCommand(argv: string[]): Promise<void> {
             },
             at,
           );
+          // Câu mở cho số vừa chốt (vai Publisher); lỗi không làm hỏng vòng chạy.
+          await writeIntros(db, (message) => console.log(message));
           // settle-cost mỗi giờ một lần, sau khi đã chạy việc đến hạn.
           if (at.getTime() - lastSettleAt >= 60 * 60 * 1000) {
             lastSettleAt = at.getTime();
@@ -1355,6 +1359,35 @@ function commandReaderInvite(argv: string[]): void {
 }
 
 /** `worker issue send <số> [--base <url>]` — in link ký cho người chưa /start. */
+/** Viết câu mở cho mọi số đã chốt còn thiếu, bằng vai Publisher (`--fake` dùng LLM giả). */
+async function writeIntros(db: Db, log: (message: string) => void, fake = false): Promise<void> {
+  try {
+    const results = await writeMissingIntros(db, {
+      llm: fake ? createFakeIntroLlm() : createRoleLlm('publisher'),
+      model: fake ? 'fake-publisher' : roleSpec('publisher').model,
+    });
+    for (const result of results) {
+      if (result.status === 'written') log(`[issue] số #${result.issueNo}: câu mở "${result.text ?? ''}"`);
+      else if (result.status === 'failed') {
+        log(`[issue] số #${result.issueNo}: câu mở chưa đạt sau ${result.attempts} lượt (${result.issues.join('; ')})`);
+      }
+    }
+  } catch (error) {
+    log(`[issue] lỗi viết câu mở: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/** `worker issue intro [--fake]` — viết câu mở cho số đã chốt còn thiếu. */
+async function commandIssueIntro(argv: string[]): Promise<void> {
+  const { dbPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    await writeIntros(db, (message) => console.log(message), flag(argv, 'fake'));
+  } finally {
+    db.close();
+  }
+}
+
 function atOption(argv: string[]): Date {
   const raw = option(argv, 'at');
   const at = raw ? new Date(raw) : new Date();
@@ -1659,7 +1692,11 @@ async function main(): Promise<void> {
       commandIssuePreview(argv);
       return;
     }
-    throw new Error('Dùng: worker issue close [--at <ISO>] [--force] | preview [--at <ISO>] | send <số>');
+    if (argv[1] === 'intro') {
+      await commandIssueIntro(argv);
+      return;
+    }
+    throw new Error('Dùng: worker issue close [--at <ISO>] [--force] | preview [--at <ISO>] | intro [--fake] | send <số>');
   }
   if (command === 'publish') {
     await commandPublish(argv);

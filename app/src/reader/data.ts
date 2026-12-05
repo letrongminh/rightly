@@ -258,13 +258,15 @@ export interface IssueRow {
   closed_at: string | null;
   sent_at: string | null;
   created_at: string;
+  /** Câu mở số do vai Publisher viết (migration 010); NULL = không hiện. */
+  intro_vi: string | null;
 }
 
 /** Số đã chốt mới nhất (Radar dùng cho mục "Số gần nhất"). */
 export function latestClosedIssue(db: Db): IssueRow | null {
   const row = db
     .prepare(
-      `SELECT issue_no, day_vn, closed_at, sent_at, created_at
+      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
          FROM issue
         WHERE closed_at IS NOT NULL
         ORDER BY issue_no DESC
@@ -279,7 +281,7 @@ export function getClosedIssue(db: Db, issueNo: number): IssueRow | null {
   if (!Number.isInteger(issueNo) || issueNo <= 0) return null;
   const row = db
     .prepare(
-      `SELECT issue_no, day_vn, closed_at, sent_at, created_at
+      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
          FROM issue
         WHERE issue_no = ? AND closed_at IS NOT NULL`,
     )

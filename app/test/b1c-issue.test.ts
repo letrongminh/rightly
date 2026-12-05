@@ -251,3 +251,82 @@ test('thời hạn lưu: read_event quá 90 ngày, phiên hết hạn hay đã t
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM read_event').get() as { n: number }).n, 1);
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM session').get() as { n: number }).n, 1);
 });
+
+// ===== Câu mở số (vai Publisher, migration 010) =====
+import { createFakeIntroLlm, introIssues, writeIssueIntro, writeMissingIntros } from '../src/publish/intro.ts';
+import type { Llm } from '../src/select/select.ts';
+
+function closedIssueWith(db: Db): number {
+  seedCard(db, { id: 1 });
+  db.prepare("UPDATE card SET headline_vi = 'Sapo tuyển 2 vị trí bán hàng', body_vi = 'Sapo phục vụ 1.000 doanh nghiệp.' WHERE id = 1").run();
+  seedCard(db, { id: 2, source: 'hn' });
+  const closed = closeIssue(db, workerConfig(), AFTER_CLOSE);
+  assert.equal(closed.status, 'closed');
+  return closed.issueNo ?? 0;
+}
+
+function scripted(texts: string[]): { llm: Llm; prompts: string[] } {
+  const prompts: string[] = [];
+  let i = 0;
+  const llm: Llm = async (prompt) => {
+    prompts.push(prompt);
+    const text = texts[Math.min(i, texts.length - 1)] ?? '';
+    i += 1;
+    return { text: JSON.stringify({ mo_so: text }), tokensIn: 10, tokensOut: 5 };
+  };
+  return { llm, prompts };
+}
+
+test('câu mở: số và tên phải có trong các tin của số; đếm số tin được phép; quá dài bị chặn', () => {
+  const cards = [{ position: 1, headline: 'Sapo tuyển 2 vị trí', summary: 'Sapo phục vụ 1.000 doanh nghiệp.' }];
+  const opts = { maxChars: 160, genericNames: ['AI'], bannedPhrases: ['đột phá'] };
+  assert.deepEqual(introIssues('Sapo phục vụ 1.000 doanh nghiệp và tuyển thêm người bán.', cards, opts), []);
+  assert.deepEqual(introIssues('Số hôm nay có 1 tin về AI.', cards, opts), []);
+  assert.ok(introIssues('Sapo gọi vốn 5 triệu USD.', cards, opts).some((m) => /số "5"/u.test(m)));
+  assert.ok(introIssues('Haravan và Sapo tuyển người.', cards, opts).some((m) => /tên "Haravan"/u.test(m)));
+  assert.ok(introIssues('Bước đột phá của Sapo!', cards, opts).length >= 2);
+  assert.ok(introIssues('x'.repeat(161), cards, opts).some((m) => /tối đa 160/u.test(m)));
+});
+
+test('câu mở: trượt thì sửa với lỗi đưa lên đầu; đạt thì ghi một lần, bất biến; trượt hết thì không có câu mở', async (t) => {
+  const { db } = createTempDb(t);
+  const issueNo = closedIssueWith(db);
+  const { llm, prompts } = scripted(['Haravan dẫn đầu số hôm nay.', 'Sapo tuyển 2 vị trí bán hàng, phục vụ 1.000 doanh nghiệp.']);
+  const result = await writeIssueIntro(db, issueNo, { llm, model: 'm', now: AFTER_CLOSE });
+  assert.equal(result.status, 'written');
+  assert.equal(result.attempts, 2);
+  assert.match(prompts[1] ?? '', /^LẦN TRƯỚC TRƯỢT KIỂM[\s\S]*Haravan/u);
+  const row = db.prepare('SELECT intro_vi, intro_model, intro_attempts FROM issue WHERE issue_no = ?').get(issueNo) as {
+    intro_vi: string;
+    intro_model: string;
+    intro_attempts: number;
+  };
+  assert.equal(row.intro_vi, 'Sapo tuyển 2 vị trí bán hàng, phục vụ 1.000 doanh nghiệp.');
+  assert.equal(row.intro_model, 'm');
+  const again = await writeIssueIntro(db, issueNo, { llm: scripted(['Khác.']).llm, model: 'm2' });
+  assert.equal(again.status, 'skipped', 'câu mở đã viết thì không viết lại');
+  const actions = db.prepare("SELECT COUNT(*) AS n FROM agent_action WHERE role = 'publisher' AND action = 'issue_intro'").get() as { n: number };
+  assert.equal(actions.n, 2);
+
+  const { db: db2 } = createTempDb(t);
+  const issue2 = closedIssueWith(db2);
+  const bad = await writeIssueIntro(db2, issue2, { llm: scripted(['Haravan gọi vốn 9 triệu USD.']).llm, model: 'm' });
+  assert.equal(bad.status, 'failed');
+  assert.equal(bad.attempts, 3);
+  const row2 = db2.prepare('SELECT intro_vi, intro_attempts FROM issue WHERE issue_no = ?').get(issue2) as {
+    intro_vi: string | null;
+    intro_attempts: number;
+  };
+  assert.equal(row2.intro_vi, null, 'trượt kiểm: không có câu mở, không chữ mẫu');
+  assert.equal(row2.intro_attempts, 3);
+  assert.deepEqual(await writeMissingIntros(db2, { llm: scripted(['x']).llm, model: 'm' }), [], 'hết lượt thì không thử nữa');
+});
+
+test('câu mở: LLM giả đạt bộ kiểm; trang số đọc được intro_vi', async (t) => {
+  const { db } = createTempDb(t);
+  const issueNo = closedIssueWith(db);
+  const [result] = await writeMissingIntros(db, { llm: createFakeIntroLlm(), model: 'fake' });
+  assert.equal(result?.status, 'written');
+  const { getClosedIssue } = await import('../src/reader/data.ts');
+  assert.equal(getClosedIssue(db, issueNo)?.intro_vi, result?.text);
+});

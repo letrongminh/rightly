@@ -418,6 +418,17 @@ async function seedLlmMode(db) {
     return;
   }
   console.log(`✓ khẳng định #1: số #${closed.issueNo} có ${closed.cardIds.length} thẻ đã đăng (ngày ${closed.day})`);
+  // Câu mở số do vai Publisher viết (migration 010); trượt kiểm thì số không có câu mở.
+  const { createFakeIntroLlm, writeIssueIntro } = await import('../src/publish/intro.ts');
+  const intro = await writeIssueIntro(db, closed.issueNo, {
+    llm: FAKE ? createFakeIntroLlm() : createRoleLlm('publisher'),
+    model: FAKE ? 'fake-publisher' : roleSpec('publisher').model,
+  });
+  console.log(
+    intro.text
+      ? `✓ câu mở số #${closed.issueNo}: "${intro.text}" (${intro.attempts} lượt)`
+      : `! số #${closed.issueNo} chưa có câu mở (${intro.status}: ${intro.issues.join('; ') || '—'})`,
+  );
   const origins = db
     .prepare(
       `SELECT text_origin, COUNT(*) AS n FROM card WHERE status = 'published'

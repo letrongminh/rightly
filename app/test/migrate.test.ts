@@ -43,6 +43,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
       '007_ban_tin.sql',
       '008_agentic.sql',
       '009_publish.sql',
+      '010_issue_intro.sql',
     ],
   );
 });

@@ -981,3 +981,12 @@ main {
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* Câu mở số (vai Publisher viết, migration 010). */
+.issue-intro {
+  max-width: 68ch;
+  margin: 12px 0 4px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+}

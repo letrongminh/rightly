@@ -59,6 +59,7 @@ export default async function IssuePage({ params }: IssuePageProps) {
         <h1>RIGHTLY Radar — Số {issueNo}</h1>
         <span className="day">{formatVnDay(issue.day_vn)}</span>
       </div>
+      {issue.intro_vi ? <p className="issue-intro">{issue.intro_vi}</p> : null}
 
       {lead ? (
         <div className="feed" style={{ marginTop: 12 }}>
