@@ -1,6 +1,6 @@
 # Kiến trúc 07 — Dây chuyền nội dung và thiết kế bản tin (lát B)
 
-**Phiên bản:** 0.2 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
+**Phiên bản:** 0.3 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
 **Đi kèm:** [`06-lat-b-ban-tin.md`](06-lat-b-ban-tin.md) (v0.5 sửa theo tài liệu này). **Nguồn:** prototype `prototype/rightly.html`, ảnh chụp 390 px và 1440 px ngày 05/12/2026, outside voice thiết kế (opencode `console-neo-fci/DeepSeek-V4.1-Flash`, 12 phát hiện F1–F12) và outside voice trên dây chuyền nội dung (cùng model, 13 phát hiện, xem §11), giọng `prd/00-brand.md` §6.2, bộ kiểm giọng `config/voice_lint.json`.
 
 Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và cơn thèm thông tin** của chuyên gia. Thiết kế tốt là cần nhưng chưa đủ. Nội dung phải mạnh, có ảnh hưởng và giữ chân người đọc. Dây chuyền phải tự động tối đa: **tìm → tổng hợp → đăng → tối ưu**.
@@ -9,13 +9,14 @@ Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và c�
 
 | # | Câu hỏi | Chốt |
 |---|---|---|
-| G1 | Màn đầu của Hôm nay và của bản tin | **Tin chính lên đầu.** Thứ tự: tin chính → các tin của số hôm nay → "Liên quan" → chip làn và Chủ đề. Màn đầu (390 px) phải thấy tin chính, không thấy bộ lọc trước |
+| G1 | Màn đầu của Radar và của bản tin | **Tin chính lên đầu.** Thứ tự: tin chính → các tin của số hôm nay → "Liên quan" → chip làn và Chủ đề. Màn đầu (390 px) phải thấy tin chính, không thấy bộ lọc trước |
 | G2 | "Vì sao đáng đọc" | **LLM viết theo template**, không có người duyệt từng dòng (G6 thay cho lựa chọn ban đầu "CPO duyệt") |
 | G3 | Một tin gồm gì | **Tóm tắt AI + Nhận định + câu nối với người đọc**, cộng link nguồn. Ba lớp, xem §3 |
 | G4 | Cá nhân hoá hiện thế nào | **Lồng vào nội dung tin**, không có nhãn hay khối thô "Liên quan tới bạn". Ví dụ: "…đúng mảng voicebot mà FPT.AI đang bán", không phải một ô riêng ghi "Liên quan tới bạn" |
 | G5 | Câu chữ sinh ra từ đâu | **Template nội dung có phiên bản**, LLM đọc template để viết. Thiết kế từ đầu, không vá sau (§4) |
 | G6 | Người đứng ở đâu trong dây chuyền | **Tự động hoàn toàn, đăng ngay.** Không có hàng chờ duyệt, không có cửa sổ phủ quyết. Lớp chặn trước khi đăng là bộ kiểm tự động (§5). Sau khi đăng: CPO nhận tin Telegram kèm nút Gỡ, mọi lần Gỡ và phản hồi thành dữ liệu tối ưu (§7) |
-| G7 | Đầu trang (mặc định Claude chọn, CPO đổi được) | `RIGHTLY` + tên tầng "Radar". Không đặt tagline trên app (`prd/00` §6.1: app dùng product line + tên tầng). Ẩn chip "Prototype" ở bản công khai |
+| G7 | Đầu trang (mặc định Claude chọn, CPO đổi được) | Logo chữ `RIGHTLY`; tên màn là "Radar" (G9), nên đầu trang không lặp "Radar". Không đặt tagline trên app (`prd/00` §6.1: app dùng product line + tên tầng). Ẩn chip "Prototype" ở bản công khai |
+| G9 | Tên màn chính | **"Radar" thay "Hôm nay"** (CPO, 05/12/2026: "hay và thú vị hơn"). Trùng tên tầng 01 của brand (`prd/00` §4), đúng vai: màn này là Radar. Đường dẫn `/` giữ nguyên. Chữ "hôm nay" chỉ còn trong câu văn chỉ ngày |
 | G8 | Nguồn gốc tin (mặc định Claude chọn) | Mỗi tin **một** dòng nguồn (tên nguồn · ngày · link), bấm mở trang `/nguon` liệt kê nguồn, cách lấy, cờ D11. Bỏ băng cảnh báo lặp ở đầu mỗi làn |
 
 **G6 đổi các quyết định trước (CPO chủ động đổi, ghi lại để không ai làm theo bản cũ):**
@@ -60,7 +61,7 @@ Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và c�
 
 ## 3. Ba lớp của một tin
 
-### 3.1. Khuôn (một tin trong số bản tin và trên Hôm nay)
+### 3.1. Khuôn (một tin trong số bản tin và trên Radar)
 
 ```
 [làn] · [nguồn] · [ngày]                                  ← dòng meta, 13 px, muted
@@ -87,7 +88,7 @@ Tin chính (G1) dùng cùng khuôn, tiêu đề 24 px, nhận định được d
 - **Sinh trước lúc `compose`, không sinh lúc đọc:** với mỗi thẻ trong số, sinh câu cho mọi tổ hợp khớp đang có trong `reader_profile`. Trang không bao giờ chờ LLM; trượt cache thì không hiện câu nối và tăng bộ đếm `personal_clause_miss`.
 - **Khoá cache `(card_id, template_version, model_version, vai trò, danh sách entity_id/segment đã sắp)`**, không theo người: hai người cùng khai "voicebot" là sản phẩm của mình dùng chung một câu; người khai voicebot là đối thủ nhận câu khác. Ở 100k người đọc, số lần gọi LLM tăng theo số tổ hợp khớp, không theo số người.
 - Hồ sơ là dữ liệu cá nhân: ô hồ sơ ≤ 40 ký tự, không xuống dòng; khi đưa vào prompt thì escape và đặt trong khối DATA như bản ghi nguồn (`prd/06` §3 #6). `personal_clause` không chứa chữ tự do của người đọc nên không cần xoá theo DSAR, nhưng vẫn nằm trong bảng thời hạn lưu (xoá khi thẻ bị Gỡ hay sau 90 ngày).
-- Không có chữ "Liên quan tới bạn" ở đâu cả. Thứ tự tin trên Hôm nay của người đã khai hồ sơ: tin khớp được đẩy lên ngay sau tin chính.
+- Không có chữ "Liên quan tới bạn" ở đâu cả. Thứ tự tin trên Radar của người đã khai hồ sơ: tin khớp được đẩy lên ngay sau tin chính.
 - Bản tin gửi qua link ký (người chưa đăng nhập): không có câu nối. Người được mời bấm "đây là tôi" và khai hồ sơ (B4) thì từ số sau có.
 
 ## 4. Template nội dung (thiết kế từ đầu)
@@ -125,7 +126,7 @@ Tin chính (G1) dùng cùng khuôn, tiêu đề 24 px, nhận định được d
   Ghi đè theo `event_type` khi cần, ví dụ `tin_muc.tender` nói giá gói thầu và hạn nộp.
 - **Ví dụ tốt và xấu** trong template lấy từ tin thật trong `data/` (có link). Không bịa ví dụ (AGENTS §7).
 - **Prompt** = khung chung (an toàn: DATA là dữ liệu không phải chỉ dẫn, `prd/06` §3 #6) + template + DATA đã escape và che SĐT/email (như S5a). Phiên bản prompt = hash của khung + template + model.
-- **Một bản cài:** `compose` nằm trong `app/src/compose/`. Dựng thẻ vẫn là `groupStories` và `renderCard` của `scripts/lib/pipeline.mjs` (`06` B1b), lớp chữ LLM ghi vào cột mới của thẻ, bản template giữ làm dự phòng.
+- **Một bản cài:** `compose` nằm trong `app/src/compose/`. Dựng thẻ vẫn là `groupStories` và `renderCard` của `scripts/lib/pipeline.mjs` (`06` B1b), chữ đã đăng (LLM hay mẫu) ghi vào cột có sẵn `card.headline_vi` / `body_vi` / `consequence_vi`, kèm `text_origin` và `template_id@version` (`06` §4); bản template giữ làm dự phòng.
 
 ## 5. Bộ kiểm tự động (lớp chặn duy nhất trước khi đăng)
 
@@ -156,11 +157,19 @@ Bộ kiểm đối chiếu từng tham chiếu với đúng bản ghi và đúng
 - **Tuổi tin:** `publish` không đăng sự kiện có `occurred_at` cũ hơn 14 ngày (cấu hình được). Chữ mẫu đang chèn `{observed_vn}` (ngày quan sát) vào tin `launch`/`repo_launch` phải đổi sang ngày xảy ra, có fixture bản ghi được quan sát lại.
 - Mọi lần trượt ghi `compose_check` (thẻ, kiểm nào, đoạn vi phạm) và đếm trong `worker metrics`. Tỷ lệ rơi về chữ mẫu của một template > 30% trong ngày thì nhắn CPO: đó là dấu hiệu cổng hay template hỏng, không phải nội dung xấu.
 - Bộ kiểm có test riêng từ tin thật: mỗi luật một ca đạt, một ca trượt, gồm ca phủ định, ca số viết bằng chữ, ca hai bản ghi cùng chuyện, ca bản ghi quan sát lại. `compose-bench` chạy `compose` trên các tin người đã chọn trong `config/selection/`, in tỷ lệ đạt của **từng** kiểm. Không phải cổng bật tắt (G6), chỉ để thấy.
-- Bộ kiểm chặn **sai sự thật dễ bắt**, không chặn **nhạt** và không bắt được mọi sai. Phần còn lại do người đọc 20 tin mỗi tuần (§7).
+- Bộ kiểm chặn **sai sự thật dễ bắt**, không chặn **nhạt** và không bắt được mọi sai. Phần còn lại do lượt LLM kiểm chéo (§5.1) và báo cáo tuần (§7).
+
+### 5.1. Lượt LLM kiểm chéo (tự động, thay người đọc)
+
+- Sau khi bộ kiểm máy đạt, một lần gọi LLM thứ hai nhận **đoạn nguồn của các bản ghi được tham chiếu** và chữ vừa viết, trả JSON: mỗi câu `supported` / `unsupported` / `contradicted` kèm đoạn nguồn làm chứng. Có câu không `supported` thì rơi về chữ mẫu, ghi `compose_check` kiểm `verifier`.
+- Template riêng `kiem_cheo` (có phiên bản như mọi template). Không thấy chữ đã viết trước khi đọc nguồn: prompt đặt nguồn trước, chữ sau, và yêu cầu trích đoạn chứng.
+- Chi phí: một lần gọi thêm mỗi tin (≤ 10 tin mỗi số), tính vào cùng trần token.
+- Giới hạn đã biết: `config/ai-providers.json` hiện chỉ có một LLM (`fpt-gemma`), nên lượt này là model tự kiểm chính nó và bỏ sót lỗi giống nhau. Cấu hình `compose.verifierModel` có sẵn để đổi khi thêm model thứ hai; thêm model là việc ngoài B.
+- Mỗi tuần, `content-report` chạy lượt kiểm chéo trên **toàn bộ** tin đã đăng của tuần và in số câu `unsupported` / `contradicted` lọt qua. Đây là con số chất lượng chính, thay cho việc người đọc 20 tin.
 
 ## 6. Thiết kế màn hình (B2a, B4)
 
-### 6.1. Hôm nay `/`
+### 6.1. Radar `/`
 
 - Màn đầu 390 px: đầu trang (G7) → **tin chính** (§3.1) → 2–3 tin kế. Bộ lọc làn và Chủ đề xuống dưới các tin của số hôm nay (G1).
 - Tin dạng **danh sách có đường kẻ**, không xếp chồng thẻ có bóng. Mỗi tin là `<article>` có tiêu đề là `<a href="/t/<card>">` (sửa F1: thẻ hiện là `role=button`). Link nguồn là link thứ hai, mở tab mới.
@@ -169,16 +178,16 @@ Bộ kiểm đối chiếu từng tham chiếu với đúng bản ghi và đúng
 
 ### 6.2. Trang tin `/t/<card>`
 
-Khuôn §3.1 đầy đủ (không cắt tiêu đề) + trích nguyên văn ngắn từ nguồn nếu cờ D11 cho phép + "Tin cùng chuyện" (theo `story_id`) + nút Chia sẻ. Thẻ bị Gỡ: 410, "Tin đã được gỡ" kèm link về Hôm nay.
+Khuôn §3.1 đầy đủ (không cắt tiêu đề) + trích nguyên văn ngắn từ nguồn nếu cờ D11 cho phép + "Tin cùng chuyện" (theo `story_id`) + nút Chia sẻ. Thẻ bị Gỡ: 410, "Tin đã được gỡ" kèm link về Radar.
 
 ### 6.3. Bản tin `/b/<số>`
 
 ```
-RIGHTLY · Radar — Số 7 · Thứ Hai 14/12/2026
+RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 [mo_so: một câu nói số hôm nay có gì]
 ━ Tin chính (khuôn lớn)
 ━ 3–9 tin (khuôn §3.1), xếp theo làn
-━ cuối trang: "Chia sẻ số này" · "Nhận vào Telegram" · link Hôm nay
+━ cuối trang: "Chia sẻ số này" · "Nhận vào Telegram" · link Radar
 ```
 
 Đọc trọn trong 2–3 phút ở 390 px. Không cần đăng nhập. Mở bằng link ký thì đếm theo người (D9).
@@ -204,7 +213,7 @@ RIGHTLY · Radar — Số 7 · Thứ Hai 14/12/2026
 
 | Màn | Đang tải | Rỗng | Lỗi | Khác |
 |---|---|---|---|---|
-| Hôm nay | SSR, không skeleton | "Hôm nay chưa có tin mới. Số gần nhất: …" + link | Nguồn lỗi: không hiện cho người đọc; CPO nhận Telegram | Làn không nguồn: một dòng |
+| Radar | SSR, không skeleton | "Chưa có tin mới hôm nay. Số gần nhất: …" + link | Nguồn lỗi: không hiện cho người đọc; CPO nhận Telegram | Làn không nguồn: một dòng |
 | `/t/<card>` | SSR | — | 404 | Gỡ: 410 |
 | `/b/<số>` | SSR | Không có số rỗng | Số chưa chốt: 404 | Tin bị Gỡ: "1 tin đã được gỡ" |
 | Hồ sơ | — | Chưa khai: một dòng mời khai sau tin chính, không chặn đọc | Lưu lỗi: giữ chữ đã nhập, báo lỗi | — |
@@ -225,9 +234,9 @@ RIGHTLY · Radar — Số 7 · Thứ Hai 14/12/2026
 - **Báo cáo hằng tuần** `worker content-report`, bản trung thực với 20–30 người:
   - **số đếm thô kèm mẫu số**: đã gửi, đã nhận (`delivered_at`), đã mở, bấm nguồn theo tin, Đáng đọc / Không hợp, Gỡ;
   - bảng trượt kiểm theo lý do và theo template;
-  - **người đọc 20 tin đã đăng mỗi tuần** (agent, Claude), đếm số câu sai sự thật lọt qua kiểm, ghi vào nhật ký. Với cỡ mẫu này, đây là con số chất lượng duy nhất đo được;
+  - **kiểm chéo lại toàn bộ tin đã đăng trong tuần** (§5.1, tự động), số câu không có chứng lọt qua, kèm đoạn vi phạm. Với cỡ mẫu này, đây là con số chất lượng chính;
   - một dòng cố định: "Chưa đủ mẫu để so phiên bản template hay so `llm` với `template` trước 25/12." So `llm` với `template` không ngẫu nhiên (chữ mẫu rơi vào tin khó và lúc LLM lỗi), nên không dùng để kết luận.
-- **Ai đổi template:** agent sửa template khi đọc 20 tin thấy lỗi lặp lại, hoặc khi một kiểm trượt > 30%. Lý do ghi là phán đoán biên tập, không ghi là "số liệu cho thấy". Mỗi thay đổi là một `version` mới.
+- **Ai đổi template:** `content-report --propose` để LLM đọc báo cáo và các đoạn vi phạm, viết đề xuất sửa template vào `data/content-proposals/` (không tự áp dụng). Agent áp dụng bằng commit khi lỗi lặp lại hoặc một kiểm trượt > 30%. Lý do ghi là phán đoán biên tập, không ghi là "số liệu cho thấy". Mỗi thay đổi là một `version` mới.
 - **Đóng băng (D10):** đổi template được tới hết 15/12. Tuần đo thứ hai (18–24/12) giữ nguyên template, chỉ sửa lỗi bộ kiểm.
 - **A/B tự động** (chia người đọc giữa hai phiên bản) để sau B: 20–30 người không đủ mẫu.
 
@@ -248,14 +257,14 @@ RIGHTLY · Radar — Số 7 · Thứ Hai 14/12/2026
 | F11 | "Theo dõi" mang ba nghĩa | Ngoài B; khi làm Theo dõi: tab "Theo dõi", hành động "Bật thông báo" |
 | F12 | Số không nhãn, trích dẫn cắt giữa câu | §6.5 |
 
-Không có `DESIGN.md`. B2a viết `DESIGN.md` từ token prototype và §6.5 (một trang), để mọi phiên giao diện sau dùng chung.
+[`DESIGN.md`](../DESIGN.md) v0.1 (05/12/2026) đã viết từ token prototype và §6; B2a **làm theo** file đó, không viết lại.
 
 ## 9. Ảnh hưởng tới plan B (`06` v0.5)
 
 - **B1a:** bỏ duyệt/bỏ/sửa nhãn và tin "N đề xuất chờ duyệt". Thay bằng Gỡ một chạm từ Telegram, tin "Đã đăng N tin". Thêm `invitee.telegram_chat_id`, lệnh `/start <mã>`.
 - **B1b:** `publish` chạy tự động sau `select` (không chờ `approved`).
-- **B1d1 (mới, 07–08/12):** template, khuôn ra có tham chiếu, kiểm khuôn/độ dài/giọng (sửa tách câu của `voiceLint`)/link/ngôn ngữ, tuổi tin, sửa `{observed_vn}` và định dạng số của `renderParts`.
-- **B1d2 (mới, 08–14/12, được sau số đầu):** kiểm số (cả số bằng chữ), tên, phủ định, gán nhầm bản ghi, thời gian, mức chắc chắn, trích dẫn; `compose-bench`. **Đường LLM chỉ bật khi B1d2 xong** (§5); trước đó mọi số đi bằng chữ mẫu.
+- **B1d1 (mới, 07/12):** bộ viết `compose` trọn một đường, template, khuôn ra có tham chiếu, kiểm khuôn/độ dài/giọng/link/ngôn ngữ, tuổi tin, ngân sách token chung. Sửa tách câu `voiceLint`, `{observed_vn}`, định dạng số `renderParts` thuộc B1b (phiên duy nhất sửa `pipeline.mjs`).
+- **B1d2 (mới, 08/12):** kiểm số (cả số bằng chữ), tên, phủ định, gán nhầm bản ghi, thời gian, mức chắc chắn, trích dẫn; lượt kiểm chéo §5.1; `compose-bench`. **Bật đường LLM trước số thử 09/12: chữ LLM từ số đầu** (CPO, 05/12/2026).
 - **B1c:** issue tự chốt sau lô cuối; bot DM link ký.
 - **B2a:** §6.1–6.3, 6.5, 6.6, `DESIGN.md`, `/nguon`.
 - **B2b:** trang duyệt bỏ; còn trang "Đã đăng" (Gỡ, đổi tin chính), số liệu, màn chấm RAD-056.
@@ -274,7 +283,7 @@ opencode `console-neo-fci/DeepSeek-V4.1-Flash`, chế độ plan: 5 P1, 8 P2, v�
 |---|---|---|
 | 1 | Kiểm số chỉ là "có mặt trong DATA": khớp chuỗi con trong mã định danh, không thấy số viết bằng chữ | §5 hàng Số |
 | 2 | Không kiểm phủ định, không gắn giá trị với bản ghi | §5 khuôn ra có tham chiếu, hàng Phủ định, Gán nhầm |
-| 3 | Cắt một phần B1d thì đường LLM chạy với cổng dở | §5 "Cổng bật đường LLM"; tách B1d1/B1d2 |
+| 3 | Cắt một phần B1d thì đường LLM chạy với cổng dở | §5 "Cổng bật đường LLM"; tách B1d1/B1d2, cả hai xong trước số thử 09/12 (`06` v0.6) |
 | 4 | `voiceLint` tách câu ở mọi dấu chấm (`1.000.000`, `TP.HCM`) | §5 hàng Giọng, B1d1 |
 | 5 | DSAR và khoá cache có thể chứa chữ tự do của hồ sơ | §3.3: khoá chỉ gồm mã DB |
 | 6 | Khoá cache thiếu `model_version` và vai trò khớp | §3.3 |
