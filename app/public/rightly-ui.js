@@ -86,8 +86,15 @@
   var ANON_KEY = 'anon_id';
   var banner = document.querySelector('[data-cookie-banner]');
 
+  // Banner nằm đáy màn hình; chừa chỗ để không che tin chính hay chân trang (DESIGN §6.6).
+  function reserveForBanner() {
+    document.body.style.paddingBottom = banner && !banner.hidden ? banner.offsetHeight + 'px' : '';
+  }
+
   if (banner) {
     if (!readCookie(CONSENT_KEY)) banner.hidden = false;
+    reserveForBanner();
+    window.addEventListener('resize', reserveForBanner);
     banner.addEventListener('click', function (event) {
       var button = event.target && event.target.closest ? event.target.closest('[data-consent]') : null;
       if (!button) return;
@@ -96,6 +103,7 @@
       if (yes) writeCookie(ANON_KEY, randomId(), 7776000);
       else eraseCookie(ANON_KEY);
       banner.hidden = true;
+      reserveForBanner();
     });
   }
 
