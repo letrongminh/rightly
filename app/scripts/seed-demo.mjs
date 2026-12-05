@@ -240,7 +240,7 @@ const insertAll = db.transaction(() => {
       name: cfg.spec?.name ?? src,
       tier: cfg.spec?.tier ?? 'grey',
       kind: cfg.spec?.connector ?? 'rss',
-      providerRef: cfg.spec?.connector ?? null,
+      providerRef: null,
       config: cfg,
       now: nowIso(),
     });
