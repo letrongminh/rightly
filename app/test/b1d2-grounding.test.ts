@@ -385,7 +385,7 @@ test('vòng sửa: lỗi kiểm chéo vào prompt sửa và tin bị hoãn lý d
 
 // ===== Tuổi tin theo freshness =====
 
-test('tuổi tin: ad_running dùng observed_at, hiring dùng published_at', () => {
+test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng published_at', () => {
   const eventAge = COMPOSE_CHECKS.find((check) => check.name === 'event_age');
   assert.ok(eventAge);
   const context = (records: ComposeRecord[]) =>
@@ -398,8 +398,16 @@ test('tuổi tin: ad_running dùng observed_at, hiring dùng published_at', () =
   });
   assert.deepEqual(eventAge.run(context([observedRecord])), [], 'quan sát mới thì tin không quá cũ');
 
-  const occurredRecord = recordOf({
+  // Tin tuyển còn hạn là trạng thái đang diễn ra: tính theo lần thấy gần nhất (Claude review B1d2).
+  const hiringRecord = recordOf({
     eventTypes: ['hiring'],
+    publishedAt: '2026-11-01T02:00:00.000Z',
+    observedAt: '2026-12-05T02:00:00.000Z',
+  });
+  assert.deepEqual(eventAge.run(context([hiringRecord])), [], 'tin tuyển còn thấy thì không quá cũ');
+
+  const occurredRecord = recordOf({
+    eventTypes: ['launch'],
     publishedAt: '2026-11-01T02:00:00.000Z',
     observedAt: '2026-12-05T02:00:00.000Z',
   });
@@ -463,4 +471,21 @@ test('verify-bench: bắt 100% câu sai và cho qua 100% câu đúng', () => {
     assert.equal(row.badCaught, row.bad, `nhóm ${row.category} bắt đủ câu sai`);
     assert.equal(row.goodPassed, row.good, `nhóm ${row.category} cho qua đủ câu đúng`);
   }
+});
+
+// ===== Claude review B1d2: tên bịa ghép với tên chung, khớp số nguyên token =====
+test('tên bịa ghép với AI/API bị bắt; tên lẫn từ chung có thật thì qua', async () => {
+  const { nameIssues } = await import('../src/compose/grounding.ts');
+  const generic = ['AI', 'API', 'Agent'];
+  const rec = {
+    recordId: 'r1', sourceId: 'ph', title: 'Garimpo launches open-source lead finder',
+    text: 'Garimpo finds businesses on Google Maps and sends WhatsApp messages.',
+    observedAt: '2026-12-01T00:00:00Z', metrics: {}, attrs: {}, dates: {},
+  };
+  const s = (text: string) => ({ text, valueRefs: [{ recordId: 'r1', field: 'title' }], entityRefs: ['e1'], negated: false });
+  assert.ok(nameIssues(s('Fooco AI hợp tác với Garimpo.'), [rec], 'Garimpo', generic).length > 0);
+  assert.ok(nameIssues(s('Zeta API nối với Garimpo.'), [rec], 'Garimpo', generic).length > 0);
+  assert.ok(nameIssues(s('Google đầu tư vào Garimpo.'), [{ ...rec, text: 'Garimpo sends WhatsApp messages.' }], 'Garimpo', generic).length > 0);
+  assert.equal(nameIssues(s('Garimpo dùng Google Maps API.'), [rec], 'Garimpo', generic).length, 0);
+  assert.equal(nameIssues(s('AI Agent giúp Garimpo.'), [rec], 'Garimpo', generic).length, 0);
 });

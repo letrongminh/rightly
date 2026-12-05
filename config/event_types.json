@@ -7,7 +7,7 @@
   "hiring": {
    "status": "đang dùng",
    "evidence_class": "secondary",
-   "freshness": "occurred",
+   "freshness": "observed",
    "reason": {
     "code": "tuyen_dung",
     "label": "Tuyển dụng"

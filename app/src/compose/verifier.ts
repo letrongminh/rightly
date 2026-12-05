@@ -25,6 +25,8 @@ export interface VerifierPrompt {
   /** Chữ đúng như prompt nhìn thấy, để đối chiếu offset. */
   fields: Map<string, Record<string, string>>;
   sentences: VerifierSentence[];
+  /** Mã đầy đủ hay mã ngắn → mã ngắn, để chấp nhận cả hai dạng LLM trả về. */
+  idAliases?: Map<string, string>;
 }
 
 export interface Verdict {
@@ -83,7 +85,8 @@ export function buildVerifierPrompt(input: {
     const shortId = input.shortIds.get(record.recordId) ?? record.recordId;
     const recordFields = fieldsOf(record);
     fields.set(shortId, recordFields);
-    return { id: shortId, record_id: record.recordId, fields: recordFields };
+    // Chỉ đưa mã ngắn: đưa cả mã đầy đủ thì LLM trả mã đầy đủ và mọi câu bị chặn (bench 05/12/2026).
+    return { id: shortId, fields: recordFields };
   });
   const allShortIds = ordered.map(
     (record) => input.shortIds.get(record.recordId) ?? record.recordId,
@@ -128,11 +131,18 @@ ${input.template.rules.map((rule) => `- ${rule}`).join('\n')}
 <<<DATA
 ${JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')}
 DATA>>>`;
+  const idAliases = new Map<string, string>();
+  for (const record of ordered) {
+    const shortId = input.shortIds.get(record.recordId) ?? record.recordId;
+    idAliases.set(record.recordId, shortId);
+    idAliases.set(shortId, shortId);
+  }
   return {
     prompt,
     promptHash: sha256Hex(prompt),
     fields,
     sentences: sentencesPayload,
+    idAliases,
   };
 }
 
@@ -146,9 +156,16 @@ function issue(message: string, offendingText?: string): ComposeIssue {
     : { check: 'verifier', message, offendingText };
 }
 
+/** Khớp nguyên token: "1" không khớp trong "2016" (Claude review B1d2). */
+function hasToken(hay: string, needle: string): boolean {
+  if (needle.length === 0) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}([^\\p{L}\\p{N}]|$)`, 'u').test(hay);
+}
+
 function numberInSpan(mention: { raw: string; value: number; kind: 'digit' | 'word' }, span: string): boolean {
   const lower = span.toLowerCase();
-  if (lower.includes(mention.raw.toLowerCase())) return true;
+  if (hasToken(lower, mention.raw.toLowerCase())) return true;
   if (mention.kind === 'word') {
     return new RegExp(`(^|[^\\p{L}\\p{N}])${String(mention.value).replace('.', '\\.')}([^\\p{L}\\p{N}]|$)`, 'u').test(
       span,
@@ -158,7 +175,7 @@ function numberInSpan(mention: { raw: string; value: number; kind: 'digit' | 'wo
     String(mention.value),
     mention.raw.replace(/[.,]/gu, ''),
   ]);
-  return [...forms].some((form) => lower.includes(form.toLowerCase()));
+  return [...forms].some((form) => hasToken(lower, form.toLowerCase()));
 }
 
 /**
@@ -197,7 +214,8 @@ export function validateVerdicts(
     }
     const sentence = prompt.sentences[index];
     if (!sentence) continue;
-    const recordId = String(item.record_id ?? '');
+    const rawRecordId = String(item.record_id ?? '');
+    const recordId = prompt.idAliases?.get(rawRecordId) ?? rawRecordId;
     if (!sentence.recordIds.includes(recordId)) {
       issues.push(
         issue(
@@ -214,9 +232,19 @@ export function validateVerdicts(
       continue;
     }
     const text = fields[field] as string;
-    const start = Number(item.start);
-    const end = Number(item.end);
     const evidence = typeof item.evidence === 'string' ? item.evidence : null;
+    let start = Number(item.start);
+    let end = Number(item.end);
+    // LLM đếm vị trí ký tự kém: nếu đoạn chứng là chuỗi con NGUYÊN VĂN của trường thì
+    // code tự định vị (vẫn chặt: phải khớp từng ký tự). Đoạn chứng ngắn hơn 8 ký tự không
+    // được tự định vị, tránh khớp tình cờ.
+    if (evidence !== null && evidence.length >= 8 && text.slice(start, end) !== evidence) {
+      const at = text.indexOf(evidence);
+      if (at >= 0) {
+        start = at;
+        end = at + evidence.length;
+      }
+    }
     if (
       !Number.isInteger(start) ||
       !Number.isInteger(end) ||

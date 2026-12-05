@@ -1,4 +1,3 @@
-import { evidenceClassOf } from './event-types.ts';
 import {
   dateFields,
   dateParts,
@@ -7,6 +6,7 @@ import {
   recordChannels,
   recordText,
   TEXT_FIELDS,
+  textFieldEntries,
 } from './fields.ts';
 import type {
   ComposeCheck,
@@ -337,6 +337,14 @@ export function numberMentions(text: string): NumberMention[] {
 
 function allowedNumbers(sentence: Sentence, records: ComposeRecord[]): number[] {
   const allowed: number[] = [];
+  // Số xuất hiện NGUYÊN TOKEN trong chữ nguồn của bản ghi được tham chiếu cũng được phép
+  // (Claude review B1d2: phần lớn số thật nằm trong chữ, không trong trường có kiểu).
+  // Mã định danh như IB2600622433 là một token liền nên không cho ra "2600".
+  for (const record of refsOf(sentence, records)) {
+    for (const [, text] of textFieldEntries(record)) {
+      for (const mention of numberMentions(text)) allowed.push(mention.value);
+    }
+  }
   for (const ref of sentence.valueRefs) {
     const record = recordOfRef(records, ref);
     if (!record) continue;
@@ -439,6 +447,19 @@ function nameCandidates(text: string): NameCandidate[] {
       run.push(tokens[i]?.word ?? '');
       i += 1;
     }
+    // Từ đầu câu viết hoa vì ngữ pháp ("Hệ thống…", "Độ trễ…"): bỏ token đầu nếu là từ
+    // tiếng Việt có dấu hay từ chung, trừ khi viết hoa toàn bộ (OMICall, USD giữ nguyên).
+    if (start === 0 && run.length > 0) {
+      const first = run[0] ?? '';
+      const allCaps = first.length >= 2 && first === first.toUpperCase();
+      const hasMarks = first.normalize('NFD') !== first.normalize('NFD').replace(/[\u0300-\u036f]/gu, '') || /đ/iu.test(first);
+      if (!allCaps && (hasMarks || GENERIC_STOPWORDS.has(first.toLowerCase()))) {
+        run.shift();
+        if (run.length === 0) continue;
+        candidates.push({ text: run.join(' '), tokens: run, startToken: start + 1 });
+        continue;
+      }
+    }
     candidates.push({ text: run.join(' '), tokens: run, startToken: start });
   }
   return candidates;
@@ -447,9 +468,19 @@ function nameCandidates(text: string): NameCandidate[] {
 function isGenericName(candidate: NameCandidate, generic: string[]): boolean {
   const genericLower = new Set(generic.map((name) => name.toLowerCase()));
   if (genericLower.has(candidate.text.toLowerCase())) return true;
-  if (candidate.tokens.some((token) => genericLower.has(token.toLowerCase()))) return true;
-  if (candidate.tokens.every((token) => GENERIC_STOPWORDS.has(token.toLowerCase()))) return true;
-  return false;
+  // Chỉ miễn khi MỌI từ đều là tên chung hay từ chung. "Fooco AI" không được miễn
+  // chỉ vì có "AI" (Claude review B1d2: tên bịa ghép với AI/API lọt qua).
+  return candidate.tokens.every(
+    (token) => genericLower.has(token.toLowerCase()) || GENERIC_STOPWORDS.has(token.toLowerCase()),
+  );
+}
+
+/** Các từ riêng (không phải tên chung/từ chung) của một ứng viên tên. */
+function specificTokens(candidate: NameCandidate, generic: string[]): string[] {
+  const genericLower = new Set(generic.map((name) => name.toLowerCase()));
+  return candidate.tokens.filter(
+    (token) => !genericLower.has(token.toLowerCase()) && !GENERIC_STOPWORDS.has(token.toLowerCase()),
+  );
 }
 
 /** Tên riêng cần có đoạn chứng (bỏ tên chung và từ chung đầu câu). */
@@ -483,6 +514,16 @@ export function nameIssues(
     if (GENERIC_STOPWORDS.has(lower)) continue;
     if (inEntityNames(candidate.text, entityName)) continue;
     if (source.includes(lower)) continue;
+    // Tên lẫn từ chung ("Google Maps API"): đủ khi mọi từ riêng có trong nguồn hay tên thực thể.
+    const entityLower = entityName.toLowerCase();
+    const specific = specificTokens(candidate, genericNames);
+    if (
+      specific.length > 0 &&
+      specific.length < candidate.tokens.length &&
+      specific.every((token) => source.includes(token.toLowerCase()) || entityLower.includes(token.toLowerCase()))
+    ) {
+      continue;
+    }
     if (candidate.tokens.every((token) => GENERIC_STOPWORDS.has(token.toLowerCase()))) continue;
     issues.push(
       issue(
@@ -768,13 +809,22 @@ function hasHedge(text: string, hedges: string[]): boolean {
   return hedges.some((hedge) => lower.includes(hedge.toLowerCase()));
 }
 
+const HEARSAY_SOURCES = new Set(['x', 'reddit', 'hn', 'g2']);
+const HEARSAY_EVENT_TYPES = new Set(['funding', 'leadership_change', 'tender_award', 'price_change']);
+
 export function hedgeIssues(context: ComposeCheckContext, sentence: Sentence): ComposeIssue[] {
   if (!context.output) return [];
   const refs = refsOf(sentence, context.records);
-  const secondary = refs.some((record) =>
-    (record.eventTypes ?? []).some((type) => evidenceClassOf(type) === 'secondary'),
+  // Cụm rào chỉ cho TIN ĐỒN: điều về bên thứ ba (gọi vốn, đổi lãnh đạo, trúng thầu) đến
+  // từ nguồn thảo luận. `evidence_class: secondary` trong event_types nghĩa là tín hiệu
+  // gián tiếp (tuyển dụng, mời thầu là chứng cứ trực tiếp của nhu cầu), không phải tin đồn
+  // (Claude review B1d2: bản trước bắt cả mời thầu chính thức phải viết "theo…").
+  const hearsay = refs.some(
+    (record) =>
+      HEARSAY_SOURCES.has(record.sourceId) &&
+      (record.eventTypes ?? []).some((type) => HEARSAY_EVENT_TYPES.has(type)),
   );
-  if (!secondary) return [];
+  if (!hearsay) return [];
   if (sentence.valueRefs.length === 0) return [];
   const hedges = context.template.hedge_phrases ?? DEFAULT_HEDGES;
   if (hasHedge(sentence.text, hedges)) return [];
