@@ -296,3 +296,14 @@ test('/b/<số>: số chưa chốt không tồn tại (404), số đã chốt đ
 
   assert.equal(latestClosedIssue(db)?.issue_no, 2);
 });
+
+test('dòng meta ghi ngày của nguồn, không phải lúc RIGHTLY đăng thẻ', (t) => {
+  const { db } = createTempDb(t);
+  seedSourceWithFlags(db, 'ph', { publicDisplay: true });
+  seedCard(db, { id: 1, publishedAt: '2026-12-02T03:00:00.000Z' });
+  // Thẻ được đăng tự động ba ngày sau khi nguồn đăng tin.
+  db.prepare("UPDATE card SET published_at = '2026-12-05T12:00:00.000Z' WHERE id = 1").run();
+  const snapshot = loadSnapshot(db, { demoPublic: true });
+  const card = snapshot.cards.find((item) => item.id === 1);
+  assert.equal(card?.sourceDate, '2026-12-02T03:00:00.000Z');
+});

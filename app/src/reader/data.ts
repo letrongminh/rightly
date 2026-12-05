@@ -219,7 +219,9 @@ export function buildCardViews(
       sourceName: primarySourceId ? (sourceMap.get(primarySourceId)?.shortName ?? primarySourceId) : 'Không rõ nguồn',
       sourceUrl: linked?.url ?? null,
       sourceQuote: linked?.quote ?? null,
-      sourceDate: row.published_at ?? linked?.published_at ?? null,
+      // Dòng meta là ngày của NGUỒN (DESIGN §6.3), không phải lúc RIGHTLY đăng thẻ:
+      // thẻ đăng tự động ngày 05/12 cho tin thầu ngày 02/12 phải ghi 02/12.
+      sourceDate: primary?.published_at ?? linked?.published_at ?? row.published_at ?? null,
       tags,
       tagLabels: tags.map(tagLabel),
     };
