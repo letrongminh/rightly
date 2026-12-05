@@ -50,10 +50,12 @@ export interface ServiceLoopDeps {
   log?: (message: string) => void;
 }
 
+// KHÔNG unref: timer ngủ giữa hai tick là thứ giữ tiến trình sống. Có unref thì
+// trên máy không có gì khác mở (không sidecar, không socket), Node cạn vòng sự
+// kiện và worker thoát im lặng (mã 0) sau tick đầu — gặp trên linux-box 05/12/2026.
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    timer.unref?.();
+    setTimeout(resolve, ms);
   });
 }
 

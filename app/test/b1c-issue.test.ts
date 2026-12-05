@@ -330,3 +330,17 @@ test('câu mở: LLM giả đạt bộ kiểm; trang số đọc được intro_
   const { getClosedIssue } = await import('../src/reader/data.ts');
   assert.equal(getClosedIssue(db, issueNo)?.intro_vi, result?.text);
 });
+
+test('câu mở: lỗi gọi LLM (hạ tầng) không đốt lượt viết, vòng sau thử lại', async (t) => {
+  const { db } = createTempDb(t);
+  const issueNo = closedIssueWith(db);
+  const broken: Llm = async () => {
+    throw new Error('ENOENT runtime');
+  };
+  const failed = await writeIssueIntro(db, issueNo, { llm: broken, model: 'm' });
+  assert.equal(failed.status, 'failed');
+  const row = db.prepare('SELECT intro_attempts FROM issue WHERE issue_no = ?').get(issueNo) as { intro_attempts: number };
+  assert.equal(row.intro_attempts, 0, 'lỗi hạ tầng không tính lượt');
+  const [retry] = await writeMissingIntros(db, { llm: createFakeIntroLlm(), model: 'fake' });
+  assert.equal(retry?.status, 'written');
+});

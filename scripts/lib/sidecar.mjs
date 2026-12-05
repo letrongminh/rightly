@@ -17,7 +17,10 @@ import { spawn, execFileSync } from "node:child_process";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 export const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "config/local-models.json"), "utf8"));
 // runtime/ có thể là symlink (worktree trỏ về repo chính): dùng đường dẫn thật để mọi worktree nhận ra cùng một sidecar
-const RT = fs.realpathSync(path.join(ROOT, CFG.runtime_dir));
+// Máy chỉ dùng LLM online (linux-box) không có runtime/: không được làm hỏng việc
+// nạp module. Thiếu thư mục thì giữ đường dẫn thô; chỉ lúc khởi động sidecar mới báo lỗi.
+const RT_RAW = path.join(ROOT, CFG.runtime_dir);
+const RT = fs.existsSync(RT_RAW) ? fs.realpathSync(RT_RAW) : RT_RAW;
 const SERVER = path.join(RT, "llama", CFG.llama.build, "llama-server");
 const LOGS = path.join(RT, "logs");
 const HEALTH_EVERY_MS = 10_000, HEALTH_FAILS = 3, START_TIMEOUT_MS = 120_000, MAX_RESTARTS = 5, RESTART_WINDOW_MS = 10 * 60_000;

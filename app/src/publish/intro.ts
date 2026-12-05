@@ -138,15 +138,37 @@ export async function writeIssueIntro(db: Db, issueNo: number, deps: IntroDeps):
     const started = Date.now();
     let raw = '';
     let text = '';
+    let result: Awaited<ReturnType<Llm>>;
     try {
-      const result = await deps.llm(prompt, { temperature: attempt === 0 ? 0 : 0.4, maxTokens: 400 });
+      result = await deps.llm(prompt, { temperature: attempt === 0 ? 0 : 0.4, maxTokens: 400 });
+    } catch (error) {
+      // Lỗi hạ tầng (mạng, khoá, runtime) không phải lượt viết trượt: không tính
+      // vào intro_attempts, để vòng sau thử lại (07 §0.4: hoãn thật, không đốt lượt).
+      attempts -= 1;
+      errors = [`lỗi gọi LLM: ${error instanceof Error ? error.message : String(error)}`];
+      insertAgentAction(db, {
+        role: 'publisher',
+        action: 'issue_intro',
+        objectType: 'issue',
+        objectId: String(issueNo),
+        attempt,
+        parentId,
+        decision: { accepted: false, infra: true, issues: errors },
+        modelVersion: deps.model,
+        latencyMs: Date.now() - started,
+        outcome: 'error',
+        now: now.toISOString(),
+      });
+      break;
+    }
+    try {
       raw = result.text;
       tokens += Math.max(0, result.tokensIn) + Math.max(0, result.tokensOut);
       const parsed = extractComposeJson(raw) as { mo_so?: unknown };
       text = typeof parsed?.mo_so === 'string' ? parsed.mo_so.trim() : '';
       errors = text ? introIssues(text, cards, options) : ['không đọc được JSON {"mo_so": …}'];
     } catch (error) {
-      errors = [`lỗi gọi/đọc LLM: ${error instanceof Error ? error.message : String(error)}`];
+      errors = [`không đọc được câu trả lời: ${error instanceof Error ? error.message : String(error)}`];
     }
     parentId = insertAgentAction(db, {
       role: 'publisher',
