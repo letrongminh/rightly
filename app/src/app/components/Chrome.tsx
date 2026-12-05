@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react';
+
+/**
+ * Khung dùng chung của app đọc: đầu trang, chân trang, banner cookie (D8).
+ * Tất cả dựng phía máy chủ; tương tác nằm ở `/rightly-ui.js`.
+ */
+
+const THEME_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+  </svg>
+);
+
+export function SiteHeader(): ReactNode {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <a className="wordmark" href="/">
+          RIGHTLY
+        </a>
+        <div className="header-actions">
+          <button
+            className="icon-btn"
+            type="button"
+            data-theme-toggle
+            aria-label="Giao diện: Theo hệ thống"
+          >
+            {THEME_ICON}
+          </button>
+          <a className="login-link" href="/dang-nhap">
+            Đăng nhập
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter(): ReactNode {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <nav aria-label="Chân trang">
+          <a href="/">Radar</a>
+          <a href="/nguon">Nguồn</a>
+          <a href="/chinh-sach">Chính sách riêng tư</a>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+export function CookieBanner(): ReactNode {
+  return (
+    <section className="cookie" data-cookie-banner aria-label="Đồng ý cookie" hidden>
+      <div className="cookie-inner">
+        <p>
+          RIGHTLY dùng cookie để đếm lượt đọc gộp. <a href="/chinh-sach">Chính sách riêng tư</a>.
+        </p>
+        <div className="cookie-actions">
+          <button type="button" data-consent="yes">
+            Đồng ý
+          </button>
+          <button type="button" data-consent="no">
+            Không
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+

@@ -1,14 +1,31 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { CookieBanner, SiteFooter, SiteHeader } from './components/Chrome.tsx';
+import { THEME_INIT_SCRIPT } from '../reader/chrome.ts';
 
-export const metadata = {
-  title: 'RIGHTLY A0',
-  description: 'Khung ứng dụng RIGHTLY lắt A0',
+export const metadata: Metadata = {
+  title: {
+    default: 'RIGHTLY Radar',
+    template: '%s · RIGHTLY Radar',
+  },
+  description:
+    'Radar tin sản phẩm, đầu tư và sự kiện thị trường cho người làm AI và tự động hoá tại Việt Nam.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <head>
+        <link rel="stylesheet" href="/rightly.css" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+        <CookieBanner />
+        <script src="/rightly-ui.js" defer />
+      </body>
     </html>
   );
 }
