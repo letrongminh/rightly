@@ -73,12 +73,21 @@
     },
     "issue_intro": {
       "mo_so": {
-        "max_chars": 160
+        "max_chars": 160,
+        "rules": [
+          "Chỉ nói về các tin có trong số; không thêm tin hay số mới.",
+          "Một câu mở đầu ngắn, tối đa 160 ký tự."
+        ]
       }
     },
     "noi_ca_nhan": {
       "noi_ca_nhan": {
-        "max_chars": 100
+        "max_chars": 100,
+        "rules": [
+          "Chỉ dùng tên chuẩn của thực thể đã khớp và vai trò (own | competitor | segment).",
+          "Một mệnh đề ngắn, tối đa 100 ký tự, nối vào cuối Nhận định.",
+          "Không thêm sự kiện hay số mới."
+        ]
       }
     },
     "verifier": {

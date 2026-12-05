@@ -102,6 +102,9 @@ function outputOf(value: unknown, path: string): Record<string, TemplateOutputFi
       }
       field.max_items = raw.max_items as number;
     }
+    if (raw.rules !== undefined) {
+      field.rules = stringArray(raw.rules, `${path}.${key}.rules`);
+    }
     out[key] = field;
   }
   return out;
@@ -396,10 +399,18 @@ export function resolveTemplate(
 ): ContentTemplate {
   const matched = file.facets.filter((facet) => facetMatches(facet, context));
   const merged = mergeFacets(file, section, matched);
-  const rules =
+  const baseRules =
     section === 'verifier' && file.base.verifier_rules
       ? [...file.base.verifier_rules, ...merged.rules.filter((rule) => !file.base.rules.includes(rule))]
       : merged.rules;
+  // Luật riêng của section gắn vào trường output (mô_so, nội cá nhân) — facet
+  // chỉ gắn được vào thuộc tính chung, không gắn vào section.
+  const rules = [...baseRules];
+  for (const field of Object.values(merged.output)) {
+    for (const rule of field.rules ?? []) {
+      if (!rules.includes(rule)) rules.push(rule);
+    }
+  }
   const examples = selectExamples(
     file.examples,
     section,

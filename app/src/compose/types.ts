@@ -55,6 +55,8 @@ export type ContentRoleName = 'writer' | 'editor' | 'auditor' | 'publisher' | 'm
 export interface TemplateOutputField {
   max_chars?: number;
   max_items?: number;
+  /** Yêu cầu riêng của section gắn vào đúng trường này (giữ luật cũ của mô_so/nội cá nhân). */
+  rules?: string[];
 }
 
 export interface ContentTemplate {

@@ -631,7 +631,35 @@ test('migration: issue_intro/noi_ca_nhan/verifier giữ trần và luật riêng
   for (const section of ['issue_intro', 'noi_ca_nhan', 'verifier'] as const) {
     const template = files.templates.find((item) => item.section === section);
     assert.ok(template, `có template cho ${section}`);
-    assert.deepEqual(template.output, legacy[section].output, `trần ${section} giữ nguyên`);
+    for (const [field, spec] of Object.entries(legacy[section].output)) {
+      const fieldSpec: { max_chars?: number; max_items?: number } | undefined = template.output[field];
+      assert.ok(fieldSpec, `${section}.${field} còn trong template mới`);
+      assert.equal(fieldSpec.max_chars, spec.max_chars, `trần ký tự ${section}.${field} giữ nguyên`);
+      assert.equal(fieldSpec.max_items, spec.max_items, `trần số mục ${section}.${field} giữ nguyên`);
+    }
+    // Luật riêng của section vẫn còn (gắn vào trường output), hoặc đã được luật
+    // base phủ bằng câu rộng hơn — liệt kê đúng các trường hợp đó.
+    const BASE_COVERED: { legacy: string; prefix: string }[] = [
+      { legacy: 'Không dùng từ chỉ thời gian tương đối.', prefix: 'Không dùng từ chỉ thời gian tương đối' },
+      { legacy: 'Không viết link.', prefix: 'Không viết link' },
+      {
+        legacy: 'Không xưng bạn/anh/chị trực tiếp, không câu mệnh lệnh.',
+        prefix: 'Không xưng bạn/anh/chị',
+      },
+    ];
+    for (const rule of legacy[section].rules) {
+      if (section === 'verifier') break;
+      if (template.rules.includes(rule)) continue;
+      const covered = BASE_COVERED.find((item) => item.legacy === rule);
+      if (covered) {
+        assert.ok(
+          template.rules.some((item) => item.startsWith(covered.prefix)),
+          `luật "${rule}" được luật base phủ`,
+        );
+        continue;
+      }
+      assert.fail(`luật ${section} mất khỏi template mới: ${rule}`);
+    }
   }
   const verifier = files.templates.find((item) => item.section === 'verifier');
   assert.ok(verifier);
