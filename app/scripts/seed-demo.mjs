@@ -398,7 +398,8 @@ async function seedLlmMode(db) {
     auditorLlm: FAKE ? createFakeComposeLlm() : createRoleLlm('auditor'),
     auditorModel: FAKE ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model,
     modelVersion: FAKE ? FAKE_COMPOSE_MODEL : roleSpec('writer').model,
-    compose: cfg.compose,
+    // `--compose-tokens n`: trần token compose cho riêng lần dựng demo (mặc định theo cấu hình worker).
+    compose: { ...cfg.compose, reserveTokens: intOption('compose-tokens', cfg.compose?.reserveTokens ?? 200000) },
     section: 'item',
     now: new Date(),
     log: (message) => console.error(message),
