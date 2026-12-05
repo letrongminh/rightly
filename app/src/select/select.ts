@@ -97,6 +97,12 @@ export interface SelectRecordInput {
   observedAt: string;
   /** Kiểu sự kiện đã trích từ bản ghi (có thể rỗng). */
   eventTypes?: string[];
+  /** Trường số có kiểu (07 §5 hàng Số). */
+  metrics?: Record<string, unknown> | null;
+  /** Trường có kiểu khác (kênh, địa điểm, chức danh…). */
+  attrs?: Record<string, unknown> | null;
+  /** Ngày có kiểu (published_at, observed_at, expires_at, starts_at, deadline_at). */
+  dates?: Record<string, string | null> | null;
 }
 
 export interface LlmResult {

@@ -22,6 +22,7 @@ import {
 } from '../compose/index.ts';
 import { createFakeComposeLlm, FAKE_COMPOSE_MODEL } from '../compose/fake.ts';
 import { listComposeCandidates } from '../compose/proposal.ts';
+import { loadContentConfig, seedTemplateActive } from '../compose/templates.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
 import { removeCard, restoreCard } from '../cards/lifecycle.ts';
@@ -80,6 +81,7 @@ function openPrepared(dbPath: string) {
   mkdirSync(dirname(dbPath), { recursive: true });
   const db = openDb(dbPath, { busyTimeoutMs: 3000 });
   migrate(db, DEFAULT_MIGRATIONS_DIR);
+  seedTemplateActive(db, loadContentConfig());
   return db;
 }
 

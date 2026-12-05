@@ -10,7 +10,8 @@ export function loadRunRecords(db: Db, sourceId: string, runId: string): SelectR
   const rows = db
     .prepare(
       `SELECT record_id, source_id, external_id, title, text, org_name, url,
-              published_at, observed_at
+              published_at, observed_at, starts_at, expires_at, deadline_at,
+              metrics_json, attrs_json
          FROM source_record
         WHERE source_id = ? AND run_id = ?
         ORDER BY record_id`,
@@ -25,6 +26,11 @@ export function loadRunRecords(db: Db, sourceId: string, runId: string): SelectR
     url: string | null;
     published_at: string | null;
     observed_at: string;
+    starts_at: string | null;
+    expires_at: string | null;
+    deadline_at: string | null;
+    metrics_json: string;
+    attrs_json: string;
   }[];
 
   const eventTypes = eventTypesByRecord(
@@ -43,7 +49,27 @@ export function loadRunRecords(db: Db, sourceId: string, runId: string): SelectR
     publishedAt: row.published_at,
     observedAt: row.observed_at,
     eventTypes: eventTypes.get(row.record_id) ?? [],
+    metrics: jsonObject(row.metrics_json),
+    attrs: jsonObject(row.attrs_json),
+    dates: {
+      published_at: row.published_at,
+      observed_at: row.observed_at,
+      starts_at: row.starts_at,
+      expires_at: row.expires_at,
+      deadline_at: row.deadline_at,
+    },
   }));
+}
+
+function jsonObject(value: string): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 /** Kiểu sự kiện theo bản ghi, gộp cả `event.record_id` và `event_evidence`. */

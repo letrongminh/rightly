@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freshnessOf } from './event-types.ts';
+import { GROUNDING_CHECKS } from './grounding.ts';
 import { allSentences, joinSentences } from './parse.ts';
 import type {
   ComposeCheck,
@@ -170,13 +172,30 @@ function ageDays(iso: string, now: Date): number | null {
   return Math.max(0, Math.floor((now.getTime() - date.getTime()) / 86_400_000));
 }
 
+/**
+ * Tuổi tin theo `freshness` của kiểu sự kiện (07 §5, B1d2):
+ * - `occurred` (ra mắt, bài viết, gọi vốn, thông báo thầu): ngày xảy ra;
+ * - `observed` (quảng cáo đang chạy, tin tuyển còn hạn, giá hiện tại): lần thấy gần nhất.
+ */
+interface AgeRecord {
+  publishedAt?: string | null;
+  observedAt: string;
+  eventTypes?: string[];
+}
+
+function ageDateOf(record: AgeRecord): string | null {
+  const observed = (record.eventTypes ?? []).some((type) => freshnessOf(type) === 'observed');
+  if (observed) return record.observedAt ?? record.publishedAt ?? null;
+  return record.publishedAt ?? record.observedAt ?? null;
+}
+
 const eventAgeCheck: ComposeCheck = {
   name: 'event_age',
   blocking: true,
   run: (context) => {
     if (context.records.length === 0) return [];
     const ages = context.records
-      .map((record) => record.publishedAt ?? record.observedAt)
+      .map((record) => ageDateOf(record))
       .map((date) => (date ? ageDays(date, context.now) : null))
       .filter((age): age is number => age !== null);
     if (ages.length === 0) return [];
@@ -191,7 +210,7 @@ const eventAgeCheck: ComposeCheck = {
   },
 };
 
-/** Bộ kiểm của B1d1. B1d2 thêm số/tên/phủ định/gán nhầm/thời gian/chắc chắn/trích dẫn. */
+/** Bộ kiểm của B1d1. */
 export const B1D1_CHECKS: ComposeCheck[] = [
   shapeCheck,
   lengthCheck,
@@ -201,8 +220,8 @@ export const B1D1_CHECKS: ComposeCheck[] = [
   eventAgeCheck,
 ];
 
-/** Điểm mở rộng: B1d2 nối thêm bộ kiểm vào mảng này. */
-export const COMPOSE_CHECKS: ComposeCheck[] = [...B1D1_CHECKS];
+/** Bộ kiểm máy đầy đủ: B1d1 + nền (số/tên/phủ định/gán nhầm/thời gian/chắc chắn/trích dẫn). */
+export const COMPOSE_CHECKS: ComposeCheck[] = [...B1D1_CHECKS, ...GROUNDING_CHECKS];
 
 export function runChecks(
   context: ComposeCheckContext,
@@ -211,6 +230,19 @@ export function runChecks(
   const byName = new Map<string, ComposeCheck>();
   for (const check of [...COMPOSE_CHECKS, ...extra]) byName.set(check.name, check);
   return [...byName.values()].map((check) => {
+    const issues = check.run(context);
+    return {
+      name: check.name,
+      blocking: check.blocking,
+      passed: issues.filter((item) => item.warning !== true).length === 0,
+      issues,
+    };
+  });
+}
+
+/** Chỉ các kiểm nền máy (dùng cho `verify-bench`, không có LLM). */
+export function runGroundingChecks(context: ComposeCheckContext): ComposeCheckResult[] {
+  return GROUNDING_CHECKS.map((check) => {
     const issues = check.run(context);
     return {
       name: check.name,

@@ -1,0 +1,64 @@
+{
+  "id": "tin_muc",
+  "version": 2,
+  "section": "item",
+  "applies_to": {
+    "event_types": ["*"],
+    "lanes": ["product", "invest", "event"]
+  },
+  "inputs": ["record.title", "record.text", "record.url", "record.org_name", "entities", "event_type", "lane"],
+  "output": {
+    "tieu_de": { "max_chars": 90 },
+    "tom_tat": { "max_chars": 220 },
+    "nhan_dinh": { "max_chars": 160 }
+  },
+  "rules": [
+    "Chỉ dùng số và tên có trong DATA; số/ngày phải trỏ value_refs vào trường số/ngày có kiểu của bản ghi.",
+    "Tiêu đề: chủ ngữ là thực thể, động từ là sự kiện nguồn nói.",
+    "Tóm tắt chỉ nói lại điều nguồn nói; không thêm sự kiện mới.",
+    "Nhận định trả lời: người làm sản phẩm AI/automation nên làm gì hay để ý gì, nhưng mở câu bằng điều cụ thể của chính tin.",
+    "Không mở nhận định bằng công thức cố định: \"Người làm AI nên lưu ý\", \"Người làm AI nên tham khảo\", \"Đáng chú ý là\", \"Có thể thấy rằng\".",
+    "Không viết link, không viết địa chỉ email hay số điện thoại.",
+    "Mỗi câu tiếng Việt ngắn, tối đa 25 từ."
+  ],
+  "voice": "prd/00-brand.md §6.2; nhận định mở bằng chi tiết thật của tin (B1d2 template v2).",
+  "hedge_phrases": ["theo ", "theo tin", "theo công bố", "theo thông báo", "theo báo cáo", "được cho là", "được biết", "nguồn tin"],
+  "examples": [
+    {
+      "input_ref": "data/hn/normalized-hn-20261202T0436.json#hn:50609708:1:hn@2026-12-02",
+      "source": {
+        "url": "https://news.ycombinator.com/item?id=50609708",
+        "quote": "Created Hermit CRM, an open source CRM for 1 person. Hermit helps to keep track of deals and prospecting."
+      },
+      "good": {
+        "tieu_de": "Hermit CRM phát hành CRM mã nguồn mở cho người làm một mình",
+        "tom_tat": "Hermit CRM giữ dữ liệu khách và cơ hội trong tệp Markdown đặt trên git, mở bằng web, CLI hoặc MCP, không gửi telemetry.",
+        "nhan_dinh": "Cách lưu dữ liệu bằng Markdown trong git cho thấy một lối làm CRM nhẹ cho người bán hàng một mình."
+      },
+      "bad": {
+        "tieu_de": "Hermit CRM bứt phá với 10.000 người dùng",
+        "tom_tat": "Hermit CRM vừa cán mốc 10.000 người dùng và gọi vốn thành công.",
+        "nhan_dinh": "Người làm AI nên lưu ý đây là cú đột phá của thị trường CRM!"
+      },
+      "why_bad": "Bịa số người dùng và vốn, mở nhận định bằng công thức cấm, dùng cụm bị cấm và dấu chấm than."
+    },
+    {
+      "input_ref": "data/tender/curated-tdt-20261201T0511.json#tender:IB2600598650-00:1:tender@2026-12-01",
+      "source": {
+        "url": "http://thongtindauthau.com.vn/TimKiemThongBaoMoiThau",
+        "quote": "Trung tâm Công nghệ thông tin của Ngân hàng Chính sách xã hội mời thầu gói “Thuê dịch vụ trí tuệ nhân tạo (AI) triển khai tại Ngân hàng Chính sách xã hội”"
+      },
+      "good": {
+        "tieu_de": "Ngân hàng Chính sách xã hội mời thầu thuê dịch vụ AI",
+        "tom_tat": "Trung tâm Công nghệ thông tin của ngân hàng mở gói thuê dịch vụ trí tuệ nhân tạo triển khai tại đơn vị.",
+        "nhan_dinh": "Một ngân hàng chính sách mua AI theo hình thức đấu thầu là tín hiệu ngân sách công cho AI đang mở."
+      },
+      "bad": {
+        "tieu_de": "Ngân hàng Chính sách xã hội chi 500 tỷ đồng cho AI",
+        "tom_tat": "Ngân hàng Chính sách xã hội chi 500 tỷ đồng thuê dịch vụ AI.",
+        "nhan_dinh": "Người làm AI nên tham khảo cơ hội lớn nhất năm nay."
+      },
+      "why_bad": "Bịa số tiền, mở nhận định bằng công thức cấm và khẳng định không có trong nguồn."
+    }
+  ]
+}

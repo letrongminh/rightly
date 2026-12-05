@@ -21,7 +21,8 @@ import {
   loadProposalRecords,
   markComposeDeferred,
 } from './proposal.ts';
-import { loadContentConfig, selectTemplate } from './templates.ts';
+import { findTemplate, loadContentConfig, selectTemplate } from './templates.ts';
+import { buildVerifierPrompt, parseVerdicts } from './verifier.ts';
 import type {
   ComposeCheck,
   ComposeCheckContext,
@@ -41,7 +42,23 @@ const NON_REPAIRABLE = new Set(['event_age']);
 
 function reasonOf(issues: ComposeIssue[]): DeferReason {
   const names = new Set(issues.map((issue) => issue.check));
-  for (const reason of ['budget', 'llm_error', 'shape', 'length', 'voice', 'link', 'event_age'] as const) {
+  for (const reason of [
+    'budget',
+    'llm_error',
+    'shape',
+    'length',
+    'voice',
+    'link',
+    'event_age',
+    'number',
+    'name',
+    'negation',
+    'attribution',
+    'time',
+    'hedge',
+    'quote',
+    'verifier',
+  ] as const) {
     if (names.has(reason)) return reason;
   }
   return 'shape';
@@ -226,6 +243,9 @@ export async function composeCard(
     });
   }
 
+  const verifierTemplate = deps.skipVerifier ? null : findTemplate(files, 'kiem_cheo');
+  const verifierLlm = deps.verifierLlm ?? deps.llm;
+
   const base = buildComposePrompt({
     template,
     proposal,
@@ -408,7 +428,7 @@ export async function composeCard(
       maxEventAgeDays: config.maxEventAgeDays,
     };
     const checks = output ? runChecks(context, deps.extraChecks) : shapeOnlyIssues(shapeIssues);
-    const blocking = blockingIssues(checks);
+    let blocking = blockingIssues(checks);
     const warnings = warningIssues(checks);
     const allIssues = [...checks.flatMap((result) => result.issues)];
     insertComposeChecks(db, batchId, allIssues, nowIso);
@@ -441,6 +461,117 @@ export async function composeCard(
       outcome: blocking.length === 0 ? 'accepted' : 'rejected',
       now: nowIso,
     });
+
+    // Kiểm chéo bằng LLM chỉ chạy khi bộ kiểm máy đã qua (07 §5.1).
+    if (blocking.length === 0 && output && verifierTemplate) {
+      const verifierInput = buildVerifierPrompt({
+        template: verifierTemplate,
+        records,
+        output,
+        shortIds,
+      });
+      let verifierText = '';
+      try {
+        const verifierStartedAt = Date.now();
+        const verifierResult = await verifierLlm(verifierInput.prompt, { temperature: 0 });
+        verifierText = verifierResult.text;
+        const verifierIn = Number.isFinite(verifierResult.tokensIn)
+          ? Math.max(0, Math.trunc(verifierResult.tokensIn))
+          : 0;
+        const verifierOut = Number.isFinite(verifierResult.tokensOut)
+          ? Math.max(0, Math.trunc(verifierResult.tokensOut))
+          : 0;
+        tokensIn += verifierIn;
+        tokensOut += verifierOut;
+        // Token kiểm chéo vào cùng ngân sách ngày (một dòng compose_batch riêng).
+        const verifierBatchId = insertComposeBatch(db, {
+          cardId: deps.cardId ?? null,
+          proposalId: proposal.id,
+          templateId: verifierTemplate.id,
+          templateVersion: verifierTemplate.version,
+          modelVersion,
+          promptHash: verifierInput.promptHash,
+          tokensIn: verifierIn,
+          tokensOut: verifierOut,
+          status: 'ok',
+          error: null,
+          now: nowIso,
+        });
+        insertComposeCost(db, {
+          tokens: verifierIn + verifierOut,
+          sourceId: proposal.sourceId,
+          modelVersion,
+          now: nowIso,
+        });
+        const parsed = parseVerdicts(
+          verifierResult.text,
+          verifierInput,
+          files.genericNames,
+          proposal.entityName,
+        );
+        const verifierCheck: ComposeCheckResult = {
+          name: 'verifier',
+          blocking: true,
+          passed: parsed.issues.length === 0,
+          issues: parsed.issues,
+        };
+        checks.push(verifierCheck);
+        insertComposeChecks(db, verifierBatchId, parsed.issues, nowIso);
+        insertAgentAction(db, {
+          role: 'verifier',
+          action: 'cross_check',
+          objectType: 'selection_proposal',
+          objectId: proposal.id === null ? null : String(proposal.id),
+          proposalId: proposal.id,
+          cardId: deps.cardId ?? null,
+          attempt,
+          parentId: parentActionId,
+          decision: {
+            accepted: parsed.issues.length === 0,
+            issues: parsed.issues,
+            verdicts: parsed.verdicts.length,
+          },
+          evidence: { verdicts: parsed.verdicts },
+          rawOutputText: verifierText,
+          modelVersion,
+          promptHash: verifierInput.promptHash,
+          templateId: verifierTemplate.id,
+          templateVersion: verifierTemplate.version,
+          tokensIn: verifierIn,
+          tokensOut: verifierOut,
+          latencyMs: Date.now() - verifierStartedAt,
+          reversible: true,
+          outcome: parsed.issues.length === 0 ? 'accepted' : 'rejected',
+          now: nowIso,
+        });
+        if (parsed.issues.length > 0) blocking = [...blocking, ...parsed.issues];
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const verifierIssue: ComposeIssue = {
+          check: 'verifier',
+          message: `LLM kiểm chéo lỗi: ${message}`,
+        };
+        checks.push({ name: 'verifier', blocking: true, passed: false, issues: [verifierIssue] });
+        blocking = [...blocking, verifierIssue];
+        insertAgentAction(db, {
+          role: 'verifier',
+          action: 'cross_check',
+          objectType: 'selection_proposal',
+          objectId: proposal.id === null ? null : String(proposal.id),
+          proposalId: proposal.id,
+          cardId: deps.cardId ?? null,
+          attempt,
+          parentId: parentActionId,
+          decision: { accepted: false, reason: 'llm_error', message },
+          modelVersion,
+          promptHash: verifierInput.promptHash,
+          templateId: verifierTemplate.id,
+          templateVersion: verifierTemplate.version,
+          outcome: 'error',
+          now: nowIso,
+        });
+      }
+    }
 
     if (blocking.length === 0) {
       const text = textOf(output as ComposeOutput);

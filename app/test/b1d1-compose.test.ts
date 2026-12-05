@@ -7,7 +7,7 @@ import type { Db } from '../src/db/connect.ts';
 import { DEFAULT_MIGRATIONS_DIR, migrate } from '../src/db/migrate.ts';
 import { applyComposedText, composeCard } from '../src/compose/index.ts';
 import { llmTokensSpentToday } from '../src/compose/budget.ts';
-import { createFakeComposeLlm } from '../src/compose/fake.ts';
+import { createFakeComposeLlm, fakeVerifierText, isVerifierPrompt } from '../src/compose/fake.ts';
 import { loadContentConfig, selectTemplate } from '../src/compose/templates.ts';
 import { listComposeCandidates } from '../src/compose/proposal.ts';
 import type { ComposeProposal, ComposeRecord } from '../src/compose/types.ts';
@@ -136,6 +136,10 @@ function llmOf(texts: string[]): { llm: Llm; prompts: string[] } {
     prompts,
     llm: async (prompt: string) => {
       prompts.push(prompt);
+      if (isVerifierPrompt(prompt)) {
+        // Lượt kiểm chéo: trả phán quyết giả để không đụng tới kịch bản viết.
+        return { text: fakeVerifierText(prompt), tokensIn: 100, tokensOut: 50 };
+      }
       const text = texts[Math.min(index, texts.length - 1)] ?? '';
       index += 1;
       return { text, tokensIn: 100, tokensOut: 50 };
@@ -243,7 +247,9 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.equal(result.status, 'published-ready');
   if (result.status !== 'published-ready') return;
 
-  const batch = db.prepare('SELECT * FROM compose_batch ORDER BY id DESC LIMIT 1').get() as {
+  const batch = db
+    .prepare("SELECT * FROM compose_batch WHERE template_id = 'tin_muc' ORDER BY id DESC LIMIT 1")
+    .get() as {
     status: string;
     template_id: string;
     prompt_hash: string;
@@ -255,7 +261,9 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.ok(batch.prompt_hash.length > 0);
   assert.ok(batch.tokens_in + batch.tokens_out > 0);
 
-  const action = db.prepare('SELECT * FROM agent_action ORDER BY id DESC LIMIT 1').get() as {
+  const action = db
+    .prepare("SELECT * FROM agent_action WHERE role = 'writer' ORDER BY id DESC LIMIT 1")
+    .get() as {
     role: string;
     attempt: number;
     raw_output_text: string;
@@ -268,14 +276,21 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.ok(action.raw_output_text.length > 0);
   assert.ok(action.raw_output_hash.length > 0);
   assert.equal(action.template_id, 'tin_muc');
-  assert.equal(action.template_version, 1);
+  assert.equal(action.template_version, 2);
 
   const cost = db
     .prepare("SELECT * FROM cost_event WHERE origin = 'compose'")
     .all() as { run_id: string | null; quantity: number }[];
-  assert.equal(cost.length, 1, 'một dòng chi phí cho một compose_batch có token');
-  assert.equal(cost[0]?.run_id, null);
-  assert.ok((cost[0]?.quantity ?? 0) > 0);
+  assert.ok(cost.length >= 1, 'mỗi lượt gọi LLM (viết + kiểm chéo) một dòng chi phí');
+  assert.ok(cost.every((row) => row.run_id === null));
+  assert.ok(cost.every((row) => row.quantity > 0));
+  // Kiểm chéo có dòng agent_action riêng, cùng ngân sách ngày.
+  const verifierAction = db
+    .prepare("SELECT * FROM agent_action WHERE role = 'verifier' ORDER BY id DESC LIMIT 1")
+    .get() as { action: string; outcome: string } | undefined;
+  assert.ok(verifierAction, 'có agent_action của vai verifier');
+  assert.equal(verifierAction?.action, 'cross_check');
+  assert.equal(verifierAction?.outcome, 'accepted');
 
   applyComposedText(db, 1, result, { now: T0 });
   const card = db.prepare('SELECT * FROM card WHERE id = 1').get() as {
@@ -543,7 +558,11 @@ test('sửa thành công ở vòng 2: chữ đạt kiểm được dùng', async
     now: T0,
   });
   assert.equal(result.status, 'published-ready');
-  assert.equal(prompts.length, 2);
+  assert.equal(
+    prompts.filter((prompt) => !isVerifierPrompt(prompt)).length,
+    2,
+    'hai lượt viết: một hỏng, một sửa xong',
+  );
   const proposal = db
     .prepare('SELECT status, defer_count FROM selection_proposal WHERE id = 1')
     .get() as { status: string; defer_count: number };
@@ -637,8 +656,10 @@ test('ngân sách: compose hết phần giữ chỗ → hoãn budget, không g�
 
 test('template có ví dụ thật trong data/ và generic_names đọc được', () => {
   const files = loadContentConfig();
-  assert.equal(files.templates.length, 5);
-  const tinMuc = files.templates.find((template) => template.id === 'tin_muc');
+  assert.equal(files.templates.length, 7, 'giữ cả v1 lẫn v2 cho tin_muc và tin_chinh');
+  const tinMuc = files.templates.find(
+    (template) => template.id === 'tin_muc' && template.version === 1,
+  );
   assert.ok(tinMuc);
   assert.ok(tinMuc?.examples[0]?.source?.quote);
   assert.ok(tinMuc?.examples[0]?.source?.url);

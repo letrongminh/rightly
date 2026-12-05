@@ -1,5 +1,6 @@
 import { maskPii } from '../select/select.ts';
 import { sha256Hex } from '../worker/common.ts';
+import { dateFields, numberFields } from './fields.ts';
 import type { ComposeProposal, ComposeRecord, ContentTemplate, ValueRef } from './types.ts';
 
 const DATA_START = '<<<DATA\n';
@@ -21,7 +22,9 @@ Trả về DUY NHẤT một khối JSON đúng khuôn, không thêm chữ ngoài
  "tom_tat":[{"text":"…","value_refs":[],"entity_refs":[],"negated":false}],
  "nhan_dinh":[{"text":"…","value_refs":[],"entity_refs":[],"negated":false}]}
 
-record_id chỉ dùng mã ngắn r1…rN trong DATA; entity_refs chỉ dùng mã e1…eN.`;
+record_id chỉ dùng mã ngắn r1…rN trong DATA; entity_refs chỉ dùng mã e1…eN.
+Mọi số/ngày trong câu phải trỏ value_refs vào đúng trường số/ngày có kiểu của bản ghi
+(number_fields, date_fields). Không lấy số từ mã định danh hay chữ tự do.`;
 
 function clipper(max: number) {
   return (value: string | null | undefined): string | null => {
@@ -65,6 +68,14 @@ function dataBlock(input: {
       url_host: urlHost(record.url),
       date: record.publishedAt ?? record.observedAt,
       event_types: [...new Set(record.eventTypes ?? [])].sort((a, b) => a.localeCompare(b)),
+      // Trường số/ngày CÓ KIỂU: value_refs chỉ được trỏ vào đây cho số/ngày.
+      number_fields: Object.fromEntries(numberFields(record)),
+      date_fields: Object.fromEntries(dateFields(record)),
+      context_fields: Object.fromEntries(
+        Object.entries(record.attrs ?? {}).filter(
+          ([, value]) => typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean',
+        ),
+      ),
     }));
   const data = {
     template: {

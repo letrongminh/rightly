@@ -1,0 +1,8 @@
+{
+  "version": "template_active@2026-12-05",
+  "note": "Con trỏ template mặc định (B1d2). DB template_active thắng cấu hình này; cấu hình thắng ngầm định của section. Khi chưa có dòng DB, worker gieo các dòng này bằng seedTemplateActive().",
+  "pointers": [
+    { "section": "item", "event_type": "*", "template_id": "tin_muc", "template_version": 2 },
+    { "section": "lead", "event_type": "*", "template_id": "tin_chinh", "template_version": 2 }
+  ]
+}

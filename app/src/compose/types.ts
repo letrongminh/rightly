@@ -16,7 +16,11 @@ export interface ComposeProposal {
   reason: string | null;
 }
 
-/** Bản ghi nguồn cho bộ viết; giữ đúng trường đã có ở `SelectRecordInput` + quote. */
+/**
+ * Bản ghi nguồn cho bộ viết. `metrics`/`attrs`/`dates` là các trường CÓ KIỂU:
+ * chỉ chúng mới được làm nguồn cho số trong câu (07 §5 hàng Số). Mã định danh
+ * (`externalId`, `attrs.notice_no`…) và chữ tự do không bao giờ là nguồn số.
+ */
 export interface ComposeRecord {
   recordId: string;
   sourceId: string;
@@ -29,6 +33,19 @@ export interface ComposeRecord {
   publishedAt?: string | null;
   observedAt: string;
   eventTypes?: string[];
+  /** Trường số có kiểu (`metrics.points`, `attrs.recruits`…). */
+  metrics?: Record<string, unknown> | null;
+  /** Trường có kiểu khác (địa điểm, kênh, chức danh…); không dùng làm nguồn số. */
+  attrs?: Record<string, unknown> | null;
+  /** Ngày có kiểu: published_at, observed_at, expires_at, starts_at, deadline_at… */
+  dates?: Record<string, string | null> | null;
+}
+
+export interface TypedField {
+  path: string;
+  kind: 'number' | 'date';
+  numeric?: number;
+  iso?: string;
 }
 
 export type TemplateSection = 'lead' | 'item' | 'issue_intro' | 'noi_ca_nhan' | 'verifier';
@@ -47,6 +64,8 @@ export interface ContentTemplate {
   output: Record<string, TemplateOutputField>;
   rules: string[];
   voice: string;
+  /** Cụm rào bắt buộc cho sự kiện `evidence_class: secondary` (07 §5). */
+  hedge_phrases?: string[];
   examples: {
     input_ref: string;
     source?: { url?: string; quote?: string };
@@ -56,9 +75,18 @@ export interface ContentTemplate {
   }[];
 }
 
+export interface TemplatePointer {
+  section: TemplateSection;
+  eventType: string;
+  templateId: string;
+  templateVersion: number;
+}
+
 export interface ContentConfigFiles {
   templates: ContentTemplate[];
   genericNames: string[];
+  /** Con trỏ mặc định (config) khi DB `template_active` chưa có dòng. */
+  templateActive: TemplatePointer[];
 }
 
 export interface ValueRef {
@@ -112,6 +140,14 @@ export type DeferReason =
   | 'voice'
   | 'link'
   | 'event_age'
+  | 'number'
+  | 'name'
+  | 'negation'
+  | 'attribution'
+  | 'time'
+  | 'hedge'
+  | 'quote'
+  | 'verifier'
   | 'template_missing'
   | 'records_missing'
   | 'dry_run';
@@ -168,6 +204,10 @@ export interface ComposeDeps {
   records?: ComposeRecord[];
   /** Bổ sung bộ kiểm của B1d2. */
   extraChecks?: ComposeCheck[];
+  /** LLM cho lượt kiểm chéo; mặc định dùng chính `llm`. */
+  verifierLlm?: Llm;
+  /** Tắt lượt kiểm chéo LLM (test máy thuần, verify-bench). */
+  skipVerifier?: boolean;
   log?: (message: string) => void;
 }
 
