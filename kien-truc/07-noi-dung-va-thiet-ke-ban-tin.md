@@ -1,6 +1,6 @@
 # Kiến trúc 07 — Dây chuyền nội dung và thiết kế bản tin (lát B)
 
-**Phiên bản:** 0.4 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
+**Phiên bản:** 0.5 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
 **Đi kèm:** [`06-lat-b-ban-tin.md`](06-lat-b-ban-tin.md) (v0.5 sửa theo tài liệu này). **Nguồn:** prototype `prototype/rightly.html`, ảnh chụp 390 px và 1440 px ngày 05/12/2026, outside voice thiết kế (opencode `console-neo-fci/DeepSeek-V4.1-Flash`, 12 phát hiện F1–F12) và outside voice trên dây chuyền nội dung (cùng model, 13 phát hiện, xem §11), giọng `prd/00-brand.md` §6.2, bộ kiểm giọng `config/voice_lint.json`.
 
 Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và cơn thèm thông tin** của chuyên gia. Thiết kế tốt là cần nhưng chưa đủ. Nội dung phải mạnh, có ảnh hưởng và giữ chân người đọc. Dây chuyền phải tự động tối đa: **tìm → tổng hợp → đăng → tối ưu**.
@@ -71,6 +71,78 @@ Lời CPO: *"Bỏ qua cái gọi là gửi để duyệt đi. Hãy đi theo chi�
 10. **Câu nối cá nhân sinh sau khi chữ tin đã chốt**, ngân sách riêng, trần tổ hợp mỗi số. `personal_clause_miss` ghi lý do (`budget` hay `check_fail`).
 11. **Hết việc tay trong đường cứu:** thử lại, khôi phục và hoãn đều là việc theo lịch với `actor='agent:recovery'`; CLI chỉ để can thiệp. Báo cáo vận hành hằng ngày gồm số tin bị bỏ, hoãn, Gỡ. Người chưa `/start` vẫn là việc của CPO khi mời, không phải mỗi số.
 12. **Bỏ nhánh chữ mẫu khỏi đặc tả:** sơ đồ §2 và cột "Hệ quả" ở §5 đọc theo §0.3 (trả lỗi cho vai Sửa, hết vòng thì hoãn). `compose_batch.status='fallback'` và `card.text_origin='template'` chỉ còn cho dòng cũ, không sinh mới.
+
+### 0.5. Radar Factory (CPO chốt 05/12/2026)
+
+Dây chuyền dùng chung cho mọi tin cào về sau, không vá theo bộ dữ liệu hiện có.
+
+| # | Quyết định | Chốt |
+|---|---|---|
+| F1 | Kiểm chéo chặt tới đâu | **Chặt sự thật, thả diễn đạt.** Mọi số và mọi tên trong câu phải có nguyên văn trong nguồn (ghép nhiều đoạn chứng được). Câu chỉ bị chặn khi kiểm chéo chỉ ra mâu thuẫn, hoặc thiếu chứng cho một số hay một tên. Câu diễn đạt lại bằng tiếng Việt được qua. Tiêu đề do bộ kiểm máy giữ, không qua kiểm chéo |
+| F2 | Template | **Một template chuẩn hoá, mở rộng được, linh hoạt, đa hướng, ít file, không overfit theo nguồn** (thiết kế dưới) |
+| F3 | Đăng bao nhiêu | **Radar hiện mọi tin đạt kiểm** (luồng liên tục); **bản tin 08:00 lấy tối đa 10 tin** do agent Tổng biên tập xếp hạng (độ mới, độ liên quan, đa dạng nguồn và làn) |
+| F4 | Model kiểm chéo | **Vai Auditor dùng `Qwen3.8-27B`**, cùng API và key FPT với `gemma-4-31B-it` (vai Viết). Đã thử 05/12/2026: model có trên FPT; mặc định trả rỗng vì là model "thinking", phải gửi `chat_template_kwargs.enable_thinking=false` (hoặc bật suy nghĩ và tăng `max_tokens`, cấu hình được theo vai) |
+
+**Template chuẩn hoá (F2).** Một file `config/content/template.json`, có `version`, thay cho 5 file hiện có:
+
+```
+template.json
+├─ base        khung prompt, giọng (prd/00 §6.2), luật chung, khuôn ra có tham chiếu,
+│              cụm rào, danh mục tên chung
+├─ outputs     các khuôn đầu ra: item (tiêu đề ≤ 90, tóm tắt ≤ 220, nhận định ≤ 160),
+│              lead (nhận định ≤ 280), issue_intro (≤ 160), personal_clause (≤ 100)
+├─ roles       writer, repair, auditor (Qwen), editor, issue: mỗi vai một mục đích
+│              và tham số (temperature, thinking, max_tokens)
+├─ facets[]    lớp phủ khai báo, mỗi lớp có `when` (event_type, lane, nguồn thuộc
+│              nhóm nào, evidence, ngôn ngữ, thị trường) và chỉ thêm `rules`,
+│              `output` ghi đè, `hedge`. Không lớp nào gắn với một nguồn cụ thể;
+│              tin không khớp lớp nào vẫn chạy bằng base
+└─ examples[]  kho ví dụ thật (có link), gắn nhãn facet; prompt lấy k ví dụ khớp
+               facet nhất và đa dạng nhất, không lấy theo nguồn
+```
+
+- **Mở rộng:** nguồn mới, kiểu sự kiện mới chạy ngay bằng base. Cần cách viết riêng thì thêm một facet, không thêm file. Ngôn ngữ hay thị trường mới cũng là một facet (`when.language`, `when.market`), hợp với hướng toàn cầu (`market-worldwide`).
+- **Không overfit:** `when` chỉ được dùng thuộc tính chung (kiểu sự kiện, làn, nhóm nguồn, evidence), không dùng mã nguồn hay mã tin. Bộ kiểm cấu hình từ chối facet vi phạm.
+- **Tối ưu:** agent Tối ưu chỉ sửa `rules`, `facets`, `examples` và tăng `version`; con trỏ `template_active` trỏ vào phiên bản; áp theo tập giữ (§0.4 mục 5).
+- **Kiểm cấu hình:** schema có test: mọi `when` dùng khoá hợp lệ, mọi ví dụ có `input_ref` trỏ được tới `data/` và có URL, giới hạn độ dài hợp lệ.
+
+**Rào thi công Radar Factory** (outside voice 05/12/2026: 3 Critical, 12 High, 7 Medium):
+
+*Làm ngay, phiên B1d3:*
+1. **Đoạn chứng là mảng.** Câu đạt khi mọi số và tên nằm trong **hợp** các đoạn chứng, có thể từ nhiều bản ghi. Có ca bench hai bản ghi.
+2. **Tiêu đề không gửi Auditor.** Số trong tiêu đề phải xuất hiện ở một câu tóm tắt đã đạt; tên trong tiêu đề phải là thực thể của tin.
+3. **Ngày nguyên văn trong chữ nguồn được chấp nhận** ("hạn nộp 20/12/2026"); vẫn cấm từ chỉ thời gian tương đối.
+4. **Auditor là phụ thuộc bắt buộc theo vai:**
+   - tham số vai `thinking:false`, `temperature 0`, timeout riêng;
+   - lúc khởi động gọi thử một lần, trả rỗng thì báo lỗi hạ tầng;
+   - **bỏ đường lùi** `verifierLlm ?? llm` và cờ `skipVerifier` khi chế độ là `llm`; tin chỉ được đăng khi có `audited_by`;
+   - trả 0 phán quyết hay sai khuôn là **lỗi hạ tầng** (thử lại một lần, rồi hoãn với lý do `audit_infra`), không phải nội dung trượt.
+5. **Chi phí theo model:** dòng chi phí của Auditor ghi đúng model Qwen; ngân sách giữ chỗ cho cả Viết lẫn Auditor.
+6. **`template.json` và luật gộp facet:**
+   - mỗi facet có `priority` nguyên; giá trị đơn lấy facet ưu tiên cao nhất; trùng ưu tiên mà xung đột là lỗi cấu hình;
+   - `rules` nối thêm, trừ khi có `replace_rules`;
+   - điều kiện tách `source_language`, `output_language`, `market`, có `unless`;
+   - băm template đã gộp vào `prompt_version`.
+7. **Ví dụ không rò tập giữ:** mỗi ví dụ mang khoá lựa chọn; khi đo trên tập giữ thì bỏ ví dụ thuộc tập giữ; giới hạn số ví dụ và số ký tự.
+8. **Phiên bản bất biến:** mỗi phiên bản là một bản chụp theo hash nội dung, cộng con trỏ `template_active`; `agent_action` ghi `id@version#hash`. Không sửa đè file đang chạy.
+9. **Kiểm khi agent Tối ưu sửa template:**
+   - đúng schema; không khoá theo mã nguồn;
+   - lint cấm luật nới bộ kiểm (như "số xấp xỉ được phép") và cấm chữ kiểu chỉ dẫn;
+   - `verify-bench` bắt 100% câu sai; tôn trọng đóng băng;
+   - lưu bản so sánh prompt.
+10. **Test chuyển đổi:** dựng prompt cho 20 bản ghi thật từ 5 file cũ và từ `template.json`; hai bên phải tương đương (khác biệt có chủ ý thì ghi rõ). Chữ của vai Auditor và Biên tập không bao giờ lọt vào prompt của vai Viết.
+
+*Phiên sau, ghi để không quên:*
+- **B1b:** gộp trùng giữa các nguồn khi đăng (theo `story_id` + `same_cos`, một tin chính, các tin còn lại vào "Tin cùng chuyện").
+- **B1c:**
+  - trần hiển thị theo nguồn và làn, gộp tin trên Radar;
+  - bộ xếp hạng tất định cho top 10 (độ mới, tầng nguồn, đa dạng nguồn và làn, độ mạnh của chuyện); chưa dùng tín hiệu người đọc khi n = 20–30;
+  - kiểm chéo song song có giới hạn, chốt 07:15.
+- **B1e hoặc sau:**
+  - bảng bí danh thực thể (dạng có dấu và không dấu, tên viết tắt, tên tiếng Việt);
+  - chuẩn hoá đơn vị và độ lớn tiền ($1.2M, 30 million, €2bn);
+  - phân loại vị từ (nhân quả, ý định, so sánh) để đòi chứng cả khi câu không có số hay tên;
+  - bộ ca khó cho trình đọc số bằng chữ ("trong năm công ty", "hàng trăm").
 
 ## 1. Quyết định (design review, 05/12/2026, CPO)
 
