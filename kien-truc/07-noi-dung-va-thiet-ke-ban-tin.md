@@ -91,8 +91,8 @@ template.json
 │              cụm rào, danh mục tên chung
 ├─ outputs     các khuôn đầu ra: item (tiêu đề ≤ 90, tóm tắt ≤ 220, nhận định ≤ 160),
 │              lead (nhận định ≤ 280), issue_intro (≤ 160), personal_clause (≤ 100)
-├─ roles       writer, repair, auditor (Qwen), editor, issue: mỗi vai một mục đích
-│              và tham số (temperature, thinking, max_tokens)
+├─ roles       writer, editor, auditor, publisher, manager (CPO 05/12/2026): mỗi vai
+│              một model và tham số riêng (temperature, thinking, max_tokens, timeout)
 ├─ facets[]    lớp phủ khai báo, mỗi lớp có `when` (event_type, lane, nguồn thuộc
 │              nhóm nào, evidence, ngôn ngữ, thị trường) và chỉ thêm `rules`,
 │              `output` ghi đè, `hedge`. Không lớp nào gắn với một nguồn cụ thể;
@@ -105,6 +105,18 @@ template.json
 - **Không overfit:** `when` chỉ được dùng thuộc tính chung (kiểu sự kiện, làn, nhóm nguồn, evidence), không dùng mã nguồn hay mã tin. Bộ kiểm cấu hình từ chối facet vi phạm.
 - **Tối ưu:** agent Tối ưu chỉ sửa `rules`, `facets`, `examples` và tăng `version`; con trỏ `template_active` trỏ vào phiên bản; áp theo tập giữ (§0.4 mục 5).
 - **Kiểm cấu hình:** schema có test: mọi `when` dùng khoá hợp lệ, mọi ví dụ có `input_ref` trỏ được tới `data/` và có URL, giới hạn độ dài hợp lệ.
+
+**Năm vai** (CPO 05/12/2026), thay tên các vai ở §0.2:
+
+| Vai | Làm gì | Gộp từ §0.2 | Model mặc định |
+|---|---|---|---|
+| **Writer** | viết tiêu đề, tóm tắt, nhận định theo template | Viết | `gemma-4-31B-it` |
+| **Editor** | sửa bản viết theo lỗi (vòng sửa ≤ 2); sau đăng kiểm lại mỗi giờ, tự Gỡ, đính chính | Sửa + Biên tập sau đăng | `gemma-4-31B-it` |
+| **Auditor** | kiểm chéo từng câu với nguồn, trả đoạn chứng | Kiểm (phần LLM) | `Qwen3.8-27B`, thinking tắt |
+| **Publisher** | đăng lên Radar, xếp hạng top 10, chốt số, gửi bản tin | Tổng biên tập số | tất định; LLM chỉ viết câu mở số |
+| **Manager** | điều phối dây chuyền, ngân sách token, tối ưu template, cảnh báo vận hành | Tối ưu + điều phối | `gemma-4-31B-it` |
+
+Vai Chọn (S5a) giữ nguyên tên kỹ thuật `select`. `agent_action.role` dùng đúng 5 tên trên cùng `select`.
 
 **Rào thi công Radar Factory** (outside voice 05/12/2026: 3 Critical, 12 High, 7 Medium):
 
