@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { cookies } from 'next/headers.js';
+import { getDb } from '../../db/server.ts';
+import { SESSION_COOKIE, readerOfSession } from '../../reader/session.ts';
 
 /**
  * Khung dùng chung của app đọc: đầu trang, chân trang, banner cookie (D8).
@@ -12,7 +15,15 @@ const THEME_ICON = (
   </svg>
 );
 
-export function SiteHeader(): ReactNode {
+/** Người đọc của phiên hiện tại (cookie `rightly_session`), hay null nếu là khách. */
+export async function currentReaderName(): Promise<string | null> {
+  const store = await cookies();
+  const reader = readerOfSession(getDb(), store.get(SESSION_COOKIE)?.value, new Date());
+  return reader ? reader.displayName : null;
+}
+
+export async function SiteHeader(): Promise<ReactNode> {
+  const name = await currentReaderName();
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -28,8 +39,8 @@ export function SiteHeader(): ReactNode {
           >
             {THEME_ICON}
           </button>
-          <a className="login-link" href="/dang-nhap">
-            Đăng nhập
+          <a className="login-link" href="/dang-nhap" data-account-link>
+            {name ?? 'Đăng nhập'}
           </a>
         </div>
       </div>

@@ -170,6 +170,65 @@
     }
   });
 
+  /* ---------- tài khoản và phản hồi (Đáng đọc / Không hợp) ---------- */
+
+  function feedbackButtons() {
+    return Array.prototype.slice.call(document.querySelectorAll('button[data-feedback]'));
+  }
+
+  function markFeedback(cardId, value) {
+    feedbackButtons().forEach(function (button) {
+      if (button.getAttribute('data-card-id') !== String(cardId)) return;
+      button.setAttribute('aria-pressed', button.getAttribute('data-feedback') === value ? 'true' : 'false');
+    });
+  }
+
+  if (window.fetch && feedbackButtons().length + document.querySelectorAll('[data-account-link]').length > 0) {
+    fetch('/api/phan-hoi', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (response) {
+        return response.ok ? response.json() : { signedIn: false };
+      })
+      .then(function (state) {
+        if (!state || !state.signedIn) return;
+        document.querySelectorAll('[data-account-link]').forEach(function (link) {
+          link.textContent = state.name || 'Tài khoản';
+        });
+        feedbackButtons().forEach(function (button) {
+          button.disabled = false;
+          button.removeAttribute('title');
+        });
+        var chosen = state.feedback || {};
+        Object.keys(chosen).forEach(function (cardId) {
+          markFeedback(cardId, chosen[cardId]);
+        });
+      })
+      .catch(function () {
+        /* mạng lỗi: giữ trạng thái khách */
+      });
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('button[data-feedback]') : null;
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    var cardId = button.getAttribute('data-card-id');
+    var value = button.getAttribute('aria-pressed') === 'true' ? null : button.getAttribute('data-feedback');
+    fetch('/api/phan-hoi', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ card_id: Number(cardId), value: value }),
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        markFeedback(cardId, value);
+        showToast(value === 'worth' ? 'Đã ghi: Đáng đọc' : value === 'not_fit' ? 'Đã ghi: Không hợp' : 'Đã bỏ chọn');
+      })
+      .catch(function () {
+        showToast('Chưa ghi được phản hồi');
+      });
+  });
+
   /* ---------- beacon đo đọc (kien-truc/07 §6.4) ---------- */
 
   var params = new URLSearchParams(location.search);

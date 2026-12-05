@@ -44,10 +44,27 @@ export function Item({ card, lead = false }: { card: CardView; lead?: boolean })
         >
           Chia sẻ
         </button>
-        <button className="act" type="button" disabled title="Cần đăng nhập">
+        {/* Khách: nút tắt. /rightly-ui.js bật khi /api/phan-hoi báo đã đăng nhập. */}
+        <button
+          className="act"
+          type="button"
+          disabled
+          title="Cần đăng nhập"
+          data-feedback="worth"
+          data-card-id={card.id}
+          aria-pressed="false"
+        >
           Đáng đọc
         </button>
-        <button className="act" type="button" disabled title="Cần đăng nhập">
+        <button
+          className="act"
+          type="button"
+          disabled
+          title="Cần đăng nhập"
+          data-feedback="not_fit"
+          data-card-id={card.id}
+          aria-pressed="false"
+        >
           Không hợp
         </button>
       </div>

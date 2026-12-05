@@ -18,7 +18,7 @@ export function headerHtml(): string {
     <a class="wordmark" href="/">RIGHTLY</a>
     <div class="header-actions">
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Giao diện: Theo hệ thống">${THEME_ICON}</button>
-      <a class="login-link" href="/dang-nhap">Đăng nhập</a>
+      <a class="login-link" href="/dang-nhap" data-account-link>Đăng nhập</a>
     </div>
   </div>
 </header>`;
@@ -90,8 +90,8 @@ function actionsHtml(card: CardView): string {
   return `<div class="actions">
   ${source}
   <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
-  <button class="act" type="button" disabled title="Cần đăng nhập">Đáng đọc</button>
-  <button class="act" type="button" disabled title="Cần đăng nhập">Không hợp</button>
+  <button class="act" type="button" disabled title="Cần đăng nhập" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">Đáng đọc</button>
+  <button class="act" type="button" disabled title="Cần đăng nhập" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
 </div>`;
 }
 

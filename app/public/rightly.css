@@ -436,6 +436,45 @@ main {
   font-size: 13px;
 }
 
+/* Phản hồi đã chọn (Đáng đọc / Không hợp) của người đã đăng nhập. */
+.act[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.act[aria-pressed='true']:hover {
+  color: var(--on-accent);
+  background: var(--accent-hover);
+}
+
+/* Nút trong trang (đăng nhập, đăng xuất). */
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface-2);
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
 /* ---------- lọc / chip ---------- */
 
 .filters {

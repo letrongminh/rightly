@@ -7,6 +7,8 @@ Máy `linux-box` (cấu hình SSH ở `linux-box.ssh-config`, không commit) là
 - `/opt/rightly/run-tunnel.sh`: Cloudflare quick tunnel; địa chỉ `https://*.trycloudflare.com` nằm trong `/opt/rightly/logs/tunnel.log` và **đổi mỗi lần tunnel khởi động lại**.
 - DB: `/opt/rightly/db/rightly.db`, dựng bằng `app/scripts/seed-demo.mjs` từ `data/` trên máy CPO rồi chép lên.
 
-Cập nhật bản mới: `git archive HEAD app config scripts` → `sftp` lên `/opt/rightly/upload/src.tgz` → `bsdtar -xzf` vào `/opt/rightly/src` → `npm ci && npx next build` trong `src/app` → chép `.next/static` và `public` vào `.next/standalone` → giết tiến trình `node server.js` (vòng lặp tự chạy lại).
+Cập nhật bản mới (từ gốc repo, sau khi commit): `deploy/demo/update.sh` (thêm `--db <file>` để thay DB). Script đóng gói `HEAD`, chép lên, build trong `src.new`, đổi thư mục rồi giết `node server.js` để vòng lặp chạy bản mới; in mã `/api/health` và địa chỉ tunnel. `deploy/demo/remote.exp <file-lệnh>` chạy lệnh bất kỳ trên máy.
+
+Tài khoản: `/dang-nhap` có nút "Vào bằng tài khoản demo" (chỉ khi có `RIGHTLY_DEMO_PASSWORD`); tên hiển thị đặt bằng `RIGHTLY_DEMO_READER_NAME` (mặc định "CPO RIGHTLY"). Phiên 30 ngày, cookie HttpOnly; phản hồi Đáng đọc / Không hợp ghi vào `card_feedback`. Google OAuth là B2b.
 
 Container khởi động lại thì hai vòng lặp mất: chạy lại `nohup setsid /opt/rightly/run-web.sh &` và `run-tunnel.sh`. Chưa có worker, chưa bật lịch 06:00 (cần duyệt pháp lý từng nguồn, AGENTS §6).
