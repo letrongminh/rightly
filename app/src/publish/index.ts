@@ -351,34 +351,8 @@ export async function publishProposal(
   const nowIso = now.toISOString();
   const base = { proposalId: proposal.id, tokensIn: 0, tokensOut: 0 } as const;
 
-  const records = loadProposalRecords(db, proposal);
-  const composed = await composeCard(db, proposal, {
-    llm: deps.llm,
-    auditorLlm: deps.auditorLlm,
-    auditorModel: deps.auditorModel,
-    modelVersion: deps.modelVersion,
-    now,
-    compose: deps.compose,
-    section: deps.section ?? 'item',
-    contentRoot: deps.contentRoot,
-    config: deps.config,
-    records,
-    log: deps.log,
-  });
-  const tokens = { tokensIn: composed.tokensIn, tokensOut: composed.tokensOut };
-
-  if (composed.status !== 'published-ready') {
-    // Bộ viết đã ghi `compose_deferred` (kèm lý do). Không có thẻ.
-    return {
-      ...base,
-      ...tokens,
-      status: 'compose_deferred',
-      cardId: null,
-      storyId: null,
-      reason: composed.reason,
-    };
-  }
-
+  // Trước khi viết: tokens = 0. Sau khi viết: `fail` cộng token của lần viết.
+  let tokens = { tokensIn: 0, tokensOut: 0 };
   const fail = (reason: string): PublishResult => {
     markFailed(db, proposal.id, reason);
     return { ...base, ...tokens, status: 'publish_failed', cardId: null, storyId: null, reason };
@@ -425,11 +399,39 @@ export async function publishProposal(
     }).immediate();
     return {
       ...base,
-      ...tokens,
       status: 'deduped',
       cardId: existing.id,
       storyId: existing.story_id,
       reason: null,
+    };
+  }
+
+  // Gộp trùng TRƯỚC khi gọi LLM: đề xuất chỉ thêm nguồn cho thẻ đã có thì không tốn token viết/kiểm chéo.
+  const records = loadProposalRecords(db, proposal);
+  const composed = await composeCard(db, proposal, {
+    llm: deps.llm,
+    auditorLlm: deps.auditorLlm,
+    auditorModel: deps.auditorModel,
+    modelVersion: deps.modelVersion,
+    now,
+    compose: deps.compose,
+    section: deps.section ?? 'item',
+    contentRoot: deps.contentRoot,
+    config: deps.config,
+    records,
+    log: deps.log,
+  });
+  tokens = { tokensIn: composed.tokensIn, tokensOut: composed.tokensOut };
+
+  if (composed.status !== 'published-ready') {
+    // Bộ viết đã ghi `compose_deferred` (kèm lý do). Không có thẻ.
+    return {
+      ...base,
+      ...tokens,
+      status: 'compose_deferred',
+      cardId: null,
+      storyId: null,
+      reason: composed.reason,
     };
   }
 

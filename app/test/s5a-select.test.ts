@@ -671,9 +671,18 @@ test('việc records đặt select cùng giao dịch; việc select chạy bằn
   assert.equal(notice?.kind, 'select_token_cap', 'hết trần token thì báo Telegram');
 });
 
+function setAutoPublish(db: Db, sourceId: string, value: 0 | 1): void {
+  db.prepare(
+    `INSERT INTO source_switch (source_id, collect, visible, auto_publish, updated_at)
+     VALUES (?, 1, 1, ?, ?)
+     ON CONFLICT (source_id) DO UPDATE SET auto_publish = excluded.auto_publish`,
+  ).run(sourceId, value, T0.toISOString());
+}
+
 test('select xong tự đăng ngay: publishRunner nhận đúng nguồn/lần chạy, kết quả vào RunOutcome', async (t) => {
   const { db } = createTempDb(t);
   seedWorkerSource(db, 'vnw');
+  setAutoPublish(db, 'vnw', 1);
   enqueue(db, {
     kind: 'select',
     sourceId: 'vnw',
@@ -724,6 +733,59 @@ test('select xong tự đăng ngay: publishRunner nhận đúng nguồn/lần ch
   assert.equal(result.runs[0]?.status, 'done');
   assert.equal(result.runs[0]?.published, 1);
   assert.equal(result.runs[0]?.deduped, 1);
+});
+
+test('công tắc auto_publish tắt: select xong không tự đăng, đề xuất chờ ở proposed', async (t) => {
+  const { db } = createTempDb(t);
+  seedWorkerSource(db, 'vnw');
+  setAutoPublish(db, 'vnw', 0);
+  enqueue(db, {
+    kind: 'select',
+    sourceId: 'vnw',
+    idemKey: 'select:vnw:run-pub',
+    payload: { runId: 'run-pub' },
+    runAfter: T0,
+  }, T0);
+
+  const publishes: Array<{ sourceId: string; runId: string | null; limit?: number }> = [];
+  const result = await runOnce(
+    db,
+    workerConfig(),
+    {
+      fetchRunner: async () => {
+        throw new Error('không gọi fetch');
+      },
+      selectRunner: async () => ({
+        runId: 'run-pub',
+        records: 1,
+        selected: 2,
+        quarantined: 0,
+        tokensIn: 10,
+        tokensOut: 5,
+        promptVersion: 'pv',
+        stoppedReason: null,
+      }),
+      publishRunner: async (_db, input) => {
+        publishes.push(input);
+        return {
+          candidates: 2,
+          published: 1,
+          deduped: 1,
+          deferred: 0,
+          failed: 0,
+          tokensIn: 100,
+          tokensOut: 50,
+        };
+      },
+      clock: () => T0,
+      log: () => undefined,
+    },
+    T0,
+  );
+
+  assert.equal(publishes.length, 0, 'công tắc tắt thì không gọi publishRunner');
+  assert.equal(result.runs[0]?.status, 'done');
+  assert.equal(result.runs[0]?.published, 0);
 });
 
 test('nguồn đã lưu trữ: việc select bị chặn, không gọi selectRunner', async (t) => {

@@ -230,13 +230,26 @@ test('publish: hai đề xuất cùng chuyện (khác nguồn bản ghi) thành 
   insertProposal(db, 1, ['vnw:r1']);
   insertProposal(db, 2, ['vnw:r2']);
 
+  // Đếm lời gọi LLM: đề xuất bị gộp trùng không được tốn token viết/kiểm chéo.
+  const base = await deps();
+  let calls = 0;
+  const counted: typeof base.llm = (prompt, options) => {
+    calls += 1;
+    return base.llm(prompt, options);
+  };
   const summary = await publishProposals(
     db,
     [proposalOf(1, ['vnw:r1']), proposalOf(2, ['vnw:r2'])],
-    await deps(),
+    { ...base, llm: counted, auditorLlm: counted },
   );
   assert.equal(summary.published, 1);
   assert.equal(summary.deduped, 1);
+  const callsForOne = calls;
+  assert.ok(callsForOne > 0);
+  const second = await publishProposal(db, proposalOf(2, ['vnw:r2']), { ...base, llm: counted, auditorLlm: counted });
+  assert.equal(second.status, 'deduped');
+  assert.equal(calls, callsForOne, 'đề xuất gộp trùng không gọi LLM');
+  assert.equal(second.tokensIn + second.tokensOut, 0);
   assert.equal(count(db, 'card'), 1, 'cùng câu chuyện chỉ một thẻ');
 
   const card = db.prepare('SELECT id, record_ids_json FROM card').get() as {

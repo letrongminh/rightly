@@ -332,7 +332,19 @@ async function runSelectJob(
     let deduped = 0;
     let deferred = 0;
     let failed = 0;
-    if (deps.publishRunner && runId) {
+    // Công tắc `auto_publish` của nguồn (`worker switch <nguồn> auto_publish on|off`)
+    // quyết định có tự đăng sau `select` hay không; tắt thì đề xuất chờ ở `proposed`
+    // cho tới khi bật hay chạy tay `worker publish`.
+    const autoPublish =
+      (
+        db.prepare('SELECT auto_publish FROM source_switch WHERE source_id = ?').get(sourceId) as
+          | { auto_publish: number }
+          | undefined
+      )?.auto_publish === 1;
+    if (deps.publishRunner && runId && !autoPublish) {
+      deps.log?.(`[publish] ${sourceId}/${runId}: công tắc auto_publish tắt, đề xuất chờ ở proposed`);
+    }
+    if (deps.publishRunner && runId && autoPublish) {
       try {
         const pub = await deps.publishRunner(db, {
           sourceId,
