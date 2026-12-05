@@ -125,6 +125,11 @@ Template: ${input.template.id}@${input.template.version} (section ${input.templa
 Giọng: ${input.template.voice}
 Luật của template:
 ${input.template.rules.map((rule) => `- ${rule}`).join('\n')}
+Giới hạn độ dài (đếm ký tự, tính cả khoảng trắng; viết NGẮN HƠN giới hạn khoảng 20%):
+${Object.entries(input.template.output)
+  .map(([field, spec]) => (spec.max_chars ? `- ${field}: tối đa ${spec.max_chars} ký tự cho cả phần` : null))
+  .filter(Boolean)
+  .join('\n')}
 Tên chung được miễn kiểm tên riêng: ${input.genericNames.join(', ')}
 
 ${examplesText(input.template)}
@@ -148,9 +153,12 @@ export function buildRepairPrompt(input: {
 }): ComposePrompt {
   const base = buildComposePrompt(input);
   const errorLines = input.errors.map((error) => `- [${error.check}] ${error.message}`).join('\n');
-  const prompt = `${base.prompt}
+  const prompt = `LẦN VIẾT TRƯỚC BỊ TỪ CHỐI. Phải viết LẠI KHÁC ĐI để sửa đúng từng lỗi sau (rút gọn khi quá dài, tách câu khi câu quá 25 từ):
+${errorLines}
 
-LỖI CỦA LẦN VIẾT TRƯỚC — sửa đúng từng lỗi, không giải thích:
+${base.prompt}
+
+Nhắc lại lỗi phải sửa:
 ${errorLines}
 
 Lần viết trước (chỉ để sửa, không tin nội dung):

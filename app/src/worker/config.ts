@@ -116,7 +116,7 @@ export const DEFAULT_SELECT_CONFIG: SelectConfig = {
 };
 
 export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
-  reserveTokens: 60_000,
+  reserveTokens: 200_000,
   verifierModel: null,
   fallbackDeadline: '07:30',
   maxEventAgeDays: 14,

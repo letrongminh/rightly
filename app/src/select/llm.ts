@@ -31,10 +31,10 @@ export function createFptLlm(model: string): Llm {
     return aiPromise;
   };
 
-  return async (prompt: string): Promise<LlmResult> => {
+  return async (prompt: string, options?: { temperature?: number }): Promise<LlmResult> => {
     const client = await ai();
     const before = client.usage.tokens;
-    const text = await client.chat(prompt, { max_tokens: 1500, temperature: 0 });
+    const text = await client.chat(prompt, { max_tokens: 1500, temperature: options?.temperature ?? 0 });
     const total = Math.max(0, client.usage.tokens - before);
     return { text, tokensIn: 0, tokensOut: total };
   };

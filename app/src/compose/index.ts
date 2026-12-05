@@ -304,7 +304,8 @@ export async function composeCard(
     let llmResult;
     const startedAt = Date.now();
     try {
-      llmResult = await deps.llm(prompt);
+      // Vòng sửa: temperature > 0, vì ở 0 model trả y nguyên lần trước (bench 05/12/2026).
+      llmResult = await deps.llm(prompt, { temperature: attempt === 0 ? 0 : 0.4 });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const batchId = insertComposeBatch(db, {

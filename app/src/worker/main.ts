@@ -1,3 +1,4 @@
+import type { Db } from '../db/connect.ts';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -200,6 +201,16 @@ function makeRecordsRunner(): ReturnType<typeof createRecordsRunner> {
     repoRoot: REPO_ROOT,
     log: (message) => console.error(message),
   });
+}
+
+/** Mốc "bây giờ" cho compose-bench: `--as-of`, hoặc lúc lần chạy nguồn kết thúc. */
+function benchNow(db: Db, runId: string, asOf: string | null | undefined): Date {
+  if (asOf) return new Date(asOf);
+  const row = db.prepare('SELECT finished_at, started_at FROM source_run WHERE id = ?').get(runId) as
+    | { finished_at: string | null; started_at: string | null }
+    | undefined;
+  const at = row?.finished_at ?? row?.started_at;
+  return at ? new Date(at) : new Date();
 }
 
 function dataDir(): string {
@@ -975,6 +986,8 @@ async function commandComposeBench(argv: string[]): Promise<void> {
     const limit = positiveIntOption(argv, 'limit', 20);
     const fake = flag(argv, 'fake');
     const llm = fake ? createFakeComposeLlm() : createFptLlm(cfg.select.model);
+    // Tuổi tin trong bộ đo tính theo lúc chụp dữ liệu, không theo hôm nay. `--as-of <ISO>` để ghi đè.
+    const asOf = option(argv, 'as-of');
     const modelVersion = fake ? FAKE_COMPOSE_MODEL : cfg.select.model;
     if (!fake) console.error('[compose-bench] KHÔNG có --fake: sẽ gọi LLM thật');
 
@@ -1029,7 +1042,7 @@ async function commandComposeBench(argv: string[]): Promise<void> {
         };
         const result = await composeCard(db, proposal, {
           llm,
-          now: new Date(),
+          now: benchNow(db, selection.run, asOf),
           compose: cfg.compose,
           modelVersion,
           records: entryRecords,

@@ -487,7 +487,7 @@ test('sửa tối đa 2 vòng: 3 lần gọi, vẫn trượt thì compose_deferr
   if (result.status !== 'deferred') return;
   assert.equal(result.reason, 'shape');
   assert.equal(prompts.length, 3, '1 lượt viết + 2 lượt sửa');
-  assert.ok(prompts[1]?.includes('LỖI CỦA LẦN VIẾT TRƯỚC'));
+  assert.ok(prompts[1]?.includes('LẦN VIẾT TRƯỚC BỊ TỪ CHỐI'));
   assert.ok(prompts[1]?.includes('không phải JSON'));
 
   const batches = db.prepare('SELECT status FROM compose_batch ORDER BY id').all() as {

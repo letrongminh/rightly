@@ -105,7 +105,7 @@ export interface LlmResult {
   tokensOut: number;
 }
 
-export type Llm = (prompt: string) => Promise<LlmResult>;
+export type Llm = (prompt: string, options?: { temperature?: number }) => Promise<LlmResult>;
 
 export interface SelectNotifyEvent {
   kind: 'select_failed';

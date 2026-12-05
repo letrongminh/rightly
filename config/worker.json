@@ -31,7 +31,7 @@
     }
   },
   "compose": {
-    "reserveTokens": 60000,
+    "reserveTokens": 200000,
     "fallbackDeadline": "07:30",
     "maxEventAgeDays": 14
   },
