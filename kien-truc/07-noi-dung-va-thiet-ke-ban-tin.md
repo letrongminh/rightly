@@ -1,9 +1,76 @@
 # Kiến trúc 07 — Dây chuyền nội dung và thiết kế bản tin (lát B)
 
-**Phiên bản:** 0.3 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
+**Phiên bản:** 0.4 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
 **Đi kèm:** [`06-lat-b-ban-tin.md`](06-lat-b-ban-tin.md) (v0.5 sửa theo tài liệu này). **Nguồn:** prototype `prototype/rightly.html`, ảnh chụp 390 px và 1440 px ngày 05/12/2026, outside voice thiết kế (opencode `console-neo-fci/DeepSeek-V4.1-Flash`, 12 phát hiện F1–F12) và outside voice trên dây chuyền nội dung (cùng model, 13 phát hiện, xem §11), giọng `prd/00-brand.md` §6.2, bộ kiểm giọng `config/voice_lint.json`.
 
 Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và cơn thèm thông tin** của chuyên gia. Thiết kế tốt là cần nhưng chưa đủ. Nội dung phải mạnh, có ảnh hưởng và giữ chân người đọc. Dây chuyền phải tự động tối đa: **tìm → tổng hợp → đăng → tối ưu**.
+
+## 0. Agentic first (CPO, 05/12/2026) — đè lên mọi mục bên dưới khi mâu thuẫn
+
+Lời CPO: *"Bỏ qua cái gọi là gửi để duyệt đi. Hãy đi theo chiến lược Agentic first… AI ngày càng thông minh hơn, chiếm tỉ trọng cao hơn, luôn một lớp thông tin trước cho user thật hơn, sản phẩm phải tối ưu và kiến trúc hướng tới tương lai."*
+
+### 0.1. Nguyên tắc
+
+1. **Không có người trong vòng nội dung.** Không duyệt trước, không tin "Đã đăng N tin" kèm nút Gỡ cho CPO mỗi sáng. Chọn, viết, kiểm, đăng, gỡ, tối ưu đều do agent.
+2. **Người đọc luôn thấy lớp AI trước.** Mỗi tin công khai có Tóm tắt và Nhận định do LLM viết, đã qua kiểm. **Chữ mẫu không bao giờ là chữ chính.** Dữ kiện dựng từ mẫu chỉ còn là khối "Dữ kiện từ nguồn" thu gọn dưới tin trên `/t/<thẻ>`.
+3. **Tin chưa có lớp AI đạt kiểm thì chưa đăng**, không đăng bằng chữ mẫu. Agent viết lại; không được thì để lần chạy sau.
+4. **Kiến trúc theo vai, không theo model.** Mỗi vai agent là một hợp đồng (đầu vào, đầu ra có kiểu, bộ kiểm, bộ đo). Đổi model hay nhà cung cấp là đổi cấu hình và chạy lại bộ đo, không đổi code.
+5. **Người chỉ giữ những gì luật bắt buộc** (`prd/06` §3): bật pháp lý và lịch cho nguồn (#3, #8), bật cờ công khai theo nguồn (D11), DSAR. Còn lại agent làm, mọi hành động có nhật ký và đảo ngược được.
+
+### 0.2. Các vai agent
+
+| Vai | Làm gì | Đầu ra | Khi sai |
+|---|---|---|---|
+| **Chọn** (S5a, đã có) | chọn bản ghi đáng thành tin, gắn làn, thực thể | `selection_proposal` | cách ly |
+| **Viết** (`compose`) | viết Tiêu đề, Tóm tắt, Nhận định theo template, có tham chiếu từng giá trị | `card` chữ `llm` | sang vai Sửa |
+| **Kiểm** (máy §5 + LLM kiểm chéo §5.1) | đối chiếu từng câu với nguồn | đạt / danh sách lỗi có đoạn chứng | trả lỗi cho vai Viết |
+| **Sửa** (vòng tự sửa) | Viết nhận lại lỗi cụ thể của Kiểm và viết lại, **tối đa 2 vòng** | chữ mới | không đạt: đề xuất chờ lần chạy sau (`compose_deferred`), không đăng |
+| **Biên tập sau đăng** (`editor`) | mỗi giờ: kiểm chéo lại tin đã đăng khi nguồn đổi hay biến mất, đọc tín hiệu người đọc (Không hợp, bấm nguồn rồi thoát nhanh); **tự Gỡ** tin sai sự thật, đánh dấu tin yếu | `card.status='removed'` với `actor='agent:editor'` + lý do; hoặc hạ thứ tự | mọi lần Gỡ ghi `audit_log`, khôi phục được bằng lệnh |
+| **Tối ưu** (`optimizer`) | đọc báo cáo tuần, viết phiên bản template mới, chạy `compose-bench`; tốt hơn bản đang chạy thì **tự áp** (template có version) | `config/content/templates/*@vN+1` | tệ hơn: không áp, giữ báo cáo |
+| **Tổng biên tập số** (`issue`) | chọn tin chính và thứ tự, viết câu mở số | `issue`, `issue_card` | không có tin đạt: không gửi số hôm đó, báo vận hành |
+
+### 0.3. Hệ quả cho thiết kế
+
+- **Bỏ:** tin hằng ngày gửi CPO kèm nút Gỡ; trang "Đã đăng" để CPO rà. Thay bằng: Gỡ do agent biên tập; CPO vẫn có lệnh `worker card remove/restore` và nút Gỡ trong trang quản trị cho trường hợp khẩn, nhưng không phải quy trình hằng ngày.
+- **Giữ Telegram cho người đọc** (gửi link ký, `/start`) và **cảnh báo vận hành** cho CPO (hệ thống hỏng: worker chết, API LLM lỗi kéo dài, sao lưu dừng, số hôm nay không gửi được). Cảnh báo vận hành không phải duyệt nội dung.
+- **Không rơi về chữ mẫu:** mọi hàng "Rơi về bản template" ở §5 và §2 đọc là "trả lỗi cho vai Sửa; hết 2 vòng thì hoãn tin". API LLM lỗi tới 07:30 thì số đi với các tin đã có lớp AI; không có tin nào thì không gửi số hôm đó.
+- **Đóng băng D10 vẫn áp cho Tối ưu:** từ 15/12 tới 25/12, Tối ưu chỉ viết đề xuất, không tự áp, để tuần đo không đổi.
+- **Mỗi hành động agent là một dòng** `agent_action` (vai, đối tượng, quyết định, lý do, `model_version`, `prompt_version`, `template_version`, chi phí token, đảo ngược được không). Đây là nhật ký để đo agent theo thời gian và để huấn luyện vai sau (dữ liệu chọn, viết, sửa, gỡ).
+- **Hướng tới tương lai:**
+  - định tuyến model theo vai trong `config/ai-providers.json` (`roles.writer`, `roles.verifier`, `roles.editor`…), thêm model thứ hai là đổi cấu hình;
+  - bộ đo theo vai (`select-bench`, `compose-bench`, `verify-bench` trên các ca sai đã biết) chạy mỗi lần đổi model hay template, làm cổng hồi quy;
+  - nhãn sinh ra tự nhiên (Gỡ của agent, phản hồi người đọc, vòng sửa) đủ để sau này đánh giá và tinh chỉnh model riêng.
+
+### 0.4. Rào kỹ thuật cho agentic first (outside voice 05/12/2026: 3 Critical, 6 High, 3 Medium; đã đưa hết vào plan)
+
+1. **Kiểm có chứng bằng máy (Critical).** Kiểm chéo LLM phải trả, cho mỗi câu, các đoạn chứng là vị trí ký tự trong `record.text` của bản ghi được tham chiếu. Code kiểm: đoạn chứng là chuỗi con nguyên văn của đúng trường đó, và mọi số, mọi tên trong câu nằm trong một đoạn chứng. Không có đoạn chứng hợp lệ thì câu là `unsupported`. Nhãn của LLM không được tin một mình. Kiểm chéo chạy `temperature 0`, chỉ nhận câu hỏi từng ý, không nhận lý lẽ của vai Viết. `verify-bench` gồm các câu sai đã biết, phải bắt hết.
+2. **Ngân sách chia cứng.** Một hàm tính trên `select_batch` + `compose_batch`; `select` ≤ trần − `compose.reserveTokens`, `compose` ≤ phần giữ. Trước khi viết một tin, giữ chỗ chi phí xấu nhất (viết + kiểm + 2 vòng sửa). Không đủ thì hoãn với lý do `budget`. Có test: `select` dùng hết phần của nó, `compose` vẫn đăng được.
+3. **Hoãn là trạng thái thật (Critical).** Migration 008: `selection_proposal.status` thêm `compose_deferred`, cột `defer_count`, `next_retry_at`, `last_error_json`; `compose_batch.status` thêm `deferred`. Việc theo lịch `compose-retry` (`actor='agent:recovery'`) thử lại tối đa 3 lần với giãn cách, rồi lưu trữ và đếm vào báo cáo vận hành. Chọn lại cùng bản ghi không bị khoá chống trùng nuốt mất.
+4. **Biên tập sau đăng chỉ Gỡ vì sự thật.** Chỉ Gỡ khi có bằng chứng sự thật:
+   - nguồn trả 404 hay trường đã đổi, **hai lần kiểm liên tiếp**;
+   - kiểm lại bằng máy thấy mâu thuẫn;
+   - kiểm chéo mâu thuẫn có đoạn chứng hợp lệ.
+
+   Các quy tắc đi kèm:
+   - Tín hiệu người đọc (Không hợp, thoát nhanh) chỉ **hạ thứ tự**, không Gỡ; chỉ tính khi có ≥ 10 lượt mở và ≥ 30% người mở.
+   - Tự khôi phục trong 72 giờ khi nguồn khớp lại. Agent khôi phục được chính hành động của mình (`undo_of`). Trần số lần Gỡ mỗi ngày; vượt trần thì cảnh báo vận hành.
+   - Tin đã gửi trong số mà bị Gỡ: ghi `issue_correction`, bot nhắn **một tin đính chính** cho người đã nhận số đó.
+5. **Tối ưu có tập giữ riêng.** Chia cố định theo hash lúc B1d2: tập dò (Tối ưu được xem) và tập giữ (không bao giờ xem). Chỉ áp phiên bản mới khi, trên tập giữ, **từng** kiểm không tệ hơn, tỷ lệ đạt trọn ≥ 70%, tỷ lệ câu không có chứng không tăng, N ≥ 30. Áp bằng con trỏ `template_active` trong DB, giữ con trỏ trước, không qua commit. Tự lùi khi tỷ lệ hoãn > 30% hay số tin đăng < 50% trung vị 7 ngày, hai ngày liền.
+6. **Một đồng hồ đóng băng.** `content.templateFreeze { from: "2026-12-15", to: "2026-12-25" }` trong `config/worker.json`, kiểm trong hàm áp và CLI. 15–17/12 là nền trước tuần đo. Bỏ mọi mô tả đóng băng khác bằng chữ.
+7. **Ngày không có số không đổ cho người đọc (Critical).** Mỗi ngày không gửi được số thì ghi `issue_skipped` (ngày, lý do, số tin đạt, số tin hoãn, token đã dùng). Báo cáo mốc 25/12 in kèm số số đã gửi trên số dự kiến. **Tuần thứ hai có dưới 3 số đã gửi vì lỗi hệ thống thì cửa sổ đo không hợp lệ**, phải đo lại, không bao giờ tự đạt hay tự trượt. Cảnh báo vận hành trước 07:45 khi số sắp rỗng.
+8. **`agent_action` đủ để kiểm và để học.** Các cột:
+   - vai, hành động, đối tượng;
+   - `attempt` 0..2, `parent_id`, `undo_of`;
+   - `decision_json`, `evidence_json` (value_refs, entity_refs, đoạn chứng);
+   - `raw_output_text` cùng hash, `model_fingerprint`, `prompt_hash`, template id@version;
+   - token, độ trễ, chi phí, đảo ngược được không;
+   - `outcome`, `outcome_at`, `outcome_signal`.
+
+   Bảng **chỉ thêm** (trigger như `audit_log`). Chữ thô giữ 90 ngày, sau đó chỉ còn hash. Không bao giờ lưu chữ tự do của hồ sơ người đọc, chỉ mã. Ứng viên bị loại và lỗi của vòng sửa đều được lưu, để sau này có cặp tốt/xấu mà tinh chỉnh.
+9. **Đổi model phải qua bộ đo.** Có `model_binding(role, model_id, params_hash, eval_run_id, approved_at, metrics_json)`. Vai không chạy khi model và tham số hiện tại chưa có lần đo đạt. Ghi dấu vân tay nhà cung cấp lúc khởi động, để FPT đổi model ngầm thì thấy. `config/ai-providers.json` thêm khối `roles` (writer, verifier, editor, optimizer, issue) với tham số riêng mỗi vai.
+10. **Câu nối cá nhân sinh sau khi chữ tin đã chốt**, ngân sách riêng, trần tổ hợp mỗi số. `personal_clause_miss` ghi lý do (`budget` hay `check_fail`).
+11. **Hết việc tay trong đường cứu:** thử lại, khôi phục và hoãn đều là việc theo lịch với `actor='agent:recovery'`; CLI chỉ để can thiệp. Báo cáo vận hành hằng ngày gồm số tin bị bỏ, hoãn, Gỡ. Người chưa `/start` vẫn là việc của CPO khi mời, không phải mỗi số.
+12. **Bỏ nhánh chữ mẫu khỏi đặc tả:** sơ đồ §2 và cột "Hệ quả" ở §5 đọc theo §0.3 (trả lỗi cho vai Sửa, hết vòng thì hoãn). `compose_batch.status='fallback'` và `card.text_origin='template'` chỉ còn cho dòng cũ, không sinh mới.
 
 ## 1. Quyết định (design review, 05/12/2026, CPO)
 
@@ -27,7 +94,7 @@ Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và c�
 **Rủi ro CPO đã nhận khi chọn G6.** Bộ đo S5a trên dữ liệu thật: LLM bắt được 58,2% tin người chọn, và **57,1% thẻ LLM đăng là tin người đã bỏ** (ROADMAP §7, 04/12/2026). Đăng ngay nghĩa là 20–30 chuyên gia trong đợt đo sẽ thấy cả các tin đó. Không thêm cổng người duyệt (CPO đã bác 6A, 6C). Thay vào đó B làm ba việc giảm hại, không chặn dây chuyền:
 1. trần 3 thẻ mỗi lô (`maxPublishPerBatch`, đã có) và trần số tin mỗi số;
 2. bộ kiểm tự động §5 chặn tin sai sự thật (số, tên, link). Tin không đáng đọc thì bộ kiểm không chặn được; việc đó để vòng tối ưu §7 lo;
-3. Gỡ một chạm từ Telegram, có hiệu lực ngay trên web và trong số chưa gửi.
+3. ~~Gỡ một chạm từ Telegram~~ → agent Biên tập sau đăng tự Gỡ (§0.2).
 
 ## 2. Dây chuyền
 
@@ -49,7 +116,7 @@ Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và c�
                  └────────┬────────┘
                           ▼
           card published ── issue tự chốt sau lô cuối ── bot DM link ký cho từng người (§6.4)
-                          │                               Telegram CPO: "Đã đăng N tin" + nút Gỡ
+                          │                               agent Biên tập: kiểm lại mỗi giờ, tự Gỡ (§0.2)
                           ▼
           lúc đọc: lấy câu nối cá nhân đã sinh sẵn lúc compose (§3.3); không có thì không hiện
                           ▼
