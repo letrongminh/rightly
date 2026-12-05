@@ -21,8 +21,10 @@ import {
   loadProposalRecords,
   markComposeDeferred,
 } from './proposal.ts';
-import { findTemplate, loadContentConfig, selectTemplate } from './templates.ts';
-import { buildVerifierPrompt, parseVerdicts } from './verifier.ts';
+import { loadContentConfig, selectTemplate } from './templates.ts';
+import { buildVerifierPrompt, parseVerdicts, titleIssues } from './verifier.ts';
+import { evidenceClassOf } from './event-types.ts';
+import type { VerdictResult } from './verifier.ts';
 import type {
   ComposeCheck,
   ComposeCheckContext,
@@ -38,7 +40,7 @@ import type {
 } from './types.ts';
 
 const MAX_ATTEMPTS = 3; // 1 lượt viết + 2 lượt sửa
-const NON_REPAIRABLE = new Set(['event_age']);
+const NON_REPAIRABLE = new Set(['event_age', 'audit_infra']);
 
 function reasonOf(issues: ComposeIssue[]): DeferReason {
   const names = new Set(issues.map((issue) => issue.check));
@@ -58,6 +60,7 @@ function reasonOf(issues: ComposeIssue[]): DeferReason {
     'hedge',
     'quote',
     'verifier',
+    'audit_infra',
   ] as const) {
     if (names.has(reason)) return reason;
   }
@@ -220,11 +223,22 @@ export async function composeCard(
     });
   }
 
+  const templateContext: import('./types.ts').TemplateContext = {
+    eventType,
+    lane: proposal.lane,
+    sourceId: proposal.sourceId,
+    eventTypes: records.flatMap((record) => record.eventTypes ?? []),
+    sourceFamily: files.templateFile.base.source_families?.[proposal.sourceId] ?? null,
+    evidence: evidenceClassOf(eventType),
+    outputLanguage: 'vi',
+    benchSet: deps.benchSet ?? 'all',
+  };
   const template = selectTemplate(db, files, {
     section,
     eventType,
     lane: proposal.lane,
     templateId: deps.templateId,
+    context: templateContext,
   });
   if (!template) {
     return defer(db, proposal, {
@@ -243,8 +257,37 @@ export async function composeCard(
     });
   }
 
-  const verifierTemplate = deps.skipVerifier ? null : findTemplate(files, 'kiem_cheo');
-  const verifierLlm = deps.verifierLlm ?? deps.llm;
+  // Vai Auditor là bắt buộc ở chế độ `llm`; không bao giờ tự kiểm bằng chính
+  // vai Viết (07 §0.5 mục 4). Thiếu cấu hình thì hoãn `audit_infra`, không đăng.
+  const verifierTemplate = selectTemplate(db, files, {
+    section: 'verifier',
+    eventType,
+    lane: proposal.lane,
+    context: templateContext,
+  });
+  if (!verifierTemplate) {
+    return defer(db, proposal, {
+      reason: 'template_missing',
+      issues: [{ check: 'shape', message: 'không có template cho section verifier' }],
+      failedBatchId: null,
+      promptHash: '',
+      templateId: null,
+      templateVersion: null,
+      tokensIn: 0,
+      tokensOut: 0,
+      now,
+      nowIso,
+      modelVersion,
+      cardId: deps.cardId ?? null,
+    });
+  }
+  const auditorLlm =
+    deps.auditorLlm ??
+    deps.verifierLlm ??
+    (deps.roleLlm ? deps.roleLlm('auditor') : null);
+  const auditorModel = deps.auditorModel ?? modelVersion;
+  const auditedBy = `auditor:${auditorModel}`;
+  const contentMode = deps.contentMode ?? 'llm';
 
   const base = buildComposePrompt({
     template,
@@ -271,7 +314,14 @@ export async function composeCard(
 
   // Giữ chỗ chi phí xấu nhất TRƯỚC khi viết (07 §0.4 mục 2).
   const spentBefore = composeTokensSpentToday(db, today);
-  const worst = worstCaseTokens(base.prompt);
+  // Giữ chỗ cho CẢ vai Viết (1+2 vòng) và vai Auditor (1+1 vòng thử lại) trước khi gọi.
+  const auditorPreview = buildVerifierPrompt({
+    template: verifierTemplate,
+    records,
+    output: { tieuDe: { text: '', valueRefs: [], entityRefs: [], negated: false }, tomTat: [], nhanDinh: [] },
+    shortIds: base.shortIds,
+  });
+  const worst = worstCaseTokens(base.prompt) + worstCaseTokens(auditorPreview.prompt, 1200, 2);
   if (spentBefore + worst > config.reserveTokens) {
     return defer(db, proposal, {
       reason: 'budget',
@@ -353,6 +403,7 @@ export async function composeCard(
         decision: { reason: 'llm_error', message },
         modelVersion,
         promptHash,
+        promptVersion: template.resolvedId ?? `${template.id}@${template.version}`,
         templateId: template.id,
         templateVersion: template.version,
         latencyMs: Date.now() - startedAt,
@@ -451,6 +502,7 @@ export async function composeCard(
       evidence: evidenceOf(output, shortIds),
       rawOutputText: llmResult.text,
       modelVersion,
+      promptVersion: template.resolvedId ?? `${template.id}@${template.version}`,
       promptHash,
       templateId: template.id,
       templateVersion: template.version,
@@ -462,114 +514,169 @@ export async function composeCard(
       now: nowIso,
     });
 
-    // Kiểm chéo bằng LLM chỉ chạy khi bộ kiểm máy đã qua (07 §5.1).
-    if (blocking.length === 0 && output && verifierTemplate) {
-      const verifierInput = buildVerifierPrompt({
-        template: verifierTemplate,
-        records,
-        output,
-        shortIds,
-      });
-      let verifierText = '';
-      try {
-        const verifierStartedAt = Date.now();
-        const verifierResult = await verifierLlm(verifierInput.prompt, { temperature: 0 });
-        verifierText = verifierResult.text;
-        const verifierIn = Number.isFinite(verifierResult.tokensIn)
-          ? Math.max(0, Math.trunc(verifierResult.tokensIn))
-          : 0;
-        const verifierOut = Number.isFinite(verifierResult.tokensOut)
-          ? Math.max(0, Math.trunc(verifierResult.tokensOut))
-          : 0;
-        tokensIn += verifierIn;
-        tokensOut += verifierOut;
-        // Token kiểm chéo vào cùng ngân sách ngày (một dòng compose_batch riêng).
-        const verifierBatchId = insertComposeBatch(db, {
-          cardId: deps.cardId ?? null,
-          proposalId: proposal.id,
-          templateId: verifierTemplate.id,
-          templateVersion: verifierTemplate.version,
-          modelVersion,
-          promptHash: verifierInput.promptHash,
-          tokensIn: verifierIn,
-          tokensOut: verifierOut,
-          status: 'ok',
-          error: null,
-          now: nowIso,
-        });
-        insertComposeCost(db, {
-          tokens: verifierIn + verifierOut,
-          sourceId: proposal.sourceId,
-          modelVersion,
-          now: nowIso,
-        });
-        const parsed = parseVerdicts(
-          verifierResult.text,
-          verifierInput,
-          files.genericNames,
-          proposal.entityName,
-        );
-        const verifierCheck: ComposeCheckResult = {
-          name: 'verifier',
-          blocking: true,
-          passed: parsed.issues.length === 0,
-          issues: parsed.issues,
+    // Kiểm chéo bằng LLM (vai Auditor) chỉ chạy khi bộ kiểm máy đã qua (07 §5.1).
+    // Tiêu đề do bộ kiểm máy giữ, KHÔNG gửi Auditor (F1).
+    if (blocking.length === 0 && output) {
+      if (contentMode !== 'llm' || !auditorLlm) {
+        const missing: ComposeIssue = {
+          check: 'audit_infra',
+          message:
+            contentMode !== 'llm'
+              ? `chế độ nội dung "${contentMode}" chưa hỗ trợ kiểm chéo; hoãn`
+              : 'thiếu vai Auditor (auditorLlm/roleLlm); không bao giờ tự kiểm bằng vai Viết',
         };
-        checks.push(verifierCheck);
-        insertComposeChecks(db, verifierBatchId, parsed.issues, nowIso);
-        insertAgentAction(db, {
-          role: 'verifier',
-          action: 'cross_check',
-          objectType: 'selection_proposal',
-          objectId: proposal.id === null ? null : String(proposal.id),
-          proposalId: proposal.id,
-          cardId: deps.cardId ?? null,
-          attempt,
-          parentId: parentActionId,
-          decision: {
-            accepted: parsed.issues.length === 0,
+        checks.push({ name: 'verifier', blocking: true, passed: false, issues: [missing] });
+        blocking = [...blocking, missing];
+      } else {
+        const auditor = auditorLlm;
+        let parsed: VerdictResult | null = null;
+        let infraMessage: string | null = null;
+        // 0 phán quyết / sai khuôn / lỗi gọi = lỗi hạ tầng: thử lại MỘT lần.
+        for (let auditAttempt = 0; auditAttempt < 2; auditAttempt += 1) {
+          const verifierInput = buildVerifierPrompt({
+            template: verifierTemplate,
+            records,
+            output,
+            shortIds,
+          });
+          const auditorStartedAt = Date.now();
+          try {
+            const verifierResult = await auditor(verifierInput.prompt, { temperature: 0 });
+            const verifierIn = Number.isFinite(verifierResult.tokensIn)
+              ? Math.max(0, Math.trunc(verifierResult.tokensIn))
+              : 0;
+            const verifierOut = Number.isFinite(verifierResult.tokensOut)
+              ? Math.max(0, Math.trunc(verifierResult.tokensOut))
+              : 0;
+            tokensIn += verifierIn;
+            tokensOut += verifierOut;
+            const verifierBatchId = insertComposeBatch(db, {
+              cardId: deps.cardId ?? null,
+              proposalId: proposal.id,
+              templateId: verifierTemplate.id,
+              templateVersion: verifierTemplate.version,
+              modelVersion: auditorModel,
+              promptHash: verifierInput.promptHash,
+              tokensIn: verifierIn,
+              tokensOut: verifierOut,
+              status: 'ok',
+              error: null,
+              now: nowIso,
+            });
+            // Dòng chi phí mang model của Auditor (Qwen), không phải model vai Viết.
+            insertComposeCost(db, {
+              tokens: verifierIn + verifierOut,
+              sourceId: proposal.sourceId,
+              modelVersion: auditorModel,
+              now: nowIso,
+            });
+            const result = parseVerdicts(
+              verifierResult.text,
+              verifierInput,
+              files.genericNames,
+              proposal.entityName,
+            );
+            parsed = result;
+            infraMessage = result.infra
+              ? (result.issues[0]?.message ?? 'Auditor trả rỗng hoặc sai khuôn')
+              : null;
+            insertComposeChecks(db, verifierBatchId, result.issues, nowIso);
+            const accepted =
+              !result.infra && result.issues.filter((item) => item.warning !== true).length === 0;
+            insertAgentAction(db, {
+              role: 'auditor',
+              action: 'cross_check',
+              objectType: 'selection_proposal',
+              objectId: proposal.id === null ? null : String(proposal.id),
+              proposalId: proposal.id,
+              cardId: deps.cardId ?? null,
+              attempt,
+              parentId: parentActionId,
+              decision: {
+                accepted,
+                issues: result.issues,
+                verdicts: result.verdicts.length,
+                audited_by: auditedBy,
+                audit_attempt: auditAttempt,
+              },
+              evidence: { verdicts: result.verdicts, audited_by: auditedBy },
+              rawOutputText: result.verdicts.length > 0 ? verifierResult.text : null,
+              modelVersion: auditorModel,
+              promptVersion: verifierTemplate.resolvedId ?? `${verifierTemplate.id}@${verifierTemplate.version}`,
+              promptHash: verifierInput.promptHash,
+              templateId: verifierTemplate.id,
+              templateVersion: verifierTemplate.version,
+              tokensIn: verifierIn,
+              tokensOut: verifierOut,
+              latencyMs: Date.now() - auditorStartedAt,
+              reversible: true,
+              outcome: result.infra ? 'error' : accepted ? 'accepted' : 'rejected',
+              now: nowIso,
+            });
+            if (!result.infra) break;
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            infraMessage = message;
+            parsed = null;
+            insertAgentAction(db, {
+              role: 'auditor',
+              action: 'cross_check',
+              objectType: 'selection_proposal',
+              objectId: proposal.id === null ? null : String(proposal.id),
+              proposalId: proposal.id,
+              cardId: deps.cardId ?? null,
+              attempt,
+              parentId: parentActionId,
+              decision: {
+                accepted: false,
+                reason: 'audit_infra',
+                message,
+                audited_by: auditedBy,
+                audit_attempt: auditAttempt,
+              },
+              modelVersion: auditorModel,
+              promptHash: verifierInput.promptHash,
+              templateId: verifierTemplate.id,
+              templateVersion: verifierTemplate.version,
+              outcome: 'error',
+              now: nowIso,
+            });
+          }
+        }
+
+        if (!parsed || parsed.infra) {
+          const infraIssue: ComposeIssue = {
+            check: 'audit_infra',
+            message: `kiểm chéo lỗi hạ tầng: ${infraMessage ?? 'không có phán quyết'}`,
+          };
+          checks.push({ name: 'verifier', blocking: true, passed: false, issues: [infraIssue] });
+          blocking = [...blocking, infraIssue];
+        } else {
+          const blockingAudit = parsed.issues.filter((item) => item.warning !== true);
+          checks.push({
+            name: 'verifier',
+            blocking: true,
+            passed: blockingAudit.length === 0,
             issues: parsed.issues,
-            verdicts: parsed.verdicts.length,
-          },
-          evidence: { verdicts: parsed.verdicts },
-          rawOutputText: verifierText,
-          modelVersion,
-          promptHash: verifierInput.promptHash,
-          templateId: verifierTemplate.id,
-          templateVersion: verifierTemplate.version,
-          tokensIn: verifierIn,
-          tokensOut: verifierOut,
-          latencyMs: Date.now() - verifierStartedAt,
-          reversible: true,
-          outcome: parsed.issues.length === 0 ? 'accepted' : 'rejected',
-          now: nowIso,
-        });
-        if (parsed.issues.length > 0) blocking = [...blocking, ...parsed.issues];
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        const verifierIssue: ComposeIssue = {
-          check: 'verifier',
-          message: `LLM kiểm chéo lỗi: ${message}`,
-        };
-        checks.push({ name: 'verifier', blocking: true, passed: false, issues: [verifierIssue] });
-        blocking = [...blocking, verifierIssue];
-        insertAgentAction(db, {
-          role: 'verifier',
-          action: 'cross_check',
-          objectType: 'selection_proposal',
-          objectId: proposal.id === null ? null : String(proposal.id),
-          proposalId: proposal.id,
-          cardId: deps.cardId ?? null,
-          attempt,
-          parentId: parentActionId,
-          decision: { accepted: false, reason: 'llm_error', message },
-          modelVersion,
-          promptHash: verifierInput.promptHash,
-          templateId: verifierTemplate.id,
-          templateVersion: verifierTemplate.version,
-          outcome: 'error',
-          now: nowIso,
-        });
+          });
+          if (blockingAudit.length > 0) {
+            blocking = [...blocking, ...blockingAudit];
+          } else {
+            // Tiêu đề: số phải có ở một câu tóm tắt đã đạt; tên phải là thực thể
+            // hoặc nguyên văn nguồn. Không gửi Auditor (F1).
+            const titleProblem = titleIssues({
+              title: output.tieuDe,
+              records,
+              genericNames: files.genericNames,
+              entityName: proposal.entityName,
+              passingSentences: output.tomTat.map((item) => item.text),
+            });
+            if (titleProblem.length > 0) {
+              checks.push({ name: 'title', blocking: true, passed: false, issues: titleProblem });
+              blocking = [...blocking, ...titleProblem];
+            }
+          }
+        }
       }
     }
 
@@ -589,6 +696,7 @@ export async function composeCard(
         promptHash,
         templateId: template.id,
         templateVersion: template.version,
+        auditedBy,
         tokensIn,
         tokensOut,
       };

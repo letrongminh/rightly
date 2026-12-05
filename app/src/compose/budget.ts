@@ -56,7 +56,6 @@ export function composeTokenCap(config: Partial<ComposeConfig> | undefined): num
 export function resolveComposeConfig(partial: Partial<ComposeConfig> | undefined): ComposeConfig {
   return {
     reserveTokens: partial?.reserveTokens ?? DEFAULT_COMPOSE_CONFIG.reserveTokens,
-    verifierModel: partial?.verifierModel ?? DEFAULT_COMPOSE_CONFIG.verifierModel,
     fallbackDeadline: partial?.fallbackDeadline ?? DEFAULT_COMPOSE_CONFIG.fallbackDeadline,
     maxEventAgeDays: partial?.maxEventAgeDays ?? DEFAULT_COMPOSE_CONFIG.maxEventAgeDays,
   };

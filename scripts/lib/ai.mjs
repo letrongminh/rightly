@@ -39,18 +39,19 @@ function readKey(acct) {
   return null;
 }
 
-// Client OpenAI-compatible cho một tài khoản online; thử lại khi lỗi mạng hay 429/5xx
+// Client OpenAI-compatible cho một tài khoản online; thử lại khi lỗi mạng hay 429/5xx.
+// `timeoutMs` theo từng lời gọi (vai Auditor cần hạn riêng); mặc định 120 giây như cũ.
 function onlineClient(name) {
   const acct = AI.accounts[name];
   if (!acct) throw new Error(`Không có tài khoản "${name}" trong config/ai-providers.json`);
   let key;
-  return async (endpoint, body, usage) => {
+  return async (endpoint, body, usage, { timeoutMs = 120_000 } = {}) => {
     key ??= readKey(acct);
     if (!key) throw new Error(`Thiếu key cho ${name}: đặt ${acct.key_env} hoặc tạo ${acct.key_file} (chmod 600). Không dán key vào chat.`);
     for (let attempt = 1; attempt <= 4; attempt++) {
       let r;
       try {
-        r = await fetch(`${acct.base_url}/${endpoint}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) });
+        r = await fetch(`${acct.base_url}/${endpoint}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.max(1, Number(timeoutMs) || 120_000)) });
       } catch (e) { if (attempt === 4) throw new Error(`${name} ${endpoint}: ${e.message}`); await new Promise((res) => setTimeout(res, 1500 * attempt)); continue; }
       usage.calls++;
       if (r.ok) { const j = await r.json(); usage.tokens += j.usage?.total_tokens || j.usage?.prompt_tokens || 0; return j; }
@@ -137,9 +138,22 @@ export function createAI(choice = {}) {
       }
       return cfg.rerank.score === "logit" ? raw.map(sigmoid) : raw;
     },
-    async chat(prompt, { max_tokens = 300, temperature = 0 } = {}) {
+    async chat(prompt, { max_tokens = 300, temperature = 0, model, chat_template_kwargs, timeout_ms, timeoutMs } = {}) {
       if (cfg.llm.kind !== "openai") throw new Error(`llm "${id.llm}": chỉ hỗ trợ kind openai`);
-      const j = await client(cfg.llm)("chat/completions", { model: cfg.llm.model, temperature, max_tokens, messages: [{ role: "user", content: prompt }] }, usage); count("chat_online");
+      const body = {
+        model: model || cfg.llm.model,
+        temperature,
+        max_tokens,
+        messages: [{ role: "user", content: prompt }],
+        ...(chat_template_kwargs ? { chat_template_kwargs } : {}),
+      };
+      const j = await client(cfg.llm)(
+        "chat/completions",
+        body,
+        usage,
+        { timeoutMs: timeout_ms ?? timeoutMs },
+      );
+      count("chat_online");
       return j.choices?.[0]?.message?.content || "";
     },
     async stop() { if (scP) { await scP.catch(() => {}); await sc?.stop(); } },

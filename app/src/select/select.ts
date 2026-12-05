@@ -111,7 +111,15 @@ export interface LlmResult {
   tokensOut: number;
 }
 
-export type Llm = (prompt: string, options?: { temperature?: number }) => Promise<LlmResult>;
+export interface LlmOptions {
+  temperature?: number;
+  maxTokens?: number;
+  timeoutMs?: number;
+  /** Chuyển nguyên vào `chat_template_kwargs` của API (vai Auditor tắt thinking). */
+  chatTemplateKwargs?: Record<string, unknown>;
+}
+
+export type Llm = (prompt: string, options?: LlmOptions) => Promise<LlmResult>;
 
 export interface SelectNotifyEvent {
   kind: 'select_failed';

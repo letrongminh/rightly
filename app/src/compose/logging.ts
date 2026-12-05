@@ -62,7 +62,7 @@ export function insertComposeChecks(
 }
 
 export interface AgentActionInput {
-  role: 'writer' | 'repair' | 'verifier' | 'editor' | 'optimizer' | 'issue';
+  role: 'writer' | 'repair' | 'auditor' | 'verifier' | 'editor' | 'publisher' | 'manager' | 'optimizer' | 'issue';
   action: string;
   objectType?: string | null;
   objectId?: string | null;

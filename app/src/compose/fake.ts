@@ -4,7 +4,7 @@ export const FAKE_COMPOSE_MODEL = 'compose-fake-v1';
 
 const DATA_START = '<<<DATA\n';
 const DATA_END = '\nDATA>>>';
-const VERIFIER_MARKER = 'Bạn là người kiểm chéo';
+const VERIFIER_MARKER = 'Bạn là Auditor của RIGHTLY';
 
 export function isVerifierPrompt(prompt: string): boolean {
   return prompt.includes(VERIFIER_MARKER);

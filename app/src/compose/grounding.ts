@@ -763,6 +763,14 @@ function allowedDates(sentence: Sentence, records: ComposeRecord[]): { y: number
   return out;
 }
 
+/** Chữ nguồn của các bản ghi được câu tham chiếu (giữ nguyên dấu). */
+function referencedSourceText(sentence: Sentence, records: ComposeRecord[]): string {
+  const sources = refsOf(sentence, records);
+  return sources
+    .flatMap((record) => textFieldEntries(record).map(([, value]) => value))
+    .join('\n');
+}
+
 export function timeIssues(sentence: Sentence, records: ComposeRecord[]): ComposeIssue[] {
   const issues: ComposeIssue[] = [];
   for (const pattern of RELATIVE_TIME_PATTERNS) {
@@ -775,10 +783,14 @@ export function timeIssues(sentence: Sentence, records: ComposeRecord[]): Compos
   const dates = absoluteDates(sentence.text);
   if (dates.length > 0) {
     const allowed = allowedDates(sentence, records);
+    const sourceText = referencedSourceText(sentence, records);
     for (const claim of dates) {
       const ok = allowed.some(
         (value) => value.y === claim.y && value.m === claim.m && value.d === claim.d,
       );
+      // Ngày nằm nguyên văn trong chữ nguồn được tham chiếu thì nhận (07 §0.5 mục 3):
+      // nguồn có thể ghi "05/12/2026" trong câu chữ mà không có trường ngày có kiểu.
+      if (!ok && sourceText.includes(claim.raw)) continue;
       if (!ok) {
         issues.push(
           issue('time', `ngày "${claim.raw}" không bằng trường ngày có kiểu nào`, claim.raw),

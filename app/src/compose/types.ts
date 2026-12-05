@@ -49,6 +49,8 @@ export interface TypedField {
 }
 
 export type TemplateSection = 'lead' | 'item' | 'issue_intro' | 'noi_ca_nhan' | 'verifier';
+/** Năm vai nội dung gắn với template; `select` là vai kỹ thuật, không thuộc template. */
+export type ContentRoleName = 'writer' | 'editor' | 'auditor' | 'publisher' | 'manager';
 
 export interface TemplateOutputField {
   max_chars?: number;
@@ -66,13 +68,83 @@ export interface ContentTemplate {
   voice: string;
   /** Cụm rào bắt buộc cho sự kiện `evidence_class: secondary` (07 §5). */
   hedge_phrases?: string[];
+  /**
+   * Băm nội dung template ĐÃ GỘP facet (id, rules, output, hedge). Đi vào
+   * `prompt_version` dạng `id@version#hash` (07 §0.5 mục 6, 8).
+   */
+  resolvedHash?: string;
+  resolvedId?: string;
+  /** Luật kiểm chéo riêng, không bao giờ lọt vào prompt của vai Viết. */
+  verifierRules?: string[];
+  /** Nhóm nguồn dùng cho `when.source_family` (jobs, procurement, community…). */
+  sourceFamilies?: Record<string, string>;
   examples: {
+    /** Khoá lựa chọn cho tập tune/holdout (`source|entity|ids`). */
+    selection_key?: string;
     input_ref: string;
+    tags?: string[];
     source?: { url?: string; quote?: string };
     good?: unknown;
     bad?: unknown;
     why_bad?: string;
   }[];
+}
+
+/** Khoá lọc facet: chỉ thuộc tính chung, không mã nguồn hay mã tin (F2). */
+export interface FacetWhen {
+  event_type?: string[];
+  lane?: string[];
+  source_family?: string[];
+  evidence?: string[];
+  source_language?: string[];
+  output_language?: string[];
+  market?: string[];
+  unless?: Omit<FacetWhen, 'unless'>;
+}
+
+export interface TemplateFacet {
+  id: string;
+  priority: number;
+  when: FacetWhen;
+  replace_rules?: boolean;
+  rules?: string[];
+  output?: Partial<Record<TemplateSection, Record<string, TemplateOutputField>>>;
+  hedge_phrases?: string[];
+}
+
+export interface TemplateFile {
+  id: string;
+  version: number;
+  base: {
+    frame: string;
+    voice: string;
+    rules: string[];
+    verifier_rules?: string[];
+    hedge_phrases?: string[];
+    source_families?: Record<string, string>;
+    generic_names?: string[];
+  };
+  outputs: Partial<Record<TemplateSection, Record<string, TemplateOutputField>>>;
+  /** Section do từng vai nội dung phụ trách (writer/editor/auditor/…). */
+  roles?: Partial<Record<ContentRoleName, TemplateSection[]>>;
+  facets: TemplateFacet[];
+  limits?: { max_examples?: number; max_example_chars?: number };
+  examples: ContentTemplate['examples'];
+}
+
+/** Ngữ cảnh chọn facet + ví dụ của một tin. */
+export interface TemplateContext {
+  eventType?: string | null;
+  lane?: string | null;
+  sourceId?: string | null;
+  eventTypes?: string[];
+  sourceFamily?: string | null;
+  evidence?: string | null;
+  sourceLanguage?: string | null;
+  outputLanguage?: string | null;
+  market?: string | null;
+  /** Bộ đo đang chạy: `holdout` thì bỏ ví dụ thuộc tập giữ. */
+  benchSet?: 'tune' | 'holdout' | 'all';
 }
 
 export interface TemplatePointer {
@@ -83,6 +155,11 @@ export interface TemplatePointer {
 }
 
 export interface ContentConfigFiles {
+  /** Bản template đang chạy (đọc từ bản chụp bất biến trong versions/). */
+  templateFile: TemplateFile;
+  /** Băm nội dung của bản chụp đang chạy. */
+  activeHash: string;
+  /** Một ContentTemplate đã gộp cho mỗi section (chưa áp facet theo tin). */
   templates: ContentTemplate[];
   genericNames: string[];
   /** Con trỏ mặc định (config) khi DB `template_active` chưa có dòng. */
@@ -148,7 +225,9 @@ export type DeferReason =
   | 'hedge'
   | 'quote'
   | 'verifier'
+  | 'audit_infra'
   | 'template_missing'
+  | 'template_conflict'
   | 'records_missing'
   | 'dry_run';
 
@@ -175,6 +254,8 @@ export interface ComposeReady {
   promptHash: string;
   templateId: string;
   templateVersion: number;
+  /** Vai + model đã kiểm chéo, dạng `auditor:Qwen3.8-27B`; bắt buộc để đăng. */
+  auditedBy: string;
   tokensIn: number;
   tokensOut: number;
 }
@@ -204,10 +285,21 @@ export interface ComposeDeps {
   records?: ComposeRecord[];
   /** Bổ sung bộ kiểm của B1d2. */
   extraChecks?: ComposeCheck[];
-  /** LLM cho lượt kiểm chéo; mặc định dùng chính `llm`. */
+  /**
+   * LLM của vai Auditor. Bắt buộc ở chế độ `llm`: không có thì hoãn
+   * `audit_infra`, KHÔNG bao giờ tự kiểm bằng chính vai Viết (07 §0.5 mục 4).
+   */
+  auditorLlm?: Llm;
+  /** Tên cũ của `auditorLlm`; giữ để test/CLI cũ chuyển dần. */
   verifierLlm?: Llm;
-  /** Tắt lượt kiểm chéo LLM (test máy thuần, verify-bench). */
-  skipVerifier?: boolean;
+  /** Resolver theo vai (writer/editor/auditor…) cho CLI thật. */
+  roleLlm?: (role: import('../select/llm.ts').ContentRole) => Llm;
+  /** Model của Auditor để ghi dòng chi phí đúng model (Qwen). */
+  auditorModel?: string;
+  /** Bộ đo đang chạy, để bỏ ví dụ thuộc tập giữ khi bench holdout. */
+  benchSet?: 'tune' | 'holdout' | 'all';
+  /** Chế độ nội dung; hiện chỉ hỗ trợ `llm` (auditor là phụ thuộc bắt buộc). */
+  contentMode?: 'llm' | 'template';
   log?: (message: string) => void;
 }
 
