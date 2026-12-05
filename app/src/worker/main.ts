@@ -13,6 +13,12 @@ import { createFakeLlm, FAKE_MODEL_VERSION } from '../select/fake.ts';
 import { createFptLlm } from '../select/llm.ts';
 import { loadRunRecords } from '../select/records.ts';
 import { selectRecords } from '../select/select.ts';
+import { retryQuarantined } from '../select/retry.ts';
+import { retryPublishFailed } from '../publish/retry.ts';
+import { removeCard, restoreCard } from '../cards/lifecycle.ts';
+import { inviteReader, inviteReaders, readInviteNamesFile } from '../readers/invite.ts';
+import { sendIssue } from '../readers/issue.ts';
+import { computeMetrics } from '../metrics/metrics.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
@@ -664,6 +670,14 @@ async function commandSelect(argv: string[]): Promise<void> {
   try {
     syncSources(db, sourcesDir, new Date());
     const sourceId = requireOption(argv, 'source');
+    if (flag(argv, 'retry-quarantined')) {
+      const retried = retryQuarantined(db, { sourceId, runId: option(argv, 'run') ?? null });
+      console.log(
+        `[retry-quarantined] ${sourceId}: xoá ${retried.deleted} đề xuất cách ly lỗi hệ thống` +
+          `${retried.reasons.length > 0 ? ` (${retried.reasons.join(', ')})` : ''}; ` +
+          `giữ ${retried.keptContent} đề xuất cách ly nội dung`,
+      );
+    }
     const runId =
       option(argv, 'run') ?? readLatestRunId(dataDir(), sourceId) ?? latestRunInDb(db, sourceId);
     if (!runId) {
@@ -829,6 +843,176 @@ async function commandSelectBench(argv: string[]): Promise<void> {
   }
 }
 
+function actorOf(argv: string[], cfg: WorkerConfig): string {
+  return option(argv, 'by') ?? cfg.humans[0] ?? 'CPO';
+}
+
+/** `worker card remove <id> --reason "<text>" [--by <tên>]` */
+function commandCardRemove(argv: string[], idArg: string): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const cardId = Number(idArg);
+  if (!Number.isInteger(cardId) || cardId <= 0) {
+    throw new Error(`Mã thẻ không hợp lệ: ${idArg}`);
+  }
+  const reason = requireOption(argv, 'reason');
+  const db = openPrepared(dbPath);
+  try {
+    const result = removeCard(db, cardId, { actor: actorOf(argv, cfg), reason });
+    console.log(
+      `Đã Gỡ thẻ ${result.cardId} (${result.entityId}/${result.storyId}); lý do: ${result.reason}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker card restore <id> [--by <tên>]` */
+function commandCardRestore(argv: string[], idArg: string): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const cardId = Number(idArg);
+  if (!Number.isInteger(cardId) || cardId <= 0) {
+    throw new Error(`Mã thẻ không hợp lệ: ${idArg}`);
+  }
+  const db = openPrepared(dbPath);
+  try {
+    const result = restoreCard(db, cardId, { actor: actorOf(argv, cfg) });
+    console.log(
+      `Đã khôi phục thẻ ${result.cardId} (${result.entityId}/${result.storyId}); ` +
+        `lý do Gỡ trước: ${result.reason ?? '—'}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker reader invite <tên hiển thị>` hoặc `worker reader invite --file <đường dẫn>` */
+function commandReaderInvite(argv: string[]): void {
+  const { dbPath } = paths();
+  const file = option(argv, 'file');
+  const names = file
+    ? readInviteNamesFile(file)
+    : argv.slice(2).filter((arg) => !arg.startsWith('--'));
+  if (names.length === 0) {
+    throw new Error('Dùng: worker reader invite <tên hiển thị> | worker reader invite --file <đường dẫn>');
+  }
+  const db = openPrepared(dbPath);
+  try {
+    const invited = names.length === 1
+      ? [inviteReader(db, { displayName: names[0] as string, now: new Date() })]
+      : inviteReaders(db, names, new Date());
+    for (const reader of invited) {
+      console.log(`${reader.displayName}\t${reader.signingCode}`);
+    }
+    console.log(
+      `Đã mời ${invited.length} người. Mã mời dùng cho link t.me/<bot>?start=<mã> (B1a2).`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker issue send <số> [--base <url>]` — in link ký cho người chưa /start. */
+function commandIssueSend(argv: string[], issueArg: string | undefined): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const issueNo = Number(issueArg);
+  if (!Number.isInteger(issueNo) || issueNo <= 0) {
+    throw new Error(`Số bản tin không hợp lệ: ${issueArg ?? '—'}`);
+  }
+  const baseUrl = option(argv, 'base') ?? process.env.RIGHTLY_APP_URL ?? '';
+  const db = openPrepared(dbPath);
+  try {
+    const result = sendIssue(db, issueNo, {
+      now: new Date(),
+      timezone: cfg.timezone,
+      baseUrl,
+    });
+    console.log(
+      `[issue send] số ${result.issueNo}: ${result.invitees} người được mời, ` +
+        `tạo ${result.created} dòng gửi, sent_at ${result.sentAt}` +
+        (result.firstSend ? ' (lần đầu)' : ' (đã có, không đổi)'),
+    );
+    for (const entry of result.manualLinks) {
+      console.log(`${entry.displayName}\t${entry.link}`);
+    }
+    if (result.botTargets.length > 0) {
+      console.log(
+        `— ${result.botTargets.length} người đã /start: bot sẽ nhắn (B1a2), không in link.`,
+      );
+    }
+    if (result.invitees === 0) {
+      console.log('— Chưa có người được mời: chạy "worker reader invite" trước.');
+    }
+  } finally {
+    db.close();
+  }
+}
+
+/** `worker publish --retry-failed [--source <id>] [--by <tên>]` (đăng thật ở B1b). */
+function commandPublish(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  if (!flag(argv, 'retry-failed')) {
+    throw new Error('worker publish: hiện chỉ hỗ trợ --retry-failed (đăng thật ở B1b)');
+  }
+  const sourceId = option(argv, 'source') ?? null;
+  const db = openPrepared(dbPath);
+  try {
+    const result = retryPublishFailed(db, {
+      actor: actorOf(argv, cfg),
+      sourceId,
+      now: new Date(),
+    });
+    console.log(
+      `[publish --retry-failed] đưa ${result.moved} đề xuất về proposed` +
+        `${sourceId ? ` (nguồn ${sourceId})` : ''}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
+function percentText(value: number): string {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+/** `worker metrics` — tính §5 kien-truc/06 từ DB, in cho CPO. */
+function commandMetrics(): void {
+  const { dbPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    const m = computeMetrics(db);
+    console.log(
+      `Mốc 25/12 · người được mời n=${m.invitees} ` +
+        `(${m.inviteesWithoutChat} chưa /start, chưa có chat_id)`,
+    );
+    console.log(
+      `Tuần thứ hai (18–24/12): ${m.weekTwoIssues.length} số` +
+        (m.weekTwoIssues.length > 0 ? ` [${m.weekTwoIssues.join(', ')}]` : '') +
+        ` · cần đọc ${m.requiredReads} số`,
+    );
+    console.log(
+      `Đọc: ${m.readMet}/${m.invitees} người được mời (${percentText(m.readRateOnInvitees)}) ` +
+        `· trên người đã nhận: ${m.readMetDelivered}/${m.deliveredInvitees} ` +
+        `(${percentText(m.readRateOnDelivered)})`,
+    );
+    console.log(
+      `Khảo sát "Rất tiếc": ${m.surveySorry}/${m.invitees} người được mời ` +
+        `(${percentText(m.sorryRateOnInvitees)}) · trên người trả lời: ` +
+        `${m.surveySorry}/${m.surveyRespondents} (${percentText(m.sorryRateOnRespondents)}) ` +
+        `· tỷ lệ trả lời ${percentText(m.surveyResponseRate)}`,
+    );
+    console.log(
+      `Cổng: "Rất tiếc" ≥ 40% trên người được mời: ${m.continueBySurvey ? 'ĐẠT' : 'chưa'} · ` +
+        `đọc ≥ 50% trên người được mời: ${m.continueByRead ? 'ĐẠT' : 'chưa'} → ${m.verdict}`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -857,6 +1041,42 @@ async function main(): Promise<void> {
     const jobArg = argv[1];
     if (!jobArg) throw new Error('Dùng: worker retry <việc> --by <tên>');
     commandRetry(argv, jobArg);
+    return;
+  }
+  if (command === 'card') {
+    const [sub, idArg] = [argv[1], argv[2]];
+    if (sub === 'remove') {
+      if (!idArg) throw new Error('Dùng: worker card remove <id> --reason "<lý do>" [--by <tên>]');
+      commandCardRemove(argv, idArg);
+      return;
+    }
+    if (sub === 'restore') {
+      if (!idArg) throw new Error('Dùng: worker card restore <id> [--by <tên>]');
+      commandCardRestore(argv, idArg);
+      return;
+    }
+    throw new Error('Dùng: worker card <remove|restore> <id>');
+  }
+  if (command === 'reader') {
+    if (argv[1] === 'invite') {
+      commandReaderInvite(argv);
+      return;
+    }
+    throw new Error('Dùng: worker reader invite <tên hiển thị> | --file <đường dẫn>');
+  }
+  if (command === 'issue') {
+    if (argv[1] === 'send') {
+      commandIssueSend(argv, argv[2]);
+      return;
+    }
+    throw new Error('Dùng: worker issue send <số>');
+  }
+  if (command === 'publish') {
+    commandPublish(argv);
+    return;
+  }
+  if (command === 'metrics') {
+    commandMetrics();
     return;
   }
   if (command === 'import-data') {
