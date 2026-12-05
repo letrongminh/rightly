@@ -59,11 +59,11 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
   const { compose: _compose, issue: _issue, ...withoutBlocks } = workerConfig();
   const defaults = validateWorkerConfig(withoutBlocks);
   assert.deepEqual(defaults.compose, {
-    reserveTokens: 200_000,
+    reserveTokens: 500_000,
     fallbackDeadline: '07:30',
     maxEventAgeDays: 14,
   });
-  assert.deepEqual(defaults.issue, { closeAt: '07:45', sendAt: '08:00', maxCards: 10 });
+  assert.deepEqual(defaults.issue, { closeAt: '07:45', closeDeadline: '08:30', sendAt: '08:00', maxCards: 10 });
 
   const base = workerConfig();
   assert.equal(

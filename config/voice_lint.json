@@ -4,6 +4,7 @@
   "scope": ["generated_text", "translated_text", "labels"],
   "exempt": ["quote.original"],
   "title_summary_max_overlap": 0.7,
+  "max_words_per_insight_sentence": 35,
   "banned_phrases": [
     "đáng chú ý",
     "bứt phá",

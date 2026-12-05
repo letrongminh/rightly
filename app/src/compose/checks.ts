@@ -20,6 +20,8 @@ interface VoiceLint {
   banned_patterns?: { id: string; pattern: string; label?: string }[];
   max_words_per_sentence?: number;
   sentence_separators?: string;
+  /** Trần số từ riêng cho câu Nhận định (CPO 05/12/2026: 35); thiếu thì dùng trần chung. */
+  max_words_per_insight_sentence?: number;
   /** Tiêu đề trùng một câu Tóm tắt khi độ trùng từ (Jaccard) ≥ ngưỡng này. */
   title_summary_max_overlap?: number;
 }
@@ -149,14 +151,18 @@ const voiceCheck: ComposeCheck = {
       }
     }
     const maxWords = config.max_words_per_sentence ?? 25;
+    // Nhận định phải nói "điều này đổi gì cho người đọc" nên được dài hơn (CPO 05/12/2026).
+    const maxInsightWords = config.max_words_per_insight_sentence ?? maxWords;
+    const insights = new Set(context.output.nhanDinh ?? []);
     // Kiểm từng câu của từng trường: tiêu đề không có dấu chấm cuối nên nếu nối
     // cả bài lại sẽ bị tính chung với câu đầu của Tóm tắt (báo lỗi sai).
-    for (const sentence of allSentences(context.output).flatMap((item) =>
-      splitSentences(item.text),
-    )) {
-      const words = wordCount(sentence);
-      if (words > maxWords) {
-        issues.push(issue('voice', `câu dài ${words} từ (tối đa ${maxWords})`, sentence));
+    for (const item of allSentences(context.output)) {
+      const limit = insights.has(item) ? maxInsightWords : maxWords;
+      for (const sentence of splitSentences(item.text)) {
+        const words = wordCount(sentence);
+        if (words > limit) {
+          issues.push(issue('voice', `câu dài ${words} từ (tối đa ${limit})`, sentence));
+        }
       }
     }
     return issues;

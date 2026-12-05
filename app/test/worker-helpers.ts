@@ -55,7 +55,7 @@ export function workerConfig(overrides: {
       batch: 20,
       maxRecordsPerRun: 200,
       maxPublishPerBatch: 3,
-      maxTokensPerDay: 400_000,
+      maxTokensPerDay: 700_000,
       bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
       ...overrides.select,
     },
@@ -67,6 +67,7 @@ export function workerConfig(overrides: {
     },
     issue: {
       closeAt: '07:45',
+      closeDeadline: '08:30',
       sendAt: '08:00',
       maxCards: 10,
       ...overrides.issue,

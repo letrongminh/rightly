@@ -423,7 +423,7 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
 test('template: một file radar phủ 5 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
   assert.equal(files.templateFile.id, 'radar');
-  assert.equal(files.templateFile.version, 4);
+  assert.equal(files.templateFile.version, 5);
   assert.deepEqual(
     files.templates.map((item) => item.section).sort(),
     ['issue_intro', 'item', 'lead', 'noi_ca_nhan', 'verifier'],
@@ -454,7 +454,7 @@ test('template: một file radar phủ 5 section, có luật cấm công thức,
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    4,
+    5,
   );
 });
 
@@ -597,4 +597,17 @@ test('tiêu đề trùng câu Tóm tắt bị chặn; tiêu đề gọn khác c�
   const ok = run('HubSpot tính phí Prospecting Agent theo lead', 'Mỗi lead gợi ý có giá 1 USD, áp dụng cho gói Sales Hub.');
   assert.ok(!ok.some((item) => /tiêu đề trùng/u.test(item.message)));
   assert.equal(wordOverlap('A b c', 'a B c.'), 1);
+});
+
+// ===== CPO 05/12/2026: Nhận định tới 35 từ, Tóm tắt giữ 25 từ =====
+test('trần số từ: câu Nhận định 30 từ qua, câu Tóm tắt 30 từ bị chặn, Nhận định 36 từ bị chặn', () => {
+  const voice = COMPOSE_CHECKS.find((check) => check.name === 'voice');
+  assert.ok(voice);
+  const sent = (text: string) => ({ text, valueRefs: [], entityRefs: [], negated: false });
+  const words = (n: number) => `${Array.from({ length: n }, (_, i) => `từ${i}`).join(' ')}.`;
+  const run = (summary: string, insight: string) =>
+    voice.run({ output: { tieuDe: sent('Tiêu đề gọn'), tomTat: [sent(summary)], nhanDinh: [sent(insight)] }, records: [] } as never);
+  assert.ok(!run(words(10), words(30)).some((item) => /câu dài/u.test(item.message)));
+  assert.ok(run(words(30), words(10)).some((item) => /câu dài 30 từ \(tối đa 25\)/u.test(item.message)));
+  assert.ok(run(words(10), words(36)).some((item) => /câu dài 36 từ \(tối đa 35\)/u.test(item.message)));
 });

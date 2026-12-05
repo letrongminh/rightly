@@ -37,6 +37,11 @@ export interface ComposeConfig {
 export interface IssueConfig {
   /** Giờ tự chốt số (giờ VN). */
   closeAt: string;
+  /**
+   * Hạn chót chốt số (giờ VN): trước giờ này, còn việc `running` thì chờ vòng sau;
+   * từ giờ này chốt với những gì đã đăng (kien-truc/06 B1c).
+   */
+  closeDeadline: string;
   /** Giờ gửi số (giờ VN). */
   sendAt: string;
   /** Số thẻ tối đa mỗi số; thẻ dư sang số sau. */
@@ -101,25 +106,26 @@ const COMPOSE_KEYS = new Set([
   'fallbackDeadline',
   'maxEventAgeDays',
 ]);
-const ISSUE_KEYS = new Set(['closeAt', 'sendAt', 'maxCards']);
+const ISSUE_KEYS = new Set(['closeAt', 'closeDeadline', 'sendAt', 'maxCards']);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
   model: 'fpt-gemma',
   batch: 20,
   maxRecordsPerRun: 200,
   maxPublishPerBatch: 3,
-  maxTokensPerDay: 400_000,
+  maxTokensPerDay: 700_000,
   bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
 };
 
 export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
-  reserveTokens: 200_000,
+  reserveTokens: 500_000,
   fallbackDeadline: '07:30',
   maxEventAgeDays: 14,
 };
 
 export const DEFAULT_ISSUE_CONFIG: IssueConfig = {
   closeAt: '07:45',
+  closeDeadline: '08:30',
   sendAt: '08:00',
   maxCards: 10,
 };
@@ -218,6 +224,10 @@ function validateIssueConfig(value: unknown): IssueConfig {
   assertNoUnknownKeys(raw, ISSUE_KEYS, 'issue');
   return {
     closeAt: validateClock(raw.closeAt ?? DEFAULT_ISSUE_CONFIG.closeAt, 'issue.closeAt'),
+    closeDeadline: validateClock(
+      raw.closeDeadline ?? DEFAULT_ISSUE_CONFIG.closeDeadline,
+      'issue.closeDeadline',
+    ),
     sendAt: validateClock(raw.sendAt ?? DEFAULT_ISSUE_CONFIG.sendAt, 'issue.sendAt'),
     maxCards: assertNumber(raw.maxCards ?? DEFAULT_ISSUE_CONFIG.maxCards, 'issue.maxCards', {
       min: 1,

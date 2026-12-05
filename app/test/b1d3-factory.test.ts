@@ -485,6 +485,7 @@ const INTENTIONAL_ADDED_RULES = [
   'Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.',
   'Nhận định phải trả lời: điều này đổi gì cho người đọc (người làm sản phẩm AI/automation): cơ hội, rủi ro, chi phí hay lựa chọn nào thay đổi. Mở câu bằng điều cụ thể của chính tin.',
   'Tiêu đề không chép lại câu Tóm tắt: tiêu đề nêu sự kiện gọn, Tóm tắt thêm chi tiết khác.',
+  'Câu tiếng Việt ngắn: Tiêu đề và Tóm tắt tối đa 25 từ mỗi câu, Nhận định tối đa 35 từ mỗi câu.',
   'Không dùng từ chỉ thời gian tương đối (hôm nay, hôm qua, tuần này…).',
   'Không xưng bạn/anh/chị trực tiếp với người đọc, không câu mệnh lệnh.',
 ];
@@ -500,6 +501,11 @@ const INTENTIONAL_MERGED_RULES: { legacy: string; into: string }[] = [
       'Nhận định dài hơn tin mục, trả lời vì sao người làm AI/automation nên để ý, nhưng mở bằng chi tiết thật của tin.',
     into:
       'Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.',
+  },
+  // radar v5 (CPO 05/12/2026): Nhận định được tới 35 từ mỗi câu.
+  {
+    legacy: 'Mỗi câu tiếng Việt ngắn, tối đa 25 từ.',
+    into: 'Câu tiếng Việt ngắn: Tiêu đề và Tóm tắt tối đa 25 từ mỗi câu, Nhận định tối đa 35 từ mỗi câu.',
   },
   // radar v4 (CPO 05/12/2026): Nhận định phải trả lời "điều này đổi gì cho người đọc".
   {
