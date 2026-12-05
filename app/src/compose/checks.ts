@@ -20,6 +20,22 @@ interface VoiceLint {
   banned_patterns?: { id: string; pattern: string; label?: string }[];
   max_words_per_sentence?: number;
   sentence_separators?: string;
+  /** Tiêu đề trùng một câu Tóm tắt khi độ trùng từ (Jaccard) ≥ ngưỡng này. */
+  title_summary_max_overlap?: number;
+}
+
+function wordSet(text: string): Set<string> {
+  return new Set((text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}.,]*[\p{L}\p{N}]|[\p{L}\p{N}]/gu) ?? []));
+}
+
+/** Độ trùng từ giữa hai câu (Jaccard trên tập từ, không phân biệt hoa/thường, bỏ dấu câu). */
+export function wordOverlap(a: string, b: string): number {
+  const left = wordSet(a);
+  const right = wordSet(b);
+  if (left.size === 0 || right.size === 0) return 0;
+  let shared = 0;
+  for (const word of left) if (right.has(word)) shared += 1;
+  return shared / (left.size + right.size - shared);
 }
 
 let voiceCache: VoiceLint | null = null;
@@ -116,6 +132,22 @@ const voiceCheck: ComposeCheck = {
       }
     }
     if (text.includes('!')) issues.push(issue('voice', 'dấu "!" ngoài câu trích gốc', '!'));
+    // Tiêu đề chép lại câu Tóm tắt thì người đọc đọc một ý hai lần (CPO 05/12/2026).
+    const maxOverlap = config.title_summary_max_overlap ?? 0.7;
+    const title = context.output.tieuDe?.text ?? '';
+    for (const sentence of context.output.tomTat ?? []) {
+      const overlap = wordOverlap(title, sentence.text);
+      if (title.length > 0 && overlap >= maxOverlap) {
+        issues.push(
+          issue(
+            'voice',
+            `tiêu đề trùng câu Tóm tắt (trùng ${Math.round(overlap * 100)}% số từ): tiêu đề nêu sự kiện gọn, Tóm tắt thêm chi tiết khác`,
+            sentence.text,
+          ),
+        );
+        break;
+      }
+    }
     const maxWords = config.max_words_per_sentence ?? 25;
     // Kiểm từng câu của từng trường: tiêu đề không có dấu chấm cuối nên nếu nối
     // cả bài lại sẽ bị tính chung với câu đầu của Tóm tắt (báo lỗi sai).

@@ -3,6 +3,7 @@
   "note": "Bộ kiểm giọng (prd/07 §4). Chạy trước khi thẻ hiện; không đạt thì thẻ vào hàng cách ly, không sửa im lặng. Phạm vi: mọi chữ RIGHTLY sinh ra (mẫu đã điền, bản dịch, nhãn, dòng nguồn). Câu trích gốc nguyên văn không bị kiểm cụm cấm và không bị kiểm dấu chấm than.",
   "scope": ["generated_text", "translated_text", "labels"],
   "exempt": ["quote.original"],
+  "title_summary_max_overlap": 0.7,
   "banned_phrases": [
     "đáng chú ý",
     "bứt phá",

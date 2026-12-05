@@ -420,10 +420,10 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
 
 // ===== Template chuẩn hoá + con trỏ mặc định =====
 
-test('template: một file radar v3 phủ 5 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
+test('template: một file radar phủ 5 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
   assert.equal(files.templateFile.id, 'radar');
-  assert.equal(files.templateFile.version, 3);
+  assert.equal(files.templateFile.version, 4);
   assert.deepEqual(
     files.templates.map((item) => item.section).sort(),
     ['issue_intro', 'item', 'lead', 'noi_ca_nhan', 'verifier'],
@@ -454,7 +454,7 @@ test('template: một file radar v3 phủ 5 section, có luật cấm công th�
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    3,
+    4,
   );
 });
 
@@ -579,4 +579,22 @@ test('số trong mã B2B/H100 không phải số; 1.800 khớp 1,800 theo giá t
   prompt.sentences[0] = { ...(prompt.sentences[0] as (typeof prompt.sentences)[number]), text: 'gửi 1.900 email mỗi ngày' };
   const bad = validateVerdicts(raw, prompt, ['AI'], 'Silkwires Digital Agency');
   assert.ok(bad.issues.some((item) => item.warning !== true && /1\.900/u.test(item.message)));
+});
+
+// ===== CPO 05/12/2026: tiêu đề không chép lại câu Tóm tắt =====
+test('tiêu đề trùng câu Tóm tắt bị chặn; tiêu đề gọn khác câu thì qua', async () => {
+  const { wordOverlap } = await import('../src/compose/checks.ts');
+  const voice = COMPOSE_CHECKS.find((check) => check.name === 'voice');
+  assert.ok(voice);
+  const sent = (text: string) => ({ text, valueRefs: [], entityRefs: [], negated: false });
+  const run = (title: string, summary: string) =>
+    voice.run({
+      output: { tieuDe: sent(title), tomTat: [sent(summary)], nhanDinh: [sent('Giá theo lead đổi cách tính chi phí tìm khách.')] },
+      records: [],
+    } as never);
+  const dup = run('HubSpot Prospecting Agent thu phí 1 USD cho mỗi lead gợi ý', 'HubSpot Prospecting Agent thu phí 1 USD cho mỗi lead gợi ý.');
+  assert.ok(dup.some((item) => /tiêu đề trùng câu Tóm tắt/u.test(item.message)));
+  const ok = run('HubSpot tính phí Prospecting Agent theo lead', 'Mỗi lead gợi ý có giá 1 USD, áp dụng cho gói Sales Hub.');
+  assert.ok(!ok.some((item) => /tiêu đề trùng/u.test(item.message)));
+  assert.equal(wordOverlap('A b c', 'a B c.'), 1);
 });

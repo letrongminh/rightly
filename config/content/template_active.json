@@ -2,9 +2,13 @@
   "version": "template_active@2026-12-05",
   "active": {
     "id": "radar",
-    "version": 3,
-    "hash": "09838970ef908053e9a3c28ebdda90d45b73572b241257a9bdeb13f28d68a75e",
-    "previous": null
+    "version": 4,
+    "hash": "22ae76b04d7d319d87c6be555ea1d6f7e4e6d20e04ed66f709f22c7ee4b59edf",
+    "previous": {
+      "id": "radar",
+      "version": 3,
+      "hash": "09838970ef908053e9a3c28ebdda90d45b73572b241257a9bdeb13f28d68a75e"
+    }
   },
   "pointers": [
     {

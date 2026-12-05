@@ -123,7 +123,8 @@ function output(overrides: Record<string, unknown> = {}): string {
       entity_refs: ['e1'],
       negated: false,
     },
-    tom_tat: [sentence('Silkwires tuyển người bán đầu tiên cho mảng giải pháp AI.')],
+    // Tóm tắt khác tiêu đề (luật tiêu đề không chép câu Tóm tắt, CPO 05/12/2026).
+    tom_tat: [sentence('Agency này cần người bán đầu tiên cho mảng giải pháp AI.')],
     nhan_dinh: [sentence('Đội làm sản phẩm AI nên xem cách agency này xây kênh bán.', 'r1', 'text')],
     ...overrides,
   });
@@ -278,7 +279,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.ok(action.raw_output_text.length > 0);
   assert.ok(action.raw_output_hash.length > 0);
   assert.equal(action.template_id, 'radar');
-  assert.equal(action.template_version, 3);
+  assert.equal(action.template_version, 4);
 
   const cost = db
     .prepare("SELECT * FROM cost_event WHERE origin = 'compose'")
@@ -451,7 +452,7 @@ test('kiểm ngôn ngữ: chữ tiếng Anh chỉ cảnh báo, vẫn đăng', as
   const { llm } = llmOf([
     JSON.stringify({
       tieu_de: english,
-      tom_tat: [english],
+      tom_tat: [{ ...english, text: 'The agency hires its first seller for AI work.' }],
       nhan_dinh: [english],
     }),
   ]);

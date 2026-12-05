@@ -482,7 +482,9 @@ function readJson(path: string): unknown {
 /** Khác biệt cố ý giữa template cũ và template chuẩn hoá (ghi vào báo cáo B1d3). */
 const INTENTIONAL_ADDED_RULES = [
   'Số trong tiêu đề phải xuất hiện ở một câu tóm tắt đã đạt kiểm chéo; tên trong tiêu đề phải là thực thể của tin hoặc có nguyên văn trong nguồn.',
-  'Tin chính: nhận định dài hơn tin mục, trả lời vì sao người làm AI/automation nên để ý, nhưng mở bằng chi tiết thật của tin.',
+  'Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.',
+  'Nhận định phải trả lời: điều này đổi gì cho người đọc (người làm sản phẩm AI/automation): cơ hội, rủi ro, chi phí hay lựa chọn nào thay đổi. Mở câu bằng điều cụ thể của chính tin.',
+  'Tiêu đề không chép lại câu Tóm tắt: tiêu đề nêu sự kiện gọn, Tóm tắt thêm chi tiết khác.',
   'Không dùng từ chỉ thời gian tương đối (hôm nay, hôm qua, tuần này…).',
   'Không xưng bạn/anh/chị trực tiếp với người đọc, không câu mệnh lệnh.',
 ];
@@ -497,7 +499,20 @@ const INTENTIONAL_MERGED_RULES: { legacy: string; into: string }[] = [
     legacy:
       'Nhận định dài hơn tin mục, trả lời vì sao người làm AI/automation nên để ý, nhưng mở bằng chi tiết thật của tin.',
     into:
+      'Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.',
+  },
+  // radar v4 (CPO 05/12/2026): Nhận định phải trả lời "điều này đổi gì cho người đọc".
+  {
+    legacy:
+      'Nhận định trả lời: người làm sản phẩm AI/automation nên làm gì hay để ý gì, nhưng mở câu bằng điều cụ thể của chính tin.',
+    into:
+      'Nhận định phải trả lời: điều này đổi gì cho người đọc (người làm sản phẩm AI/automation): cơ hội, rủi ro, chi phí hay lựa chọn nào thay đổi. Mở câu bằng điều cụ thể của chính tin.',
+  },
+  {
+    legacy:
       'Tin chính: nhận định dài hơn tin mục, trả lời vì sao người làm AI/automation nên để ý, nhưng mở bằng chi tiết thật của tin.',
+    into:
+      'Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.',
   },
 ];
 
@@ -613,8 +628,13 @@ test('migration: 20 bản ghi thật cho prompt tương đương giữa template
     [...INTENTIONAL_ADDED_RULES].sort(),
     'chỉ thêm đúng các luật đã ghi trong báo cáo',
   );
-  const removed = oldItemRules.filter((rule) => !unifiedItem.rules.includes(rule));
-  assert.deepEqual(removed, [], 'tin_muc: không bỏ luật nào');
+  // Luật cũ chỉ được rời khỏi template khi đã ghi là gộp/thay cố ý (INTENTIONAL_MERGED_RULES).
+  const removed = oldItemRules.filter(
+    (rule) =>
+      !unifiedItem.rules.includes(rule) &&
+      !INTENTIONAL_MERGED_RULES.some((item) => item.legacy === rule && unifiedItem.rules.includes(item.into)),
+  );
+  assert.deepEqual(removed, [], 'tin_muc: không bỏ luật nào ngoài danh sách thay cố ý');
   assert.ok(seenRules.size >= 7, 'đã đi qua đủ bộ luật cũ');
 });
 
