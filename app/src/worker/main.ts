@@ -37,6 +37,7 @@ import type { FreezeWindow, VerifyBenchResult } from '../compose/template-edit.t
 import { loadVerifyFixtures, runVerifyBench } from '../compose/verify-bench.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
+import { createPublishRunner, listPublishCandidates, publishProposals } from '../publish/index.ts';
 import { removeCard, restoreCard } from '../cards/lifecycle.ts';
 import { inviteReader, inviteReaders, readInviteNamesFile } from '../readers/invite.ts';
 import { sendIssue } from '../readers/issue.ts';
@@ -233,8 +234,7 @@ function dataDir(): string {
     : join(REPO_ROOT, 'data');
 }
 
-/** Runner `select` cho worker: LLM thật theo `cfg.select.model`, báo lỗi kiểu Telegram khô. */
-function makeSelectRunner(
+/** Runner `select` cho worker: LLM thật theo `cfg.select.model`, báo lỗi kiểu Telegram khô. */function makeSelectRunner(
   db: ReturnType<typeof openPrepared>,
   cfg: WorkerConfig,
 ): ReturnType<typeof createSelectRunner> {
@@ -263,6 +263,22 @@ function makeSelectRunner(
         );
       }
     },
+  });
+}
+
+/**
+ * Runner đăng tự động sau `select` (Agentic first, kien-truc/07 §0): vai Viết
+ * và vai Auditor thật theo `config/ai-providers.json`, cùng cấu hình compose.
+ */
+function makePublishRunner(cfg: WorkerConfig): ReturnType<typeof createPublishRunner> {
+  return createPublishRunner({
+    llm: createRoleLlm('writer'),
+    auditorLlm: createRoleLlm('auditor'),
+    auditorModel: roleSpec('auditor').model,
+    modelVersion: roleSpec('writer').model,
+    compose: cfg.compose,
+    section: 'item',
+    log: (message) => console.error(message),
   });
 }
 
@@ -330,6 +346,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
         fetchRunner: makeRunner(flag(argv, 'fake-runner')),
         recordsRunner: makeRecordsRunner(),
         selectRunner: makeSelectRunner(db, cfg),
+        publishRunner: makePublishRunner(cfg),
         clock: () => new Date(),
         workerId,
         ownerToken,
@@ -390,6 +407,7 @@ async function loopCommand(argv: string[]): Promise<void> {
               fetchRunner: makeRunner(flag(argv, 'fake-runner')),
               recordsRunner: makeRecordsRunner(),
               selectRunner: makeSelectRunner(db, cfg),
+              publishRunner: makePublishRunner(cfg),
               clock: () => new Date(),
               workerId,
               ownerToken,
@@ -1365,24 +1383,85 @@ function commandIssueSend(argv: string[], issueArg: string | undefined): void {
   }
 }
 
-/** `worker publish --retry-failed [--source <id>] [--by <tên>]` (đăng thật ở B1b). */
-function commandPublish(argv: string[]): void {
-  const { dbPath, configPath } = paths();
+/**
+ * `worker publish [--source <id>] [--run <mã lần chạy>] [--limit n] [--fake]`
+ * hoặc `worker publish --retry-failed [--source <id>]`.
+ *
+ * Đăng thật (B1b): đề xuất `proposed` → chữ LLM đã đạt kiểm → câu chuyện →
+ * thẻ đã đăng, có chỉ mục tìm kiếm. Không có bước người duyệt. `--retry-failed`
+ * đưa các đề xuất `publish_failed` về `proposed` để lần chạy sau đăng lại.
+ */
+async function commandPublish(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
   const cfg = loadWorkerConfig(configPath);
-  if (!flag(argv, 'retry-failed')) {
-    throw new Error('worker publish: hiện chỉ hỗ trợ --retry-failed (đăng thật ở B1b)');
-  }
   const sourceId = option(argv, 'source') ?? null;
+
+  if (flag(argv, 'retry-failed')) {
+    const db = openPrepared(dbPath);
+    try {
+      const result = retryPublishFailed(db, {
+        actor: actorOf(argv, cfg),
+        sourceId,
+        now: new Date(),
+      });
+      console.log(
+        `[publish --retry-failed] đưa ${result.moved} đề xuất về proposed` +
+          `${sourceId ? ` (nguồn ${sourceId})` : ''}`,
+      );
+    } finally {
+      db.close();
+    }
+    return;
+  }
+
+  const runId = option(argv, 'run') ?? null;
+  const limit = positiveIntOption(argv, 'limit', 20);
+  const fake = flag(argv, 'fake');
   const db = openPrepared(dbPath);
   try {
-    const result = retryPublishFailed(db, {
-      actor: actorOf(argv, cfg),
-      sourceId,
-      now: new Date(),
+    syncSources(db, sourcesDir, new Date());
+    const proposals = listPublishCandidates(db, {
+      sourceId: sourceId ?? undefined,
+      runId: runId ?? undefined,
+      limit,
     });
+    if (proposals.length === 0) {
+      console.log('[publish] không có đề xuất nào đang chờ đăng');
+      return;
+    }
+    if (!fake) {
+      console.error(
+        `[publish] KHÔNG có --fake: vai Viết ${roleSpec('writer').model}, ` +
+          `vai Auditor ${roleSpec('auditor').model} (LLM thật)`,
+      );
+    }
+    const summary = await publishProposals(db, proposals, {
+      llm: fake ? createFakeComposeLlm() : createRoleLlm('writer'),
+      auditorLlm: fake ? createFakeComposeLlm() : createRoleLlm('auditor'),
+      auditorModel: fake ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model,
+      modelVersion: fake ? FAKE_COMPOSE_MODEL : roleSpec('writer').model,
+      compose: cfg.compose,
+      section: 'item',
+      now: new Date(),
+      log: (message) => console.error(message),
+    });
+    for (const result of summary.results) {
+      if (result.status === 'published') {
+        console.log(
+          `#${result.proposalId}: đăng thẻ ${result.cardId} (${result.storyId ?? '—'})`,
+        );
+      } else if (result.status === 'deduped') {
+        console.log(`#${result.proposalId}: gộp vào thẻ ${result.cardId} (cùng câu chuyện)`);
+      } else if (result.status === 'compose_deferred') {
+        console.log(`#${result.proposalId}: hoãn — ${result.reason ?? 'không rõ'}`);
+      } else {
+        console.log(`#${result.proposalId}: LỖI ĐĂNG — ${result.reason ?? 'không rõ'}`);
+      }
+    }
     console.log(
-      `[publish --retry-failed] đưa ${result.moved} đề xuất về proposed` +
-        `${sourceId ? ` (nguồn ${sourceId})` : ''}`,
+      `[publish] ${proposals.length} đề xuất: đăng ${summary.published}, gộp ${summary.deduped}, ` +
+        `hoãn ${summary.deferred}, lỗi ${summary.failed} · ` +
+        `${summary.tokensIn + summary.tokensOut} token (vào ${summary.tokensIn}/ra ${summary.tokensOut})`,
     );
   } finally {
     db.close();
@@ -1487,7 +1566,7 @@ async function main(): Promise<void> {
     throw new Error('Dùng: worker issue send <số>');
   }
   if (command === 'publish') {
-    commandPublish(argv);
+    await commandPublish(argv);
     return;
   }
   if (command === 'metrics') {

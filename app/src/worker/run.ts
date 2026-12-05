@@ -3,6 +3,7 @@ import type { Job } from '../db/queue.ts';
 import { claim, complete, fail, heartbeat } from '../db/queue.ts';
 import { FetchError } from '../jobs/fetch.ts';
 import type { SelectRunnerInput, SelectRunnerResult } from '../jobs/select.ts';
+import type { PublishRunnerInput, PublishRunnerResult } from '../publish/index.ts';
 import {
   budgetAlerts,
   releaseReservation,
@@ -58,6 +59,11 @@ export interface RunDeps {
   recordsRunner?: (db: Db, input: RecordsRunnerInput) => Promise<RecordsRunnerResult>;
   /** Runner của việc `select`; có runner thì worker mới nhận việc `select`. */
   selectRunner?: (db: Db, input: SelectRunnerInput) => Promise<SelectRunnerResult>;
+  /**
+   * Đăng tự động NGAY sau khi chọn xong (Agentic first, kien-truc/07 §0):
+   * không có bước người duyệt. Thiếu runner thì đề xuất nằm chờ ở `proposed`.
+   */
+  publishRunner?: (db: Db, input: PublishRunnerInput) => Promise<PublishRunnerResult>;
   /** Đồng hồ cho nhịp sống; test truyền mốc cố định. */
   clock?: () => Date;
   workerId?: string;
@@ -78,6 +84,11 @@ export interface RunOutcome {
   /** Số đề xuất đã chọn và số thẻ bị cách ly (chỉ có ở việc `select`). */
   selected?: number;
   quarantined?: number;
+  /** Số thẻ đã đăng và số đề xuất gộp vào thẻ đã có (chỉ có ở việc `select`). */
+  published?: number;
+  deduped?: number;
+  deferred?: number;
+  failed?: number;
   costMicroUsd: number | null;
   reasons?: string[];
 }
@@ -285,9 +296,10 @@ async function runSelectJob(
   timer.unref();
 
   try {
+    const runId = runIdFromPayload(job);
     const result = await deps.selectRunner(db, {
       sourceId,
-      runId: runIdFromPayload(job),
+      runId,
     });
     clearInterval(timer);
     if (leaseLost) {
@@ -312,6 +324,41 @@ async function runSelectJob(
       };
     }
     complete(db, job.id, leaseToken, [], clock());
+
+    // Đăng tự động ngay sau khi chọn (Agentic first): không có bước người
+    // duyệt. Lỗi đăng không làm hỏng việc `select` — đề xuất đã có trạng thái
+    // riêng (`published` / `compose_deferred` / `publish_failed` + lý do).
+    let published = 0;
+    let deduped = 0;
+    let deferred = 0;
+    let failed = 0;
+    if (deps.publishRunner && runId) {
+      try {
+        const pub = await deps.publishRunner(db, {
+          sourceId,
+          runId,
+          limit: cfg.select.maxPublishPerBatch ?? 20,
+        });
+        published = pub.published;
+        deduped = pub.deduped;
+        deferred = pub.deferred;
+        failed = pub.failed;
+        deps.log?.(
+          `[publish] ${sourceId}/${runId}: đăng ${pub.published}, gộp ${pub.deduped}, ` +
+            `hoãn ${pub.deferred}, lỗi ${pub.failed}` +
+            (pub.tokensIn + pub.tokensOut > 0
+              ? `, ${pub.tokensIn + pub.tokensOut} token`
+              : ''),
+        );
+      } catch (error) {
+        deps.log?.(
+          `[publish] ${sourceId}/${runId}: lỗi bước đăng: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+
     if (result.stoppedReason === 'max_tokens_per_day') {
       safeNotify(
         db,
@@ -335,6 +382,10 @@ async function runSelectJob(
       records: 0,
       selected: result.selected,
       quarantined: result.quarantined,
+      published,
+      deduped,
+      deferred,
+      failed,
       costMicroUsd: 0,
     };
   } catch (error) {

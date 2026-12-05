@@ -47,6 +47,21 @@ if (!fs.existsSync(path.join(DATA_ROOT, 'data'))) {
 }
 
 const FORCE = process.argv.includes('--force');
+const LLM = process.argv.includes('--llm');
+const FAKE = process.argv.includes('--fake');
+function intOption(name, fallback) {
+  const inline = process.argv.find((arg) => arg.startsWith(`--${name}=`));
+  const index = process.argv.indexOf(`--${name}`);
+  const raw = inline !== undefined ? inline.slice(name.length + 3) : index >= 0 ? process.argv[index + 1] : undefined;
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value <= 0) {
+    console.error(`--${name} phải là số nguyên > 0, nhận ${raw}`);
+    process.exit(2);
+  }
+  return value;
+}
+const LIMIT = intOption('limit', 20);
 if (fs.existsSync(DB_PATH)) {
   if (!FORCE) {
     console.error(`${DB_PATH} đã có. Thêm --force để xoá và dựng lại (chỉ dùng cho DB demo).`);
@@ -223,10 +238,281 @@ for (const [slug, allMembers] of groups) {
   });
 }
 
+// ---------- đường --llm: đúng đường thật import → đề xuất → compose → đăng ----------
+
+/**
+ * Dựng DB demo bằng ĐƯỜNG THẬT của app: nhập bản ghi + sự kiện từ `data/`,
+ * tạo đề xuất từ `config/selection/*.json` (toàn bộ mục, như compose-bench
+ * `--set all`), rồi gọi `publishProposals` — compose bằng LLM thật (hoặc
+ * `--fake` cho đường không gọi mạng) và chỉ đăng thẻ đã đạt kiểm.
+ * Sau đó chốt số #1 từ các thẻ đã đăng (khẳng định #1 của seed-demo).
+ */
+async function seedLlmMode(db) {
+  const { listPublishCandidates, publishProposals } = await import('../src/publish/index.ts');
+  const { createRoleLlm, roleSpec } = await import('../src/select/llm.ts');
+  const { loadWorkerConfig } = await import('../src/worker/config.ts');
+  const { createFakeComposeLlm, FAKE_COMPOSE_MODEL } = await import('../src/compose/fake.ts');
+  const cfg = loadWorkerConfig(path.join(REPO_ROOT, 'config', 'worker.json'));
+
+  const counts = { sources: 0, records: 0, entities: 0, events: 0, proposals: 0 };
+  const at = nowIso();
+
+  // Gom mục chọn thành việc: bản ghi + sự kiện của mục đó.
+  const jobs = [];
+  for (const src of SOURCES) {
+    const state = S[src];
+    for (const entry of state.sel.entries || []) {
+      const recs = [];
+      const evMap = new Map();
+      for (const id of entry.ids || []) {
+        const record = state.recByExt.get(id);
+        if (!record) continue;
+        recs.push(record);
+        for (const event of state.evByRecord.get(record.record_id) || []) {
+          if (enabled.has(event.event_type)) evMap.set(event.event_id, event);
+        }
+      }
+      if (!recs.length || !evMap.size) {
+        problem(`${entry.entity}: gói ${packId} không có sự kiện bật cho mục này`);
+        continue;
+      }
+      jobs.push({ src, entry, recs, events: [...evMap.values()] });
+    }
+  }
+
+  db.transaction(() => {
+    for (const src of SOURCES) {
+      const cfgSrc = S[src].cfg;
+      upsertSource(db, {
+        id: src,
+        name: cfgSrc.spec?.name ?? src,
+        tier: cfgSrc.spec?.tier ?? 'grey',
+        kind: cfgSrc.spec?.connector ?? 'rss',
+        providerRef: null,
+        config: cfgSrc,
+        now: at,
+      });
+      const started = S[src].log?.started ?? S[src].log?.finished ?? at;
+      const finished = S[src].log?.finished ?? started;
+      db.prepare(
+        `INSERT INTO source_run (id, source_id, started_at, finished_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET
+           started_at = excluded.started_at, finished_at = excluded.finished_at`,
+      ).run(S[src].run, src, started, finished);
+      counts.sources += 1;
+    }
+
+    for (const job of jobs) {
+      const slug = job.entry.entity;
+      const entityId = `ent-${slug}`;
+      if (!db.prepare('SELECT 1 FROM entity WHERE id = ?').get(entityId)) {
+        writeEntity(db, entityId, job.entry.name, at);
+        counts.entities += 1;
+      }
+      for (const record of job.recs) {
+        writeSourceRecord(db, record, job.src, at);
+        counts.records += 1;
+      }
+      for (const event of job.events) {
+        db.prepare(
+          `INSERT OR IGNORE INTO event
+             (event_id, source_id, event_type, external_id, external_key, subject_entity_id,
+              objects_json, fields_json, occurred_at, strength, extractor, extractor_version, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          event.event_id,
+          job.src,
+          event.event_type,
+          event.external_id ?? event.event_id,
+          event.external_key ?? event.event_id,
+          entityId,
+          JSON.stringify(event.objects ?? []),
+          JSON.stringify(event.fields ?? {}),
+          event.occurred_at,
+          event.strength ?? 1,
+          event.producer?.extractor ?? 'seed-demo',
+          event.producer?.extractor_version ?? 'seed-demo',
+          at,
+        );
+        db.prepare('DELETE FROM event_evidence WHERE event_id = ?').run(event.event_id);
+        const evidenceStmt = db.prepare(
+          'INSERT OR IGNORE INTO event_evidence (event_id, record_id) VALUES (?, ?)',
+        );
+        for (const evidence of event.evidence || []) {
+          evidenceStmt.run(event.event_id, evidence.record_id);
+        }
+        counts.events += 1;
+      }
+      const recordIds = [...new Set(job.recs.map((record) => record.record_id))];
+      const info = db
+        .prepare(
+          `INSERT INTO selection_proposal
+             (source_id, run_id, record_ids_json, entity_id, entity_name, lane, tags_json, publish,
+              reason, confidence, status, prompt_version, model_version, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL, 1.0, 'proposed', 'seed-demo', 'seed-demo', ?)
+           ON CONFLICT (source_id, prompt_version, record_ids_json) DO NOTHING`,
+        )
+        .run(
+          job.src,
+          S[job.src].run,
+          JSON.stringify(recordIds),
+          entityId,
+          job.entry.name,
+          job.entry.lane ?? null,
+          JSON.stringify(job.entry.tags ?? []),
+          at,
+        );
+      if (Number(info.changes) > 0) counts.proposals += 1;
+    }
+  })();
+
+  // Đề xuất mới nhất trước: `--limit n` lấy n tin còn tươi, không lấy n tin
+  // đầu bảng (bảng xếp theo mã đề xuất, nguồn cũ thường đứng trước).
+  const pool = listPublishCandidates(db, { limit: 100_000 });
+  const newestOf = db.prepare(
+    `SELECT MAX(COALESCE(published_at, observed_at, starts_at)) AS at
+       FROM source_record
+      WHERE record_id IN (SELECT value FROM json_each(?))`,
+  );
+  const candidates = pool
+    .map((proposal) => ({
+      proposal,
+      at: newestOf.get(JSON.stringify(proposal.recordIds))?.at ?? '',
+    }))
+    .sort((a, b) => b.at.localeCompare(a.at) || (a.proposal.id ?? 0) - (b.proposal.id ?? 0))
+    .slice(0, LIMIT)
+    .map((row) => row.proposal);
+  console.log(
+    `[--llm] ${counts.proposals} đề xuất từ ${jobs.length} mục chọn · ${counts.records} bản ghi · ` +
+      `${counts.events} sự kiện · đăng tối đa ${Math.min(LIMIT, candidates.length)} tin`,
+  );
+  if (!FAKE) {
+    console.error(
+      `[--llm] KHÔNG có --fake: vai Viết ${roleSpec('writer').model}, ` +
+        `vai Auditor ${roleSpec('auditor').model} (LLM thật)`,
+    );
+  }
+  const summary = await publishProposals(db, candidates, {
+    llm: FAKE ? createFakeComposeLlm() : createRoleLlm('writer'),
+    auditorLlm: FAKE ? createFakeComposeLlm() : createRoleLlm('auditor'),
+    auditorModel: FAKE ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model,
+    modelVersion: FAKE ? FAKE_COMPOSE_MODEL : roleSpec('writer').model,
+    compose: cfg.compose,
+    section: 'item',
+    now: new Date(),
+    log: (message) => console.error(message),
+  });
+  console.log(
+    `[--llm] đăng ${summary.published} · gộp ${summary.deduped} · hoãn ${summary.deferred} · ` +
+      `lỗi ${summary.failed} · ${summary.tokensIn + summary.tokensOut} token ` +
+      `(vào ${summary.tokensIn}/ra ${summary.tokensOut})`,
+  );
+
+  // Khẳng định #1 của seed-demo: số #1 phải có thẻ đã đăng.
+  const top = db
+    .prepare(
+      `SELECT id, published_at, score FROM card
+        WHERE status = 'published'
+        ORDER BY score DESC, published_at DESC, id ASC
+        LIMIT 10`,
+    )
+    .all();
+  if (top.length === 0) {
+    problem('số #1 không có thẻ nào đã đăng');
+    return;
+  }
+  const day = vnDay(top[0].published_at) || vnDay(nowIso());
+  db.prepare(
+    `INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at)
+     VALUES (1, ?, ?, NULL, ?)`,
+  ).run(day, nowIso(), nowIso());
+  top.forEach((row, index) => {
+    db.prepare('INSERT INTO issue_card (issue_no, card_id, position) VALUES (1, ?, ?)').run(
+      row.id,
+      index + 1,
+    );
+  });
+  console.log(`✓ khẳng định #1: số #1 có ${top.length} thẻ đã đăng (ngày ${day})`);
+  const origins = db
+    .prepare(
+      `SELECT text_origin, COUNT(*) AS n FROM card WHERE status = 'published'
+        GROUP BY text_origin ORDER BY text_origin`,
+    )
+    .all();
+  console.log(
+    `Thẻ theo nguồn chữ: ${origins.map((row) => `${row.text_origin}=${row.n}`).join(' · ') || '—'}`,
+  );
+}
+
 // ---------- ghi DB ----------
+
+// ---------- hàm dùng chung cho hai đường ----------
+
+/** Bản ghi nguồn: để thẻ có link nguồn và câu trích thật. */
+function writeSourceRecord(db, record, src, at) {
+  upsertSourceRecord(db, {
+    recordId: record.record_id,
+    sourceId: record.source_id,
+    externalId: record.external_id,
+    contentVersion: record.content_version,
+    contentHash: record.content_hash,
+    mappingVersion: record.mapping_version,
+    recordType: record.record_type,
+    url: record.url,
+    linkStatus: record.link_status,
+    lookupHint: record.lookup_hint,
+    dates: {
+      publishedAt: record.dates?.published_at ?? null,
+      observedAt: record.dates?.observed_at ?? record.dates?.published_at ?? at,
+      startsAt: record.dates?.starts_at ?? null,
+      expiresAt: record.dates?.expires_at ?? null,
+      deadlineAt: record.dates?.deadline_at ?? null,
+    },
+    lang: record.lang,
+    title: record.title,
+    text: record.text,
+    quote: record.quote ? clip(record.quote, 300) : null,
+    org: record.org?.name ? { name: record.org.name } : null,
+    metrics: record.metrics ?? {},
+    attrs: record.attrs ?? {},
+    provenance: {
+      providerRef: record.provenance?.provider_ref ?? null,
+      runId: record.provenance?.run_id ?? null,
+      origin: record.provenance?.origin ?? null,
+      sourceTier: record.provenance?.source_tier ?? S[src]?.cfg.spec?.tier ?? 'grey',
+      licenseNote: record.provenance?.license_note ?? null,
+    },
+    now: at,
+  });
+}
+
+function writeEntity(db, entityId, name, at) {
+  db.prepare(
+    `INSERT INTO entity (id, kind, name, created_at, updated_at)
+     VALUES (?, 'company', ?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
+  ).run(entityId, name, at, at);
+}
 
 const db = openDb(DB_PATH);
 migrate(db);
+
+if (LLM) {
+  await seedLlmMode(db);
+  const issueCount = db.prepare('SELECT count(*) AS n FROM issue_card').get().n;
+  console.log(
+    `Gói: ${packId} · dữ liệu: ${DATA_ROOT} · số #1 có ${issueCount} thẻ · DB: ${DB_PATH}`,
+  );
+  if (problems.length) {
+    console.log(`Vấn đề (${problems.length}):`);
+    for (const line of problems) console.log(`  - ${line}`);
+    process.exitCode = 1;
+  } else {
+    console.log('Không có vấn đề.');
+  }
+  db.close();
+} else {
 
 const counts = { sources: 0, records: 0, entities: 0, stories: 0, cards: 0, issueCards: 0 };
 const sourceNames = new Map();
@@ -253,11 +539,7 @@ const insertAll = db.transaction(() => {
     const entityId = `ent-${slug}`;
     const at = nowIso();
 
-    db.prepare(
-      `INSERT INTO entity (id, kind, name, created_at, updated_at)
-       VALUES (?, 'company', ?, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
-    ).run(entityId, name, at, at);
+    writeEntity(db, entityId, name, at);
     counts.entities += 1;
 
     db.prepare(
@@ -294,40 +576,7 @@ const insertAll = db.transaction(() => {
 
     // Bản ghi nguồn: để thẻ có link nguồn và câu trích thật.
     for (const record of records) {
-      upsertSourceRecord(db, {
-        recordId: record.record_id,
-        sourceId: record.source_id,
-        externalId: record.external_id,
-        contentVersion: record.content_version,
-        contentHash: record.content_hash,
-        mappingVersion: record.mapping_version,
-        recordType: record.record_type,
-        url: record.url,
-        linkStatus: record.link_status,
-        lookupHint: record.lookup_hint,
-        dates: {
-          publishedAt: record.dates?.published_at ?? null,
-          observedAt: record.dates?.observed_at ?? record.dates?.published_at ?? at,
-          startsAt: record.dates?.starts_at ?? null,
-          expiresAt: record.dates?.expires_at ?? null,
-          deadlineAt: record.dates?.deadline_at ?? null,
-        },
-        lang: record.lang,
-        title: record.title,
-        text: record.text,
-        quote: record.quote ? clip(record.quote, 300) : null,
-        org: record.org?.name ? { name: record.org.name } : null,
-        metrics: record.metrics ?? {},
-        attrs: record.attrs ?? {},
-        provenance: {
-          providerRef: record.provenance?.provider_ref ?? null,
-          runId: record.provenance?.run_id ?? null,
-          origin: record.provenance?.origin ?? null,
-          sourceTier: record.provenance?.source_tier ?? entry.cfg.spec?.tier ?? 'grey',
-          licenseNote: record.provenance?.license_note ?? null,
-        },
-        now: at,
-      });
+      writeSourceRecord(db, record, entry.source, at);
       counts.records += 1;
     }
 
@@ -425,3 +674,4 @@ console.log(
 );
 console.log(`DB: ${DB_PATH}`);
 db.close();
+}
