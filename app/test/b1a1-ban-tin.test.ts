@@ -308,6 +308,18 @@ test('issue send: tạo dòng idempotent, sent_at một lần, in link cho ngư�
   const b = inviteReader(db, { displayName: 'B', now: T0 });
   const c = inviteReader(db, { displayName: 'C', now: T0 });
 
+  const closeIssue = (no: number, day: string): void => {
+    db.prepare(
+      'INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at) VALUES (?, ?, ?, NULL, ?)',
+    ).run(no, day, T0.toISOString(), T0.toISOString());
+  };
+  assert.throws(() => sendIssue(db, 1, { now: T0 }), /chưa có/, 'không có số thì không gửi');
+  db.prepare("INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at) VALUES (1, '2026-12-11', NULL, NULL, ?)").run(T0.toISOString());
+  assert.throws(() => sendIssue(db, 1, { now: T0 }), /chưa chốt/, 'số chưa chốt thì không gửi');
+  assert.equal((db.prepare('SELECT count(*) AS n FROM issue_delivery').get() as { n: number }).n, 0);
+  db.prepare('UPDATE issue SET closed_at = ? WHERE issue_no = 1').run(T0.toISOString());
+  closeIssue(2, '2026-12-12');
+
   const first = sendIssue(db, 1, { now: T0, baseUrl: 'https://rightly.vn/' });
   assert.equal(first.invitees, 3);
   assert.equal(first.created, 3);
@@ -354,8 +366,15 @@ test('issue send: tạo dòng idempotent, sent_at một lần, in link cho ngư�
 function seedIssue(db: Db, issueNo: number, sentAt: string | null): void {
   db.prepare(
     `INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at)
-     VALUES (?, '2026-12-18', NULL, ?, ?)`,
-  ).run(issueNo, sentAt, T0.toISOString());
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(
+    issueNo,
+    // Một số mỗi ngày VN (uq_issue_day): ngày lấy theo lúc gửi (02:00Z = 09:00 VN cùng ngày).
+    sentAt ? sentAt.slice(0, 10) : `2026-11-${String(issueNo).padStart(2, '0')}`,
+    sentAt,
+    sentAt,
+    T0.toISOString(),
+  );
 }
 
 function seedIssueCard(db: Db, issueNo: number, cardId: number, position = 1): void {
@@ -488,6 +507,16 @@ test('metrics §5: tuần hai dưới 3 số thì phải đọc mọi số; chư
   assert.equal(m2.requiredReads, 0);
   assert.equal(m2.readMet, 0, 'chưa có số thì không ai đạt');
   assert.equal(m2.continueByRead, false);
+  assert.equal(
+    computeMetrics(empty.db, { now: new Date('2026-12-05T03:00:00.000Z') }).verdict,
+    'PENDING',
+    'trước khi đóng cửa sổ đọc thì chưa kết luận KILL',
+  );
+  assert.equal(
+    computeMetrics(empty.db, { now: new Date('2026-12-26T00:00:00.000Z') }).verdict,
+    'KILL',
+    'sau 25/12 23:59 VN mà không đạt cả hai → KILL',
+  );
 });
 
 test('metrics §5: bỏ read_event sau 23:59 25/12 (giờ VN)', (t) => {
@@ -498,31 +527,6 @@ test('metrics §5: bỏ read_event sau 23:59 25/12 (giờ VN)', (t) => {
   seedRead(db, { inviteeId: a.id, kind: 'issue_open', issueNo: 1, at: '2026-12-25T17:30:00.000Z' });
   const m = computeMetrics(db);
   assert.equal(m.readMet, 0, 'đọc sau hạn không tính');
-});
-
-// ===== cost_event: khoá chống trùng có origin (OV 12) =====
-
-test('cost_event: cùng (nguồn, lần chạy, loại) khác origin giữ cả hai dòng', (t) => {
-  const { db } = createTempDb(t);
-  seedSource(db, 'alpha');
-  insertSourceRun(db, 'alpha', 1, T0);
-  const runId = (db.prepare('SELECT id FROM source_run LIMIT 1').get() as { id: string }).id;
-  const input = { ts: T0.toISOString(), runId, sourceId: 'alpha', kind: 'llm' as const, amountMicroUsd: 0 };
-
-  const selectCost = insertCostEventOnce(db, { ...input, origin: 'select' });
-  assert.equal(selectCost.created, true);
-  const composeCost = insertCostEventOnce(db, { ...input, origin: 'compose' });
-  assert.equal(composeCost.created, true, 'origin khác → dòng riêng (select vs compose)');
-  assert.equal(insertCostEventOnce(db, { ...input, origin: 'select' }).created, false, 'cùng origin → không nhân đôi');
-
-  // origin NULL vẫn chống trùng với chính nó như trước 007.
-  assert.equal(insertCostEventOnce(db, { ...input, origin: null }).created, true);
-  assert.equal(insertCostEventOnce(db, { ...input, origin: null }).created, false);
-
-  assert.equal(
-    (db.prepare('SELECT count(*) AS n FROM cost_event').get() as { n: number }).n,
-    3,
-  );
 });
 
 // ===== Cờ công khai theo nguồn (D11) =====

@@ -1006,7 +1006,7 @@ function commandMetrics(): void {
     );
     console.log(
       `Cổng: "Rất tiếc" ≥ 40% trên người được mời: ${m.continueBySurvey ? 'ĐẠT' : 'chưa'} · ` +
-        `đọc ≥ 50% trên người được mời: ${m.continueByRead ? 'ĐẠT' : 'chưa'} → ${m.verdict}`,
+        `đọc ≥ 50% trên người được mời: ${m.continueByRead ? 'ĐẠT' : 'chưa'} → ${m.verdict === 'PENDING' ? 'chưa tới hạn (cửa sổ đọc đóng 25/12 23:59 VN)' : m.verdict}`,
     );
   } finally {
     db.close();

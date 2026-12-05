@@ -58,7 +58,8 @@ export interface MetricsResult {
 
   continueBySurvey: boolean;
   continueByRead: boolean;
-  verdict: 'CONTINUE' | 'KILL';
+  /** PENDING: cửa sổ đọc chưa đóng (trước 25/12 23:59 VN) — chưa được kết luận (§5). */
+  verdict: 'CONTINUE' | 'KILL' | 'PENDING';
 }
 
 interface InviteeRow {
@@ -208,6 +209,11 @@ export function computeMetrics(db: Db, options: MetricsOptions = {}): MetricsRes
     surveyResponseRate: ratio(respondents.size, totals),
     continueBySurvey,
     continueByRead,
-    verdict: continueBySurvey || continueByRead ? 'CONTINUE' : 'KILL',
+    verdict:
+      continueBySurvey || continueByRead
+        ? 'CONTINUE'
+        : (options.now ?? new Date()).toISOString() <= readCutoff
+          ? 'PENDING'
+          : 'KILL',
   };
 }

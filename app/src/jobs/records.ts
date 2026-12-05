@@ -689,15 +689,13 @@ function recordImportedCost(db: Db, sourceId: string, runId: string): void {
     | undefined;
   if (!row || row.cost_status !== 'settled' || row.cost_micro_usd === null) return;
   const finished = row.finished_at ?? row.started_at;
-  // Cùng khoá UNIQUE (source_id, run_id, kind, origin) với worker: nhập lại sau
-  // khi worker đã chốt KHÔNG nhân đôi chi phí. `origin` phải trùng `worker` —
-  // nếu để `import` thì cùng một khoản acquire bị ghi thành hai dòng (007 đưa
-  // origin vào khoá để tách `select` khỏi `compose`, không phải tách người ghi).
+  // Cùng khoá UNIQUE (source_id, run_id, kind) với worker: nhập lại sau khi
+  // worker đã chốt KHÔNG nhân đôi chi phí.
   insertCostEventOnce(db, {
     ts: finished,
     runId,
     sourceId,
-    origin: 'worker',
+    origin: 'import',
     kind: 'acquire',
     unit: 'run',
     amountMicroUsd: row.cost_micro_usd,

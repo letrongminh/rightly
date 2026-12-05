@@ -247,13 +247,11 @@ test('settle-cost: khoản giữ chỗ đã mất vẫn ghi cost_event một l�
   assert.deepEqual(cost, [{ amount_micro_usd: 510_000, run_id: 'r1' }]);
 
   // Nhập lại cùng lần chạy (import-data chạy sau) không nhân đôi dòng chi phí.
-  // `origin` trùng dòng worker đã chốt ('worker') — 007 thêm origin vào khoá để
-  // tách select khỏi compose, nên người ghi khác nhau phải dùng cùng origin.
   insertCostEventOnce(db, {
     ts: T0.toISOString(),
     runId: 'r1',
     sourceId: 'alpha',
-    origin: 'worker',
+    origin: 'import',
     kind: 'acquire',
     unit: 'run',
     amountMicroUsd: 510_000,

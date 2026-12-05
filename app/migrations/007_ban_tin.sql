@@ -11,9 +11,9 @@
 --  * card: ALTER ADD (không dựng lại bảng) một chủ cho chữ đã đăng:
 --    text_origin ('llm' | 'template'), template_id, template_version, prompt_hash.
 --    Chữ vẫn nằm ở headline_vi/body_vi/consequence_vi có sẵn (E-A3: bỏ card_text).
---  * cost_event: khoá chống trùng thêm `origin` (OV 12) để chi phí compose không
---    bị bỏ khi cùng lần chạy cũng có chi phí select. ifnull(origin,'') để dòng
---    origin NULL vẫn chống trùng như trước.
+--  * cost_event: KHÔNG đổi khoá chống trùng. Chi phí compose ghi run_id NULL
+--    (ngoài chỉ mục uq_cost_event_run), một dòng cho mỗi compose_batch, nên không
+--    đụng chi phí select cùng lần chạy và không phải đổi nghĩa cột origin.
 --
 -- Thời hạn lưu (kien-truc/06 §4): read_event/anon_id 90 ngày; personal_clause tới
 -- khi thẻ bị Gỡ, tối đa 90 ngày; issue_delivery/telegram_update 90 ngày;
@@ -166,7 +166,8 @@ CREATE TABLE issue (
   created_at       TEXT NOT NULL
 );
 
-CREATE INDEX idx_issue_day ON issue (day_vn);
+-- Một số mỗi ngày VN: chốt lại cùng ngày không tạo số thứ hai (kien-truc/06 B1c).
+CREATE UNIQUE INDEX uq_issue_day ON issue (day_vn);
 CREATE INDEX idx_issue_sent ON issue (sent_at);
 
 CREATE TABLE issue_card (
@@ -269,10 +270,3 @@ CREATE TABLE telegram_update (
 );
 
 CREATE INDEX idx_telegram_update_processed ON telegram_update (processed_at);
-
--- ============ cost_event: KHOÁ CHỐNG TRÙNG THÊM origin (OV 12) ============
-
-DROP INDEX uq_cost_event_run;
-CREATE UNIQUE INDEX uq_cost_event_run
-  ON cost_event (source_id, run_id, kind, ifnull(origin, ''))
-  WHERE run_id IS NOT NULL;

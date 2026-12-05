@@ -1,4 +1,5 @@
 import type { Db } from '../db/connect.ts';
+import { insertAudit } from '../db/repo.ts';
 
 /**
  * Thử lại các lô bị cách ly vì LỖI HỆ THỐNG (kien-truc/06 §3, B1a).
@@ -57,6 +58,13 @@ export function retryQuarantined(db: Db, input: RetryQuarantinedInput): RetryQua
     const del = db.prepare('DELETE FROM selection_proposal WHERE id = ?');
     db.transaction(() => {
       for (const row of deletable) del.run(row.id);
+      insertAudit(db, {
+        actor: 'worker',
+        action: 'select.retry_quarantined',
+        objectType: 'source',
+        objectId: input.sourceId,
+        detail: { run_id: input.runId ?? null, deleted_ids: deletable.map((row) => row.id), reasons },
+      });
     }).immediate();
   }
 

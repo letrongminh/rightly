@@ -79,18 +79,13 @@ export function sendIssue(db: Db, issueNo: number, options: SendIssueOptions = {
   const baseUrl = options.baseUrl ?? '';
 
   return db.transaction((): SendIssueResult => {
-    // Số phải tồn tại để issue_delivery có khoá ngoại; B1a1 chưa có compose nên
-    // tạo dòng tối thiểu nếu chưa có (ngày VN = hôm nay). Số đã có thì giữ nguyên.
-    db.prepare(
-      `INSERT INTO issue (issue_no, day_vn, closed_at, sent_at, created_at)
-       VALUES (?, ?, NULL, NULL, ?)
-       ON CONFLICT (issue_no) DO NOTHING`,
-    ).run(issueNo, vnDay(now, timezone), at);
-
+    // Chỉ gửi số ĐÃ CHỐT (kien-truc/06 §7: /b/<số> chỉ tồn tại từ lúc chốt, không
+    // có số rỗng). Chốt số là việc của B1c; lệnh này không tự tạo số.
     const issue = db
-      .prepare('SELECT sent_at FROM issue WHERE issue_no = ?')
-      .get(issueNo) as { sent_at: string | null } | undefined;
-    if (!issue) throw new Error(`Không tạo được số ${issueNo}`);
+      .prepare('SELECT sent_at, closed_at FROM issue WHERE issue_no = ?')
+      .get(issueNo) as { sent_at: string | null; closed_at: string | null } | undefined;
+    if (!issue) throw new Error(`Số ${issueNo} chưa có — chốt số trước khi gửi`);
+    if (issue.closed_at === null) throw new Error(`Số ${issueNo} chưa chốt — không gửi số chưa chốt`);
 
     const invitees = db
       .prepare('SELECT id, display_name, telegram_chat_id FROM invitee ORDER BY created_at, id')
