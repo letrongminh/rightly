@@ -96,3 +96,29 @@ export function isoOrEmpty(iso: string | null | undefined): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString();
 }
+
+/** Hai chữ viết tắt cho ô thực thể: "HubSpot Prospecting Agent" → "HP"; "APIZ" → "AP". */
+export function entityInitials(name: string | null | undefined): string {
+  const words = String(name ?? '')
+    .replace(/[()[\]{}"'“”‘’.,:;!?]/gu, ' ')
+    .split(/\s+/u)
+    .filter((word) => /\p{L}|\p{N}/u.test(word));
+  const [one, two] = words;
+  if (one === undefined) return '?';
+  const first = Array.from(one);
+  const letters = two !== undefined ? [first[0] ?? '', Array.from(two)[0] ?? ''] : first.slice(0, 2);
+  return letters.join('').toLocaleUpperCase('vi-VN');
+}
+
+/** Số tông màu của ô thực thể (bảng cố định `--av-0`…`--av-7` trong rightly.css). */
+export const AVATAR_TONES = 8;
+
+/** Tông màu tất định theo mã thực thể (FNV-1a), cùng thực thể luôn cùng màu. */
+export function avatarTone(key: string | null | undefined): number {
+  let hash = 0x811c9dc5;
+  for (const ch of String(key ?? '')) {
+    hash ^= ch.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash % AVATAR_TONES;
+}

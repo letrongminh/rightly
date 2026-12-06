@@ -1,6 +1,6 @@
 # Đưa giao diện prototype vào app thật (brainstorm)
 
-**Phiên bản:** 0.2 · **Ngày:** 06/12/2026 · **Trạng thái:** brainstorm đã qua outside voice (§7), chờ CPO chốt §6.
+**Phiên bản:** 0.3 · **Ngày:** 06/12/2026 · **Trạng thái:** CPO duyệt U1–U4 ngày 06/12/2026 và chọn **kiểu thẻ A** ở bước 0. V1 đã làm (DESIGN.md v0.2); V2 chờ lát C.
 **Yêu cầu:** CPO 06/12/2026: "Dù nội dung ở /prototype chưa tốt bằng bản app thật, UI/UX đẹp hơn, tốt hơn bản ở app thật nhiều. Brainstorm để đưa UI/UX của prototype vào app thật."
 **Bằng chứng:** ảnh chụp bản demo ngày 06/12/2026 (`/` và `/prototype`, 390 px và 1440 px). Nguồn sự thật: [`DESIGN.md`](../DESIGN.md) v0.1, quyết định G1–G9 và phát hiện F1–F12 ở [`kien-truc/07`](07-noi-dung-va-thiet-ke-ban-tin.md) §1 và §8, khung thời gian [`kien-truc/06`](06-lat-b-ban-tin.md) (số đầu 11/12, đóng băng D10 từ 15/12), lát C [`kien-truc/08`](08-lat-c-ba-tab.md).
 

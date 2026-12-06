@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers.js';
 import { getDb } from '../../db/server.ts';
 import { SESSION_COOKIE, demoLoginEnabled, readerOfSession } from '../../reader/session.ts';
+import { entityInitials } from '../../reader/format.ts';
 
 /**
  * Khung dùng chung của app đọc: đầu trang, chân trang, banner cookie (D8).
@@ -40,7 +41,16 @@ export async function SiteHeader(): Promise<ReactNode> {
             {THEME_ICON}
           </button>
           <a className="login-link" href="/dang-nhap" data-account-link>
-            {name ?? 'Đăng nhập'}
+            {name ? (
+              <>
+                <span className="account-initials" aria-hidden="true">
+                  {entityInitials(name)}
+                </span>
+                {name}
+              </>
+            ) : (
+              'Đăng nhập'
+            )}
           </a>
         </div>
       </div>

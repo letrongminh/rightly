@@ -1,7 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import { getCardRow, loadSnapshot, sameStoryCards } from './data.ts';
 import type { CardView } from './data.ts';
-import { escapeHtml, formatDate, isoOrEmpty, laneClass, laneLabel, clipWords } from './format.ts';
+import { avatarTone, entityInitials, escapeHtml, formatDate, isoOrEmpty, laneClass, laneLabel, clipWords } from './format.ts';
 import { THEME_INIT_SCRIPT } from './chrome.ts';
 
 /**
@@ -83,6 +83,12 @@ function metaHtml(card: CardView): string {
   return `<p class="meta"><span class="dot ${lane}" aria-hidden="true"></span><a href="/?lane=${encodeURIComponent(card.lane ?? '')}">${escapeHtml(laneLabel(card.lane))}</a><span class="sep">·</span><a href="/nguon#${encodeURIComponent(card.sourceId ?? '')}">${escapeHtml(card.sourceName)}</a><span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>`;
 }
 
+/** Ô chữ viết tắt + tên thực thể + meta (cùng khuôn với `Item`, DESIGN §6.1 v0.2). */
+function headHtml(card: CardView): string {
+  if (!card.entityName) return metaHtml(card);
+  return `<div class="card-head"><span class="avatar av-${avatarTone(card.entity_id)}" aria-hidden="true">${escapeHtml(entityInitials(card.entityName))}</span><div class="card-id"><p class="entity">${escapeHtml(card.entityName)}</p>${metaHtml(card)}</div></div>`;
+}
+
 function actionsHtml(card: CardView): string {
   const source = card.sourceUrl
     ? `<a class="act" href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" data-out data-card-id="${card.id}">Nguồn <span class="arrow" aria-hidden="true">↗</span></a>`
@@ -115,8 +121,8 @@ function detailContent(card: CardView, related: CardView[]): string {
     ? `<blockquote>“${escapeHtml(clipWords(card.sourceQuote, 300))}”<cite>Trích ${escapeHtml(card.sourceName)}</cite></blockquote>`
     : '';
   return `<main class="wrap detail" data-page="card" data-card="${card.id}">
-<article>
-${metaHtml(card)}
+<article class="detail-card">
+${headHtml(card)}
 <h1>${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</h1>
 ${body}
 ${insight}

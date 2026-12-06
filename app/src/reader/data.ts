@@ -66,6 +66,8 @@ export interface CardView extends CardRow {
   sourceUrl: string | null;
   sourceQuote: string | null;
   sourceDate: string | null;
+  /** Tên thực thể của thẻ (bảng `entity`); null nếu thực thể không còn. */
+  entityName: string | null;
   tags: string[];
   tagLabels: string[];
 }
@@ -184,6 +186,19 @@ function loadRecords(db: Db, recordIds: string[]): Map<string, SourceRecordRow> 
   return map;
 }
 
+function loadEntityNames(db: Db, entityIds: string[]): Map<string, string> {
+  const map = new Map<string, string>();
+  const unique = [...new Set(entityIds)].filter((id) => typeof id === 'string' && id.length > 0);
+  for (let start = 0; start < unique.length; start += 400) {
+    const chunk = unique.slice(start, start + 400);
+    const rows = db
+      .prepare(`SELECT id, name FROM entity WHERE id IN (${chunk.map(() => '?').join(', ')})`)
+      .all(...chunk) as Array<{ id: string; name: string }>;
+    for (const row of rows) map.set(row.id, row.name);
+  }
+  return map;
+}
+
 export function buildCardViews(
   db: Db,
   rows: CardRow[],
@@ -201,6 +216,7 @@ export function buildCardViews(
     allRecordIds.push(...ids);
   }
   const records = loadRecords(db, allRecordIds);
+  const entityNames = loadEntityNames(db, rows.map((row) => row.entity_id));
 
   const cards = rows.map((row): CardView => {
     const sourceIds = sourceIdsOfRecordIds(row.record_ids_json);
@@ -222,6 +238,7 @@ export function buildCardViews(
       // Dòng meta là ngày của NGUỒN (DESIGN §6.3), không phải lúc RIGHTLY đăng thẻ:
       // thẻ đăng tự động ngày 05/12 cho tin thầu ngày 02/12 phải ghi 02/12.
       sourceDate: primary?.published_at ?? linked?.published_at ?? row.published_at ?? null,
+      entityName: entityNames.get(row.entity_id) ?? null,
       tags,
       tagLabels: tags.map(tagLabel),
     };
@@ -274,6 +291,19 @@ export function latestClosedIssue(db: Db): IssueRow | null {
     )
     .get() as IssueRow | undefined;
   return row ?? null;
+}
+
+/** Các số đã chốt gần nhất, mới trước (cột phụ "Số gần đây"). */
+export function recentClosedIssues(db: Db, limit = 5): IssueRow[] {
+  return db
+    .prepare(
+      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
+         FROM issue
+        WHERE closed_at IS NOT NULL
+        ORDER BY issue_no DESC
+        LIMIT ?`,
+    )
+    .all(limit) as IssueRow[];
 }
 
 /** Số công khai: chỉ tồn tại khi đã chốt; chưa chốt/không có → null (trang trả 404). */

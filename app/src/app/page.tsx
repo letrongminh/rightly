@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { getDb } from '../db/server.ts';
 import { Item } from './components/Item.tsx';
-import { latestClosedIssue, loadSnapshot } from '../reader/data.ts';
+import { latestClosedIssue, loadSnapshot, recentClosedIssues } from '../reader/data.ts';
 import type { CardView } from '../reader/data.ts';
-import { LANE_LABELS, LANE_ORDER, laneClass, laneLabel, tagLabel } from '../reader/format.ts';
+import { LANE_LABELS, LANE_ORDER, formatDate, laneClass, laneLabel, tagLabel } from '../reader/format.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,10 +12,8 @@ export const metadata: Metadata = {
   title: { absolute: 'RIGHTLY Radar' },
 };
 
-interface RadarQuery {
-  lane?: string;
-  topic?: string;
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PER_LANE = 3;
 
 function readParam(value: string | string[] | undefined): string | null {
   if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -84,7 +82,7 @@ export default async function RadarPage({
       items = all.slice(1, 9);
     }
     const used = new Set([lead?.id, ...items.map((card) => card.id)]);
-    older = [...all.filter((card) => !used.has(card.id))].sort(byDateDesc).slice(0, 12);
+    older = [...all.filter((card) => !used.has(card.id))].sort(byDateDesc);
   }
 
   const laneCounts = countBy(all, (card) => card.lane);
@@ -92,7 +90,26 @@ export default async function RadarPage({
   for (const card of all) {
     for (const tag of card.tags) topicCounts.set(tag, (topicCounts.get(tag) ?? 0) + 1);
   }
+  const topicLatest = new Map<string, string>();
+  for (const card of all) {
+    for (const tag of card.tags) {
+      const at = card.sourceDate ?? card.published_at ?? '';
+      if (at > (topicLatest.get(tag) ?? '')) topicLatest.set(tag, at);
+    }
+  }
   const topics = [...topicCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const now = Date.now();
+  const fresh = all.filter((card) => {
+    const at = card.published_at ? Date.parse(card.published_at) : Number.NaN;
+    return Number.isFinite(at) && now - at <= DAY_MS;
+  }).length;
+  const issueCount = (lead ? 1 : 0) + items.length;
+  const laneGroups = LANE_ORDER.map((laneId) => ({
+    laneId,
+    total: laneCounts.get(laneId) ?? 0,
+    cards: older.filter((card) => card.lane === laneId).slice(0, PER_LANE),
+  })).filter((group) => group.total > 0);
+  const recent = recentClosedIssues(db, 5);
 
   const hasAnything = all.length > 0;
   const filterLabel = activeLane
@@ -101,105 +118,152 @@ export default async function RadarPage({
       ? `chủ đề ${tagLabel(activeTopic)}`
       : null;
 
-  return (
-    <main className="wrap" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
-      <h1 className="screen-label">
-        Radar ·{' '}
-        {new Intl.DateTimeFormat('vi-VN', {
-          timeZone: 'Asia/Ho_Chi_Minh',
-          weekday: 'long',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        }).format(new Date())}
-      </h1>
-      {filterLabel ? (
-        <div className="filter-status">
-          <span>Đang xem {filterLabel}</span>
-          <a href="/">Bỏ lọc</a>
-        </div>
-      ) : null}
+  const dateLabel = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date());
 
-      {!hasAnything ? (
-        snapshot.hidden.length > 0 ? (
-          <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
+  const topicStrip = topics.length > 0 ? (
+    <section className="topic-strip" aria-labelledby="topics">
+      <h2 className="section-title" id="topics">
+        Chủ đề đang nóng
+      </h2>
+      <p className="section-note">RIGHTLY gom theo nội dung, không theo tên công ty.</p>
+      <div className="topic-row" role="list">
+        {topics.slice(0, 8).map(([tag, count]) => (
+          <a key={tag} className="topic-card" role="listitem" href={`/?topic=${encodeURIComponent(tag)}`}>
+            <span className="topic-name">{tagLabel(tag)}</span>
+            <span className="topic-sub">
+              {count} tin · mới nhất {formatDate(topicLatest.get(tag) ?? null)}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+  return (
+    <div className="wrap wide radar-grid" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
+      <main className="radar-main">
+        <p className="screen-label">Radar · {dateLabel}</p>
+        {!filterLabel && hasAnything ? (
+          <>
+            <h1 className="market-title">Thị trường đang có gì?</h1>
+            <p className="market-state">
+              {latest ? `${issueCount} tin trong Số ${latest.issue_no}` : `${issueCount} tin nổi bật`}
+              {fresh > 0 ? ` · ${fresh} tin mới trong 24 giờ` : ''}
+              {` · ${all.length} tin trên Radar`}
+            </p>
+          </>
         ) : (
-          <div className="empty">
-            <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
-            {latest ? <a href={`/b/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
+          <h1 className="sr-only">Radar</h1>
+        )}
+        {filterLabel ? (
+          <div className="filter-status">
+            <span>Đang xem {filterLabel}</span>
+            <a href="/">Bỏ lọc</a>
           </div>
-        )
-      ) : filteredEmpty ? (
-        <div className="empty">
-          <p>Chưa có tin cho {filterLabel}.</p>
-          <a href="/">Bỏ lọc, xem Radar →</a>
-        </div>
-      ) : (
-        <>
-          <div className="feed">
-            {lead ? <Item card={lead} lead /> : null}
-            {items.map((card) => (
-              <Item key={card.id} card={card} />
+        ) : null}
+
+        {!hasAnything ? (
+          snapshot.hidden.length > 0 ? (
+            <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
+          ) : (
+            <div className="empty">
+              <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
+              {latest ? <a href={`/b/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
+            </div>
+          )
+        ) : filteredEmpty ? (
+          <div className="empty">
+            <p>Chưa có tin cho {filterLabel}.</p>
+            <a href="/">Bỏ lọc, xem Radar →</a>
+          </div>
+        ) : filterLabel ? (
+          <div className="feed cards">
+            {lead ? <Item card={lead} lead framed /> : null}
+            {[...items, ...older].map((card) => (
+              <Item key={card.id} card={card} framed />
             ))}
           </div>
-
-          <div className="filters" aria-label="Lọc tin">
-            <h2 id="lanes">Làn</h2>
-            <div className="chips" role="list" aria-labelledby="lanes">
-              {LANE_ORDER.filter((laneId) => (laneCounts.get(laneId) ?? 0) > 0).map((laneId) => (
-                <a
-                  key={laneId}
-                  className="chip"
-                  role="listitem"
-                  href={`/?lane=${laneId}`}
-                  aria-current={activeLane === laneId ? 'true' : undefined}
-                >
-                  <span className={`dot ${laneClass(laneId)}`} aria-hidden="true" />
-                  {LANE_LABELS[laneId]}
-                  <span className="n">{laneCounts.get(laneId) ?? 0} tin</span>
-                </a>
+        ) : (
+          <>
+            <div className="feed cards">
+              {lead ? <Item card={lead} lead framed /> : null}
+              {items.map((card) => (
+                <Item key={card.id} card={card} framed />
               ))}
             </div>
+
+            {topicStrip ? <div className="rail-dup">{topicStrip}</div> : null}
+
+            {laneGroups.map((group) =>
+              group.cards.length > 0 ? (
+                <section key={group.laneId} className="lane-section" aria-labelledby={`lane-${group.laneId}`}>
+                  <div className="section-head">
+                    <h2 className="section-title" id={`lane-${group.laneId}`}>
+                      <span className={`dot ${laneClass(group.laneId)}`} aria-hidden="true" />
+                      {LANE_LABELS[group.laneId]}
+                    </h2>
+                    <a className="see-all" href={`/?lane=${group.laneId}`}>
+                      Xem tất cả {group.total} tin <span aria-hidden="true">›</span>
+                    </a>
+                  </div>
+                  <div className="feed cards">
+                    {group.cards.map((card) => (
+                      <Item key={card.id} card={card} framed />
+                    ))}
+                  </div>
+                </section>
+              ) : null,
+            )}
             <p className="lane-empty">
               <span className="dot lane-demand" aria-hidden="true" />
-              {LANE_LABELS.demand} — Chưa có nguồn cho làn này
+              {LANE_LABELS.demand}: chưa có nguồn cho làn này
             </p>
+          </>
+        )}
+      </main>
 
-            {topics.length > 0 ? (
-              <>
-                <h2 id="topics">Chủ đề</h2>
-                <div className="chips" role="list" aria-labelledby="topics">
-                  {topics.map(([tag, count]) => (
-                    <a
-                      key={tag}
-                      className="chip"
-                      role="listitem"
-                      href={`/?topic=${encodeURIComponent(tag)}`}
-                      aria-current={activeTopic === tag ? 'true' : undefined}
-                    >
-                      {tagLabel(tag)}
-                      <span className="n">{count} tin</span>
-                    </a>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
-
-          {older.length > 0 ? (
-            <section aria-labelledby="older">
-              <h2 className="section-title" id="older">
-                Tin trước
-              </h2>
-              <div className="feed">
-                {older.map((card) => (
-                  <Item key={card.id} card={card} />
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </>
-      )}
-    </main>
+      <aside className="rail" aria-label="Cột phụ">
+        {recent.length > 0 ? (
+          <section className="rail-box" aria-labelledby="recent-issues">
+            <h2 id="recent-issues">Số gần đây</h2>
+            <ul>
+              {recent.map((issue) => (
+                <li key={issue.issue_no}>
+                  <a href={`/b/${issue.issue_no}`}>
+                    <span className="rail-title">
+                      Số {issue.issue_no} · {formatDate(issue.closed_at)}
+                    </span>
+                    {issue.intro_vi ? <span className="rail-sub">{issue.intro_vi}</span> : null}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {topics.length > 0 ? (
+          <section className="rail-box" aria-labelledby="rail-topics">
+            <h2 id="rail-topics">Chủ đề đang nóng</h2>
+            <ul>
+              {topics.slice(0, 6).map(([tag, count]) => (
+                <li key={tag}>
+                  <a href={`/?topic=${encodeURIComponent(tag)}`}>
+                    <span className="rail-title">{tagLabel(tag)}</span>
+                    <span className="rail-sub">
+                      {count} tin · mới nhất {formatDate(topicLatest.get(tag) ?? null)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </aside>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 # DESIGN.md — hệ thiết kế RIGHTLY (app đọc, lát B)
 
-**Phiên bản:** 0.1 · **Ngày:** 05/12/2026 · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
+**Phiên bản:** 0.2 · **Ngày:** 06/12/2026 · **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
 
 Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây thì theo prototype. Muốn lệch khỏi file này thì sửa file trước, rồi mới sửa giao diện.
 
@@ -48,6 +48,7 @@ Dùng biến CSS, không viết mã màu trực tiếp trong component.
 | `--good` / `--good-soft` | `#16794A` / `#E2F3EA` | `#65D79A` / `#173324` | trạng thái tốt |
 | `--warn` / `--warn-soft` | `#925600` / `#FBF0DD` | `#F0B354` / `#352810` | cảnh báo |
 | `--bad` / `--bad-soft` | `#B4232F` / `#FBE6E8` | `#FF8993` / `#3B1D24` | lỗi, tin đã gỡ |
+| `--av-0`…`--av-7` | `#2F45D8` `#7A3FD1` `#B4325A` `#A35200` `#0B7A6E` `#1F6FB2` `#5B6478` `#2E7D32` | như sáng | nền ô chữ viết tắt của thực thể; chữ trắng ≥ 5,1:1 trên mọi tông |
 | `--scrim` | `rgba(12,16,31,.46)` | `rgba(2,4,12,.68)` | nền sau sheet |
 
 - Chế độ tối theo `prefers-color-scheme`, ghi đè bằng `data-theme="light|dark"` trên `<html>`, như prototype.
@@ -70,7 +71,7 @@ Dùng biến CSS, không viết mã màu trực tiếp trong component.
 
 - Không dưới 13 px cho bất kỳ chữ nào người đọc cần đọc (prototype đang có 11 px: bỏ).
 - **Độ dài dòng:** khối đọc `max-width: 68ch` (60–70 ký tự). Màn rộng không kéo dài dòng chữ ra cả màn.
-- **Thứ bậc:** sự kiện là tiêu đề, tên thực thể nằm trong tiêu đề. Không có dòng tên thực thể đậm riêng phía trên tiêu đề (F5).
+- **Thứ bậc:** sự kiện là tiêu đề (F5). Tên thực thể nằm ở **dòng đầu của thẻ**, 15 px đậm vừa, cạnh ô chữ viết tắt; nhỏ hơn tiêu đề (CPO chọn kiểu A ở bước 0, 06/12/2026; kiểu "thực thể lớn làm tiêu đề" của prototype bị loại).
 - Tiêu đề tối đa 2 dòng trong danh sách, cắt ở ranh giới từ; trang tin không cắt.
 
 ## 5. Khoảng cách, bo góc, lớp
@@ -79,6 +80,7 @@ Dùng biến CSS, không viết mã màu trực tiếp trong component.
 - **Giữa hai tin:** 20–24 px, có `1px solid var(--line)`.
 - **Bo góc:** `--r-sm 10px` (chip, ô nhập), `--r-md 14px` (nút, khối nhỏ), `--r-lg 18px` (sheet), `--r-xl 24px` (hộp thoại lớn).
 - **Bóng:** `--shadow` (sheet, hộp thoại), `--shadow-small` (menu). Danh sách tin không có bóng.
+- **Thẻ trên Radar:** viền `1px solid var(--line)`, bo `--r-md`, nền `--surface`, cách nhau 12 px, đệm 16 px (≥ 768 px: 18 × 20 px). Bản tin `/b/<số>` giữ đường kẻ giữa tin (đọc như email).
 - **Đầu trang:** cao `--header-h: 56px`, dính trên cùng.
 
 ## 6. Thành phần
@@ -86,7 +88,8 @@ Dùng biến CSS, không viết mã màu trực tiếp trong component.
 ### 6.1. Một tin trong danh sách (`<article>`)
 
 ```
-● Sản phẩm · Product Hunt · 14/12/2026          ← meta, 13 px, muted; chấm màu làn
+[AP] APIZ                                       ← ô chữ viết tắt 40 px (--av-N theo mã thực thể) + tên thực thể 15 px
+     ● Sản phẩm · Product Hunt · 14/12/2026     ← meta, 13 px, muted; chấm màu làn
 Tiêu đề: sự kiện, chủ ngữ là thực thể ↗         ← <a href="/t/<card>">, 18–20 px
 Tóm tắt (≤ 220 ký tự)                           ← 16 px, ink
 Nhận định (≤ 160 ký tự), câu nối cá nhân ở cuối  ← 16 px, ink
@@ -95,6 +98,8 @@ Nguồn ↗ · Chia sẻ · Đáng đọc · Không hợp          ← hàng hà
 
 - Tiêu đề là `<a>` thật; không dùng `role="button"` trên cả khối (F1). Link nguồn là link thứ hai, `target="_blank" rel="noopener"`.
 - Số có nhãn ("12 người theo dõi"); trích dẫn cắt ở ranh giới câu (F12).
+- Ô chữ viết tắt: hai chữ đầu của hai từ đầu (một từ thì hai ký tự đầu), `aria-hidden` (tên đã có ở dòng chữ). Màu chọn tất định theo mã thực thể từ `--av-0…7`, không màu tuỳ ý. Thẻ không có thực thể thì không có ô.
+- Trang tin `/t/<thẻ>` dùng cùng đầu thẻ (ô + tên + meta) trên tiêu đề `<h1>`.
 
 ### 6.2. Tin chính
 
@@ -106,9 +111,15 @@ Một dòng mỗi tin: `Tên nguồn · ngày · ↗`. Bấm tên nguồn mở `
 
 ### 6.4. Đầu trang
 
-Logo chữ `RIGHTLY` bên trái; bên phải: nút chế độ sáng/tối, "Đăng nhập" (hay ảnh đại diện). Không tagline, không chip "Prototype" (G7).
+Logo chữ `RIGHTLY` bên trái; bên phải: nút chế độ sáng/tối, "Đăng nhập" (đã đăng nhập: vòng chữ viết tắt + tên; bảng `reader` không có ảnh). Từ 1180 px đầu trang rộng bằng khối Radar hai cột. Không tagline, không chip "Prototype" (G7).
 
-### 6.5. Chip làn và Chủ đề
+### 6.5. Câu trạng thái, khối theo làn, Chủ đề
+
+- Đầu Radar: nhãn "Radar · ngày", rồi `<h1>` "Thị trường đang có gì?" (không phải tagline, G7), rồi một dòng số thật: "N tin trong Số X · M tin mới trong 24 giờ · K tin trên Radar" (bỏ vế bằng 0).
+- Dưới các tin của số: "Chủ đề đang nóng" (thẻ cuộn ngang: tên, số tin, ngày mới nhất), rồi **một khối mỗi làn** có tin còn lại: tiêu đề làn + "Xem tất cả N tin ›" (`/?lane=`), 3 tin mới nhất. Làn chưa có nguồn: một dòng chữ.
+- Khi đang lọc (`?lane=`, `?topic=`): một danh sách, không có câu trạng thái và khối.
+
+Chip (trang khác vẫn dùng):
 
 Nằm dưới các tin của số hôm nay (G1). Chip cao ≥ 44 px vùng chạm (chip nhìn 32 px được, vùng chạm phải 44 px). Không xuống hai dòng trên màn rộng: cuộn ngang.
 
@@ -136,7 +147,8 @@ Trang dựng phía máy chủ (SSR), không skeleton.
 |---|---|
 | 390 px | một cột, lề 16 px |
 | 768 px | một cột, khối đọc 68ch giữa màn |
-| ≥ 1024 px | khối đọc 68ch; cột phụ bên phải (chủ đề, số gần đây) chỉ khi rộng ≥ 1180 px |
+| ≥ 1024 px | khối đọc 68ch |
+| ≥ 1180 px | Radar: khối đọc 68ch + cột phụ 320 px dính khi cuộn ("Số gần đây" có câu mở của số, "Chủ đề đang nóng"); dải chủ đề trong cột chính ẩn đi. Trang khác giữ một cột |
 
 Ảnh chụp kiểm mỗi lần đổi giao diện: 390 px, 1440 px, chế độ tối (AGENTS §3).
 
@@ -151,7 +163,9 @@ Trang dựng phía máy chủ (SSR), không skeleton.
 
 ## 10. Không làm
 
-- Thẻ xếp chồng có bóng cho danh sách tin.
+- Thẻ có bóng cho danh sách tin (viền 1px thì được, §5).
+- Tên thực thể lớn làm tiêu đề thẻ (kiểu B của bước 0).
+- Màu ô thực thể ngoài bảng `--av-*`.
 - Nhãn "Mới" trên mọi tin, chip "+0", số không nhãn.
 - Khối hay nhãn "Liên quan tới bạn".
 - Chữ dưới 13 px, dòng dài hơn 70 ký tự.
