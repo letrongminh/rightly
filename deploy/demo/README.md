@@ -11,4 +11,6 @@ Cập nhật bản mới (từ gốc repo, sau khi commit): `deploy/demo/update.
 
 Tài khoản: `/dang-nhap` có nút "Vào bằng tài khoản demo" (chỉ khi có `RIGHTLY_DEMO_PASSWORD`); tên hiển thị đặt bằng `RIGHTLY_DEMO_READER_NAME` (mặc định "CPO RIGHTLY"). Phiên 30 ngày, cookie HttpOnly; phản hồi Đáng đọc / Không hợp ghi vào `card_feedback`. Google OAuth là B2b.
 
-Container khởi động lại thì hai vòng lặp mất: chạy lại `nohup setsid /opt/rightly/run-web.sh &` và `run-tunnel.sh`. Chưa có worker, chưa bật lịch 06:00 (cần duyệt pháp lý từng nguồn, AGENTS §6).
+- `/opt/rightly/run-worker.sh`: worker (vòng lặp, log `/opt/rightly/logs/worker.log`). Mỗi tick: đồng bộ bản khai, đặt lịch (nguồn chưa duyệt pháp lý bị cổng chặn nên không lấy dữ liệu, không cần token Apify), chốt số 07:45, câu mở số (vai Publisher, khoá FPT ở `/root/.config/rightly/fpt.env` chmod 600), xoá dữ liệu người đọc quá hạn. Log `missing_token` của settle-cost mỗi giờ là bình thường khi chưa có token Apify.
+
+Container khởi động lại thì các vòng lặp mất: chạy lại `nohup setsid /opt/rightly/run-web.sh &`, `run-worker.sh` và `run-tunnel.sh` (tunnel mới có địa chỉ mới). Worker chết bất thường giữ khoá tối đa 2 phút rồi tự nhả. Lịch lấy dữ liệu 06:00 vẫn tắt cho tới khi CPO duyệt pháp lý từng nguồn (AGENTS §6).
