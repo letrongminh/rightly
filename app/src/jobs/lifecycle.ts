@@ -169,12 +169,25 @@ export function markCardsRemoved(
 export function deleteCards(db: Db, cardIds: number[]): void {
   if (cardIds.length === 0) return;
   deleteCardIndexes(db, cardIds);
-  // Danh sách Lưu của người đọc (011) trỏ tới thẻ: dọn trước để khoá ngoại không chặn DSAR.
-  const unsave = db.prepare('DELETE FROM saved_card WHERE card_id = ?');
-  const stmt = db.prepare('DELETE FROM card WHERE id = ?');
+  // Mọi bảng trỏ tới `card` phải được dọn trước, nếu không khoá ngoại chặn DSAR (E2-S1):
+  //  - dữ liệu người đọc gắn với thẻ: xoá (phản hồi, lưu, link chia sẻ, câu nối cá nhân);
+  //  - vị trí trong số và đính chính: xoá (thẻ không còn tồn tại để hiện);
+  //  - lượt đọc, đề xuất chọn, lượt viết: giữ dòng (số liệu, truy vết) nhưng bỏ mã thẻ.
+  // `agent_action.card_id` không có khoá ngoại và bảng chỉ thêm: không đụng.
+  const steps = [
+    'DELETE FROM card_feedback WHERE card_id = ?',
+    'DELETE FROM saved_card WHERE card_id = ?',
+    'DELETE FROM share_link WHERE card_id = ?',
+    'DELETE FROM personal_clause WHERE card_id = ?',
+    'DELETE FROM issue_correction WHERE card_id = ?',
+    'DELETE FROM issue_card WHERE card_id = ?',
+    'UPDATE read_event SET card_id = NULL WHERE card_id = ?',
+    'UPDATE selection_proposal SET card_id = NULL WHERE card_id = ?',
+    'UPDATE compose_batch SET card_id = NULL WHERE card_id = ?',
+    'DELETE FROM card WHERE id = ?',
+  ].map((sql) => db.prepare(sql));
   for (const id of cardIds) {
-    unsave.run(id);
-    stmt.run(id);
+    for (const step of steps) step.run(id);
   }
 }
 

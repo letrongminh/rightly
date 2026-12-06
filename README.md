@@ -13,6 +13,7 @@
 | **[`PRD.md`](PRD.md)** | Sản phẩm là gì, vì sao là **một** sản phẩm? | Brand tóm tắt, định vị, ba tầng + nền tảng, hợp đồng bàn giao giữa tầng, chỉ số, luật ID, dẫn nguồn |
 | **[`ROADMAP.md`](ROADMAP.md)** | Đang ở đâu, khi nào mở giai đoạn tiếp? | Giai đoạn và cổng chỉ số, cổng nội bộ Pipeline, **sổ trạng thái 137 yêu cầu**, quyết định chờ, kill criteria |
 | **[`KIEN-TRUC.md`](KIEN-TRUC.md)** | Xây thế nào? | Kiến trúc 4 lớp, xương sống dữ liệu, luật chung, luồng chính, chi phí, nợ kiến trúc |
+| **[`planning/`](planning/README.md)** | Đang làm gì? | EPIC (kết quả sản phẩm) và Story (lát ≤ 1 phiên) với trạng thái; làm việc theo đây từ 06/12/2026 |
 | **[`DESIGN.md`](DESIGN.md)** | Trông thế nào? | Hệ thiết kế app đọc: token màu sáng/tối, chữ, khoảng cách, thành phần, trạng thái, tiếp cận; màn chính tên Radar |
 
 ## Phần chi tiết (thuộc ba tài liệu trên)
