@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cookies } from 'next/headers.js';
 import { getDb } from '../../db/server.ts';
-import { SESSION_COOKIE, readerOfSession } from '../../reader/session.ts';
+import { SESSION_COOKIE, demoLoginEnabled, readerOfSession } from '../../reader/session.ts';
 
 /**
  * Khung dùng chung của app đọc: đầu trang, chân trang, banner cookie (D8).
@@ -56,6 +56,9 @@ export function SiteFooter(): ReactNode {
           <a href="/">Radar</a>
           <a href="/nguon">Nguồn</a>
           <a href="/chinh-sach">Chính sách riêng tư</a>
+          {demoLoginEnabled() && process.env.RIGHTLY_PROTOTYPE_FILE ? (
+            <a href="/prototype">Prototype đầy đủ</a>
+          ) : null}
         </nav>
       </div>
     </footer>

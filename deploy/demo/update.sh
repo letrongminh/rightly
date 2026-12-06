@@ -6,7 +6,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d /tmp/rightly-deploy.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
-git archive --format=tar.gz -o "$WORK/src.tgz" HEAD app config scripts
+git archive --format=tar.gz -o "$WORK/src.tgz" HEAD app config scripts prototype/rightly.html
 SFTP=(sftp -q -o PubkeyAuthentication=no -P 26748 root@nl1.nodaroo.fun)
 {
   echo "put $WORK/src.tgz /opt/rightly/upload/src.tgz"
