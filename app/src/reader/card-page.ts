@@ -96,8 +96,9 @@ function actionsHtml(card: CardView): string {
   return `<div class="actions">
   ${source}
   <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
-  <button class="act" type="button" disabled title="Cần đăng nhập" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">Đáng đọc</button>
-  <button class="act" type="button" disabled title="Cần đăng nhập" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
+  <button class="act" type="button" data-save data-card-id="${card.id}" aria-pressed="false">Lưu</button>
+  <button class="act" type="button" aria-disabled="true" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">Đáng đọc</button>
+  <button class="act" type="button" aria-disabled="true" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
 </div>`;
 }
 
@@ -107,30 +108,49 @@ function relatedHtml(cards: CardView[]): string {
     .map(
       (card) => `<li>
   <p class="meta"><span class="dot ${laneClass(card.lane)}" aria-hidden="true"></span>${escapeHtml(laneLabel(card.lane))}<span class="sep">·</span>${escapeHtml(card.sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>
-  <a class="title-link" href="/t/${card.id}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</a>
+  <a class="title-link" href="/t/${card.id}" data-open-card="${card.id}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</a>
 </li>`,
     )
     .join('');
   return `<section aria-labelledby="same-story"><h2 class="section-title" id="same-story">Tin cùng chuyện</h2><ul class="related">${items}</ul></section>`;
 }
 
-function detailContent(card: CardView, related: CardView[]): string {
+/** Phần thân của một tin, dùng chung cho trang `/t` và ngăn chi tiết (`?manh=1`). */
+function detailArticle(card: CardView, related: CardView[], titleId: string): string {
   const body = card.body_vi ? `<p class="summary">${escapeHtml(card.body_vi)}</p>` : '';
   const insight = card.consequence_vi ? `<p class="insight">${escapeHtml(card.consequence_vi)}</p>` : '';
   const quote = card.sourceQuote
     ? `<blockquote>“${escapeHtml(clipWords(card.sourceQuote, 300))}”<cite>Trích ${escapeHtml(card.sourceName)}</cite></blockquote>`
     : '';
-  return `<main class="wrap detail" data-page="card" data-card="${card.id}">
-<article class="detail-card">
+  return `<article class="detail-card" data-card-item="${card.id}">
 ${headHtml(card)}
-<h1>${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</h1>
+<h1 id="${titleId}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</h1>
 ${body}
 ${insight}
 ${quote}
 ${actionsHtml(card)}
 </article>
-${relatedHtml(related)}
+${relatedHtml(related)}`;
+}
+
+function detailContent(card: CardView, related: CardView[]): string {
+  return `<main class="wrap detail" data-page="card" data-card="${card.id}">
+${detailArticle(card, related, 'card-title')}
 </main>`;
+}
+
+/**
+ * Mảnh HTML cho ngăn chi tiết (kien-truc/09 §8): không `<main>`, không khung trang.
+ * Mọi chữ đã qua `escapeHtml`; trình duyệt vẫn lọc `<script>` trước khi chèn.
+ */
+function detailFragment(card: CardView, related: CardView[]): string {
+  return `<div class="detail drawer-detail" data-card="${card.id}" data-title="${escapeHtml(card.headline_vi ?? 'Tin')}">
+${detailArticle(card, related, 'drawer-title')}
+</div>`;
+}
+
+function fragmentMessage(text: string): string {
+  return `<div class="detail drawer-detail" data-gone="1"><p class="note">${escapeHtml(text)}</p></div>`;
 }
 
 function goneContent(): string {
@@ -177,13 +197,19 @@ export function handleCardRequest(
 ): Response {
   const url = new URL(requestUrl);
   const signed = url.searchParams.get('r') !== null;
-  const security: Record<string, string> = signed
-    ? { 'referrer-policy': 'no-referrer', 'cache-control': 'private, no-store' }
-    : { 'cache-control': 'public, max-age=30, s-maxage=30' };
+  // Mảnh cho ngăn chi tiết: không cache (Biên tập có thể Gỡ bất cứ lúc nào), không index.
+  const partial = url.searchParams.get('manh') === '1';
+  const security: Record<string, string> = partial
+    ? { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' }
+    : signed
+      ? { 'referrer-policy': 'no-referrer', 'cache-control': 'private, no-store' }
+      : { 'cache-control': 'public, max-age=30, s-maxage=30' };
+  const page = (title: string, content: string, fragment: string, noindex: boolean): string =>
+    partial ? fragment : docShell({ title, noindex, content });
 
   if (!/^\d+$/.test(rawCard)) {
     return htmlResponse(
-      docShell({ title: 'Không tìm thấy tin · RIGHTLY Radar', noindex: true, content: missingContent() }),
+      page('Không tìm thấy tin · RIGHTLY Radar', missingContent(), fragmentMessage('Không tìm thấy tin này.'), true),
       404,
       security,
     );
@@ -193,14 +219,14 @@ export function handleCardRequest(
   const row = getCardRow(db, id);
   if (!row) {
     return htmlResponse(
-      docShell({ title: 'Không tìm thấy tin · RIGHTLY Radar', noindex: true, content: missingContent() }),
+      page('Không tìm thấy tin · RIGHTLY Radar', missingContent(), fragmentMessage('Không tìm thấy tin này.'), true),
       404,
       security,
     );
   }
   if (row.status === 'removed') {
     return htmlResponse(
-      docShell({ title: 'Tin đã được gỡ · RIGHTLY Radar', noindex: true, content: goneContent() }),
+      page('Tin đã được gỡ · RIGHTLY Radar', goneContent(), fragmentMessage('Tin này đã được gỡ khỏi Radar.'), true),
       410,
       security,
     );
@@ -210,13 +236,14 @@ export function handleCardRequest(
   const card = snapshot.cards.find((candidate) => candidate.id === id);
   if (!card || !snapshot.visible.some((candidate) => candidate.id === id)) {
     return htmlResponse(
-      docShell({ title: 'Không tìm thấy tin · RIGHTLY Radar', noindex: true, content: missingContent() }),
+      page('Không tìm thấy tin · RIGHTLY Radar', missingContent(), fragmentMessage('Không tìm thấy tin này.'), true),
       404,
       security,
     );
   }
 
   const related = sameStoryCards(snapshot, card.story_id, card.id);
+  if (partial) return htmlResponse(detailFragment(card, related), 200, security);
   const sourceIndexPublic = card.sourceIds.every(
     (sourceId) => snapshot.sourceMap.get(sourceId)?.flags.publicIndex === true,
   );

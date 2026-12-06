@@ -32,6 +32,10 @@ export async function SiteHeader(): Promise<ReactNode> {
           RIGHTLY
         </a>
         <div className="header-actions">
+          {/* Hiện khi trình duyệt có tin đã lưu (/rightly-ui.js đặt số và ?ids=). */}
+          <a className="saved-link" href="/da-luu" data-saved-link hidden>
+            Đã lưu <span className="n" data-saved-count />
+          </a>
           <button
             className="icon-btn"
             type="button"

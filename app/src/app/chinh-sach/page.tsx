@@ -38,6 +38,15 @@ export default function PrivacyPage() {
           <li>
             <code>rightly-theme</code>: chế độ sáng/tối bạn chọn, lưu trong trình duyệt (localStorage).
           </li>
+          <li>
+            <code>rightly-saved-v1</code>: các tin bạn bấm &quot;Lưu&quot;, tối đa 200, chỉ lưu trong trình duyệt
+            (localStorage), không gửi về máy chủ. Xoá bằng cách bỏ Lưu hoặc xoá dữ liệu trang.
+          </li>
+          <li>
+            <code>rightly-read-v1</code>: các tin bạn đã mở, tối đa 500, để làm mờ tin đã đọc; chỉ trong trình duyệt,
+            không gửi về máy chủ. Nếu bạn chọn &quot;Không&quot; ở thông báo cookie, danh sách này chỉ giữ tới khi đóng
+            tab (sessionStorage).
+          </li>
         </ul>
 
         <h2>Thời hạn lưu</h2>

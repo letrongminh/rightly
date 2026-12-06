@@ -146,8 +146,9 @@ export default async function RadarPage({
   ) : null;
 
   return (
-    <div className="wrap wide radar-grid" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
-      <main className="radar-main">
+    <div className="wrap wide radar-grid">
+      {/* data-page/data-issue phải nằm trên <main>: beacon đọc `main[data-page]` (rightly-ui.js). */}
+      <main className="radar-main" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
         <p className="screen-label">Radar · {dateLabel}</p>
         {!filterLabel && hasAnything ? (
           <>

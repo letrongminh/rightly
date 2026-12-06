@@ -1,6 +1,6 @@
 # DESIGN.md — hệ thiết kế RIGHTLY (app đọc, lát B)
 
-**Phiên bản:** 0.2 · **Ngày:** 06/12/2026 · **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
+**Phiên bản:** 0.3 · **Ngày:** 06/12/2026 · **Đổi ở 0.3:** tương tác V1b (`kien-truc/09` §8, CPO chốt 06/12/2026): cả khối thẻ là một link, mở tin trong ngăn chi tiết, Đã đọc làm mờ, Lưu trong trình duyệt + trang `/da-luu`, lời mời đăng nhập cho khách bấm phản hồi (§6.8). **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
 
 Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây thì theo prototype. Muốn lệch khỏi file này thì sửa file trước, rồi mới sửa giao diện.
 
@@ -96,7 +96,8 @@ Nhận định (≤ 160 ký tự), câu nối cá nhân ở cuối  ← 16 px, i
 Nguồn ↗ · Chia sẻ · Đáng đọc · Không hợp          ← hàng hành động, mỗi mục ≥ 44 px
 ```
 
-- Tiêu đề là `<a>` thật; không dùng `role="button"` trên cả khối (F1). Link nguồn là link thứ hai, `target="_blank" rel="noopener"`.
+- **Cả khối** (ô thực thể, tên, meta, tiêu đề, tóm tắt, nhận định) là **một** `<a href="/t/<thẻ>">` thật, `aria-labelledby` trỏ tới tiêu đề (F1: link thật, không `role="button"`). Không lồng link khác bên trong: làn và nguồn ở dòng meta là chữ thường (lọc làn ở khối theo làn, nguồn ở trang tin). Hàng hành động nằm ngoài link; link Nguồn `target="_blank" rel="noopener"`.
+- Hàng hành động: **Nguồn ↗ · Chia sẻ · Lưu · Đáng đọc · Không hợp**, một dòng ở 390 px.
 - Số có nhãn ("12 người theo dõi"); trích dẫn cắt ở ranh giới câu (F12).
 - Ô chữ viết tắt: hai chữ đầu của hai từ đầu (một từ thì hai ký tự đầu), `aria-hidden` (tên đã có ở dòng chữ). Màu chọn tất định theo mã thực thể từ `--av-0…7`, không màu tuỳ ý. Thẻ không có thực thể thì không có ô.
 - Trang tin `/t/<thẻ>` dùng cùng đầu thẻ (ô + tên + meta) trên tiêu đề `<h1>`.
@@ -122,6 +123,15 @@ Logo chữ `RIGHTLY` bên trái; bên phải: nút chế độ sáng/tối, "Đ�
 Chip (trang khác vẫn dùng):
 
 Nằm dưới các tin của số hôm nay (G1). Chip cao ≥ 44 px vùng chạm (chip nhìn 32 px được, vùng chạm phải 44 px). Không xuống hai dòng trên màn rộng: cuộn ngang.
+
+### 6.8. Đọc và thao tác (V1b)
+
+- **Ngăn chi tiết:** bấm thường vào thẻ trên Radar, `/b/<số>`, `/da-luu` mở tin trong ngăn (≥ 768 px: ngăn phải rộng tối đa 560 px; < 768 px: sheet đáy cao 92dvh, bo trên `--r-lg`), nền mờ `--scrim`, nền phía sau `inert`. Thanh trên: ‹ Tin trước · Tin sau › (theo thứ tự trên trang) · Mở trang · ✕. Địa chỉ đổi sang `/t/<thẻ>` chuẩn (không mang `?r=`); Back, Esc, ✕, bấm nền đều đóng; tiêu điểm vào ngăn, bẫy Tab, đóng thì về đúng thẻ đã mở. ⌘/Ctrl/Shift/chuột giữa, không có JS, hay tải lỗi: mở trang `/t` như cũ. Nội dung lấy từ `/t/<thẻ>?manh=1` (mảnh không `<main>`, `no-store`, `noindex`); tin đã gỡ: báo trong ngăn và ẩn thẻ khỏi danh sách.
+- **Đo:** ngăn mở ≥ 5 giây khi tab đang xem mới gửi `card_open` (một lần mỗi tin mỗi lần tải trang), giống trang `/t`.
+- **Đã đọc:** mở tin (ngăn hay trang) hoặc bấm Nguồn. Chỉ làm mờ: tiêu đề và tên `--muted`, nền thẻ `--surface-2`; không ẩn, không đổi thứ tự. Lưu trong trình duyệt (`rightly-read-v1`, 500 mã); người chọn "Không" ở banner cookie thì chỉ giữ trong tab.
+- **Lưu:** nút "Lưu" / "Đã lưu" (`aria-pressed`), toast xác nhận; danh sách trong trình duyệt (`rightly-saved-v1`, 200 mã, không gửi máy chủ); đầu trang hiện "Đã lưu N" khi có; `/da-luu?ids=` dựng phía máy chủ các tin còn công khai theo thứ tự lưu, `noindex`.
+- **Khách bấm Đáng đọc / Không hợp:** nút mang `aria-disabled="true"` (không `disabled`, để còn bấm được), bấm mở lời mời nhỏ "Đăng nhập để RIGHTLY học từ lựa chọn của bạn" (Đăng nhập · Để sau), Esc đóng.
+- **Toast** một chỗ, `role=status`, trên mọi lớp; mở lời mời thì ẩn toast.
 
 ### 6.6. Banner đồng ý cookie (D8)
 
@@ -164,6 +174,8 @@ Trang dựng phía máy chủ (SSR), không skeleton.
 ## 10. Không làm
 
 - Thẻ có bóng cho danh sách tin (viền 1px thì được, §5).
+- Link lồng trong link thẻ; nút `disabled` im lặng cho khách.
+- Ẩn hay hạ thứ hạng tin đã đọc trong cửa sổ đo.
 - Tên thực thể lớn làm tiêu đề thẻ (kiểu B của bước 0).
 - Màu ô thực thể ngoài bảng `--av-*`.
 - Nhãn "Mới" trên mọi tin, chip "+0", số không nhãn.

@@ -4,6 +4,7 @@ import { upsertSource } from '../src/db/repo.ts';
 import { handleCardRequest } from '../src/reader/card-page.ts';
 import { loadSnapshot, recentClosedIssues } from '../src/reader/data.ts';
 import { AVATAR_TONES, avatarTone, entityInitials } from '../src/reader/format.ts';
+import { MAX_SAVED_IDS, parseSavedIds } from '../src/reader/saved.ts';
 import { createTempDb } from './helpers.ts';
 
 /** V1 lớp thị giác (kien-truc/09): ô thực thể, tên thực thể, số gần đây. */
@@ -74,7 +75,7 @@ test('CardView có tên thực thể; trang tin có ô chữ viết tắt + tên
   const html = await handleCardRequest(db, 'http://localhost/t/9', '9').text();
   assert.match(html, /class="avatar av-\d" aria-hidden="true">AP</);
   assert.match(html, /<p class="entity">APIZ<\/p>/);
-  assert.match(html, /<h1>APIZ ra mắt khoá API<\/h1>/);
+  assert.match(html, /<h1 id="card-title">APIZ ra mắt khoá API<\/h1>/);
 });
 
 test('recentClosedIssues: chỉ số đã chốt, mới trước, có giới hạn', (t) => {
@@ -93,4 +94,54 @@ test('recentClosedIssues: chỉ số đã chốt, mới trước, có giới h�
     recentClosedIssues(db, 1).map((issue) => issue.issue_no),
     [2],
   );
+});
+
+/* ---------- V1b: ngăn chi tiết, Lưu (kien-truc/09 §8) ---------- */
+
+test('mảnh ngăn chi tiết (?manh=1): không <main>, không khung trang, no-store + noindex, có nút Lưu', async (t) => {
+  const { db } = createTempDb(t);
+  seed(db);
+  const response = handleCardRequest(db, 'http://localhost/t/9?manh=1', '9');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+  const html = await response.text();
+  assert.doesNotMatch(html, /<main|<html|<script/);
+  assert.match(html, /data-title="APIZ ra mắt khoá API"/);
+  assert.match(html, /<h1 id="drawer-title">APIZ ra mắt khoá API<\/h1>/);
+  assert.match(html, /data-save data-card-id="9"/);
+  assert.match(html, /aria-disabled="true" data-feedback="worth"/);
+  assert.doesNotMatch(html, /\sdisabled\s/);
+});
+
+test('mảnh ngăn chi tiết: tin đã gỡ 410, không có 404, đều là mảnh (không trang đầy đủ)', async (t) => {
+  const { db } = createTempDb(t);
+  seed(db);
+  db.prepare(`UPDATE card SET status = 'removed', removed_at = ? WHERE id = 9`).run(AT);
+  const gone = handleCardRequest(db, 'http://localhost/t/9?manh=1', '9');
+  assert.equal(gone.status, 410);
+  const goneHtml = await gone.text();
+  assert.match(goneHtml, /data-gone="1"/);
+  assert.doesNotMatch(goneHtml, /<html/);
+  const missing = handleCardRequest(db, 'http://localhost/t/999?manh=1', '999');
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /data-gone="1"/);
+});
+
+test('trang /t đầy đủ vẫn như cũ: có <main data-page="card">, cache công khai khi không ký', async (t) => {
+  const { db } = createTempDb(t);
+  seed(db);
+  const response = handleCardRequest(db, 'http://localhost/t/9', '9');
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=30, s-maxage=30');
+  const html = await response.text();
+  assert.match(html, /<main class="wrap detail" data-page="card" data-card="9">/);
+  assert.match(html, /<h1 id="card-title">/);
+});
+
+test('parseSavedIds: chỉ số nguyên dương, bỏ trùng, giữ thứ tự, có trần', () => {
+  assert.deepEqual(parseSavedIds('3,1,3,abc,-2,0,2'), [3, 1, 2]);
+  assert.deepEqual(parseSavedIds(undefined), []);
+  assert.deepEqual(parseSavedIds(['5,6', '7']), [5, 6]);
+  const many = Array.from({ length: 300 }, (_, i) => String(i + 1)).join(',');
+  assert.equal(parseSavedIds(many).length, MAX_SAVED_IDS);
 });
