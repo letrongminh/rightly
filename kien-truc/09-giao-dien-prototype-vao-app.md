@@ -1,6 +1,6 @@
 # Đưa giao diện prototype vào app thật (brainstorm)
 
-**Phiên bản:** 0.3 · **Ngày:** 06/12/2026 · **Trạng thái:** CPO duyệt U1–U4 ngày 06/12/2026 và chọn **kiểu thẻ A** ở bước 0. V1 đã làm (DESIGN.md v0.2); V2 chờ lát C.
+**Phiên bản:** 0.5 · **Ngày:** 06/12/2026 · **Trạng thái:** V1 (kiểu thẻ A) và V1b (§8) đã làm; DESIGN.md v0.3. V2 chờ lát C.
 **Yêu cầu:** CPO 06/12/2026: "Dù nội dung ở /prototype chưa tốt bằng bản app thật, UI/UX đẹp hơn, tốt hơn bản ở app thật nhiều. Brainstorm để đưa UI/UX của prototype vào app thật."
 **Bằng chứng:** ảnh chụp bản demo ngày 06/12/2026 (`/` và `/prototype`, 390 px và 1440 px). Nguồn sự thật: [`DESIGN.md`](../DESIGN.md) v0.1, quyết định G1–G9 và phát hiện F1–F12 ở [`kien-truc/07`](07-noi-dung-va-thiet-ke-ban-tin.md) §1 và §8, khung thời gian [`kien-truc/06`](06-lat-b-ban-tin.md) (số đầu 11/12, đóng băng D10 từ 15/12), lát C [`kien-truc/08`](08-lat-c-ba-tab.md).
 
@@ -84,6 +84,45 @@ Số đầu 11/12; đo 11–25/12; D10: tính năng người đọc ra **trướ
 | U2 | Thẻ: thực thể ở dòng đầu + tiêu đề sự kiện (giữ F5), hay thực thể lớn như prototype (mở lại F5)? | **Chọn sau khi xem ảnh bước 0** |
 | U3 | V1 ra khi nào? | **Trước 11/12**, lùi sang 12–14/12 nếu chạm việc của số đầu |
 | U4 | Nhãn quan hệ, ô tìm, hộp hồ sơ, menu "…", khung tab để đợt V2 cùng lát C? | **Có** (chưa dựng an toàn được trước 11/12, §2, §3) |
+
+## 8. Tương tác: đọc tin và thao tác (V1b)
+
+CPO 06/12/2026: "UX sản phẩm khi đọc tin hay thao tác trên app cũng nên học prototype". V1 chỉ đổi **vẻ ngoài**; phần này đổi **cách dùng**.
+
+### 8.1. Prototype làm gì mà app chưa có
+
+| # | Prototype (`prototype/rightly.html`) | App hiện tại |
+|---|---|---|
+| T1 | Bấm thẻ **mở ngăn chi tiết** (ngăn bên phải trên màn rộng, sheet đáy trên điện thoại), danh sách vẫn ở sau; Esc đóng, bẫy tiêu điểm (`renderDetail` `:2459`, phím `:2963`) | Bấm tiêu đề **rời trang** sang `/t/<thẻ>`; quay lại thì mất vị trí cuộn trên điện thoại |
+| T2 | **Đã đọc**: thẻ mờ tên, mất nhãn mới; xếp hạng hạ thẻ đã đọc; công tắc "Ẩn thẻ đã đọc" (`markRead` `:2439`) | Không có; đọc rồi vẫn trông như chưa |
+| T3 | **Toast** xác nhận mọi thao tác ("Đã lưu thẻ", "Đã bỏ lưu") (`toast` `:2243`) | Bấm Đáng đọc chỉ đổi trạng thái nút; Chia sẻ không báo gì khi đã chép link |
+| T4 | **Lưu** (bookmark) trên thẻ và trong ngăn; danh sách đã lưu trong menu tài khoản | Không có |
+| T5 | Thú vị / Không thú vị trong menu "…" | Đáng đọc / Không hợp là nút rời, **tắt với khách** (bấm không có gì xảy ra) |
+| T6 | ⌘K tìm, Enter mở kết quả đầu (`:2668`) | Không có (V2, §3) |
+| T7 | Theo dõi (mắt) + số người theo dõi trên thẻ | Không có (lát C) |
+
+### 8.2. Đề xuất V1b (trước 15/12, ~1,5–2 phiên, không migration)
+
+1. **Ngăn chi tiết (T1), tăng cường từ link thật.** Cả khối thẻ là `<a href="/t/<thẻ>">` (F1, CPO chốt I1b). Script chặn **bấm thường** (không chặn ⌘/Ctrl/Shift/chuột giữa), tải `/t/<thẻ>?manh=1` (chế độ mảnh mới của route handler: khối `<article>` + "Tin cùng chuyện", không `<main>`), mở ngăn: ≥ 768 px ngăn phải 520 px, < 768 px sheet đáy cao 92 %; `history.pushState` sang `/t/<thẻ>` (Back đóng ngăn, chép link ra đúng trang tin), Esc và nút ✕ đóng, bẫy tiêu điểm, trả tiêu điểm về tiêu đề đã bấm, khoá cuộn nền, `prefers-reduced-motion` tắt trượt. Lỗi tải hay không có JS → đi trang `/t` như cũ. **Đo không đổi nghĩa:** ngăn mở ≥ 5 giây gửi đúng beacon `card_open` như trang `/t` (`rightly-ui.js:289`), Nguồn ↗ trong ngăn vẫn gửi `card_click_out`.
+2. **Đã đọc (T2).** Mở ngăn/trang tin hay bấm Nguồn = đã đọc (không dùng "nhìn thấy 1,5 giây" như prototype: thấy không phải đọc). Lưu trong trình duyệt (`localStorage` `rightly-read-v1`, tối đa 500 mã, không gửi máy chủ, không cần đồng ý cookie vì không theo dõi). Thẻ đã đọc: tiêu đề màu `--muted`, viền nhạt. Không hạ thứ hạng, không ẩn (thứ tự số là của Publisher; ẩn làm phép đo khó đọc).
+3. **Toast (T3)** một chỗ, `aria-live="polite"`, tự tắt 4 giây: "Đã ghi: Đáng đọc · Hoàn tác", "Đã chép link", "Đã lưu". Hoàn tác gọi lại API sẵn có.
+4. **Khách bấm Đáng đọc / Không hợp (T5):** nút không còn tắt im lặng; bấm mở sheet nhỏ "Đăng nhập để RIGHTLY học từ lựa chọn của bạn" + link `/dang-nhap`. Giữ hai nút rời (không gom vào "…": khách là đa số người đọc, nút lộ ra là tín hiệu đo chính).
+5. **Lưu (T4), CPO chốt làm ngay (§8.4 I3):** nút "Lưu" trên thẻ và trong ngăn, lưu trong trình duyệt; trang `/da-luu?ids=` dựng phía máy chủ các tin còn công khai (không cần API mới). Đồng bộ theo tài khoản để lát C (cần bảng mới).
+
+### 8.3. Để V2 (sau 25/12, cùng lát C)
+
+⌘K (T6, cần lọc tin đã gỡ), Theo dõi (T7, C3), menu "…", bộ lọc nâng cao và "Ẩn thẻ đã đọc", phím j/k, Lưu đồng bộ tài khoản.
+
+### 8.4. Cần CPO chốt
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| I1 | Mở tin trong ngăn (T1), giữ `/t` cho link chia sẻ và khi không có JS? | **Chốt: Có**, kèm Tin trước / Tin sau |
+| I1b | Vùng bấm: chỉ tiêu đề hay cả khối thẻ? | **Chốt: cả khối** (một link thật, hàng nút ở ngoài) |
+| I2 | Đã đọc chỉ làm mờ, không ẩn và không hạ thứ hạng trong cửa sổ đo? | **Chốt: chỉ làm mờ** |
+| I3 | Có làm Lưu (lưu trong trình duyệt) ngay ở V1b không? | **Chốt: làm ngay** (CPO chọn khác đề xuất "để V2") |
+
+CPO chốt 06/12/2026 bằng câu hỏi trực tiếp, không qua outside voice (CPO: "Không cần outside voice mà hỏi trực tiếp tôi"). Một lượt outside voice đã chạy trước câu đó; các lỗi kỹ thuật nó nêu được sửa khi làm: chưa có chế độ mảnh của `/t` (thêm `?manh=1`, `no-store`, `noindex`); `card_open` của ngăn phải có hẹn giờ riêng, huỷ khi đóng sớm; địa chỉ trong ngăn là `/t/<thẻ>` chuẩn, không mang `?r=`; nút `disabled` không nhận bấm nên lời mời đăng nhập không mở được (đổi sang `aria-disabled`); nền phía sau phải `inert`; sheet đáy dùng `dvh`; chèn HTML qua `<template>` và bỏ `<script>`/`on*`; tin cùng chuyện đổi trong ngăn; tin đã gỡ báo trong ngăn; khai báo hai khoá lưu trữ ở `/chinh-sach`. Chưa làm: đăng nhập xong quay về đúng tin (`?next=`).
 
 ## 7. Outside voice (06/12/2026)
 
