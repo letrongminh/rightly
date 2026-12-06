@@ -54,6 +54,8 @@ export function Item({
         {card.body_vi ? <span className="summary">{card.body_vi}</span> : null}
         {card.consequence_vi ? <span className="insight">{card.consequence_vi}</span> : null}
       </a>
+      {/* Khách: Nguồn · Lưu · Chia sẻ · Đáng đọc · Không hợp (nút rời).
+          Đã đăng nhập (/rightly-ui.js thêm html.signed-in): Nguồn · Lưu · Theo dõi · "…" chứa ba nút còn lại. */}
       <div className="actions">
         {card.sourceUrl ? (
           <a
@@ -67,39 +69,63 @@ export function Item({
             Nguồn <span className="arrow" aria-hidden="true">↗</span>
           </a>
         ) : null}
-        <button
-          className="act"
-          type="button"
-          data-share
-          data-share-url={`/t/${card.id}`}
-          data-share-title={card.headline_vi ?? ''}
-        >
-          Chia sẻ
-        </button>
         <button className="act" type="button" data-save data-card-id={card.id} aria-pressed="false">
           Lưu
         </button>
-        {/* Khách: aria-disabled (vẫn bấm được để mở lời mời đăng nhập); /rightly-ui.js gỡ khi đã đăng nhập. */}
+        {name ? (
+          <button
+            className="act watch-btn signin-only"
+            type="button"
+            data-watch
+            data-entity-id={card.entity_id}
+            data-entity-name={name}
+            aria-pressed="false"
+          >
+            Theo dõi
+          </button>
+        ) : null}
         <button
-          className="act"
+          className="act more-btn signin-only"
           type="button"
-          aria-disabled="true"
-          data-feedback="worth"
-          data-card-id={card.id}
-          aria-pressed="false"
+          data-more-toggle
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-label="Thêm hành động"
         >
-          Đáng đọc
+          <span aria-hidden="true">…</span>
         </button>
-        <button
-          className="act"
-          type="button"
-          aria-disabled="true"
-          data-feedback="not_fit"
-          data-card-id={card.id}
-          aria-pressed="false"
-        >
-          Không hợp
-        </button>
+        <span className="more" data-more>
+          <button
+            className="act"
+            type="button"
+            data-share
+            data-share-url={`/t/${card.id}`}
+            data-share-title={card.headline_vi ?? ''}
+          >
+            Chia sẻ
+          </button>
+          {/* Khách: aria-disabled (vẫn bấm được để mở lời mời đăng nhập); /rightly-ui.js gỡ khi đã đăng nhập. */}
+          <button
+            className="act"
+            type="button"
+            aria-disabled="true"
+            data-feedback="worth"
+            data-card-id={card.id}
+            aria-pressed="false"
+          >
+            Đáng đọc
+          </button>
+          <button
+            className="act"
+            type="button"
+            aria-disabled="true"
+            data-feedback="not_fit"
+            data-card-id={card.id}
+            aria-pressed="false"
+          >
+            Không hợp
+          </button>
+        </span>
       </div>
     </article>
   );

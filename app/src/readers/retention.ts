@@ -45,6 +45,9 @@ export function deleteReader(
     run('session', 'DELETE FROM session WHERE reader_id = ?', readerId);
     run('reader_profile', 'DELETE FROM reader_profile WHERE reader_id = ?', readerId);
     run('card_feedback', 'DELETE FROM card_feedback WHERE reader_id = ?', readerId);
+    run('saved_card', 'DELETE FROM saved_card WHERE reader_id = ?', readerId);
+    run('watch_item', 'DELETE FROM watch_item WHERE reader_id = ?', readerId);
+    run('watch_seen', 'DELETE FROM watch_seen WHERE reader_id = ?', readerId);
     run('share_link', 'DELETE FROM share_link WHERE reader_id = ?', readerId);
     run('read_event', 'DELETE FROM read_event WHERE reader_id = ?', readerId);
     for (const inviteeId of invitees) {

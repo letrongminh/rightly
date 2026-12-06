@@ -75,15 +75,15 @@ test('phiên: DB chỉ giữ hash, hết hạn và thu hồi thì không còn l�
   assert.equal((db.prepare(`SELECT COUNT(*) AS n FROM reader`).get() as { n: number }).n, 1);
 });
 
-test('đăng nhập demo: tắt khi không có mật khẩu demo; bật thì đặt cookie HttpOnly và vào được', (t) => {
+test('đăng nhập demo: tắt khi không có mật khẩu demo; bật thì đặt cookie HttpOnly và vào được', async (t) => {
   const { db } = createTempDb(t);
   const request = () =>
     new Request('http://x.trycloudflare.com/api/dang-nhap/demo', {
       method: 'POST',
       headers: { host: 'x.trycloudflare.com', origin: 'https://x.trycloudflare.com', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'x.trycloudflare.com' },
     });
-  assert.equal(withPassword(undefined, () => handleDemoLogin(db, request(), NOW)).status, 404);
-  const response = withPassword('mk', () => handleDemoLogin(db, request(), NOW));
+  assert.equal((await withPassword(undefined, () => handleDemoLogin(db, request(), NOW))).status, 404);
+  const response = await withPassword('mk', () => handleDemoLogin(db, request(), NOW));
   assert.equal(response.status, 303);
   const cookie = response.headers.get('set-cookie') ?? '';
   assert.match(cookie, /HttpOnly/u);
@@ -95,7 +95,7 @@ test('đăng nhập demo: tắt khi không có mật khẩu demo; bật thì đ�
     method: 'POST',
     headers: { host: 'x.trycloudflare.com', origin: 'https://evil.example' },
   });
-  assert.equal(withPassword('mk', () => handleDemoLogin(db, cross, NOW)).status, 403);
+  assert.equal((await withPassword('mk', () => handleDemoLogin(db, cross, NOW))).status, 403);
 });
 
 test('phản hồi: khách bị từ chối; người đăng nhập ghi, đổi, bỏ chọn; đăng xuất thì mất quyền', async (t) => {

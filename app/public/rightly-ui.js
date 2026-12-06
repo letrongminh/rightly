@@ -173,7 +173,7 @@
   /* ---------- tài khoản và phản hồi (Đáng đọc / Không hợp) ---------- */
 
   // Khách: nút mang aria-disabled (vẫn bấm được) để mở lời mời đăng nhập thay vì im lặng.
-  var account = { signedIn: false, feedback: {} };
+  var account = { signedIn: false, feedback: {}, watching: [] };
 
   function feedbackButtons(scope) {
     return Array.prototype.slice.call((scope || document).querySelectorAll('button[data-feedback]'));
@@ -214,6 +214,16 @@
         if (!state || !state.signedIn) return;
         account.signedIn = true;
         account.feedback = state.feedback || {};
+        account.watching = Array.isArray(state.watching) ? state.watching.map(String) : [];
+        root.classList.add('signed-in');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-watch-link]'), function (link) {
+          link.hidden = false;
+          var dot = link.querySelector('[data-watch-dot]');
+          if (dot) dot.hidden = !(state.watchFresh > 0);
+          if (state.watchFresh > 0) link.setAttribute('aria-label', 'Theo dõi, có ' + state.watchFresh + ' tin mới');
+        });
+        paintWatch(document);
+        syncSavedWithAccount(Array.isArray(state.saved) ? state.saved.map(String) : []);
         document.querySelectorAll('[data-account-link]').forEach(function (link) {
           // Cùng khuôn với SiteHeader: vòng chữ viết tắt + tên (DESIGN §6.4 v0.2).
           var name = state.name || 'Tài khoản';
@@ -221,7 +231,10 @@
           badge.className = 'account-initials';
           badge.setAttribute('aria-hidden', 'true');
           badge.textContent = initialsOf(name);
-          link.replaceChildren(badge, document.createTextNode(name));
+          var label = document.createElement('span');
+          label.className = 'account-name';
+          label.textContent = name;
+          link.replaceChildren(badge, label);
         });
         applyAccount(document);
       })
@@ -233,6 +246,14 @@
   /* Lời mời đăng nhập khi khách bấm Đáng đọc / Không hợp. */
   var guestSheet = null;
   var guestReturn = null;
+
+  /** /dang-nhap?next=<trang đang đọc> (bỏ ?r= để mã người đọc không đi qua URL đăng nhập). */
+  function loginHref() {
+    var params = new URLSearchParams(location.search);
+    params.delete('r');
+    var query = params.toString();
+    return '/dang-nhap?next=' + encodeURIComponent(location.pathname + (query ? '?' + query : ''));
+  }
 
   function closeGuestSheet() {
     if (!guestSheet || guestSheet.hidden) return;
@@ -251,7 +272,7 @@
       guestSheet.innerHTML =
         '<p class="guest-title" id="guest-sheet-title">Đăng nhập để RIGHTLY học từ lựa chọn của bạn</p>' +
         '<p class="guest-sub">Đáng đọc và Không hợp giúp Radar chọn tin hợp hơn cho bạn.</p>' +
-        '<div class="guest-actions"><a class="btn primary" href="/dang-nhap">Đăng nhập</a>' +
+        '<div class="guest-actions"><a class="btn primary" href="/dang-nhap" data-login-next>Đăng nhập</a>' +
         '<button type="button" class="btn ghost" data-guest-close>Để sau</button></div>';
       document.body.appendChild(guestSheet);
       guestSheet.addEventListener('click', function (event) {
@@ -260,6 +281,8 @@
     }
     guestReturn = trigger;
     if (toast) toast.hidden = true;
+    var login = guestSheet.querySelector('[data-login-next]');
+    if (login) login.setAttribute('href', loginHref());
     guestSheet.hidden = false;
     var first = guestSheet.querySelector('a');
     if (first) first.focus();
@@ -337,6 +360,33 @@
   var savedIds = loadIds(localStore(), SAVED_KEY);
   var readIds = loadIds(readStore(), READ_KEY);
 
+  /** Mới đăng nhập: gộp danh sách trong trình duyệt lên tài khoản một lần, rồi dùng danh sách tài khoản. */
+  function syncSavedWithAccount(serverIds) {
+    var local = savedIds.filter(function (id) {
+      return serverIds.indexOf(id) < 0;
+    });
+    savedIds = serverIds.slice();
+    paintSaved(document);
+    if (local.length === 0) return;
+    fetch('/api/luu', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ merge: local.map(Number) }),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (result) {
+        if (!result || !Array.isArray(result.saved)) return;
+        savedIds = result.saved.map(String);
+        storeIds(localStore(), SAVED_KEY, [], SAVED_MAX);
+        paintSaved(document);
+        if (result.added > 0) showToast('Đã chuyển ' + result.added + ' tin đã lưu vào tài khoản');
+      })
+      .catch(function () {});
+  }
+
   function paintSaved(scope) {
     Array.prototype.forEach.call((scope || document).querySelectorAll('button[data-save]'), function (button) {
       var on = savedIds.indexOf(button.getAttribute('data-card-id')) >= 0;
@@ -346,7 +396,7 @@
     var count = savedIds.length;
     Array.prototype.forEach.call(document.querySelectorAll('[data-saved-link]'), function (link) {
       link.hidden = count === 0 && page !== 'saved';
-      link.setAttribute('href', count > 0 ? '/da-luu?ids=' + savedIds.join(',') : '/da-luu');
+      link.setAttribute('href', account.signedIn || count === 0 ? '/da-luu' : '/da-luu?ids=' + savedIds.join(','));
       var n = link.querySelector('[data-saved-count]');
       if (n) n.textContent = count > 0 ? String(count) : '';
     });
@@ -375,7 +425,12 @@
   if (page === 'card' && main) markRead(main.getAttribute('data-card'));
 
   // Trang /da-luu mở không kèm ?ids= (gõ tay, link cũ): chuyển sang danh sách trong trình duyệt.
-  if (page === 'saved' && !new URLSearchParams(location.search).get('ids') && savedIds.length > 0) {
+  if (
+    page === 'saved' &&
+    !(main && main.getAttribute('data-signed-in')) &&
+    !new URLSearchParams(location.search).get('ids') &&
+    savedIds.length > 0
+  ) {
     location.replace('/da-luu?ids=' + savedIds.join(','));
   }
 
@@ -385,12 +440,34 @@
     event.preventDefault();
     var id = button.getAttribute('data-card-id');
     var at = savedIds.indexOf(id);
+    var message = at >= 0 ? 'Đã bỏ lưu' : 'Đã lưu. Xem lại ở "Đã lưu" trên đầu trang';
+    if (account.signedIn) {
+      fetch('/api/luu', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ card_id: Number(id), on: at < 0 }),
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.json();
+        })
+        .then(function (result) {
+          savedIds = (result.saved || []).map(String);
+          paintSaved(document);
+          showToast(message);
+        })
+        .catch(function () {
+          showToast('Chưa lưu được, thử lại sau');
+        });
+      return;
+    }
     if (at >= 0) savedIds.splice(at, 1);
     else savedIds.unshift(id);
     if (savedIds.length > SAVED_MAX) savedIds.length = SAVED_MAX;
     storeIds(localStore(), SAVED_KEY, savedIds, SAVED_MAX);
     paintSaved(document);
-    showToast(at >= 0 ? 'Đã bỏ lưu' : 'Đã lưu. Xem lại ở "Đã lưu" trên đầu trang');
+    showToast(message);
   });
 
   /* Hành động không hoàn tác được (xoá tài khoản) hỏi lại trước khi gửi. */
@@ -480,6 +557,238 @@
     },
     true,
   );
+  /* ---------- Theo dõi công ty (đã đăng nhập; kien-truc/09 §8.5) ---------- */
+
+  function paintWatch(scope) {
+    Array.prototype.forEach.call((scope || document).querySelectorAll('button[data-watch]'), function (button) {
+      var on = account.watching.indexOf(button.getAttribute('data-entity-id')) >= 0;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.textContent = on ? 'Đang theo dõi' : 'Theo dõi';
+      button.setAttribute('aria-label', (on ? 'Bỏ theo dõi ' : 'Theo dõi ') + (button.getAttribute('data-entity-name') || ''));
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('button[data-watch]') : null;
+    if (!button) return;
+    event.preventDefault();
+    if (!account.signedIn) {
+      openGuestSheet(button);
+      return;
+    }
+    var entityId = button.getAttribute('data-entity-id');
+    var name = button.getAttribute('data-entity-name') || 'công ty này';
+    var on = account.watching.indexOf(entityId) < 0;
+    fetch('/api/theo-doi', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ entity_id: entityId, on: on }),
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
+      .then(function (result) {
+        account.watching = (result.watching || []).map(String);
+        paintWatch(document);
+        showToast(on ? 'Đang theo dõi ' + name + '. Tin mới gom ở mục Theo dõi' : 'Đã bỏ theo dõi ' + name);
+      })
+      .catch(function () {
+        showToast('Chưa ghi được, thử lại sau');
+      });
+  });
+
+  /* ---------- menu "…" trên thẻ (chỉ khi đã đăng nhập; CSS ẩn/hiện theo html.signed-in) ---------- */
+
+  var openMenu = null;
+
+  function closeMenu(focusToggle) {
+    if (!openMenu) return;
+    var toggle = openMenu.toggle;
+    openMenu.panel.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    openMenu = null;
+    if (focusToggle && toggle.focus) toggle.focus();
+  }
+
+  document.addEventListener('click', function (event) {
+    var toggle = event.target && event.target.closest ? event.target.closest('[data-more-toggle]') : null;
+    if (toggle) {
+      event.preventDefault();
+      var panel = toggle.parentNode.querySelector('[data-more]');
+      if (openMenu && openMenu.toggle === toggle) {
+        closeMenu(false);
+        return;
+      }
+      closeMenu(false);
+      if (!panel) return;
+      panel.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+      openMenu = { toggle: toggle, panel: panel };
+      var first = panel.querySelector('button');
+      if (first) first.focus();
+      return;
+    }
+    if (openMenu && !openMenu.panel.contains(event.target)) closeMenu(false);
+    else if (openMenu && event.target.closest && event.target.closest('button')) {
+      // Chọn một mục thì đóng menu sau khi hành động chạy.
+      setTimeout(function () {
+        closeMenu(false);
+      }, 0);
+    }
+  });
+
+  /* ---------- ô tìm ⌘K (kien-truc/09 §8.5) ---------- */
+
+  var search = null;
+  var searchTimer = null;
+  var searchTicket = 0;
+  var searchReturn = null;
+
+  function ensureSearch() {
+    if (search) return;
+    search = document.createElement('div');
+    search.className = 'search-overlay';
+    search.hidden = true;
+    search.innerHTML =
+      '<div class="search-panel" role="dialog" aria-modal="true" aria-label="Tìm trên Radar">' +
+      '<form class="search-form" action="/tim" method="get" role="search">' +
+      '<label class="sr-only" for="search-overlay-q">Tìm công ty, sản phẩm, chủ đề</label>' +
+      '<input id="search-overlay-q" class="search-input" type="search" name="q" maxlength="120" autocomplete="off" placeholder="Tìm công ty, sản phẩm, chủ đề…">' +
+      '<button type="button" class="icon-btn" data-search-close aria-label="Đóng">✕</button>' +
+      '</form>' +
+      '<p class="search-status" role="status"></p>' +
+      '<ul class="search-results"></ul>' +
+      '</div>';
+    document.body.appendChild(search);
+    var input = search.querySelector('input');
+    input.addEventListener('input', function () {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        runSearch(input.value);
+      }, 180);
+    });
+    search.addEventListener('click', function (event) {
+      if (event.target === search || event.target.closest('[data-search-close]')) {
+        event.preventDefault();
+        closeSearch();
+        return;
+      }
+      var hit = event.target.closest('a[data-search-hit]');
+      if (hit && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && page !== 'card') {
+        event.preventDefault();
+        var id = hit.getAttribute('data-search-hit');
+        closeSearch(true);
+        openDrawer(id, null, 'push');
+      }
+    });
+    search.querySelector('form').addEventListener('submit', function (event) {
+      var first = search.querySelector('a[data-search-hit]');
+      if (first) {
+        event.preventDefault();
+        first.click();
+      }
+    });
+  }
+
+  function runSearch(value) {
+    var query = String(value || '').trim();
+    var status = search.querySelector('.search-status');
+    var list = search.querySelector('.search-results');
+    var ticket = ++searchTicket;
+    if (query.length < 2) {
+      status.textContent = 'Gõ ít nhất 2 ký tự.';
+      list.replaceChildren();
+      return;
+    }
+    fetch('/api/tim?q=' + encodeURIComponent(query), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (response) {
+        return response.ok ? response.json() : { results: [] };
+      })
+      .then(function (data) {
+        if (ticket !== searchTicket) return;
+        var results = data.results || [];
+        status.textContent = results.length > 0 ? results.length + ' tin khớp' : 'Không có tin nào khớp.';
+        list.replaceChildren.apply(
+          list,
+          results.map(function (item) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = '/t/' + item.id;
+            a.setAttribute('data-search-hit', String(item.id));
+            var title = document.createElement('span');
+            title.className = 'search-title';
+            title.textContent = item.title;
+            var meta = document.createElement('span');
+            meta.className = 'search-meta';
+            meta.textContent = [item.entity, item.lane, item.date].filter(Boolean).join(' · ');
+            a.appendChild(title);
+            a.appendChild(meta);
+            li.appendChild(a);
+            return li;
+          }),
+        );
+      })
+      .catch(function () {
+        if (ticket === searchTicket) status.textContent = 'Không tìm được, thử lại sau.';
+      });
+  }
+
+  function openSearch() {
+    ensureSearch();
+    if (!search.hidden) {
+      search.querySelector('input').focus();
+      return;
+    }
+    searchReturn = document.activeElement;
+    search.hidden = false;
+    root.classList.add('search-open');
+    var input = search.querySelector('input');
+    input.focus();
+    input.select();
+  }
+
+  function closeSearch(keepFocus) {
+    if (!search || search.hidden) return;
+    search.hidden = true;
+    root.classList.remove('search-open');
+    if (!keepFocus && searchReturn && searchReturn.focus) searchReturn.focus();
+    searchReturn = null;
+  }
+
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('[data-search-open]') : null;
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    openSearch();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    var typing = event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
+    if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    if (event.key === '/' && !typing && !(drawer && !drawer.hidden)) {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (search && !search.hidden) {
+        event.stopImmediatePropagation();
+        closeSearch();
+        return;
+      }
+      if (openMenu) {
+        event.stopImmediatePropagation();
+        closeMenu(true);
+      }
+    }
+  }, true);
+
   /* ---------- ngăn chi tiết (kien-truc/09 §8, CPO 06/12/2026) ----------
    * Tăng cường trên link thật /t/<thẻ>: bấm thường thì mở ngăn (màn rộng: ngăn phải,
    * điện thoại: sheet đáy), ⌘/Ctrl/Shift/chuột giữa vẫn mở trang như cũ. Địa chỉ đổi sang
@@ -653,6 +962,7 @@
         drawerBody.scrollTop = 0;
         updateSteps();
         paintSaved(drawerBody);
+        paintWatch(drawerBody);
         applyAccount(drawerBody);
         if (result.status === 200) {
           markRead(drawerCard);

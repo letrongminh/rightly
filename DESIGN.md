@@ -1,6 +1,6 @@
 # DESIGN.md — hệ thiết kế RIGHTLY (app đọc, lát B)
 
-**Phiên bản:** 0.3 · **Ngày:** 06/12/2026 · **Đổi ở 0.3:** tương tác V1b (`kien-truc/09` §8, CPO chốt 06/12/2026): cả khối thẻ là một link, mở tin trong ngăn chi tiết, Đã đọc làm mờ, Lưu trong trình duyệt + trang `/da-luu`, lời mời đăng nhập cho khách bấm phản hồi (§6.8). **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
+**Phiên bản:** 0.4 · **Ngày:** 06/12/2026 · **Đổi ở 0.4:** Theo dõi công ty, Lưu theo tài khoản, ô tìm ⌘K và trang `/tim`, menu "…" khi đã đăng nhập, đầu trang có Tìm / Đã lưu / Theo dõi (§6.4, §6.9). **Đổi ở 0.3:** tương tác V1b (`kien-truc/09` §8, CPO chốt 06/12/2026): cả khối thẻ là một link, mở tin trong ngăn chi tiết, Đã đọc làm mờ, Lưu trong trình duyệt + trang `/da-luu`, lời mời đăng nhập cho khách bấm phản hồi (§6.8). **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
 
 Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây thì theo prototype. Muốn lệch khỏi file này thì sửa file trước, rồi mới sửa giao diện.
 
@@ -112,7 +112,7 @@ Một dòng mỗi tin: `Tên nguồn · ngày · ↗`. Bấm tên nguồn mở `
 
 ### 6.4. Đầu trang
 
-Logo chữ `RIGHTLY` bên trái; bên phải: nút chế độ sáng/tối, "Đăng nhập" (đã đăng nhập: vòng chữ viết tắt + tên; bảng `reader` không có ảnh). Từ 1180 px đầu trang rộng bằng khối Radar hai cột. Không tagline, không chip "Prototype" (G7).
+Logo chữ `RIGHTLY` bên trái; bên phải: Tìm (kính lúp, ≥ 768 px kèm `⌘K`), Đã lưu (dấu trang + số, khi có), Theo dõi (con mắt, chỉ khi đã đăng nhập, chấm đỏ khi có tin mới), nút chế độ sáng/tối, "Đăng nhập" (đã đăng nhập: vòng chữ viết tắt + tên; bảng `reader` không có ảnh). Từ 1180 px đầu trang rộng bằng khối Radar hai cột. Dưới 640 px: Đã lưu, Theo dõi chỉ còn biểu tượng, tài khoản chỉ còn vòng chữ viết tắt (chữ vẫn có cho trình đọc màn hình). Không tagline, không chip "Prototype" (G7).
 
 ### 6.5. Câu trạng thái, khối theo làn, Chủ đề
 
@@ -132,6 +132,13 @@ Nằm dưới các tin của số hôm nay (G1). Chip cao ≥ 44 px vùng chạm
 - **Lưu:** nút "Lưu" / "Đã lưu" (`aria-pressed`), toast xác nhận; danh sách trong trình duyệt (`rightly-saved-v1`, 200 mã, không gửi máy chủ); đầu trang hiện "Đã lưu N" khi có; `/da-luu?ids=` dựng phía máy chủ các tin còn công khai theo thứ tự lưu, `noindex`.
 - **Khách bấm Đáng đọc / Không hợp:** nút mang `aria-disabled="true"` (không `disabled`, để còn bấm được), bấm mở lời mời nhỏ "Đăng nhập để RIGHTLY học từ lựa chọn của bạn" (Đăng nhập · Để sau), Esc đóng.
 - **Toast** một chỗ, `role=status`, trên mọi lớp; mở lời mời thì ẩn toast.
+
+### 6.9. Theo dõi, Tìm, menu "…" (V2 làm sớm)
+
+- **Hàng nút:** khách: Nguồn ↗ · Lưu · Chia sẻ · Đáng đọc · Không hợp. Đã đăng nhập: Nguồn ↗ · Lưu · Theo dõi · "…" (menu nổi: Chia sẻ, Đáng đọc, Không hợp; Esc đóng, tiêu điểm về "…"). Một dòng ở 390 px.
+- **Theo dõi:** chỉ thẻ có thực thể; "Theo dõi" / "Đang theo dõi" (`aria-pressed`, nền `--good-soft`), toast "Đang theo dõi X. Tin mới gom ở mục Theo dõi". Trang `/theo-doi`: mỗi công ty một khối (tên + "N mới" + nút bỏ theo dõi), 3 tin mới nhất; rỗng thì hướng dẫn; khách thì mời đăng nhập.
+- **Tìm:** ô tìm nổi giữa màn (rộng tối đa 640 px), kết quả: tiêu đề + "công ty · làn · ngày"; < 2 ký tự: "Gõ ít nhất 2 ký tự"; không có: "Không có tin nào khớp". `/tim` cùng nội dung, dựng phía máy chủ.
+- **Đăng nhập:** lời mời và trang Theo dõi gửi `?next=`; sau đăng nhập về đúng trang; trang tài khoản có nút "Quay lại trang đang đọc" khi có `next`.
 
 ### 6.6. Banner đồng ý cookie (D8)
 

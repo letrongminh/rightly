@@ -169,8 +169,13 @@ export function markCardsRemoved(
 export function deleteCards(db: Db, cardIds: number[]): void {
   if (cardIds.length === 0) return;
   deleteCardIndexes(db, cardIds);
+  // Danh sách Lưu của người đọc (011) trỏ tới thẻ: dọn trước để khoá ngoại không chặn DSAR.
+  const unsave = db.prepare('DELETE FROM saved_card WHERE card_id = ?');
   const stmt = db.prepare('DELETE FROM card WHERE id = ?');
-  for (const id of cardIds) stmt.run(id);
+  for (const id of cardIds) {
+    unsave.run(id);
+    stmt.run(id);
+  }
 }
 
 /** Xoá dấu vết của bản ghi trong phong bì và sự kiện (dsar/purge). */

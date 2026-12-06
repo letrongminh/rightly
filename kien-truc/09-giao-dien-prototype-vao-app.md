@@ -1,6 +1,6 @@
 # Đưa giao diện prototype vào app thật (brainstorm)
 
-**Phiên bản:** 0.5 · **Ngày:** 06/12/2026 · **Trạng thái:** V1 (kiểu thẻ A) và V1b (§8) đã làm; DESIGN.md v0.3. V2 chờ lát C.
+**Phiên bản:** 0.5 · **Ngày:** 06/12/2026 · **Trạng thái:** V1 (kiểu thẻ A), V1b (§8) và phần V2 CPO chọn làm sớm (§8.5) đã làm; DESIGN.md v0.4. Còn lại cho lát C: khung tab, nhãn quan hệ, hộp hồ sơ, trích nguồn trên thẻ.
 **Yêu cầu:** CPO 06/12/2026: "Dù nội dung ở /prototype chưa tốt bằng bản app thật, UI/UX đẹp hơn, tốt hơn bản ở app thật nhiều. Brainstorm để đưa UI/UX của prototype vào app thật."
 **Bằng chứng:** ảnh chụp bản demo ngày 06/12/2026 (`/` và `/prototype`, 390 px và 1440 px). Nguồn sự thật: [`DESIGN.md`](../DESIGN.md) v0.1, quyết định G1–G9 và phát hiện F1–F12 ở [`kien-truc/07`](07-noi-dung-va-thiet-ke-ban-tin.md) §1 và §8, khung thời gian [`kien-truc/06`](06-lat-b-ban-tin.md) (số đầu 11/12, đóng băng D10 từ 15/12), lát C [`kien-truc/08`](08-lat-c-ba-tab.md).
 
@@ -123,6 +123,18 @@ CPO 06/12/2026: "UX sản phẩm khi đọc tin hay thao tác trên app cũng n�
 | I3 | Có làm Lưu (lưu trong trình duyệt) ngay ở V1b không? | **Chốt: làm ngay** (CPO chọn khác đề xuất "để V2") |
 
 CPO chốt 06/12/2026 bằng câu hỏi trực tiếp, không qua outside voice (CPO: "Không cần outside voice mà hỏi trực tiếp tôi"). Một lượt outside voice đã chạy trước câu đó; các lỗi kỹ thuật nó nêu được sửa khi làm: chưa có chế độ mảnh của `/t` (thêm `?manh=1`, `no-store`, `noindex`); `card_open` của ngăn phải có hẹn giờ riêng, huỷ khi đóng sớm; địa chỉ trong ngăn là `/t/<thẻ>` chuẩn, không mang `?r=`; nút `disabled` không nhận bấm nên lời mời đăng nhập không mở được (đổi sang `aria-disabled`); nền phía sau phải `inert`; sheet đáy dùng `dvh`; chèn HTML qua `<template>` và bỏ `<script>`/`on*`; tin cùng chuyện đổi trong ngăn; tin đã gỡ báo trong ngăn; khai báo hai khoá lưu trữ ở `/chinh-sach`. Chưa làm: đăng nhập xong quay về đúng tin (`?next=`).
+
+### 8.5. V2 làm sớm (CPO 06/12/2026)
+
+CPO: "Fix tiếp các điểm chưa làm xong", chọn làm ngay cả bốn mục trước đó để V2 (đổi quyết định U4; Theo dõi cũng đổi quyết định "lát C sau lát B" cho riêng phần theo dõi công ty):
+
+- **Đăng nhập quay về đúng tin:** lời mời đăng nhập mở `/dang-nhap?next=<trang đang đọc>` (bỏ `?r=`); form đăng nhập demo gửi `next`; `safeNext` chỉ nhận đường dẫn nội bộ của trang đọc (`/`, `/t/<số>`, `/b/<số>`, `/da-luu`, `/theo-doi`, `/tim`, `/nguon`), chặn `//`, giao thức, ký tự điều khiển (chống open redirect).
+- **Lưu đồng bộ tài khoản:** bảng `saved_card` (migration 011). Khách lưu trong trình duyệt như V1b; đăng nhập thì danh sách trong trình duyệt được gộp lên tài khoản một lần (toast "Đã chuyển N tin…") rồi xoá bản trong trình duyệt; `/da-luu` của người đã đăng nhập đọc từ tài khoản.
+- **Theo dõi công ty:** `watch_item` đúng thiết kế `kien-truc/08` §3.1 (chỉ `kind = 'company'`, `origin = 'manual'`), `watch_seen`. Nút "Theo dõi / Đang theo dõi" trên thẻ có thực thể (chỉ khi đã đăng nhập), trang `/theo-doi` (mỗi công ty 3 tin công khai mới nhất, đếm tin mới từ lần xem trước), đầu trang có mục Theo dõi kèm chấm khi có tin mới. Báo chỉ trong app. Trần 200 mục mỗi người.
+- **Ô tìm ⌘K:** `/tim?q=` dựng phía máy chủ (chạy cả khi không có JS); ⌘K / Ctrl+K / "/" / nút tìm mở ô tìm nổi gọi `/api/tim`; Enter mở kết quả đầu trong ngăn chi tiết. Kết quả = tên công ty khớp + toàn văn `fts_card_vi` (BM25) + khớp chuỗi dự phòng, **chỉ tin còn công khai** (đã đăng, chưa Gỡ, nguồn bật `publicDisplay`).
+- **Menu "…":** khi đã đăng nhập, hàng nút là Nguồn · Lưu · Theo dõi · "…" (Chia sẻ, Đáng đọc, Không hợp); khách vẫn thấy nút rời. Esc đóng menu và trả tiêu điểm về nút "…".
+- **Xoá tài khoản** xoá cứng `saved_card`, `watch_item`, `watch_seen`; xoá hẳn thẻ (DSAR theo nguồn) dọn `saved_card` trước để khoá ngoại không chặn.
+- Số migration của lát C lùi 1 (`kien-truc/08` §3.1).
 
 ## 7. Outside voice (06/12/2026)
 

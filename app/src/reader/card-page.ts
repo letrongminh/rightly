@@ -17,6 +17,9 @@ export function headerHtml(): string {
   <div class="header-inner">
     <a class="wordmark" href="/">RIGHTLY</a>
     <div class="header-actions">
+      <a class="icon-btn search-link" href="/tim" data-search-open aria-label="Tìm trên Radar (⌘K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><span class="kbd" aria-hidden="true">⌘K</span></a>
+      <a class="saved-link" href="/da-luu" data-saved-link hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"></path></svg><span class="label">Đã lưu</span> <span class="n" data-saved-count></span></a>
+      <a class="watch-link" href="/theo-doi" data-watch-link hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span class="label">Theo dõi</span><span class="new-dot" data-watch-dot hidden></span></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Giao diện: Theo hệ thống">${THEME_ICON}</button>
       <a class="login-link" href="/dang-nhap" data-account-link>Đăng nhập</a>
     </div>
@@ -93,12 +96,19 @@ function actionsHtml(card: CardView): string {
   const source = card.sourceUrl
     ? `<a class="act" href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" data-out data-card-id="${card.id}">Nguồn <span class="arrow" aria-hidden="true">↗</span></a>`
     : '';
+  const watch = card.entityName
+    ? `<button class="act watch-btn signin-only" type="button" data-watch data-entity-id="${escapeHtml(card.entity_id)}" data-entity-name="${escapeHtml(card.entityName)}" aria-pressed="false">Theo dõi</button>`
+    : '';
   return `<div class="actions">
   ${source}
-  <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
   <button class="act" type="button" data-save data-card-id="${card.id}" aria-pressed="false">Lưu</button>
+  ${watch}
+  <button class="act more-btn signin-only" type="button" data-more-toggle aria-expanded="false" aria-haspopup="true" aria-label="Thêm hành động"><span aria-hidden="true">…</span></button>
+  <span class="more" data-more>
+  <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
   <button class="act" type="button" aria-disabled="true" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">Đáng đọc</button>
   <button class="act" type="button" aria-disabled="true" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
+  </span>
 </div>`;
 }
 

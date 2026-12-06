@@ -13,6 +13,18 @@ import {
   setFeedback,
 } from './session.ts';
 import type { FeedbackValue } from './session.ts';
+import { loadSnapshot } from './data.ts';
+import {
+  MAX_SAVED,
+  mergeSaved,
+  savedCardIds,
+  searchVisible,
+  setSaved,
+  setWatch,
+  watchFreshCount,
+  watchedEntityIds,
+} from './library.ts';
+import { formatDate, laneLabel } from './format.ts';
 
 /** Lấy giá trị một cookie từ header `cookie` của yêu cầu. */
 export function cookieOf(request: Request, name: string): string | null {
@@ -43,14 +55,45 @@ function redirect(location: string, cookie?: string): Response {
   return new Response(null, { status: 303, headers });
 }
 
-/** POST /api/dang-nhap/demo — chỉ khi bản demo có mật khẩu. */
-export function handleDemoLogin(db: Db, request: Request, now = new Date()): Response {
+/**
+ * Đường quay về sau đăng nhập: chỉ đường dẫn nội bộ của app đọc (chống open redirect):
+ * bắt đầu bằng một "/", không "//" hay "/\\", không giao thức, thuộc các trang đọc được.
+ */
+export function safeNext(raw: unknown): string {
+  if (typeof raw !== 'string') return '/';
+  const value = raw.trim();
+  if (value.length === 0 || value.length > 300) return '/';
+  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\') || /[\u0000-\u001f\\]/.test(value)) {
+    return '/';
+  }
+  let url: URL;
+  try {
+    url = new URL(value, 'http://rightly.local');
+  } catch {
+    return '/';
+  }
+  if (url.host !== 'rightly.local') return '/';
+  const allowed = /^\/(|t\/\d+|b\/\d+|da-luu|theo-doi|tim|nguon)$/;
+  if (!allowed.test(url.pathname)) return '/';
+  url.searchParams.delete('r');
+  return url.pathname + url.search;
+}
+
+/** POST /api/dang-nhap/demo — chỉ khi bản demo có mật khẩu. Form có thể gửi `next`. */
+export async function handleDemoLogin(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!demoLoginEnabled()) return new Response('Đăng nhập demo đang tắt.', { status: 404 });
   if (!sameOrigin(request)) return new Response('Sai nguồn yêu cầu.', { status: 403 });
+  let next = '/';
+  try {
+    const form = await request.formData();
+    next = safeNext(form.get('next'));
+  } catch {
+    next = '/';
+  }
   const readerId = ensureDemoReader(db, now);
   const { token, expiresAt } = createSession(db, readerId, now);
   const maxAge = Math.floor((expiresAt.getTime() - now.getTime()) / 1000);
-  return redirect('/', sessionCookie(request, token, maxAge));
+  return redirect(next, sessionCookie(request, token, maxAge));
 }
 
 /** POST /api/dang-xuat — thu hồi phiên, xoá cookie. */
@@ -71,7 +114,78 @@ function json(body: unknown, status = 200): Response {
 export function handleFeedbackState(db: Db, request: Request, now = new Date()): Response {
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
   if (!reader) return json({ signedIn: false });
-  return json({ signedIn: true, name: reader.displayName, feedback: feedbackOf(db, reader.id) });
+  return json({
+    signedIn: true,
+    name: reader.displayName,
+    feedback: feedbackOf(db, reader.id),
+    saved: savedCardIds(db, reader.id).map(String),
+    watching: watchedEntityIds(db, reader.id),
+    watchFresh: watchFreshCount(db, reader.id, loadSnapshot(db)),
+  });
+}
+
+async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body = (await request.json()) as unknown;
+    return body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * POST /api/luu — `{card_id, on}` bật/tắt Lưu; `{merge: [mã…]}` gộp danh sách trong trình duyệt
+ * lúc mới đăng nhập. Trả danh sách lưu sau khi ghi.
+ */
+export async function handleSavedPost(db: Db, request: Request, now = new Date()): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
+  const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
+  if (!reader) return json({ error: 'login' }, 401);
+  const body = await readJson(request);
+  if (!body) return json({ error: 'json' }, 400);
+  if (Array.isArray(body.merge)) {
+    const ids = body.merge.slice(0, MAX_SAVED).map(Number).filter((id) => Number.isInteger(id) && id > 0);
+    const added = mergeSaved(db, reader.id, ids, now);
+    return json({ ok: true, added, saved: savedCardIds(db, reader.id).map(String) });
+  }
+  const cardId = Number(body.card_id);
+  if (!Number.isInteger(cardId) || cardId <= 0) return json({ error: 'card_id' }, 400);
+  if (typeof body.on !== 'boolean') return json({ error: 'on' }, 400);
+  if (!setSaved(db, reader.id, cardId, body.on, now)) return json({ error: 'card' }, 404);
+  return json({ ok: true, saved: savedCardIds(db, reader.id).map(String) });
+}
+
+/** POST /api/theo-doi — `{entity_id, on}` theo dõi / bỏ theo dõi một công ty. */
+export async function handleWatchPost(db: Db, request: Request, now = new Date()): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
+  const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
+  if (!reader) return json({ error: 'login' }, 401);
+  const body = await readJson(request);
+  if (!body) return json({ error: 'json' }, 400);
+  const entityId = typeof body.entity_id === 'string' ? body.entity_id : '';
+  if (typeof body.on !== 'boolean' || entityId.length === 0) return json({ error: 'input' }, 400);
+  if (!setWatch(db, reader.id, entityId, body.on, now)) return json({ error: 'entity' }, 404);
+  return json({ ok: true, watching: watchedEntityIds(db, reader.id) });
+}
+
+/** GET /api/tim?q= — tin còn công khai khớp câu tìm (ô tìm ⌘K). Không cần đăng nhập. */
+export function handleSearch(db: Db, request: Request): Response {
+  const query = new URL(request.url).searchParams.get('q') ?? '';
+  const results = searchVisible(db, loadSnapshot(db), query).map((card) => ({
+    id: card.id,
+    title: card.headline_vi ?? 'Không có tiêu đề',
+    entity: card.entityName,
+    lane: laneLabel(card.lane),
+    date: formatDate(card.sourceDate),
+  }));
+  return new Response(JSON.stringify({ q: query.slice(0, 120), results }), {
+    status: 200,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'private, no-store',
+      'x-robots-tag': 'noindex',
+    },
+  });
 }
 
 /** POST /api/phan-hoi `{card_id, value: "worth"|"not_fit"|null}`. */

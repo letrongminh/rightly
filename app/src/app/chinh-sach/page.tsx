@@ -39,8 +39,9 @@ export default function PrivacyPage() {
             <code>rightly-theme</code>: chế độ sáng/tối bạn chọn, lưu trong trình duyệt (localStorage).
           </li>
           <li>
-            <code>rightly-saved-v1</code>: các tin bạn bấm &quot;Lưu&quot;, tối đa 200, chỉ lưu trong trình duyệt
-            (localStorage), không gửi về máy chủ. Xoá bằng cách bỏ Lưu hoặc xoá dữ liệu trang.
+            <code>rightly-saved-v1</code>: các tin bạn bấm &quot;Lưu&quot; khi chưa đăng nhập, tối đa 200, chỉ trong
+            trình duyệt (localStorage). Khi bạn đăng nhập, danh sách này được chuyển vào tài khoản rồi xoá khỏi trình
+            duyệt.
           </li>
           <li>
             <code>rightly-read-v1</code>: các tin bạn đã mở, tối đa 500, để làm mờ tin đã đọc; chỉ trong trình duyệt,
@@ -55,6 +56,10 @@ export default function PrivacyPage() {
           <li>Câu nối cá nhân sinh sẵn: tới khi tin bị gỡ, tối đa 90 ngày.</li>
           <li>Bản ghi gửi số và cập nhật Telegram: 90 ngày.</li>
           <li>Phiên đăng nhập: tới khi hết hạn hoặc bị thu hồi, rồi xoá.</li>
+          <li>
+            Tin đã Lưu và công ty đang Theo dõi (khi đã đăng nhập): giữ tới khi bạn bỏ Lưu, bỏ theo dõi hoặc xoá tài
+            khoản.
+          </li>
           <li>Câu trả lời khảo sát: 12 tháng.</li>
           <li>
             Tài khoản, hồ sơ, phản hồi tin và liên kết chia sẻ: tới khi bạn xoá tài khoản hoặc gửi

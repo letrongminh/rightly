@@ -3,6 +3,8 @@ import { getDb } from '../../db/server.ts';
 import { Item } from '../components/Item.tsx';
 import { loadSnapshot } from '../../reader/data.ts';
 import { parseSavedIds } from '../../reader/saved.ts';
+import { savedCardIds } from '../../reader/library.ts';
+import { currentReader } from '../components/Chrome.tsx';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,17 +24,22 @@ export default async function SavedPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const ids = parseSavedIds((await searchParams).ids);
-  const snapshot = loadSnapshot(getDb());
+  // Đã đăng nhập: danh sách theo tài khoản (đồng bộ mọi máy). Khách: mã trong trình duyệt gửi qua ?ids=.
+  const reader = await currentReader();
+  const db = getDb();
+  const ids = reader ? savedCardIds(db, reader.id) : parseSavedIds((await searchParams).ids);
+  const snapshot = loadSnapshot(db);
   const byId = new Map(snapshot.visible.map((card) => [card.id, card]));
   const cards = ids.map((id) => byId.get(id)).filter((card) => card !== undefined);
   const missing = ids.length - cards.length;
 
   return (
-    <main className="wrap" data-page="saved">
+    <main className="wrap" data-page="saved" data-signed-in={reader ? '1' : undefined}>
       <div className="page-head">
         <h1>Tin đã lưu</h1>
-        <p className="sub">Lưu trong trình duyệt này, không gửi về máy chủ.</p>
+        <p className="sub">
+          {reader ? 'Theo tài khoản của bạn, xem được trên mọi máy.' : 'Lưu trong trình duyệt này. Đăng nhập để giữ trên mọi máy.'}
+        </p>
       </div>
       {cards.length > 0 ? (
         <div className="feed cards" style={{ marginTop: 16 }}>

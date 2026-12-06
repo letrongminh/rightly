@@ -1,0 +1,204 @@
+import type { Db } from '../db/connect.ts';
+import { foldVi, searchCards } from '../db/search.ts';
+import type { CardView, ReaderSnapshot } from './data.ts';
+
+/**
+ * Lưu, Theo dõi, Tìm của người đọc (kien-truc/09 §8.5, migration 011).
+ * Mọi truy vấn lọc theo `reader_id` của phiên; không bao giờ nhận reader_id từ client.
+ */
+
+export const MAX_SAVED = 200;
+export const MAX_WATCH = 200;
+
+/* ---------- Lưu ---------- */
+
+/** Mã tin đã lưu, mới lưu trước. */
+export function savedCardIds(db: Db, readerId: string): number[] {
+  return (
+    db
+      .prepare(`SELECT card_id FROM saved_card WHERE reader_id = ? ORDER BY saved_at DESC, card_id DESC LIMIT ?`)
+      .all(readerId, MAX_SAVED) as { card_id: number }[]
+  ).map((row) => row.card_id);
+}
+
+function cardExists(db: Db, cardId: number): boolean {
+  return db.prepare(`SELECT 1 FROM card WHERE id = ?`).get(cardId) !== undefined;
+}
+
+/** Bật/tắt Lưu một tin. Thẻ không tồn tại → false. */
+export function setSaved(db: Db, readerId: string, cardId: number, on: boolean, now: Date): boolean {
+  if (!Number.isInteger(cardId) || cardId <= 0 || !cardExists(db, cardId)) return false;
+  if (!on) {
+    db.prepare(`DELETE FROM saved_card WHERE reader_id = ? AND card_id = ?`).run(readerId, cardId);
+    return true;
+  }
+  db.prepare(
+    `INSERT INTO saved_card (reader_id, card_id, saved_at) VALUES (?, ?, ?)
+     ON CONFLICT(reader_id, card_id) DO NOTHING`,
+  ).run(readerId, cardId, now.toISOString());
+  return true;
+}
+
+/**
+ * Gộp danh sách lưu trong trình duyệt (lúc mới đăng nhập) vào tài khoản. Bỏ mã không tồn tại;
+ * thứ tự trong trình duyệt (mới trước) thành thời điểm lưu giảm dần; không vượt MAX_SAVED.
+ */
+export function mergeSaved(db: Db, readerId: string, cardIds: number[], now: Date): number {
+  const have = new Set(savedCardIds(db, readerId));
+  let added = 0;
+  const merge = db.transaction(() => {
+    cardIds.forEach((cardId, index) => {
+      if (have.size + added >= MAX_SAVED) return;
+      if (!Number.isInteger(cardId) || cardId <= 0 || have.has(cardId) || !cardExists(db, cardId)) return;
+      const at = new Date(now.getTime() - index * 1000).toISOString();
+      db.prepare(`INSERT OR IGNORE INTO saved_card (reader_id, card_id, saved_at) VALUES (?, ?, ?)`).run(
+        readerId,
+        cardId,
+        at,
+      );
+      have.add(cardId);
+      added += 1;
+    });
+  });
+  merge();
+  return added;
+}
+
+/* ---------- Theo dõi (chỉ công ty, lát C mở rộng) ---------- */
+
+export function watchedEntityIds(db: Db, readerId: string): string[] {
+  return (
+    db
+      .prepare(
+        `SELECT entity_id FROM watch_item
+          WHERE reader_id = ? AND kind = 'company' AND status = 'active' AND entity_id IS NOT NULL
+          ORDER BY created_at DESC, id DESC`,
+      )
+      .all(readerId) as { entity_id: string }[]
+  ).map((row) => row.entity_id);
+}
+
+/** Bật/tắt Theo dõi một thực thể. Thực thể không tồn tại hay vượt trần → false. */
+export function setWatch(db: Db, readerId: string, entityId: string, on: boolean, now: Date): boolean {
+  if (typeof entityId !== 'string' || entityId.length === 0 || entityId.length > 200) return false;
+  const entity = db.prepare(`SELECT id FROM entity WHERE id = ?`).get(entityId);
+  if (!entity) return false;
+  if (!on) {
+    db.prepare(`DELETE FROM watch_item WHERE reader_id = ? AND kind = 'company' AND entity_id = ?`).run(
+      readerId,
+      entityId,
+    );
+    return true;
+  }
+  const count = (
+    db.prepare(`SELECT COUNT(*) AS n FROM watch_item WHERE reader_id = ?`).get(readerId) as { n: number }
+  ).n;
+  const exists = db
+    .prepare(`SELECT 1 FROM watch_item WHERE reader_id = ? AND kind = 'company' AND entity_id = ?`)
+    .get(readerId, entityId);
+  if (!exists && count >= MAX_WATCH) return false;
+  db.prepare(
+    `INSERT OR IGNORE INTO watch_item (reader_id, kind, entity_id, origin, status, created_at)
+     VALUES (?, 'company', ?, 'manual', 'active', ?)`,
+  ).run(readerId, entityId, now.toISOString());
+  return true;
+}
+
+export function watchSeenAt(db: Db, readerId: string): string | null {
+  const row = db.prepare(`SELECT seen_at FROM watch_seen WHERE reader_id = ?`).get(readerId) as
+    | { seen_at: string }
+    | undefined;
+  return row?.seen_at ?? null;
+}
+
+export function markWatchSeen(db: Db, readerId: string, now: Date): void {
+  db.prepare(
+    `INSERT INTO watch_seen (reader_id, seen_at) VALUES (?, ?)
+     ON CONFLICT(reader_id) DO UPDATE SET seen_at = excluded.seen_at`,
+  ).run(readerId, now.toISOString());
+}
+
+export interface WatchGroup {
+  entityId: string;
+  name: string;
+  cards: CardView[];
+  /** Số tin công khai đăng sau lần mở trang Theo dõi gần nhất. */
+  fresh: number;
+}
+
+/** Nhóm tin theo công ty đang theo dõi (chỉ tin công khai trong snapshot), mới trước. */
+export function watchGroups(
+  db: Db,
+  readerId: string,
+  snapshot: ReaderSnapshot,
+  seenAt: string | null,
+  perEntity = 3,
+): WatchGroup[] {
+  const ids = watchedEntityIds(db, readerId);
+  const names = new Map<string, string>();
+  for (const id of ids) {
+    const row = db.prepare(`SELECT name FROM entity WHERE id = ?`).get(id) as { name: string } | undefined;
+    if (row) names.set(id, row.name);
+  }
+  return ids
+    .filter((id) => names.has(id))
+    .map((entityId) => {
+      const all = snapshot.visible
+        .filter((card) => card.entity_id === entityId)
+        .sort((a, b) => String(b.published_at ?? '').localeCompare(String(a.published_at ?? '')) || b.id - a.id);
+      const fresh = seenAt ? all.filter((card) => String(card.published_at ?? '') > seenAt).length : 0;
+      return { entityId, name: names.get(entityId) ?? entityId, cards: all.slice(0, perEntity), fresh };
+    });
+}
+
+/** Tổng tin mới trên các công ty đang theo dõi (chấm ở đầu trang). */
+export function watchFreshCount(db: Db, readerId: string, snapshot: ReaderSnapshot): number {
+  const seenAt = watchSeenAt(db, readerId);
+  if (!seenAt) return 0;
+  const ids = new Set(watchedEntityIds(db, readerId));
+  return snapshot.visible.filter((card) => ids.has(card.entity_id) && String(card.published_at ?? '') > seenAt)
+    .length;
+}
+
+/* ---------- Tìm ---------- */
+
+export const MAX_QUERY_CHARS = 120;
+export const MAX_RESULTS = 20;
+
+/**
+ * Tìm tin trên Radar: toàn văn (fts_card_vi, BM25) + tên thực thể khớp. Chỉ trả tin CÒN CÔNG KHAI
+ * (trong `snapshot.visible`: đã đăng, chưa Gỡ, mọi nguồn bật publicDisplay — D11), không bao giờ
+ * trả thẻ đã gỡ hay nguồn bị tắt dù chỉ mục toàn văn còn dòng của nó.
+ */
+export function searchVisible(db: Db, snapshot: ReaderSnapshot, rawQuery: string): CardView[] {
+  const query = String(rawQuery ?? '').trim().slice(0, MAX_QUERY_CHARS);
+  if (query.length < 2) return [];
+  const visible = new Map(snapshot.visible.map((card) => [card.id, card]));
+  const out: CardView[] = [];
+  const seen = new Set<number>();
+  const push = (card: CardView | undefined): void => {
+    if (!card || seen.has(card.id) || out.length >= MAX_RESULTS) return;
+    seen.add(card.id);
+    out.push(card);
+  };
+  // Tên công ty khớp trước: gõ "APIZ" thì tin về APIZ lên đầu.
+  const folded = foldVi(query);
+  for (const card of snapshot.visible) {
+    if (card.entityName && foldVi(card.entityName).includes(folded)) push(card);
+  }
+  let hits: Array<{ cardId: number }> = [];
+  try {
+    hits = searchCards(db, query, 'vi', 100);
+  } catch {
+    hits = [];
+  }
+  for (const hit of hits) push(visible.get(Number(hit.cardId)));
+  // Dự phòng khi chỉ mục toàn văn thiếu dòng: khớp chuỗi trên tiêu đề và tóm tắt.
+  if (out.length < MAX_RESULTS) {
+    for (const card of snapshot.visible) {
+      const text = foldVi(`${card.headline_vi ?? ''} ${card.body_vi ?? ''}`);
+      if (text.includes(folded)) push(card);
+    }
+  }
+  return out;
+}

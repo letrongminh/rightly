@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { currentReaderName } from '../components/Chrome.tsx';
 import { demoLoginEnabled } from '../../reader/session.ts';
+import { safeNext } from '../../reader/session-http.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,14 @@ export const metadata: Metadata = {
  * `/dang-nhap` — tài khoản người đọc. Google OAuth là B2b; bản demo có mật khẩu
  * cho vào bằng tài khoản demo (CPO 05/12/2026).
  */
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const rawNext = (await searchParams).next;
+  // Đăng nhập xong quay về đúng tin/trang đang đọc (chỉ đường dẫn nội bộ, xem safeNext).
+  const next = safeNext(Array.isArray(rawNext) ? rawNext[0] : rawNext);
   const name = await currentReaderName();
   if (name) {
     return (
@@ -22,6 +30,13 @@ export default async function LoginPage() {
           <h1>Tài khoản</h1>
         </div>
         <div className="prose">
+          {next !== '/' ? (
+            <p>
+              <a className="btn primary" href={next}>
+                Quay lại trang đang đọc
+              </a>
+            </p>
+          ) : null}
           <p>
             Bạn đang đăng nhập là <strong>{name}</strong>. Bấm “Đáng đọc” hay “Không hợp” trên từng tin để
             Radar biết tin nào hợp với bạn.
@@ -33,7 +48,7 @@ export default async function LoginPage() {
           </form>
           <h2>Xoá tài khoản</h2>
           <p>
-            Xoá ngay tài khoản và mọi dữ liệu gắn với nó: phiên đăng nhập, phản hồi, hồ sơ, lượt đọc.
+            Xoá ngay tài khoản và mọi dữ liệu gắn với nó: phiên đăng nhập, phản hồi, tin đã lưu, công ty đang theo dõi, hồ sơ, lượt đọc.
             Không khôi phục được.
           </p>
           <form method="post" action="/api/xoa-tai-khoan" data-confirm="Xoá tài khoản và mọi dữ liệu? Không khôi phục được.">
@@ -58,6 +73,7 @@ export default async function LoginPage() {
           <>
             <p>Bản demo: vào bằng tài khoản demo để dùng Radar như người đọc có tài khoản.</p>
             <form method="post" action="/api/dang-nhap/demo">
+              <input type="hidden" name="next" value={next} />
               <button className="btn primary" type="submit">
                 Vào bằng tài khoản demo
               </button>

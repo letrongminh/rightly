@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers.js';
 import { getDb } from '../../db/server.ts';
 import { SESSION_COOKIE, demoLoginEnabled, readerOfSession } from '../../reader/session.ts';
+import type { SessionReader } from '../../reader/session.ts';
 import { entityInitials } from '../../reader/format.ts';
 
 /**
@@ -16,10 +17,34 @@ const THEME_ICON = (
   </svg>
 );
 
+const SEARCH_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+);
+
+const SAVED_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" />
+  </svg>
+);
+
+const WATCH_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+    <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+);
+
 /** Người đọc của phiên hiện tại (cookie `rightly_session`), hay null nếu là khách. */
-export async function currentReaderName(): Promise<string | null> {
+export async function currentReader(): Promise<SessionReader | null> {
   const store = await cookies();
-  const reader = readerOfSession(getDb(), store.get(SESSION_COOKIE)?.value, new Date());
+  return readerOfSession(getDb(), store.get(SESSION_COOKIE)?.value, new Date());
+}
+
+export async function currentReaderName(): Promise<string | null> {
+  const reader = await currentReader();
   return reader ? reader.displayName : null;
 }
 
@@ -32,9 +57,23 @@ export async function SiteHeader(): Promise<ReactNode> {
           RIGHTLY
         </a>
         <div className="header-actions">
-          {/* Hiện khi trình duyệt có tin đã lưu (/rightly-ui.js đặt số và ?ids=). */}
+          {/* Không JS: link tới /tim. Có JS: ⌘K / Ctrl+K / bấm mở ô tìm nổi. */}
+          <a className="icon-btn search-link" href="/tim" data-search-open aria-label="Tìm trên Radar (⌘K)">
+            {SEARCH_ICON}
+            <span className="kbd" aria-hidden="true">
+              ⌘K
+            </span>
+          </a>
+          {/* Hiện khi có tin đã lưu (/rightly-ui.js đặt số và đường dẫn). */}
           <a className="saved-link" href="/da-luu" data-saved-link hidden>
-            Đã lưu <span className="n" data-saved-count />
+            {SAVED_ICON}
+            <span className="label">Đã lưu</span> <span className="n" data-saved-count />
+          </a>
+          {/* Chỉ người đã đăng nhập; chấm khi có tin mới về công ty đang theo dõi. */}
+          <a className="watch-link" href="/theo-doi" data-watch-link hidden={!name}>
+            {WATCH_ICON}
+            <span className="label">Theo dõi</span>
+            <span className="new-dot" data-watch-dot hidden />
           </a>
           <button
             className="icon-btn"
@@ -50,7 +89,7 @@ export async function SiteHeader(): Promise<ReactNode> {
                 <span className="account-initials" aria-hidden="true">
                   {entityInitials(name)}
                 </span>
-                {name}
+                <span className="account-name">{name}</span>
               </>
             ) : (
               'Đăng nhập'

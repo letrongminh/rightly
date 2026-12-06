@@ -1568,3 +1568,264 @@ html.drawer-open .cookie {
     padding: 0 6px;
   }
 }
+
+/* ================= V2 sớm: Theo dõi, menu "…", tìm (kien-truc/09 §8.5) ================= */
+
+/* Khách: ba nút trong .more nằm thẳng hàng như nút rời. */
+.more {
+  display: contents;
+}
+
+/* Đã đăng nhập: hiện Theo dõi và "…", ba nút kia vào menu nổi. */
+.signin-only {
+  display: none;
+}
+
+html.signed-in .signin-only {
+  display: inline-flex;
+}
+
+html.signed-in .actions {
+  position: relative;
+}
+
+html.signed-in .more {
+  display: none;
+}
+
+html.signed-in .more.open {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-small);
+}
+
+html.signed-in .more.open .act {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.more-btn {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.watch-btn[aria-pressed='true'] {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+/* Đầu trang: tìm, Theo dõi */
+.search-link {
+  gap: 6px;
+  width: auto;
+  padding: 0 10px;
+}
+
+.search-link .kbd {
+  display: none;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+@media (min-width: 768px) {
+  .search-link .kbd {
+    display: inline;
+  }
+}
+
+.watch-link {
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.watch-link[hidden] {
+  display: none;
+}
+
+.new-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+
+.new-dot[hidden] {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .saved-link,
+  .watch-link {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
+
+.fresh-count {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Trang /tim và ô tìm nổi */
+.search-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.search-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: var(--scrim);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 16px 16px;
+}
+
+.search-overlay[hidden] {
+  display: none;
+}
+
+.search-panel {
+  width: min(640px, 100%);
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.search-status {
+  margin: 8px 4px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.search-status:empty {
+  display: none;
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.search-results a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+}
+
+.search-results a:hover,
+.search-results a:focus-visible {
+  background: var(--surface-2);
+}
+
+.search-title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.search-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+html.search-open {
+  overflow: hidden;
+}
+
+/* Đầu trang: biểu tượng cho Đã lưu / Theo dõi; màn hẹp chỉ còn biểu tượng (chữ vẫn cho trình đọc màn hình) */
+.saved-link svg,
+.watch-link svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .saved-link .label,
+  .watch-link .label,
+  .login-link .account-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .saved-link,
+  .watch-link {
+    min-width: 40px;
+    justify-content: center;
+  }
+
+  .header-actions {
+    gap: 0;
+  }
+}
+
+/* Nút là link (<a class="btn">): cùng chiều cao 44 px như <button> */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+a.btn.primary,
+a.btn.primary:hover {
+  color: var(--on-accent);
+}
