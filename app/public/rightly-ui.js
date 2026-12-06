@@ -191,7 +191,17 @@
       .then(function (state) {
         if (!state || !state.signedIn) return;
         document.querySelectorAll('[data-account-link]').forEach(function (link) {
-          link.textContent = state.name || 'Tài khoản';
+          // Cùng khuôn với SiteHeader: vòng chữ viết tắt + tên (DESIGN §6.4 v0.2).
+          var name = state.name || 'Tài khoản';
+          var words = name.split(/\s+/).filter(Boolean);
+          var initials = words.length > 1
+            ? Array.from(words[0])[0] + Array.from(words[1])[0]
+            : Array.from(words[0] || '?').slice(0, 2).join('');
+          var badge = document.createElement('span');
+          badge.className = 'account-initials';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.textContent = initials.toLocaleUpperCase('vi-VN');
+          link.replaceChildren(badge, document.createTextNode(name));
         });
         feedbackButtons().forEach(function (button) {
           button.disabled = false;
