@@ -1,6 +1,6 @@
 # Hợp đồng: Cơ hội, Agent RIGHTLY và Theo dõi
 
-**Phiên bản:** 0.4 · **Ngày:** 03/12/2026 · **Trạng thái:** CPO chốt hướng 02/12/2026 (quy mô nền tảng, Agent RIGHTLY, Theo dõi) và 8 câu ở §6.1 ngày 03/12/2026. Prototype đã dựng bản 0.2; **chưa thử với người dùng**.
+**Phiên bản:** 0.5 · **Ngày:** 06/12/2026 · **Trạng thái:** CPO chốt hướng 02/12/2026 (quy mô nền tảng, Agent RIGHTLY, Theo dõi), 8 câu ở §6.1 ngày 03/12/2026, và cấp **demand** ngày 06/12/2026 (§2.1). Prototype đã dựng bản 0.2; **chưa thử với người dùng**.
 
 Đây là hợp đồng, không phải PRD. Nó khoá **hành vi phải đúng** của ba năng lực: Cơ hội, Agent RIGHTLY (tab Hỏi RIGHTLY) và Theo dõi. PRD và sổ yêu cầu chỉ viết lại sau khi có bằng chứng thử.
 
@@ -29,7 +29,7 @@
 | **Ở đâu** | Có | Nhóm, diễn đàn, kênh công khai của tổ chức | Không tạo thẻ |
 | **Tiếp cận thế nào** | Có | Góc mở lời + lời soạn sẵn + vì sao chọn cách này | Không tạo thẻ |
 
-Hai cấp: **người** (đang hỏi công khai) và **công ty** (có sự kiện kích hoạt). Cấp phân khúc làm sau. Hạn dùng theo danh mục kiểu sự kiện ở [`07`](07-feed-va-goi-su-dung.md) §5.
+Hai cấp: **demand** (nhu cầu đang được hỏi công khai) và **công ty** (có sự kiện kích hoạt). Cấp phân khúc làm sau. CPO 06/12/2026: cấp "người đang hỏi" làm ở dạng chung là **demand**, làm ngay từ bản app thật, không chờ nguồn cộng đồng được duyệt chạy theo lịch: đơn vị thẻ là **cụm nhu cầu** từ các bài công khai đã có trong kho, không phải hồ sơ một người; chữ thẻ không nêu tên hay tài khoản người, chỉ link tới bài (thiết kế: [`kien-truc/08`](../kien-truc/08-lat-c-ba-tab.md) §5.1b). Hạn dùng theo danh mục kiểu sự kiện ở [`07`](07-feed-va-goi-su-dung.md) §5.
 
 ### 2.2. "Đủ bằng chứng" nghĩa là
 
@@ -64,7 +64,7 @@ Khối nhỏ trong Cơ hội. Mỗi dòng là một quan sát có mẫu số, v�
   - **đơn vị ứng viên là thực thể** sau khi gộp câu chuyện, không phải từng tin; một công ty có 5 tin tuyển dụng ra **một** thẻ, các tin còn lại là bằng chứng;
   - **một thực thể tối đa một thẻ mỗi ngày**;
   - **điểm** tổ hợp độ mạnh sự kiện, mức khớp hồ sơ, độ mới, có trong Theo dõi hay không, và tỷ lệ phản hồi đã học; trọng số nằm trong cấu hình, không viết cứng;
-  - **suất tối thiểu mỗi cấp** (người đang hỏi, công ty) để một cấp không chiếm hết 10 suất;
+  - **suất tối thiểu mỗi cấp** (demand, công ty) để một cấp không chiếm hết 10 suất;
   - cùng đầu vào cho cùng kết quả, để kiểm được bằng test.
 - Thẻ không vào top không bị xoá vì lý do đó (hạn lưu vẫn theo PLT-020); sự kiện gốc tra được từ Hôm nay hoặc trang thực thể.
 - Chất lượng đến từ vòng học: lý do **Bỏ qua**, câu trả lời **"Họ trả lời chưa?"**, công ty đã **Mang đi** (chặn 14 ngày, §2.4), và kết quả Mang đi. Học từ hành vi (PIP-024, PIP-025); không thêm bảng pipeline (§2.3).
