@@ -87,6 +87,7 @@ Không dùng làm căn cứ quyết định. Khi PRD và research xung đột, *
 | [`R05`](research/R05-chien-luoc-swot-pestel.md) | Chiến lược: SWOT, PESTEL, 5 lựa chọn, kill criteria, 90 ngày |
 | [`R06`](research/R06-disrupt-radar.md) | Disrupt Radar — benchmark của tầng 01 |
 | [`R07`](research/R07-oss-va-du-lieu.md) | Mã nguồn mở theo lớp kiến trúc, license, nhà cung cấp dữ liệu |
+| [`R10`](research/R10-alphasignal.md) | AlphaSignal (bản tin + newsroom AI, 381K người đăng ký): bản đồ sản phẩm, cấu trúc số, lớp cho agent, bài học và đề xuất cho planning |
 
 ---
 
