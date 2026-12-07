@@ -14,9 +14,9 @@ RIGHTLY sống bằng **nhiều nguồn, nhiều kiểu dữ liệu, nhiều nh�
 - **Cách trình bày đổi:** câu chữ thẻ, làn, trọng số.
 - **Trường hợp dùng mới:** khách bán cho khu vực công, agency, nhà đầu tư.
 
-Prototype hiện ghép chặt các tầng này:
+Trước lát này, prototype ghép chặt các tầng này:
 - `curated-*.json` chứa đoạn văn do người viết;
-- `ext-import.mjs` có hàm dựng thẻ riêng cho từng nguồn;
+- `ext-import.mjs` (đã xoá 08/12/2026) có hàm dựng thẻ riêng cho từng nguồn;
 - logic hạn Cơ hội nằm trong code của nguồn.
 
 Hệ quả: thêm một nguồn phải sửa ba chỗ, và đổi câu chữ phải nhập lại dữ liệu. Tài liệu này khoá **các đường nối** để mỗi thay đổi ở trên chỉ chạm **một** chỗ, và chỗ đó là **cấu hình** khi có thể.

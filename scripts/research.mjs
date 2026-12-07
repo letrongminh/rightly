@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // research.mjs — hồ sơ công ty trước khi liên hệ cho thẻ Cơ hội (prd/05 §3.2–3.3, §6.2 bước 1).
+// prd/05 đã xoá ở commit 1a57543 (Cơ hội chuyển thành Nhu cầu thị trường, xem planning/sau-cong.md);
+// xem lại: git show 1a57543^:prd/05-co-hoi-va-hoi-rightly.md
 //
 //   node scripts/research.mjs --dry                 # 8 công ty, seed URL, câu hỏi con; không gọi mạng
 //   node scripts/research.mjs [--only xr1,...]      # chạy thật: tìm, đọc, tổng hợp, kiểm, ghi data/research/

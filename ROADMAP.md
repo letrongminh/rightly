@@ -480,3 +480,4 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
   - `prd/06` ghi chỗ lệch điều #4 CPO đã chấp nhận;
   - `research/INDEX.md` thêm R10, ghi R09 là bằng chứng cũ.
 - **Kiểm:** `docs-sync --check` xanh, typecheck, 287/287 test. |
+| 08/12/2026 | Nguồn + Tài liệu: **dọn tiếp hai script đã bị thay và chú thích cũ** (CPO: "dọn tiếp"). Xoá `scripts/ext-import.mjs` (thay bởi `feed-build` từ 01/12) và `scripts/x-import.mjs` (X đi qua `feed-build`; khối `RIGHTLY_X` trong prototype giữ nguyên làm ảnh chụp cố định); không code nào gọi hai script này. Chú thích `prd/05`, `prd/08` trong `prototype/rightly.html` và `scripts/research.mjs` nay có ghi chú cách xem lại tài liệu đã xoá (`git show 1a57543^:…`). `AGENTS.md` §8 và `kien-truc/04` bỏ câu "không dùng". Kiểm: `node --check` 7 khối script và `research.mjs`, `feed-check` xanh (58 thẻ, 81 link), `docs-sync --check` xanh. Không chụp ảnh prototype vì chỉ đổi chú thích, không đổi hành vi. |
