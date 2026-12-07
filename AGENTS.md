@@ -13,7 +13,7 @@ Bản đồ repo và quy ước tài liệu: [`README.md`](README.md). Sản ph�
 1. **Hiểu và làm.** Đọc đúng phần liên quan, làm luôn. Không hỏi lại điều đã có trong repo, trong tài liệu, hoặc có mặc định hợp lý.
 2. **Kiểm bằng chứng, không đi tắt** (xem §3). Prototype thì phải có ảnh chụp màn hình; tài liệu thì phải đối chiếu từng câu với code hoặc nhật ký chạy.
 3. **Cập nhật tài liệu đi kèm:**
-   - trạng thái Story trong `planning/E*.md`;
+   - trạng thái việc trong file EPIC ở `planning/` (danh sách ở `planning/README.md`);
    - dòng nhật ký trong `ROADMAP.md` §7;
    - mô tả prototype trong `README.md`, nếu hành vi thay đổi;
    - PRD hoặc hợp đồng liên quan, nếu đổi hành vi sản phẩm.

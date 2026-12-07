@@ -450,7 +450,7 @@ opencode `console-neo-fci/DeepSeek-V4.1-Flash`, chế độ plan: 5 P1, 8 P2, v�
 
 ## 12. Học cách viết của AlphaSignal (template v6, 07/12/2026)
 
-CPO giao ngày 07/12/2026: "học cả cách alphasignal viết nội dung" ([`planning/E10`](../planning/E10-doc-nhu-alphasignal.md) S6). Mẫu đọc trực tiếp ngày 07/12/2026 gồm:
+CPO giao ngày 07/12/2026: "học cả cách alphasignal viết nội dung" ([`planning/doc-nhu-san-pham-tin-ai.md`](../planning/doc-nhu-san-pham-tin-ai.md) S6). Mẫu đọc trực tiếp ngày 07/12/2026 gồm:
 - 13 thẻ trên feed;
 - 2 trang tin, đọc bản `.md`;
 - 2 số email: số ngày thường 07/12 và số Chủ nhật 06/12.
