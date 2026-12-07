@@ -279,7 +279,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.ok(action.raw_output_text.length > 0);
   assert.ok(action.raw_output_hash.length > 0);
   assert.equal(action.template_id, 'radar');
-  assert.equal(action.template_version, 5);
+  assert.equal(action.template_version, 6);
 
   const cost = db
     .prepare("SELECT * FROM cost_event WHERE origin = 'compose'")

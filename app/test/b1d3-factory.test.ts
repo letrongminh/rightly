@@ -488,6 +488,13 @@ const INTENTIONAL_ADDED_RULES = [
   'Câu tiếng Việt ngắn: Tiêu đề và Tóm tắt tối đa 25 từ mỗi câu, Nhận định tối đa 35 từ mỗi câu.',
   'Không dùng từ chỉ thời gian tương đối (hôm nay, hôm qua, tuần này…).',
   'Không xưng bạn/anh/chị trực tiếp với người đọc, không câu mệnh lệnh.',
+  // v6 (07/12/2026): học cách viết của AlphaSignal, kien-truc/07 §12.
+  "Không mở nhận định bằng khuôn \"Việc … giúp …\" hay \"… giúp người làm AI …\". Mở bằng chính chi tiết của tin (con số, nhóm khách, điều kiện) rồi nói quyết định nào đổi.",
+  "Tiêu đề kiểu bản tin công nghệ: thực thể + động từ hành động cụ thể + chi tiết cụ thể nhất có trong DATA (con số, giá, nền tảng, nhóm khách, điều kiện). Tránh động từ chung như \"ra mắt\", \"cung cấp\", \"giới thiệu\" khi DATA cho phép một động từ cụ thể hơn.",
+  "Nếu DATA nêu điểm khác biệt (lần đầu, đi trước ai, rẻ hơn, chạy trên ít tài nguyên hơn), đặt điểm đó ở cuối tiêu đề. Không tự suy ra so sánh mà DATA không nói.",
+  "Tóm tắt mở bằng tên thực thể và gói 2–3 chi tiết của nguồn: làm gì, cho ai, bằng cách nào, giá hay điều kiện. Nguồn nêu giới hạn hay điều kiện thì giữ lại giới hạn đó.",
+  "Nhận định trả lời \"tin này mở ra gì\": nêu một quyết định cụ thể của người làm hay người bán sản phẩm AI có thể đổi (thử, so sánh, chào bán, định giá, tránh), mở bằng chi tiết của tin.",
+  "Số liệu do chính công ty công bố (hiệu năng, số khách, tăng trưởng) thì ghi rõ là số công ty tự công bố.",
 ];
 
 /** Luật cũ được gộp câu chữ, không phải bị bỏ (F1 gộp tiêu đề; F2 gộp nhận định tin chính). */

@@ -1176,6 +1176,9 @@ async function commandComposeBench(argv: string[]): Promise<void> {
     const limit = positiveIntOption(argv, 'limit', 20);
     const fake = flag(argv, 'fake');
     const set = parseBenchSet(option(argv, 'set'));
+    // `--out <file.jsonl>`: ghi chữ từng thẻ (đạt hay hoãn) để so hai phiên bản template (E10-S6).
+    const outPath = option(argv, 'out');
+    const outRows: string[] = [];
     const llm = fake ? createFakeComposeLlm() : createRoleLlm('writer');
     const auditorLlm = fake ? createFakeComposeLlm() : createRoleLlm('auditor');
     // Tuổi tin trong bộ đo tính theo lúc chụp dữ liệu, không theo hôm nay. `--as-of <ISO>` để ghi đè.
@@ -1252,6 +1255,21 @@ async function commandComposeBench(argv: string[]): Promise<void> {
         });
         cards += 1;
         tokens += result.tokensIn + result.tokensOut;
+        if (outPath) {
+          outRows.push(
+            JSON.stringify({
+              source: selection.source,
+              entity: entry.name,
+              status: result.status,
+              reason: result.status === 'deferred' ? result.reason : null,
+              template: `${result.templateId ?? '?'}@v${result.templateVersion ?? '?'}`,
+              tieu_de: result.status === 'published-ready' ? result.text.tieuDe : null,
+              tom_tat: result.status === 'published-ready' ? result.text.tomTat : null,
+              nhan_dinh: result.status === 'published-ready' ? result.text.nhanDinh : null,
+              issues: result.status === 'deferred' ? result.issues.slice(0, 3) : [],
+            }),
+          );
+        }
         if (result.status === 'published-ready') full += 1;
         else {
           deferredCards += 1;
@@ -1283,6 +1301,11 @@ async function commandComposeBench(argv: string[]): Promise<void> {
           : '') +
         (fake ? ' · LLM giả (không gọi mạng)' : ''),
     );
+    if (outPath) {
+      mkdirSync(dirname(outPath), { recursive: true });
+      writeFileSync(outPath, outRows.join('\n') + (outRows.length > 0 ? '\n' : ''));
+      console.log(`[compose-bench] chữ từng thẻ: ${outPath}`);
+    }
   } finally {
     db.close();
   }

@@ -1,6 +1,6 @@
 # Kiến trúc 07 — Dây chuyền nội dung và thiết kế bản tin (lát B)
 
-**Phiên bản:** 0.5 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
+**Phiên bản:** 0.6 · **Ngày:** 07/12/2026 · **Đổi ở 0.6:** §12 học cách viết của AlphaSignal, template v6 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
 **Đi kèm:** [`06-lat-b-ban-tin.md`](06-lat-b-ban-tin.md) (v0.5 sửa theo tài liệu này). **Nguồn:** prototype `prototype/rightly.html`, ảnh chụp 390 px và 1440 px ngày 05/12/2026, outside voice thiết kế (opencode `console-neo-fci/DeepSeek-V4.1-Flash`, 12 phát hiện F1–F12) và outside voice trên dây chuyền nội dung (cùng model, 13 phát hiện, xem §11), giọng `prd/00-brand.md` §6.2, bộ kiểm giọng `config/voice_lint.json`.
 
 Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và cơn thèm thông tin** của chuyên gia. Thiết kế tốt là cần nhưng chưa đủ. Nội dung phải mạnh, có ảnh hưởng và giữ chân người đọc. Dây chuyền phải tự động tối đa: **tìm → tổng hợp → đăng → tối ưu**.
@@ -447,3 +447,46 @@ opencode `console-neo-fci/DeepSeek-V4.1-Flash`, chế độ plan: 5 P1, 8 P2, v�
 | 13 | Không có cửa sổ đo trước khi đóng băng; báo cáo template sẽ khớp nhiễu | §7 bản báo cáo trung thực |
 | P3 | Danh mục tên chung chưa có file; nhận dạng ngôn ngữ dễ sai; `renderParts` định dạng số sai | §5 (`generic_names.json`, ngôn ngữ chỉ cảnh báo), B1d1 |
 
+
+## 12. Học cách viết của AlphaSignal (template v6, 07/12/2026)
+
+CPO giao ngày 07/12/2026: "học cả cách alphasignal viết nội dung" ([`planning/E10`](../planning/E10-doc-nhu-alphasignal.md) S6). Mẫu đọc trực tiếp ngày 07/12/2026 gồm:
+- 13 thẻ trên feed;
+- 2 trang tin, đọc bản `.md`;
+- 2 số email: số ngày thường 07/12 và số Chủ nhật 06/12.
+
+Hồ sơ sản phẩm của AlphaSignal ở [`research/R10`](../research/R10-alphasignal.md).
+
+### 12.1. Họ viết thế nào
+
+| Lớp | Cách viết | Ví dụ của họ |
+|---|---|---|
+| Tiêu đề tin | Thực thể (thường dạng "X's Y") + **động từ hành động** (Brings, Packs, Drops, Cracks, Turns … Into, Squeezes) + **chi tiết cụ thể nhất** (giá, số, nền tảng) + nếu có, **điểm khác biệt** ở cuối | "Anthropic Brings Claude to Apple Watch Before ChatGPT Gets There"; "Alibaba's Qwen4-35B-A3B Packs a 1M-Token Window Into One GPU"; "OpenAI Drops Dots Persistent AI Agents to $20 ChatGPT Plus Worldwide" |
+| Tóm tắt thẻ | **Một câu**, mở bằng thực thể, gói 2–3 chi tiết (cái gì, cho ai, điều kiện); giữ giới hạn nguồn nêu | "…a quantum algorithm that asymptotically weakens the math behind ML-KEM and ML-DSA **at impractical key sizes**." |
+| Takeaways trang tin | 6 gạch đầu dòng, mỗi dòng một sự thật kèm số; dòng cuối là bối cảnh cạnh tranh | "Beats OpenAI to the wrist, which still has no native ChatGPT watchOS app." |
+| Thân bài | Tiêu đề mục là một mệnh đề ("Voice chat takes the main screen"); bảng thông số; một đoạn **giới hạn** ("Those comparisons are vendor-reported, so replacement decisions still require tests"); hệ quả cho người làm ("Teams should account for that shared state…") | — |
+| Mục Top trong email | Giải thích bằng ví dụ đời thường ("Think of it like a huge team…"); **"What this opens up for you"** 3 gạch, mỗi gạch mở bằng động từ; chi tiết dùng ngay (lệnh cài, cấu hình máy); một câu "one catch" | — |
+| Mở số email | Tiêu đề số là **luận điểm** ("35B model fits $300 GPU — the AI stack is collapsing fast") + dòng phụ liệt kê 4 tin; "Hey," + 3 ví dụ có số; **"The pattern?"** một câu gọi tên mẫu hình; một câu ý kiến | — |
+| Signals | Danh sách đánh số, mỗi tin **một dòng tiêu đề** | — |
+
+### 12.2. RIGHTLY lấy gì vào template v6
+
+1. **Tiêu đề:** thực thể + động từ cụ thể + chi tiết cụ thể nhất có trong DATA. Tránh "ra mắt", "cung cấp", "giới thiệu" khi DATA cho phép động từ rõ hơn. Điểm khác biệt chỉ đặt cuối tiêu đề khi DATA nói ra.
+2. **Tóm tắt:** mở bằng thực thể, gói 2–3 chi tiết. Giữ giới hạn hay điều kiện nguồn nêu.
+3. **Nhận định = "tin này mở ra gì":** nêu một quyết định cụ thể người làm hay người bán sản phẩm AI có thể đổi (thử, so sánh, chào bán, định giá, tránh). Không mở bằng khuôn "Việc … giúp …": lần đo đầu của v6 cho thấy cả 6 nhận định đạt kiểm đều mở như vậy.
+4. **Số tự công bố:** số liệu do chính công ty công bố thì ghi rõ là tự công bố. Đây là bản nhỏ của câu "vendor-reported" của họ.
+5. Năm ví dụ `good` trong `config/content/template.json` viết lại theo các luật trên. Ví dụ vẫn chỉ dùng điều có trong nguồn.
+
+### 12.3. Không lấy, có lý do
+
+| Của họ | Vì sao không |
+|---|---|
+| Gọi người đọc là "you" ("What this opens up for you", "Hey,") | Luật template "không xưng bạn/anh/chị, không câu mệnh lệnh" vẫn giữ. Muốn đổi thì CPO quyết, vì nó chạm giọng thương hiệu (`prd/00` §6.2) |
+| Giải thích thuật ngữ bằng ví dụ ngoài nguồn ("Think of it like…") | Câu không có trong nguồn sẽ trượt vai Kiểm (mỗi câu phải có đoạn chứng) |
+| Tiêu đề viết hoa mọi chữ đầu | Tiếng Việt viết hoa chữ đầu câu và tên riêng |
+| Câu ý kiến cuối đoạn mở ("Worth paying attention to.") | Chưa có chỗ trong khuôn; xem ở E10-S5 cùng câu mở số |
+
+### 12.4. Phần còn lại
+
+- **Takeaways có kiểm trên trang tin.** Cần một trường ra mới, kiểm từng dòng, và cột mới trong `card`. Làm thành Story riêng, không gộp vào S6.
+- **Tiêu đề số là luận điểm và câu mở theo mẫu hình.** Làm cùng E10-S5, vì cần chỗ hiện trên `/b/<số>` và có thể cần cột `issue.title_vi`.

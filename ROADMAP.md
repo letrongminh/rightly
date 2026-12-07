@@ -474,3 +474,25 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
   - thử tay trên bản sao DB demo (20 tin): đăng nhập → ▲ thành 1 màu cam, menu "…" có Theo dõi/Chia sẻ/Không hợp, Lưu đổi nhãn, ngăn chi tiết có 2 nguồn, thanh mục đánh dấu đúng;
   - ảnh 390/1440 tối và 1440 sáng; console sạch.
 - **Thấy khi thử:** dữ liệu demo có thực thể `company` thật ra là chủ đề ("AI agent và quyền lợi người dùng", "Bệnh viện thuê phần mềm quản lý (HIS)"), nên trang Công ty hiện cả hai. Đây là lỗi gắn thực thể ở bước select, chưa sửa. |
+
+| 07/12/2026 | Nguồn: **E10-S6 viết như AlphaSignal, template `radar@v6`** (CPO 07/12/2026: "học cả cách alphasignal viết nội dung"). Đọc 13 thẻ feed, 2 trang tin (`.md`), 2 số email của họ; bài học ở [`kien-truc/07` §12](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md).
+- **Luật mới (6):**
+  - tiêu đề có động từ cụ thể và chi tiết cụ thể nhất trong DATA, tránh "ra mắt", "cung cấp";
+  - điểm khác biệt đặt cuối tiêu đề, chỉ khi DATA nói ra;
+  - tóm tắt gói 2–3 chi tiết và giữ giới hạn nguồn nêu;
+  - nhận định trả lời "tin này mở ra gì";
+  - không mở nhận định bằng "Việc … giúp";
+  - ghi rõ số công ty tự công bố.
+- **Ví dụ mẫu:** viết lại 5 ví dụ `good`.
+- **Giữ nguyên:** luật không xưng "bạn".
+- **Công cụ đo:** `compose-bench --out` ghi chữ từng thẻ để so hai phiên bản.
+- **Kiểm:**
+  - `template check`: verify-bench giữ 100%;
+  - 287/287 test, typecheck;
+  - so v5 với v6 trên 12 mục holdout, LLM thật (Gemma viết, Qwen kiểm), mỗi bản chạy một lần:
+    - v5 đạt trọn 4/12, v6 đạt 6/12;
+    - không kiểm nào tụt;
+    - kiểm số tăng 8 → 10/12, vai Kiểm 4/6 → 6/7.
+- **Chữ:** tiêu đề đổi từ "X cung cấp/ra mắt Y" sang "nextX vận hành AI Chatbot và Callbot trên Zalo, Messenger, website", "QuickVOC tích hợp AI agent tự trả lời, theo dõi và gọi điện cho CRM". OpenComputer ghi "Công ty tự công bố commit đầu tiên mất 24 giây".
+- **Lần đo đầu của v6:** cả 6 nhận định đạt kiểm mở bằng "Việc … giúp". Sau khi thêm luật chặn, còn 2/6.
+- **Giới hạn:** mẫu nhỏ, mỗi bản chạy một lần. 4 mục hoãn vì `event_age` hoặc câu tin thầu dài quá 25 từ, ở cả hai bản.
