@@ -1,0 +1,7 @@
+Font tự host cho app đọc RIGHTLY (DESIGN.md v0.5 §4). Tải từ Google Fonts ngày 07/12/2026, bộ latin, latin-ext, vietnamese.
+
+- Inter, Inter Tight — Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+- Noto Serif Display — Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+Cả bốn phát hành theo SIL Open Font License, Version 1.1: https://openfontlicense.org

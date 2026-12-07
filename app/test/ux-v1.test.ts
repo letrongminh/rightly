@@ -74,7 +74,7 @@ test('CardView có tên thực thể; trang tin có ô chữ viết tắt + tên
   assert.equal(snapshot.visible[0]?.entityName, 'APIZ');
   const html = await handleCardRequest(db, 'http://localhost/t/9', '9').text();
   assert.match(html, /class="avatar av-\d" aria-hidden="true">AP</);
-  assert.match(html, /<p class="entity">APIZ<\/p>/);
+  assert.match(html, /<a class="entity" href="\/cong-ty\/ent-9">APIZ<\/a>/);
   assert.match(html, /<h1 id="card-title">APIZ ra mắt khoá API<\/h1>/);
 });
 

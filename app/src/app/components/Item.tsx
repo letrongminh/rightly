@@ -130,3 +130,162 @@ export function Item({
     </article>
   );
 }
+
+const SAVE_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+    <path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" />
+  </svg>
+);
+
+/** Tháng/ngày ngắn cho dòng meta mono của thẻ lưới: "02/12". */
+function shortDate(iso: string | null | undefined): string {
+  const full = formatDate(iso);
+  return full === '—' ? full : full.slice(0, 5);
+}
+
+/**
+ * Thẻ trong lưới Radar (DESIGN v0.5 §6.1, học AlphaSignal): ô hình (ô thực thể vì chưa có ảnh được phép),
+ * meta mono, tiêu đề, tóm tắt hai dòng; chân thẻ [▲ số thật | LÀN | ↗ | Lưu | …].
+ * Phần trên chân là MỘT link tới /t/<thẻ> (F1); chân thẻ nằm ngoài link.
+ */
+export function Tile({ card, worth = 0 }: { card: CardView; worth?: number }) {
+  const name = card.entityName;
+  const titleId = `card-${card.id}-title`;
+  const tone = avatarTone(card.entity_id);
+  return (
+    <article className="item tile" data-card-item={card.id}>
+      <a className="card-link" href={`/t/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
+        <span className={`tile-visual tv-${tone}`} aria-hidden="true">
+          <span className="tile-initials">{entityInitials(name ?? card.sourceName)}</span>
+          <span className="tile-name">{name ?? card.sourceName}</span>
+        </span>
+        <span className="tile-body">
+          <span className="tile-meta">
+            {name ? (
+              <span className={`avatar mini av-${tone}`} aria-hidden="true">
+                {entityInitials(name)}
+              </span>
+            ) : null}
+            <span className="tile-source">{card.sourceName}</span>
+            <span className="sep" aria-hidden="true">·</span>
+            <time dateTime={isoOrEmpty(card.sourceDate)}>{shortDate(card.sourceDate)}</time>
+          </span>
+          <span className="card-title" id={titleId} role="heading" aria-level={2}>
+            {card.headline_vi ?? 'Không có tiêu đề'}
+          </span>
+          {card.body_vi ? <span className="summary">{card.body_vi}</span> : null}
+        </span>
+      </a>
+      <div className="tile-foot">
+        {/* Khách: aria-disabled (vẫn bấm được để mở lời mời đăng nhập). Số là người chọn thật (card_feedback). */}
+        <button
+          className="cell vote"
+          type="button"
+          aria-disabled="true"
+          data-feedback="worth"
+          data-card-id={card.id}
+          aria-pressed="false"
+          aria-label={worth > 0 ? `Đáng đọc, ${worth} người đã chọn` : 'Đáng đọc'}
+          data-worth={worth}
+        >
+          <span aria-hidden="true">▲</span>
+          <span className="n" data-worth-count>
+            {worth > 0 ? worth : ''}
+          </span>
+        </button>
+        <span className="cell lane-cell">
+          <span className={`dot ${laneClass(card.lane)}`} aria-hidden="true" />
+          {laneLabel(card.lane)}
+        </span>
+        {card.sourceUrl ? (
+          <a
+            className="cell icon-cell"
+            href={card.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-out
+            data-card-id={card.id}
+            aria-label={`Nguồn: ${card.sourceName} (mở tab mới)`}
+          >
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
+        <button
+          className="cell icon-cell"
+          type="button"
+          data-save
+          data-save-icon
+          data-card-id={card.id}
+          aria-pressed="false"
+          aria-label="Lưu"
+        >
+          {SAVE_ICON}
+        </button>
+        <span className="cell menu-cell">
+          <button
+            className="more-btn"
+            type="button"
+            data-more-toggle
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-label="Thêm hành động"
+          >
+            <span aria-hidden="true">…</span>
+          </button>
+          <span className="more" data-more>
+            {name ? (
+              <button
+                className="act watch-btn signin-only"
+                type="button"
+                data-watch
+                data-entity-id={card.entity_id}
+                data-entity-name={name}
+                aria-pressed="false"
+              >
+                Theo dõi
+              </button>
+            ) : null}
+            <button
+              className="act"
+              type="button"
+              data-share
+              data-share-url={`/t/${card.id}`}
+              data-share-title={card.headline_vi ?? ''}
+            >
+              Chia sẻ
+            </button>
+            <button
+              className="act"
+              type="button"
+              aria-disabled="true"
+              data-feedback="not_fit"
+              data-card-id={card.id}
+              aria-pressed="false"
+            >
+              Không hợp
+            </button>
+          </span>
+        </span>
+      </div>
+    </article>
+  );
+}
+
+/** Lưới thẻ; `list` = một cột kiểu danh sách (DESIGN v0.5 §6.5). */
+export function TileGrid({
+  cards,
+  worth,
+  list = false,
+}: {
+  cards: CardView[];
+  worth?: Map<number, number>;
+  list?: boolean;
+}) {
+  return (
+    <div className={list ? 'tile-grid as-list' : 'tile-grid'}>
+      {cards.map((card) => (
+        <Tile key={card.id} card={card} worth={worth?.get(card.id) ?? 0} />
+      ))}
+    </div>
+  );
+}

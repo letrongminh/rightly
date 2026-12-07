@@ -1,6 +1,6 @@
 # DESIGN.md — hệ thiết kế RIGHTLY (app đọc, lát B)
 
-**Phiên bản:** 0.4 · **Ngày:** 06/12/2026 · **Đổi ở 0.4:** Theo dõi công ty, Lưu theo tài khoản, ô tìm ⌘K và trang `/tim`, menu "…" khi đã đăng nhập, đầu trang có Tìm / Đã lưu / Theo dõi (§6.4, §6.9). **Đổi ở 0.3:** tương tác V1b (`kien-truc/09` §8, CPO chốt 06/12/2026): cả khối thẻ là một link, mở tin trong ngăn chi tiết, Đã đọc làm mờ, Lưu trong trình duyệt + trang `/da-luu`, lời mời đăng nhập cho khách bấm phản hồi (§6.8). **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
+**Phiên bản:** 0.5 · **Ngày:** 07/12/2026 · **Đổi ở 0.5:** học giao diện AlphaSignal (CPO 07/12/2026: "Copy cách họ làm UI/UX"; [`research/R10-alphasignal.md`](research/R10-alphasignal.md), [`planning/E10`](planning/E10-doc-nhu-alphasignal.md)). Nền tối mặc định, xám trung tính, nhấn cam; tiêu đề serif hẹp, meta mono viết hoa; viền 1 px, góc vuông; thanh mục RADAR · BẢN TIN · CHỦ ĐỀ · CÔNG TY và thanh đáy trên điện thoại; Radar dạng lưới có chân thẻ; trang tin dạng bài; trang công ty và chủ đề (§3, §4, §5, §6.1, §6.3–§6.5, §6.10, §8). Token đo bằng computed style trên alphasignal.ai ngày 07/12/2026. · **Đổi ở 0.4:** Theo dõi công ty, Lưu theo tài khoản, ô tìm ⌘K và trang `/tim`, menu "…" khi đã đăng nhập, đầu trang có Tìm / Đã lưu / Theo dõi (§6.4, §6.9). **Đổi ở 0.3:** tương tác V1b (`kien-truc/09` §8, CPO chốt 06/12/2026): cả khối thẻ là một link, mở tin trong ngăn chi tiết, Đã đọc làm mờ, Lưu trong trình duyệt + trang `/da-luu`, lời mời đăng nhập cho khách bấm phản hồi (§6.8). **Đổi ở 0.2:** lớp thị giác V1 từ prototype ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md), CPO duyệt 06/12/2026, chọn kiểu thẻ A): ô thực thể, thẻ có viền trên Radar, câu trạng thái thị trường, khối theo làn, chủ đề cuộn ngang, cột phụ. · **Nguồn:** token lấy nguyên từ `prototype/rightly.html` (khối `:root` và chế độ tối); quyết định G1–G9 và F1–F12 của design review ([`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §1, §6, §8). Giọng và tagline: [`prd/00-brand.md`](prd/00-brand.md) (đã khoá, file này không định nghĩa lại).
 
 Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây thì theo prototype. Muốn lệch khỏi file này thì sửa file trước, rồi mới sửa giao diện.
 
@@ -25,104 +25,131 @@ Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây t
 
 ## 3. Màu
 
-Dùng biến CSS, không viết mã màu trực tiếp trong component.
+Dùng biến CSS, không viết mã màu trực tiếp trong component. **Tối là mặc định** (giống hình mẫu), không theo `prefers-color-scheme`. Người đọc chọn Sáng bằng nút trên đầu trang (`data-theme="light"`, lưu `rightly-theme`).
 
-| Token | Sáng | Tối | Dùng cho |
+| Token | Tối (mặc định) | Sáng | Dùng cho |
 |---|---|---|---|
-| `--bg` | `#F4F6FB` | `#0D1020` | nền trang |
-| `--surface` | `#FFFFFF` | `#151A2E` | khối nội dung, sheet |
-| `--surface-2` | `#EEF1F8` | `#1B2138` | nền phụ, hàng xen |
-| `--sunk` | `#E8ECF4` | `#202740` | ô nhập, vùng lõm |
-| `--ink` | `#151A2D` | `#EEF0F8` | chữ chính |
-| `--muted` | `#5F6980` | `#AFB7CD` | dòng meta, chú thích |
-| `--faint` | `#656E84` | `#8F99B3` | chữ phụ nhất (vẫn ≥ 4,5:1) |
-| `--line` | `#DDE2EC` | `#2A3250` | đường kẻ giữa tin |
-| `--accent` | `#2F45D8` | `#8592FF` | link, nút chính, vòng tiêu điểm |
-| `--accent-hover` | `#2639BD` | `#9AA4FF` | hover |
-| `--accent-soft` | `#E9ECFF` | `#252C52` | nền chip được chọn |
-| `--on-accent` | `#FFFFFF` | `#0D1020` | chữ trên nền accent |
-| `--lane-product` | `#2F45D8` | `#8592FF` | làn Sản phẩm |
-| `--lane-invest` | `#A86400` | `#E7A646` | làn Đầu tư |
-| `--lane-event` | `#0B8577` | `#3CC4B3` | làn Sự kiện |
-| `--lane-demand` | `#C23A54` | `#FF8C9D` | làn Nỗi đau (chưa có nguồn) |
-| `--good` / `--good-soft` | `#16794A` / `#E2F3EA` | `#65D79A` / `#173324` | trạng thái tốt |
-| `--warn` / `--warn-soft` | `#925600` / `#FBF0DD` | `#F0B354` / `#352810` | cảnh báo |
-| `--bad` / `--bad-soft` | `#B4232F` / `#FBE6E8` | `#FF8993` / `#3B1D24` | lỗi, tin đã gỡ |
-| `--av-0`…`--av-7` | `#2F45D8` `#7A3FD1` `#B4325A` `#A35200` `#0B7A6E` `#1F6FB2` `#5B6478` `#2E7D32` | như sáng | nền ô chữ viết tắt của thực thể; chữ trắng ≥ 5,1:1 trên mọi tông |
-| `--scrim` | `rgba(12,16,31,.46)` | `rgba(2,4,12,.68)` | nền sau sheet |
+| `--bg` | `oklch(0.1275 0 0)` | `oklch(0.985 0 0)` | nền trang, nền thẻ |
+| `--surface` | `oklch(0.1275 0 0)` | `oklch(1 0 0)` | khối nội dung, sheet |
+| `--surface-2` | `oklch(0.219 0 0)` | `oklch(0.955 0 0)` | ô hình đầu thẻ, tin đã đọc, hover |
+| `--sunk` | `oklch(0.18 0 0)` | `oklch(0.94 0 0)` | ô nhập |
+| `--ink` | `oklch(0.88 0 0)` | `oklch(0.2 0 0)` | tiêu đề |
+| `--text` | `oklch(0.7 0 0)` | `oklch(0.36 0 0)` | chữ thân |
+| `--muted` | `oklch(0.62 0 0)` | `oklch(0.47 0 0)` | dòng meta |
+| `--faint` | `oklch(0.55 0 0)` | `oklch(0.5 0 0)` | dấu ngăn, chữ phụ nhất (≥ 4,5:1) |
+| `--line` | `oklch(0.247 0 0)` | `oklch(0.9 0 0)` | mọi viền 1 px |
+| `--accent` | `oklch(0.72 0.161 46.6)` | `oklch(0.56 0.17 46.6)` | nhấn cam: mục đang xem, ▲ đã chọn, link, vòng tiêu điểm |
+| `--accent-soft` | cam 14 % | cam 12 % | nền nút đã chọn |
+| `--on-accent` | `oklch(0.1275 0 0)` | trắng | chữ trên nền cam |
+| `--lane-*` | product xanh `oklch(0.74 0.12 250)`, invest vàng `oklch(0.8 0.13 85)`, event ngọc `oklch(0.76 0.11 175)`, demand hồng `oklch(0.72 0.15 15)` | đậm hơn cùng sắc | chỉ chấm và chữ nhỏ của làn |
+| `--good` / `--warn` / `--bad` (+ `-soft`) | xanh lá / vàng / đỏ sáng | đậm | trạng thái |
+| `--av-0`…`--av-7` | như cũ | như cũ | tông ô thực thể; ô lớn đầu thẻ dùng tông này pha 22 % trên `--surface-2` |
+| `--scrim` | `oklch(0 0 0 / .7)` | `oklch(0.2 0 0 / .45)` | nền sau sheet |
 
-- Chế độ tối theo `prefers-color-scheme`, ghi đè bằng `data-theme="light|dark"` trên `<html>`, như prototype.
-- Màu làn chỉ dùng cho chấm hay chữ nhỏ của dòng meta, không tô nền cả tin.
-- Tương phản: chữ thường ≥ 4,5:1, chữ lớn ≥ 3:1. Bộ token trên đạt (muted trên bg ≈ 5,1:1, trắng trên accent ≈ 7:1).
+- Không dùng màu cho cả khối. Màu chỉ xuất hiện ở ba chỗ: nhấn cam, chấm làn, ô thực thể.
+- Đầu trang: nền `--bg` trong suốt 72 % + `backdrop-filter: blur(12px)`, viền dưới `--line`.
+- Tương phản: chữ thường ≥ 4,5:1, chữ lớn ≥ 3:1. Tối: `--text` trên `--bg` ≈ 8:1, `--muted` ≈ 5,9:1, `--faint` ≈ 4,6:1.
 
 ## 4. Chữ
 
-- **Họ chữ:** `--f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif`; `--f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace` (chỉ cho mã, số liệu bảng).
-- **Thang (px / line-height / weight):**
+Hình mẫu dùng Instrument Serif, Funnel Sans, CP Mono. Hai font đầu không có bộ tiếng Việt (vỡ dấu khi thử ngày 07/12/2026). CP Mono là font trả phí. RIGHTLY dùng các font gần nhất có đủ tiếng Việt, tự host ở `app/public/fonts/` (woff2, các bộ latin, latin-ext, vietnamese; ≈ 436 KB):
 
-| Vai | Cỡ | Dòng | Đậm |
-|---|---|---|---|
-| Tiêu đề tin chính | 24 | 1,25 | 700 |
-| Tiêu đề trang, tên số | 22 | 1,3 | 700 |
-| Tiêu đề tin | 18 (≥ 768 px: 20) | 1,3 | 650 |
-| Nội dung (Tóm tắt, Nhận định) | **16** | 1,55 | 400 |
-| Dòng meta, dòng nguồn, nút | 13–14 | 1,4 | 500 |
-| Nhỏ nhất cho chữ đọc | **13** | — | — |
+| Vai | Họ chữ | Thay cho |
+|---|---|---|
+| `--f-display`: tiêu đề trang, tiêu đề bài, tên công ty | **Noto Serif Display**, độ rộng 62,5 %, 400 | Instrument Serif |
+| `--f-title`: tiêu đề tin trong lưới | **Inter Tight** 500 | Funnel Sans |
+| `--f-body`: chữ thân | **Inter** 400/500/600, letter-spacing −0,006em | Inter |
+| `--f-mono`: thanh mục, meta, nhãn, nút chân thẻ | **JetBrains Mono** 400, VIẾT HOA, letter-spacing 0,08em | CP Mono |
 
-- Không dưới 13 px cho bất kỳ chữ nào người đọc cần đọc (prototype đang có 11 px: bỏ).
-- **Độ dài dòng:** khối đọc `max-width: 68ch` (60–70 ký tự). Màn rộng không kéo dài dòng chữ ra cả màn.
-- **Thứ bậc:** sự kiện là tiêu đề (F5). Tên thực thể nằm ở **dòng đầu của thẻ**, 15 px đậm vừa, cạnh ô chữ viết tắt; nhỏ hơn tiêu đề (CPO chọn kiểu A ở bước 0, 06/12/2026; kiểu "thực thể lớn làm tiêu đề" của prototype bị loại).
-- Tiêu đề tối đa 2 dòng trong danh sách, cắt ở ranh giới từ; trang tin không cắt.
+| Vai | Cỡ / dòng |
+|---|---|
+| Tiêu đề trang (Radar, công ty, chủ đề, số) | serif 40/44 (390 px: 32/36) |
+| Tiêu đề bài `/t` | serif 40/46, giữa (390 px: 30/34) |
+| Tiêu đề tin trong lưới | Inter Tight 18/23 (tin chính 22/27) |
+| Chữ thân, tóm tắt | Inter 15/23 (trang bài 17/28) |
+| Meta, thanh mục, nhãn | mono 12/16, viết hoa |
+
+- **Chữ mono viết hoa 12 px** là ngoại lệ duy nhất của luật "không dưới 13 px". Nó chỉ dùng cho nhãn ngắn: tên mục, làn, nguồn, ngày. Hình mẫu dùng 11 px; RIGHTLY tăng lên 12 px.
+- **Độ dài dòng:** khối đọc của trang bài tối đa 680 px. Tóm tắt trong lưới cắt 2 dòng, tiêu đề cắt 3 dòng.
+- **Thứ bậc:** sự kiện là tiêu đề (F5). Tên thực thể nằm ở ô đầu thẻ và trong dòng meta, không bao giờ làm tiêu đề.
 
 ## 5. Khoảng cách, bo góc, lớp
 
 - **Thang khoảng cách:** 4 · 8 · 12 · 16 · 24 · 32 · 48 px. Lề trang 16 px ở 390 px, 24 px từ 768 px.
 - **Giữa hai tin:** 20–24 px, có `1px solid var(--line)`.
-- **Bo góc:** `--r-sm 10px` (chip, ô nhập), `--r-md 14px` (nút, khối nhỏ), `--r-lg 18px` (sheet), `--r-xl 24px` (hộp thoại lớn).
+- **Bo góc:** **0** cho thẻ, nút, ô, chip (hình mẫu). Chỉ sheet đáy trên điện thoại và hộp thoại lớn bo 4 px.
 - **Bóng:** `--shadow` (sheet, hộp thoại), `--shadow-small` (menu). Danh sách tin không có bóng.
-- **Thẻ trên Radar:** viền `1px solid var(--line)`, bo `--r-md`, nền `--surface`, cách nhau 12 px, đệm 16 px (≥ 768 px: 18 × 20 px). Bản tin `/b/<số>` giữ đường kẻ giữa tin (đọc như email).
-- **Đầu trang:** cao `--header-h: 56px`, dính trên cùng.
+- **Lưới thẻ trên Radar:** các thẻ ghép sát, chung viền 1 px `--line` (lưới kẻ ô, không khe hở). Đệm 16 px. Bản tin `/b/<số>` giữ đường kẻ giữa tin (đọc như email).
+- **Đầu trang:** cao `--header-h: 56px`, dính trên cùng. Dưới 768 px có thanh mục đáy cao 60 px (+ vùng an toàn).
 
 ## 6. Thành phần
 
-### 6.1. Một tin trong danh sách (`<article>`)
+### 6.1. Thẻ tin trong lưới (`<article class="item tile">`)
 
 ```
-[AP] APIZ                                       ← ô chữ viết tắt 40 px (--av-N theo mã thực thể) + tên thực thể 15 px
-     ● Sản phẩm · Product Hunt · 14/12/2026     ← meta, 13 px, muted; chấm màu làn
-Tiêu đề: sự kiện, chủ ngữ là thực thể ↗         ← <a href="/t/<card>">, 18–20 px
-Tóm tắt (≤ 220 ký tự)                           ← 16 px, ink
-Nhận định (≤ 160 ký tự), câu nối cá nhân ở cuối  ← 16 px, ink
-Nguồn ↗ · Chia sẻ · Đáng đọc · Không hợp          ← hàng hành động, mỗi mục ≥ 44 px
+┌────────────────────────────────┐
+│ ┌────────────────────────────┐ │ ← ô hình (đệm 16): nền --surface-2 pha tông thực thể,
+│ │  AP                        │ │   chữ viết tắt serif 56 px, tên thực thể mono ở góc dưới
+│ │                      APIZ  │ │   (không có ảnh được phép, D11)
+│ └────────────────────────────┘ │
+│ [AP] PRODUCT HUNT · 14/12      │ ← meta mono 12, ô thực thể 16 px
+│ Tiêu đề sự kiện (Inter Tight)  │ ← 18/23, tối đa 3 dòng
+│ Tóm tắt hai dòng…              │ ← 15/23, --text, cắt 2 dòng
+├──────┬───────────┬───┬───┬─────┤
+│ ▲ 3  │ SẢN PHẨM  │ ↗ │ ⌑ │ …   │ ← chân 44 px, ô ngăn bằng viền 1 px
+└──────┴───────────┴───┴───┴─────┘
 ```
 
-- **Cả khối** (ô thực thể, tên, meta, tiêu đề, tóm tắt, nhận định) là **một** `<a href="/t/<thẻ>">` thật, `aria-labelledby` trỏ tới tiêu đề (F1: link thật, không `role="button"`). Không lồng link khác bên trong: làn và nguồn ở dòng meta là chữ thường (lọc làn ở khối theo làn, nguồn ở trang tin). Hàng hành động nằm ngoài link; link Nguồn `target="_blank" rel="noopener"`.
-- Hàng hành động: **Nguồn ↗ · Chia sẻ · Lưu · Đáng đọc · Không hợp**, một dòng ở 390 px.
-- Số có nhãn ("12 người theo dõi"); trích dẫn cắt ở ranh giới câu (F12).
-- Ô chữ viết tắt: hai chữ đầu của hai từ đầu (một từ thì hai ký tự đầu), `aria-hidden` (tên đã có ở dòng chữ). Màu chọn tất định theo mã thực thể từ `--av-0…7`, không màu tuỳ ý. Thẻ không có thực thể thì không có ô.
-- Trang tin `/t/<thẻ>` dùng cùng đầu thẻ (ô + tên + meta) trên tiêu đề `<h1>`.
+- Cả phần trên chân thẻ là **một** `<a href="/t/<thẻ>">` (F1), `aria-labelledby` tiêu đề; mở ngăn chi tiết khi có JS (§6.8).
+- **▲ Đáng đọc:** nút `data-feedback="worth"`, kèm số người chọn thật lấy từ `card_feedback`; 0 thì không in số. Khách bấm thì hiện lời mời đăng nhập. Đã chọn thì có màu cam và số cộng 1 ngay.
+- **LÀN:** chữ mono, có chấm màu làn.
+- **↗ Nguồn:** mở link gốc ở tab mới; dấu trang (Lưu); **…** là menu gồm Theo dõi (khi đã đăng nhập, thẻ có thực thể), Chia sẻ, Không hợp. Nút chỉ có biểu tượng thì có `aria-label`.
+- **Dưới 768 px:** mỗi tin một hàng. Chữ bên trái; ô hình thu thành ô vuông 72 px bên phải; tóm tắt ẩn; chân thẻ giữ nguyên.
+- Kiểu danh sách (`?xem=list`) ở màn rộng: một cột, ô hình 120 px bên phải.
+- Bản tin `/b/<số>` và Theo dõi giữ kiểu dòng cũ (đầu thẻ + tiêu đề + tóm tắt + nhận định + hàng nút), dùng token mới.
 
 ### 6.2. Tin chính
 
-Khuôn 6.1, tiêu đề 24 px, Nhận định tới 280 ký tự, đứng đầu Radar và đầu mỗi số. Không ảnh minh hoạ nếu nguồn không có ảnh được phép dùng (D11).
+Từ v0.5 Radar không còn tin chính. Tin chính chỉ còn ở đầu mỗi số `/b/<số>`: dùng khuôn dòng, tiêu đề 24 px, Nhận định dài tới 280 ký tự. Không có ảnh minh hoạ nếu nguồn không có ảnh được phép dùng (D11).
 
-### 6.3. Dòng nguồn và trang `/nguon`
+### 6.3. Trang tin `/t/<thẻ>` dạng bài, dòng nguồn, `/nguon`
 
-Một dòng mỗi tin: `Tên nguồn · ngày · ↗`. Bấm tên nguồn mở `/nguon#<nguồn>` (cách lấy, cờ công khai D11, ngày cập nhật). Không có băng cảnh báo lặp ở đầu làn (G8).
+Khối giữa rộng tối đa 680 px, theo trang bài của hình mẫu. Thứ tự trên trang:
+1. meta mono: LÀN · NGUỒN · NGÀY;
+2. tiêu đề serif, căn giữa;
+3. tóm tắt, chữ lớn hơn chữ thân;
+4. hàng thực thể: ô chữ viết tắt, tên (link tới trang công ty), Theo dõi;
+5. khung **NHẬN ĐỊNH** (nhãn mono, viền 1 px);
+6. trích dẫn của nguồn;
+7. **N NGUỒN**: mỗi bản ghi của thẻ một dòng (tiêu đề bản ghi hay tên nguồn, ngày, ↗);
+8. hàng nút;
+9. **ĐỌC TIẾP**: tối đa 3 tin, ưu tiên cùng chuyện, rồi cùng công ty, rồi mới nhất. Nếu ở ngăn chi tiết thì là danh sách link.
 
-### 6.4. Đầu trang
+Bấm tên nguồn mở `/nguon#<nguồn>`, trang này cho biết cách lấy tin, cờ công khai (D11) và ngày cập nhật. Không có băng cảnh báo lặp lại ở đầu làn (G8).
 
-Logo chữ `RIGHTLY` bên trái; bên phải: Tìm (kính lúp, ≥ 768 px kèm `⌘K`), Đã lưu (dấu trang + số, khi có), Theo dõi (con mắt, chỉ khi đã đăng nhập, chấm đỏ khi có tin mới), nút chế độ sáng/tối, "Đăng nhập" (đã đăng nhập: vòng chữ viết tắt + tên; bảng `reader` không có ảnh). Từ 1180 px đầu trang rộng bằng khối Radar hai cột. Dưới 640 px: Đã lưu, Theo dõi chỉ còn biểu tượng, tài khoản chỉ còn vòng chữ viết tắt (chữ vẫn có cho trình đọc màn hình). Không tagline, không chip "Prototype" (G7).
+### 6.4. Đầu trang và thanh mục
 
-### 6.5. Câu trạng thái, khối theo làn, Chủ đề
+- **≥ 768 px:** từ trái qua phải gồm:
+  - logo chữ `RIGHTLY`;
+  - thanh mục mono viết hoa **RADAR · BẢN TIN · CHỦ ĐỀ · CÔNG TY**; mục đang xem màu `--ink`, gạch chân cam 2 px, `aria-current="page"`;
+  - ô tìm dạng nút rộng "Tìm tin, công ty… ⌘K" (bấm mở ô tìm nổi §6.9);
+  - Đã lưu, Theo dõi;
+  - nút Sáng/Tối;
+  - Đăng nhập, hay vòng chữ viết tắt kèm tên nếu đã đăng nhập.
+- **< 768 px:** đầu trang chỉ còn logo, Tìm, Sáng/Tối, tài khoản. Thanh mục đáy cố định có 5 mục, mỗi mục là biểu tượng kèm nhãn mono: Radar, Bản tin, Chủ đề, Công ty, Đã lưu. Banner cookie và toast nằm trên thanh đáy.
+- Không tagline, không chip "Prototype" (G7).
 
-- Đầu Radar: nhãn "Radar · ngày", rồi `<h1>` "Thị trường đang có gì?" (không phải tagline, G7), rồi một dòng số thật: "N tin trong Số X · M tin mới trong 24 giờ · K tin trên Radar" (bỏ vế bằng 0).
-- Dưới các tin của số: "Chủ đề đang nóng" (thẻ cuộn ngang: tên, số tin, ngày mới nhất), rồi **một khối mỗi làn** có tin còn lại: tiêu đề làn + "Xem tất cả N tin ›" (`/?lane=`), 3 tin mới nhất. Làn chưa có nguồn: một dòng chữ.
-- Khi đang lọc (`?lane=`, `?topic=`): một danh sách, không có câu trạng thái và khối.
+### 6.5. Radar `/`
 
-Chip (trang khác vẫn dùng):
-
-Nằm dưới các tin của số hôm nay (G1). Chip cao ≥ 44 px vùng chạm (chip nhìn 32 px được, vùng chạm phải 44 px). Không xuống hai dòng trên màn rộng: cuộn ngang.
+- Đầu trang Radar có ba dòng:
+  - nhãn mono "RADAR · ngày";
+  - `<h1>` serif "Thị trường đang có gì?";
+  - một dòng số thật bằng mono: "N TIN TRÊN RADAR · M MỚI TRONG 24 GIỜ · SỐ X →" (bỏ vế bằng 0).
+- **Thanh tab:** MỚI NHẤT (theo ngày nguồn, mới trước) · ĐÁNG ĐỌC (theo số "Đáng đọc" thật, rồi theo ngày). Bên phải là nút đổi Lưới/Danh sách (`?xem=list`).
+- **Hàng LỌC:** chip làn (Sản phẩm · Đầu tư · Sự kiện); chủ đề là menu `<details>` liệt kê nhãn kèm số tin. Đang lọc thì chip chọn có màu cam, cạnh đó có "Bỏ lọc".
+- **Lưới:** ≥ 1100 px ba cột; 768–1099 px hai cột; dưới 768 px danh sách. Mỗi trang 30 tin, "Xem thêm" dẫn tới `?trang=`.
+- Cột phụ, dải chủ đề và khối theo làn của v0.2 bỏ. Chủ đề và công ty có trang riêng (§6.10).
+- Làn chưa có nguồn: một dòng chữ dưới lưới.
 
 ### 6.8. Đọc và thao tác (V1b)
 
@@ -139,6 +166,21 @@ Nằm dưới các tin của số hôm nay (G1). Chip cao ≥ 44 px vùng chạm
 - **Theo dõi:** chỉ thẻ có thực thể; "Theo dõi" / "Đang theo dõi" (`aria-pressed`, nền `--good-soft`), toast "Đang theo dõi X. Tin mới gom ở mục Theo dõi". Trang `/theo-doi`: mỗi công ty một khối (tên + "N mới" + nút bỏ theo dõi), 3 tin mới nhất; rỗng thì hướng dẫn; khách thì mời đăng nhập.
 - **Tìm:** ô tìm nổi giữa màn (rộng tối đa 640 px), kết quả: tiêu đề + "công ty · làn · ngày"; < 2 ký tự: "Gõ ít nhất 2 ký tự"; không có: "Không có tin nào khớp". `/tim` cùng nội dung, dựng phía máy chủ.
 - **Đăng nhập:** lời mời và trang Theo dõi gửi `?next=`; sau đăng nhập về đúng trang; trang tài khoản có nút "Quay lại trang đang đọc" khi có `next`.
+
+### 6.10. Trang công ty và chủ đề
+
+- **`/cong-ty`:** lưới ô công ty, mỗi ô có ô chữ viết tắt, tên, "N TIN · MỚI NHẤT dd/mm". Sắp theo số tin trong 30 ngày, rồi theo tổng số tin. Chỉ đếm tin công khai.
+- **`/cong-ty/<mã>`:**
+  - ô chữ viết tắt lớn, tên serif, loại thực thể, tên miền (nếu có);
+  - nút Theo dõi;
+  - dòng số thật: số tin, ngày tin đầu, ngày tin mới nhất;
+  - **HOẠT ĐỘNG**: cột theo tháng trong 12 tháng gần nhất, có nhãn số;
+  - **CHỦ ĐỀ**: chip dẫn tới trang chủ đề;
+  - **CÔNG TY LIÊN QUAN**: các công ty chung chủ đề;
+  - lưới tin, có tab theo làn kèm số tin.
+- **`/chu-de`** và **`/chu-de/<nhãn>`:** cùng khuôn với trang công ty. Trang chủ đề có thêm **CÔNG TY HÀNG ĐẦU** trong chủ đề đó.
+- Mã lạ, hay không có tin công khai: 404.
+- Không viết văn giới thiệu khi chưa có nguồn; phần giới thiệu chỉ là số thật.
 
 ### 6.6. Banner đồng ý cookie (D8)
 
@@ -162,12 +204,11 @@ Trang dựng phía máy chủ (SSR), không skeleton.
 
 | Cỡ | Bố cục |
 |---|---|
-| 390 px | một cột, lề 16 px |
-| 768 px | một cột, khối đọc 68ch giữa màn |
-| ≥ 1024 px | khối đọc 68ch |
-| ≥ 1180 px | Radar: khối đọc 68ch + cột phụ 320 px dính khi cuộn ("Số gần đây" có câu mở của số, "Chủ đề đang nóng"); dải chủ đề trong cột chính ẩn đi. Trang khác giữ một cột |
+| 390 px | một cột, lề 16 px; Radar dạng danh sách; thanh mục đáy |
+| 768 px | Radar lưới hai cột; trang bài 680 px giữa màn |
+| ≥ 1100 px | Radar lưới ba cột, khối rộng tối đa 1200 px |
 
-Ảnh chụp kiểm mỗi lần đổi giao diện: 390 px, 1440 px, chế độ tối (AGENTS §3).
+Ảnh chụp kiểm mỗi lần đổi giao diện: 390 px, 1440 px, chế độ sáng (vì tối nay là mặc định) (AGENTS §3).
 
 ## 9. Khả năng tiếp cận
 
@@ -180,7 +221,9 @@ Trang dựng phía máy chủ (SSR), không skeleton.
 
 ## 10. Không làm
 
-- Thẻ có bóng cho danh sách tin (viền 1px thì được, §5).
+- Thẻ có bóng hay bo tròn cho danh sách tin (viền 1px góc vuông, §5).
+- Số bịa (upvote, người theo dõi) cho đẹp lưới; ảnh không có quyền dùng.
+- Chép logo, tên, chữ của AlphaSignal; chỉ học khuôn.
 - Link lồng trong link thẻ; nút `disabled` im lặng cho khách.
 - Ẩn hay hạ thứ hạng tin đã đọc trong cửa sổ đo.
 - Tên thực thể lớn làm tiêu đề thẻ (kiểu B của bước 0).

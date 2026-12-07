@@ -73,7 +73,7 @@ export function safeNext(raw: unknown): string {
     return '/';
   }
   if (url.host !== 'rightly.local') return '/';
-  const allowed = /^\/(|t\/\d+|b\/\d+|da-luu|theo-doi|tim|nguon)$/;
+  const allowed = /^\/(|t\/\d+|b|b\/\d+|da-luu|theo-doi|tim|nguon|cong-ty|chu-de|cong-ty\/[A-Za-z0-9%._:-]{1,120}|chu-de\/[A-Za-z0-9%._:-]{1,120})$/;
   if (!allowed.test(url.pathname)) return '/';
   url.searchParams.delete('r');
   return url.pathname + url.search;

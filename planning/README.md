@@ -24,6 +24,7 @@
 | [E7](E7-theo-doi-day-du.md) | **Theo dõi đối thủ và danh sách khách mục tiêu**, nhập danh sách, tắt tiếng | Sau E5 | Một phần (Theo dõi công ty xong 06/12) |
 | [E8](E8-hoi-rightly.md) | **Hỏi RIGHTLY một câu thị trường → báo cáo có nguồn độc lập, kết luận trung thực** | Sau E6 | Chưa làm |
 | [E9](E9-rightly-tu-hoc.md) | **RIGHTLY cho biết cách tiếp cận nào được trả lời**, giả thuyết tự kiểm lại | Sau E5 | Chưa làm |
+| [E10](E10-doc-nhu-alphasignal.md) | **Người đọc duyệt RIGHTLY như một sản phẩm tin AI chuyên nghiệp** (học AlphaSignal): lưới tin, trang bài, công ty, chủ đề, bản tin; rồi cách viết | Trước 15/12 (S1–S5), S6 trước 11/12 nếu kịp | Đang làm |
 
 **Đóng băng D10:** từ 15/12 tới 25/12 không đổi gì người đọc bản tin thấy (trừ sửa lỗi, khảo sát, DSAR). E1–E4 phần người đọc phải xong trước 15/12; E5–E9 (lát C) sau 25/12, sau cờ `tabs_c` (`kien-truc/08`).
 

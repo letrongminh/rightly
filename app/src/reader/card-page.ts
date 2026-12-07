@@ -1,55 +1,15 @@
 import type { Db } from '../db/connect.ts';
-import { getCardRow, loadSnapshot, sameStoryCards } from './data.ts';
-import type { CardView } from './data.ts';
+import { getCardRow, loadSnapshot } from './data.ts';
+import type { CardView, SourceRecordRow, SourceRowView } from './data.ts';
+import { cardRecords, nextReads } from './browse.ts';
 import { avatarTone, entityInitials, escapeHtml, formatDate, isoOrEmpty, laneClass, laneLabel, clipWords } from './format.ts';
-import { THEME_INIT_SCRIPT } from './chrome.ts';
+import { THEME_INIT_SCRIPT, bottomNavHtml, cookieBannerHtml, footerHtml, headerHtml } from './chrome.ts';
 
 /**
  * Trang `/t/<card>`. Dựng bằng route handler để trả đúng HTTP 410 cho thẻ đã
  * Gỡ — `notFound()` của Next chỉ trả 404. Phần HTML dùng CHUNG bộ kiểu
  * `/rightly.css` và script `/rightly-ui.js` với các trang App Router.
  */
-
-const THEME_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"></path></svg>`;
-
-export function headerHtml(): string {
-  return `<header class="site-header">
-  <div class="header-inner">
-    <a class="wordmark" href="/">RIGHTLY</a>
-    <div class="header-actions">
-      <a class="icon-btn search-link" href="/tim" data-search-open aria-label="Tìm trên Radar (⌘K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><span class="kbd" aria-hidden="true">⌘K</span></a>
-      <a class="saved-link" href="/da-luu" data-saved-link hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"></path></svg><span class="label">Đã lưu</span> <span class="n" data-saved-count></span></a>
-      <a class="watch-link" href="/theo-doi" data-watch-link hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg><span class="label">Theo dõi</span><span class="new-dot" data-watch-dot hidden></span></a>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Giao diện: Theo hệ thống">${THEME_ICON}</button>
-      <a class="login-link" href="/dang-nhap" data-account-link>Đăng nhập</a>
-    </div>
-  </div>
-</header>`;
-}
-
-export function footerHtml(): string {
-  return `<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Chân trang">
-      <a href="/">Radar</a>
-      <a href="/nguon">Nguồn</a>
-      <a href="/chinh-sach">Chính sách riêng tư</a>
-    </nav>
-  </div>
-</footer>`;
-}
-
-export function cookieBannerHtml(): string {
-  return `<section class="cookie" data-cookie-banner aria-label="Đồng ý cookie" hidden>
-  <div class="cookie-inner">
-    <p>RIGHTLY dùng cookie để đếm lượt đọc gộp. <a href="/chinh-sach">Chính sách riêng tư</a>.</p>
-    <div class="cookie-actions">
-      <button type="button" data-consent="yes">Đồng ý</button>
-      <button type="button" data-consent="no">Không</button>
-    </div>
-  </div>
-</section>`;
-}
 
 export function docShell(input: {
   title: string;
@@ -67,14 +27,16 @@ export function docShell(input: {
 <title>${escapeHtml(input.title)}</title>
 <meta name="description" content="${escapeHtml(input.description ?? '')}">
 ${input.noindex ? '<meta name="robots" content="noindex">' : ''}
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/rightly.css">
 <script>${THEME_INIT_SCRIPT}</script>
 ${og}
 </head>
 <body>
-${headerHtml()}
+${headerHtml(null)}
 ${input.content}
 ${footerHtml()}
+${bottomNavHtml()}
 ${cookieBannerHtml()}
 <script src="/rightly-ui.js" defer></script>
 </body>
@@ -86,66 +48,91 @@ function metaHtml(card: CardView): string {
   return `<p class="meta"><span class="dot ${lane}" aria-hidden="true"></span><a href="/?lane=${encodeURIComponent(card.lane ?? '')}">${escapeHtml(laneLabel(card.lane))}</a><span class="sep">·</span><a href="/nguon#${encodeURIComponent(card.sourceId ?? '')}">${escapeHtml(card.sourceName)}</a><span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>`;
 }
 
-/** Ô chữ viết tắt + tên thực thể + meta (cùng khuôn với `Item`, DESIGN §6.1 v0.2). */
-function headHtml(card: CardView): string {
-  if (!card.entityName) return metaHtml(card);
-  return `<div class="card-head"><span class="avatar av-${avatarTone(card.entity_id)}" aria-hidden="true">${escapeHtml(entityInitials(card.entityName))}</span><div class="card-id"><p class="entity">${escapeHtml(card.entityName)}</p>${metaHtml(card)}</div></div>`;
+/** Hàng thực thể dưới tiêu đề: ô chữ viết tắt + tên (link tới trang công ty) + Theo dõi (DESIGN v0.5 §6.3). */
+function entityRowHtml(card: CardView): string {
+  if (!card.entityName) return '';
+  return `<div class="card-head entity-row"><span class="avatar av-${avatarTone(card.entity_id)}" aria-hidden="true">${escapeHtml(entityInitials(card.entityName))}</span><div class="card-id"><a class="entity" href="/cong-ty/${encodeURIComponent(card.entity_id)}">${escapeHtml(card.entityName)}</a><span class="entity-sub">Xem mọi tin về công ty này</span></div><button class="act watch-btn signin-only" type="button" data-watch data-entity-id="${escapeHtml(card.entity_id)}" data-entity-name="${escapeHtml(card.entityName)}" aria-pressed="false">Theo dõi</button></div>`;
 }
 
 function actionsHtml(card: CardView): string {
   const source = card.sourceUrl
     ? `<a class="act" href="${escapeHtml(card.sourceUrl)}" target="_blank" rel="noopener noreferrer" data-out data-card-id="${card.id}">Nguồn <span class="arrow" aria-hidden="true">↗</span></a>`
     : '';
-  const watch = card.entityName
-    ? `<button class="act watch-btn signin-only" type="button" data-watch data-entity-id="${escapeHtml(card.entity_id)}" data-entity-name="${escapeHtml(card.entityName)}" aria-pressed="false">Theo dõi</button>`
-    : '';
   return `<div class="actions">
   ${source}
   <button class="act" type="button" data-save data-card-id="${card.id}" aria-pressed="false">Lưu</button>
-  ${watch}
-  <button class="act more-btn signin-only" type="button" data-more-toggle aria-expanded="false" aria-haspopup="true" aria-label="Thêm hành động"><span aria-hidden="true">…</span></button>
-  <span class="more" data-more>
   <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
-  <button class="act" type="button" aria-disabled="true" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">Đáng đọc</button>
+  <button class="act" type="button" aria-disabled="true" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">▲ Đáng đọc</button>
   <button class="act" type="button" aria-disabled="true" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
-  </span>
 </div>`;
 }
 
-function relatedHtml(cards: CardView[]): string {
+/** N NGUỒN: mọi bản ghi của thẻ (DESIGN v0.5 §6.3). Bản ghi không có link vẫn liệt kê, không có ↗. */
+function sourcesHtml(card: CardView, records: SourceRecordRow[], sourceMap: Map<string, SourceRowView>): string {
+  if (records.length === 0) return '';
+  const items = records
+    .map((record) => {
+      const sourceName = sourceMap.get(record.source_id)?.shortName ?? record.source_id;
+      const title = record.title ? clipWords(record.title, 140) : sourceName;
+      const meta = `<span class="src-meta">${escapeHtml(sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(record.published_at))}">${escapeHtml(formatDate(record.published_at))}</time></span>`;
+      const body = record.url
+        ? `<a href="${escapeHtml(record.url)}" target="_blank" rel="noopener noreferrer" data-out data-card-id="${card.id}"><span class="src-title">${escapeHtml(title)}</span>${meta}<span class="arrow" aria-hidden="true">↗</span></a>`
+        : `<span class="src-nolink"><span class="src-title">${escapeHtml(title)}</span>${meta}</span>`;
+      return `<li>${body}</li>`;
+    })
+    .join('');
+  return `<section class="sources-block" aria-labelledby="sources-${card.id}"><h2 class="label-title" id="sources-${card.id}">${records.length} nguồn</h2><ol class="sources-list">${items}</ol></section>`;
+}
+
+function nextReadsHtml(cards: CardView[]): string {
   if (cards.length === 0) return '';
   const items = cards
     .map(
       (card) => `<li>
-  <p class="meta"><span class="dot ${laneClass(card.lane)}" aria-hidden="true"></span>${escapeHtml(laneLabel(card.lane))}<span class="sep">·</span>${escapeHtml(card.sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>
-  <a class="title-link" href="/t/${card.id}" data-open-card="${card.id}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</a>
+  <a class="next-read" href="/t/${card.id}" data-open-card="${card.id}">
+    <span class="tile-meta"><span class="dot ${laneClass(card.lane)}" aria-hidden="true"></span>${escapeHtml(laneLabel(card.lane))}<span class="sep">·</span>${escapeHtml(card.sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></span>
+    <span class="next-title">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</span>
+    ${card.entityName ? `<span class="next-entity">${escapeHtml(card.entityName)}</span>` : ''}
+  </a>
 </li>`,
     )
     .join('');
-  return `<section aria-labelledby="same-story"><h2 class="section-title" id="same-story">Tin cùng chuyện</h2><ul class="related">${items}</ul></section>`;
+  return `<section class="next-block" aria-labelledby="next-reads"><h2 class="label-title" id="next-reads">Đọc tiếp</h2><ul class="next-list">${items}</ul></section>`;
 }
 
-/** Phần thân của một tin, dùng chung cho trang `/t` và ngăn chi tiết (`?manh=1`). */
-function detailArticle(card: CardView, related: CardView[], titleId: string): string {
-  const body = card.body_vi ? `<p class="summary">${escapeHtml(card.body_vi)}</p>` : '';
-  const insight = card.consequence_vi ? `<p class="insight">${escapeHtml(card.consequence_vi)}</p>` : '';
+interface DetailInput {
+  card: CardView;
+  records: SourceRecordRow[];
+  next: CardView[];
+  sourceMap: Map<string, SourceRowView>;
+}
+
+/** Phần thân một tin dạng bài, dùng chung cho trang `/t` và ngăn chi tiết (`?manh=1`). */
+function detailArticle(input: DetailInput, titleId: string): string {
+  const { card } = input;
+  const body = card.body_vi ? `<p class="summary dek">${escapeHtml(card.body_vi)}</p>` : '';
+  const insight = card.consequence_vi
+    ? `<section class="insight-box" aria-label="Nhận định"><p class="label-title" aria-hidden="true">Nhận định</p><p class="insight">${escapeHtml(card.consequence_vi)}</p></section>`
+    : '';
   const quote = card.sourceQuote
     ? `<blockquote>“${escapeHtml(clipWords(card.sourceQuote, 300))}”<cite>Trích ${escapeHtml(card.sourceName)}</cite></blockquote>`
     : '';
-  return `<article class="detail-card" data-card-item="${card.id}">
-${headHtml(card)}
+  return `<article class="detail-card article" data-card-item="${card.id}">
+${metaHtml(card)}
 <h1 id="${titleId}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</h1>
 ${body}
+${entityRowHtml(card)}
 ${insight}
 ${quote}
+${sourcesHtml(card, input.records, input.sourceMap)}
 ${actionsHtml(card)}
 </article>
-${relatedHtml(related)}`;
+${nextReadsHtml(input.next)}`;
 }
 
-function detailContent(card: CardView, related: CardView[]): string {
-  return `<main class="wrap detail" data-page="card" data-card="${card.id}">
-${detailArticle(card, related, 'card-title')}
+function detailContent(input: DetailInput): string {
+  return `<main class="wrap detail" data-page="card" data-card="${input.card.id}">
+${detailArticle(input, 'card-title')}
 </main>`;
 }
 
@@ -153,9 +140,10 @@ ${detailArticle(card, related, 'card-title')}
  * Mảnh HTML cho ngăn chi tiết (kien-truc/09 §8): không `<main>`, không khung trang.
  * Mọi chữ đã qua `escapeHtml`; trình duyệt vẫn lọc `<script>` trước khi chèn.
  */
-function detailFragment(card: CardView, related: CardView[]): string {
+function detailFragment(input: DetailInput): string {
+  const { card } = input;
   return `<div class="detail drawer-detail" data-card="${card.id}" data-title="${escapeHtml(card.headline_vi ?? 'Tin')}">
-${detailArticle(card, related, 'drawer-title')}
+${detailArticle(input, 'drawer-title')}
 </div>`;
 }
 
@@ -252,8 +240,13 @@ export function handleCardRequest(
     );
   }
 
-  const related = sameStoryCards(snapshot, card.story_id, card.id);
-  if (partial) return htmlResponse(detailFragment(card, related), 200, security);
+  const input: DetailInput = {
+    card,
+    records: cardRecords(db, card),
+    next: nextReads(snapshot, card),
+    sourceMap: snapshot.sourceMap,
+  };
+  if (partial) return htmlResponse(detailFragment(input), 200, security);
   const sourceIndexPublic = card.sourceIds.every(
     (sourceId) => snapshot.sourceMap.get(sourceId)?.flags.publicIndex === true,
   );
@@ -271,7 +264,7 @@ export function handleCardRequest(
     description,
     noindex: !sourceIndexPublic,
     og,
-    content: detailContent(card, related),
+    content: detailContent(input),
   });
   return htmlResponse(html, 200, security);
 }

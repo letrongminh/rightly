@@ -45,33 +45,30 @@
   var THEME_KEY = 'rightly-theme';
   var themeButton = document.querySelector('[data-theme-toggle]');
 
+  // DESIGN v0.5 §3: tối là mặc định (như hình mẫu), Sáng chọn được; không theo prefers-color-scheme.
   function storedTheme() {
     try {
-      var value = localStorage.getItem(THEME_KEY);
-      return value === 'light' || value === 'dark' ? value : 'system';
+      return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
     } catch (error) {
-      return 'system';
+      return 'dark';
     }
   }
 
-  function themeLabel(mode) {
-    return mode === 'dark' ? 'Tối' : mode === 'light' ? 'Sáng' : 'Theo hệ thống';
-  }
-
   function applyTheme(mode) {
-    if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+    if (mode === 'light') root.setAttribute('data-theme', 'light');
     else root.removeAttribute('data-theme');
-    if (themeButton) themeButton.setAttribute('aria-label', 'Giao diện: ' + themeLabel(mode));
+    if (themeButton) {
+      themeButton.setAttribute('aria-label', mode === 'light' ? 'Đang ở giao diện Sáng, chuyển sang Tối' : 'Đang ở giao diện Tối, chuyển sang Sáng');
+    }
   }
 
   applyTheme(storedTheme());
 
   if (themeButton) {
     themeButton.addEventListener('click', function () {
-      var current = storedTheme();
-      var next = current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system';
+      var next = storedTheme() === 'light' ? 'dark' : 'light';
       try {
-        if (next === 'system') localStorage.removeItem(THEME_KEY);
+        if (next === 'dark') localStorage.removeItem(THEME_KEY);
         else localStorage.setItem(THEME_KEY, next);
       } catch (error) {
         /* chế độ riêng tư chặn localStorage: vẫn đổi được trong tab này */
@@ -79,6 +76,15 @@
       applyTheme(next);
     });
   }
+
+  /* ---------- thanh mục: đánh dấu mục đang xem (DESIGN v0.5 §6.4) ---------- */
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (link) {
+    var prefix = link.getAttribute('data-nav');
+    var path = location.pathname;
+    var here = prefix === '/' ? path === '/' || path.indexOf('/t/') === 0 : path === prefix || path.indexOf(prefix + '/') === 0;
+    if (here) link.setAttribute('aria-current', 'page');
+  });
 
   /* ---------- banner đồng ý cookie (D8) ---------- */
 
@@ -179,10 +185,22 @@
     return Array.prototype.slice.call((scope || document).querySelectorAll('button[data-feedback]'));
   }
 
-  function markFeedback(cardId, value) {
+  /** Số "Đáng đọc" trên chân thẻ lưới: số máy chủ (đã gồm lựa chọn cũ của người này) ± lựa chọn mới. */
+  function paintWorthCount(button, before, after) {
+    var count = button.querySelector('[data-worth-count]');
+    if (!count) return;
+    var base = Number(button.getAttribute('data-worth')) || 0;
+    var n = base - (before === 'worth' ? 1 : 0) + (after === 'worth' ? 1 : 0);
+    if (n < 0) n = 0;
+    count.textContent = n > 0 ? String(n) : '';
+    button.setAttribute('aria-label', n > 0 ? 'Đáng đọc, ' + n + ' người đã chọn' : 'Đáng đọc');
+  }
+
+  function markFeedback(cardId, value, before) {
     feedbackButtons().forEach(function (button) {
       if (button.getAttribute('data-card-id') !== String(cardId)) return;
       button.setAttribute('aria-pressed', button.getAttribute('data-feedback') === value ? 'true' : 'false');
+      if (button.getAttribute('data-feedback') === 'worth') paintWorthCount(button, before, value);
     });
   }
 
@@ -298,6 +316,7 @@
     }
     var cardId = button.getAttribute('data-card-id');
     var value = button.getAttribute('aria-pressed') === 'true' ? null : button.getAttribute('data-feedback');
+    var before = account.feedback[cardId] || null;
     fetch('/api/phan-hoi', {
       method: 'POST',
       credentials: 'same-origin',
@@ -308,7 +327,7 @@
         if (!response.ok) throw new Error(String(response.status));
         if (value) account.feedback[cardId] = value;
         else delete account.feedback[cardId];
-        markFeedback(cardId, value);
+        markFeedback(cardId, value, before);
         showToast(value === 'worth' ? 'Đã ghi: Đáng đọc' : value === 'not_fit' ? 'Đã ghi: Không hợp' : 'Đã bỏ chọn');
       })
       .catch(function () {
@@ -391,7 +410,9 @@
     Array.prototype.forEach.call((scope || document).querySelectorAll('button[data-save]'), function (button) {
       var on = savedIds.indexOf(button.getAttribute('data-card-id')) >= 0;
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.textContent = on ? 'Đã lưu' : 'Lưu';
+      // Nút biểu tượng (chân thẻ lưới) giữ hình, chỉ đổi nhãn đọc được.
+      if (button.hasAttribute('data-save-icon')) button.setAttribute('aria-label', on ? 'Đã lưu, bấm để bỏ lưu' : 'Lưu');
+      else button.textContent = on ? 'Đã lưu' : 'Lưu';
     });
     var count = savedIds.length;
     Array.prototype.forEach.call(document.querySelectorAll('[data-saved-link]'), function (link) {
