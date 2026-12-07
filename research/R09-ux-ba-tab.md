@@ -2,7 +2,7 @@
 
 **Ngày:** 01/12/2026 · **Độ tin cậy:** trung bình. Phần lớn nguồn là trang trợ giúp hoặc blog của chính nhà cung cấp. Số liệu "tự công bố" được ghi rõ. Chưa xem giao diện sau đăng nhập của sản phẩm nào.
 
-Dùng ở: [`prd/08-thiet-ke-ba-tab.md`](../prd/08-thiet-ke-ba-tab.md).
+Dùng ở: `prd/08-thiet-ke-ba-tab.md` (đã xoá 08/12/2026: CPO bỏ thiết kế ba tab ngày 07/12/2026; tài liệu này còn là bằng chứng cũ).
 
 ---
 
@@ -100,4 +100,4 @@ Dùng ở: [`prd/08-thiet-ke-ba-tab.md`](../prd/08-thiet-ke-ba-tab.md).
 
 - Chưa xem giao diện sau đăng nhập của Apollo, Common Room, Unify, Klue và Crayon; mọi mô tả về các sản phẩm này lấy từ trang công khai.
 - Chưa có số liệu Việt Nam về tỷ lệ tắt thông báo, hay về tỷ lệ trả lời khi tiếp cận dựa trên tín hiệu.
-- Chưa phỏng vấn người dùng. Mọi hệ quả ở §3 là suy luận từ nguồn, cần kiểm bằng buổi thử với founder-seller ([`prd/05`](../prd/05-co-hoi-va-hoi-rightly.md) §5 bước 3).
+- Chưa phỏng vấn người dùng. Mọi hệ quả ở §3 là suy luận từ nguồn, cần kiểm bằng buổi thử với founder-seller (`prd/05` (đã xoá) §5 bước 3).

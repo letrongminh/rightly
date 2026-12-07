@@ -36,6 +36,8 @@ Hợp đồng ngắn, không phải PRD. Nó khoá **hành vi phải đúng** c�
 | 9 | Kill switch của mọi nguồn luôn có hiệu lực ở lần chạy kế tiếp | PLT-016 |
 | 10 | Nhật ký bất biến cho mọi thay đổi bản khai, code kết nối, duyệt, bật/tắt: ai (người hay agent), diff, phiên bản, thời điểm | Chứng minh đã duyệt trước khi thu thập |
 
+> **Chỗ lệch đã biết với điều #4** (CPO chấp nhận ngày 07/12/2026, [`../planning/README.md`](../planning/README.md) mục 7): chữ thô LLM viết ra, lưu ở `agent_action.raw_output_text`, chưa có đường xoá. Bảng này chặn mọi lệnh sửa, nên chữ thô không xoá được sau hạn lưu, cũng không xoá được khi có yêu cầu xoá dữ liệu. Thẻ, bản ghi và dữ liệu người đọc vẫn xoá đúng điều #4.
+
 Muốn thêm một điều vào bảng này phải có lý do cùng loại. "Cho an toàn" không đủ.
 
 ## 4. Mặc định khuyến nghị (đổi được trong từng bản khai)

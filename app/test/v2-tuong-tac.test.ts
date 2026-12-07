@@ -28,7 +28,7 @@ import {
 import { deleteReader } from '../src/readers/retention.ts';
 import { createTempDb } from './helpers.ts';
 
-/** Lưu đồng bộ, Theo dõi, Tìm, quay về sau đăng nhập (kien-truc/09 §8.5, migration 011). */
+/** Lưu đồng bộ, Theo dõi, Tìm, quay về sau đăng nhập (DESIGN.md §6.9, migration 011). */
 
 const AT = '2026-12-05T01:00:00.000Z';
 const NOW = new Date('2026-12-06T03:00:00.000Z');

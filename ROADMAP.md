@@ -1,7 +1,7 @@
 # ROADMAP — RIGHTLY
 
-**Phiên bản:** 1.1 · **Ngày:** 01/12/2026 · **Trạng thái:** ✅ Có hiệu lực
-**Đây là gì:** tài liệu trả lời **"đang ở đâu và khi nào mở giai đoạn tiếp theo"**. Nó là **nguồn duy nhất** cho trạng thái yêu cầu và cho quyết định chờ.
+**Phiên bản:** 1.2 · **Ngày:** 08/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Đây là gì:** tài liệu trả lời **"đang ở đâu và khi nào mở giai đoạn tiếp theo"**. Nó là **nguồn duy nhất** cho trạng thái yêu cầu (sổ §4) và quyết định chờ (§6). Việc đang làm và quyết định CPO mới nhất: [`planning/README.md`](planning/README.md).
 **Không chứa:** nội dung yêu cầu (→ [`PRD.md`](PRD.md) và `prd/`), cách xây (→ [`KIEN-TRUC.md`](KIEN-TRUC.md)).
 
 ## 0. Cách dùng
@@ -34,48 +34,18 @@ Chuyển giai đoạn khi qua cổng; **không đặt thời hạn** cho giai đ
 
 Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng trước GĐ3: cổng mở GĐ2 đo chất lượng feed, kích hoạt và digest, những thứ có số ngay.
 
-### 2.1. Checkpoint tiến độ 03/12/2026
+### 2.1. Đang ở đâu (08/12/2026)
 
-**a. Đang ở đâu.** GĐ1 — Radar cung. Sản phẩm đang ở **prototype + chạy dữ liệu thật một lần**: `prototype/rightly.html` bốn tab, 74 tin và 10 nguồn (10 nguồn trong `SOURCES` của `scripts/lib/pipeline.mjs`; 74 tin theo dòng prototype trong `README.md` và nhật ký 02/12/2026), pipeline bản ghi → sự kiện → thẻ chạy 01–02/12/2026. **Chưa có ứng dụng trên stack đích** (lát A0 chưa mở). **Alpha A0–A4 chưa bắt đầu**, đang chờ CPO duyệt prototype — §5.0: *"Làm **prototype app hoàn chỉnh có thể tương tác trước**; lát A0–A4 chỉ bắt đầu khi CPO duyệt prototype."* Prototype **chưa thử với người dùng** (`PRD.md`, đoạn "Hai hợp đồng").
-
-**b. Cổng mở GĐ2**
-
-| Chỉ số cổng (§2) | Hiện tại | Vì sao / nguồn |
-|---|---|---|
-| 500 người đăng ký digest đã xác nhận | 0 | Chưa có digest gửi thật, chưa có người dùng; D7 (tên miền) còn pending |
-| Tỷ lệ bấm digest ≥ 10% | Chưa đo được | Chưa gửi digest nào; `renderDigest` trong prototype chỉ mô phỏng |
-| Thẻ có điểm ≥ 60% | Chưa đo được | `scoreOf` trong `scripts/lib/pipeline.mjs` gán điểm cho thẻ, nhưng chưa có sản phẩm thật để đo % theo phiên |
-| ≥ 20 occurrence mới/ngày | Chưa đo được | 10 nguồn mới chạy một lần 01–02/12/2026, chưa chạy theo lịch vì điều #3 (`prd/06` §3) |
-| Độ sâu phiên ≥ 5 | Chưa đo được | Chưa có người dùng thật; nhật ký sự kiện hàng đợi (PLT-024) mới có trong prototype (localStorage), chưa lên máy chủ |
-
-**c. Khối GĐ1 (§5.1)**
-
-| Khối | Đã có | Thiếu trên stack đích |
-|---|---|---|
-| **1. Hợp đồng dữ liệu** | `schemas/` 4 hợp đồng; `config/sources/`; `scripts/records.mjs` chạy 01–02/12/2026; stack lưu trữ đã chốt 03/12/2026 (SQLite + `sqlite-vec` + FTS5), chưa dựng | Bảng `entity`/`occurrence`/`card` trên SQLite ([`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2); khoá idempotency ở DB |
-| **2. Nội dung** | 10 script fetch; `config/event_types.json`; `scripts/feed-build.mjs`; `scripts/semantic.mjs` (03/12/2026: embed và rerank chạy llama.cpp tại chỗ trên macOS và Linux, nhà cung cấp online như FPT đổi được bằng cấu hình) | Adapter chạy lịch (chờ PLT-025); Hugging Face, RSS sự kiện/startup, D4; bộ mẫu RAD-056 |
-| **3. Đọc** | Prototype 4 tab, sheet tin, trang thực thể/chủ đề, quản trị `#qt` | SSR + sitemap + OG (D7); nhật ký sự kiện PLT-024; đăng nhập thật |
-| **4. Giữ chân** | Prototype Theo dõi, digest mô phỏng, Hỏi RIGHTLY, onboarding, chia sẻ; công tắc nguồn ở `#qt` | Auth thật (RAD-039); email digest + SPF/DKIM (D7); dashboard §5.2; kill switch chạy thật |
-
-**d. Đang chặn**
-
-- **D7 — tên miền pending** (CPO, 30/11/2026): chặn sitemap/OG ở production và digest email thật.
-- ~~**D4 — Product Hunt cấm thương mại**~~: đã chốt 03/12/2026, dùng đường Xám (§6.1). Không còn chặn adapter; CPO đã duyệt chạy theo lịch hằng ngày (PLT-025, 03/12/2026).
-- **PLT-025 + điều #3** (`prd/06` §3): ngày 03/12/2026 CPO duyệt chạy theo lịch **hằng ngày** cho 8 nguồn (Xanh: Báo Đấu thầu, GitHub, Hacker News; Xám qua Apify: Meta Ads, G2, Reddit, X, Product Hunt), và đổi luật `prd/04` §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, ý kiến luật sư thành khuyến nghị. **Vẫn chưa nguồn nào chạy theo lịch** vì: chưa có worker (A0); nguồn Xám còn thiếu job xoá bản thô sau 30 ngày (`prd/04` §5 #4), DPIA và DPA (§5 #7); năm nguồn Apify chạy hằng ngày tốn khoảng $1,08/ngày (≈ $32/tháng theo chi phí lần chạy gần nhất), vượt gói Free $5/tháng; CPO tự nâng gói Apify (03/12/2026). Trần trong bản khai đã nâng cho nhịp hằng ngày (≈ 1,5 lần chi phí lần chạy gần nhất mỗi ngày, ≈ 1,2 lần chi phí dự kiến mỗi tháng; tổng trần tháng $45). Ước tính giả định một lần chạy mỗi ngày, chi phí bằng lần chạy gần nhất. Cùng ngày CPO duyệt thêm VietnamWorks, Unikorn (đọc trực tiếp, $0), tổng **10 nguồn**; người đọc điều khoản là Lev (03/12/2026) cho 8 nguồn đầu, VietnamWorks và Unikorn còn trống (agent không được tự điền, điều #8).
-- **RAD-056**: chưa có bộ ~100 thẻ chấm tay đạt ≥ 80%, nên chưa được mở feed công khai.
-- ~~**CPO duyệt prototype**~~: CPO duyệt 04/12/2026, mở lát A0. Kế hoạch thi công: [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md).
-- **Quyết định thị trường toàn cầu 03/12/2026**: đã lan sang `PRD.md` §6, `prd/01` §2.2, §2.4, §3.2, §14, RAD-056, `prd/03` §2.2, §2.4, §12, `prd/04` §5 #7, `prd/06` §3 #4, `prd/08` H4 (cùng ngày, sau checkpoint). D12 (tiếng Anh) và D13 (Nhật, Philippines) đã chốt 03/12/2026; K6 (§6.2) đã viết lại theo hai quyết định đó. Prototype đọc thị trường từ hồ sơ (03/12/2026); độ hợp mới chấm cho Việt Nam, và chỉ hiện khi có câu lý do; giao diện tiếng Anh chưa làm.
-
-**e. Sổ trạng thái trước → sau**
-
-| Mốc | chưa có | một phần | đã có | đã kiểm | hoãn | bỏ |
-|---|---|---|---|---|---|---|
-| Trước đợt này (§4.1 đầu ngày 03/12/2026) | 104 | 28 | 5 | 0 | 0 | 0 |
-| Sau đợt rà đầu (03/12/2026) | 43 | 88 | 5 | 0 | 1 | 0 |
-| Sau soát độc lập 112 dòng còn lại | 24 | 112 | 0 | 0 | 1 | 0 |
-| Sau khi CPO duyệt pháp lý 8 nguồn (PLT-025 → một phần; §4.1 do `docs-sync` sinh) | 23 | 113 | 0 | 0 | 1 | 0 |
-
-**Đọc thế nào:** không yêu cầu nào **đã có** hay **đã kiểm** ở mức sản phẩm. 113 dòng "một phần" nghĩa là có prototype, worker tham chiếu hay script chạy thử; chưa dòng nào chạy trên stack đích.
+- **Sản phẩm:** app thật (`app/`) chạy trên bản demo, với dữ liệu thật của 20 tin; worker tự chọn tin, LLM viết theo template `radar@v6`, chốt số mỗi ngày.
+  - Mọi nguồn vẫn chặn ở cổng pháp lý cho tới khi CPO chạy lệnh duyệt.
+  - Prototype `prototype/rightly.html` chỉ còn là tham chiếu.
+- **Cổng gần nhất:** KILL / CONTINUE ngày **25/12/2026**, đo trên Radar công khai (người tự quay lại + người đăng ký nhận tin). Ngưỡng và điều kiện mở công khai ở [`planning/mo-radar-va-do-cong.md`](planning/mo-radar-va-do-cong.md).
+  - Cổng này đi trước cổng mở GĐ2 ở bảng trên.
+  - Cổng mở GĐ2 giữ nguyên định nghĩa, chưa đo được vì chưa có người dùng.
+- **Đang chặn:**
+  - **D7:** tên miền;
+  - CPO chạy lệnh duyệt pháp lý 11 nguồn (CPO đã quyết duyệt tất cả ngày 07/12/2026);
+  - OAuth Google.
 
 ---
 
@@ -274,36 +244,12 @@ Quy ước chấm (ghi 03/12/2026 sau đợt soát sổ): bằng chứng chỉ l
 
 ## 5. Thứ tự thi công trong mỗi giai đoạn
 
-### 5.0. Alpha nội bộ — CPO dùng hằng ngày (trước beta)
+### 5.0. Lát đã làm và việc đang làm
 
-**Trạng thái: A0 S1–S5a xong; phần còn lại đổi sang lát B** (bản tin công khai cho chuyên gia, kế hoạch [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md), quyết định [`docs/memos/ban-tin-chu-y-truoc.md`](docs/memos/ban-tin-chu-y-truoc.md), 05/12/2026; design review cùng ngày: **tự đăng, không hàng chờ duyệt**, LLM viết theo template có bộ kiểm tự động, [`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md)). Trước đó: A0 theo [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) (CPO duyệt prototype 04/12/2026). Trước đó: chưa triển khai (chỉ đạo CPO 30/11/2026). Làm **prototype app hoàn chỉnh có thể tương tác trước**; lát A0–A4 chỉ bắt đầu khi CPO duyệt prototype. Prototype đã mô phỏng trải nghiệm alpha (lô 1, 30/11/2026): 2 dự án, ngày mô phỏng, vòng Zalo "Trả lời ngay", dán link / forward bot, dashboard 6 tiêu chí bên dưới ở tab Hiệu quả.
-
-**Mục tiêu:** một ứng dụng RIGHTLY chạy **dữ liệu thật** trên stack đích, CPO là người dùng duy nhất. Nếu sau 2 tuần CPO vẫn dùng hằng ngày thì mới mời beta. Đây là bản dựng đầu tiên trên stack đích (prototype first, C4); code `conversation-worker/` chỉ dùng làm tham chiếu.
-
-**Đã chốt (CPO, 30/11/2026):** hai dự án trong một workspace — (1) bán RIGHTLY, (2) sản phẩm AI ở công việc chính · deploy cloud + PWA trên điện thoại · nguồn xanh + dán link + crawl nhóm Facebook công khai qua provider (tầng Xám, giữ rào chắn ở `prd/04-nen-tang.md`) · LLM: FPT AI DeepSeek-V4.1-Flash.
-
-**Tiêu chí "xứng đáng mời beta"** (CPO tự đo trên dashboard alpha):
-
-| Chỉ số | Ngưỡng trong 2 tuần liên tiếp |
-|---|---|
-| Ngày mở app | ≥ 5/7 ngày mỗi tuần |
-| Radar: thẻ CPO thấy "đáng đọc" (bấm Thú vị, hoặc chấm trên trang công ty) | ≥ 50% số thẻ đã chấm |
-| Pipeline: việc mỗi dự án | ≥ 10/tuần |
-| NBA được chấp nhận | ≥ 40% |
-| Hội thoại thật (cả hai dự án) | ≥ 2/tuần |
-| Chi phí vận hành | ≤ $5/ngày (LLM + provider + hosting) |
-
-**Lát thi công** (mỗi lát ra bản chạy được, kiểm bằng ảnh chụp 390 px và 1440 px):
-
-| Lát | Việc | Cần từ CPO |
-|---|---|---|
-| **A0. Nền móng** (chi tiết và thay đổi 04/12/2026: [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md); thêm worker chạy hằng ngày, LLM tự chọn và tự đăng, Telegram, deploy kéo từ A4 lên) | `app/`: Next.js + TypeScript, SQLite (WAL) + `sqlite-vec` + FTS5, bảng `job` làm hàng đợi, Litestream sao lưu, EmbeddingGemma 2 (270M) và reranker chạy llama.cpp ([`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2), schema lõi, đăng nhập một người, khung PWA theo D11 (Trang chủ · Tìm · Việc · Thị trường · Digest), giao diện theo token của `prototype/rightly.html` | — |
-| **A1. Radar thật** | Adapter HN, GitHub, Hugging Face, RSS tin VN · enrich thẻ bằng LLM · điểm "Nổi bật", nhóm nguồn, vòng đời · feed, chi tiết, theo dõi · nút "Thú vị" trên thẻ làm tín hiệu "đáng đọc" | `FPT_API_KEY` |
-| **A2. Pipeline thật** | Thiết lập 2 dự án · thu hội thoại YouTube + HN + **dán link/văn bản** · Lens chấm bằng code + nhãn LLM · NBA, 2–3 lời soạn, kiểm tra nói rõ danh tính và lặp khuôn · hàng đợi, kết quả, pipeline | Khoá YouTube Data API · mô tả offer dự án 2 |
-| **A3. Facebook + chủ đề nỗi đau** | Crawl nhóm công khai qua provider, trần ngân sách/ngày, kill switch · gom chủ đề nỗi đau theo tuần · sự kiện tuyển dụng | Tài khoản provider + danh sách nhóm |
-| **A4. Lên mây** | VPS Singapore, Docker Compose (web + worker + DB), sao lưu · cài PWA + Web Push cho "Trả lời ngay" · dashboard chi phí và chỉ số alpha | Tài khoản VPS · đồng ý chi phí |
-
-Zalo OA, digest email, đăng nhập Google và nhiều người dùng **để sau alpha**.
+- **Lát A0** (nền móng: DB, worker, cổng pháp lý, chọn tin bằng LLM) xong S1–S5a; đặc tả ở [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md).
+- **Lát B** (app đọc, LLM viết, tự đăng, chốt số) ở [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md) và [`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md). Phần gửi số cho chuyên gia đã bỏ (CPO 07/12/2026).
+- Kế hoạch alpha cũ (A1–A4, hai dự án, Facebook) **không còn hiệu lực**.
+- **Từ 07/12/2026 mọi việc theo 4 EPIC** ở [`planning/README.md`](planning/README.md).
 
 ### 5.1. Giai đoạn 1 — Radar cung (đang làm)
 
@@ -336,6 +282,8 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 
 ### 6.1. Quyết định chờ
 
+Quyết định CPO ngày 07/12/2026 (cổng 25/12, bỏ Cơ hội và Hỏi RIGHTLY, không đóng băng, cá nhân hoá, nguồn) ghi ở [`planning/README.md`](planning/README.md). Bảng dưới chỉ còn câu hỏi chưa trả lời và quyết định cũ.
+
 | # | Câu hỏi | Trả lời khi nào |
 |---|---|---|
 | D1 | Ngách thứ hai sau AI/automation | Trong GĐ2 |
@@ -348,7 +296,7 @@ Mỗi yêu cầu P0 có tiêu chí nghiệm thu trong ticket trước khi bắt 
 | ~~D8~~ | ~~Thêm bộ mẫu chấm tay ~100 thẻ~~ — **đã chốt 30/11/2026, thành RAD-056** | Xong |
 | D9 | Đổi chỉ số vận hành "≥ 20 occurrence mới/ngày" thành "thẻ có điểm mỗi làn mỗi ngày" (kiến trúc ước tính ~300 entity mới/ngày, nên 20 gần như luôn đạt) | Trước khi đo cổng mở GĐ2 |
 | D10 | Google Trends API (alpha): có được cấp quyền không, và lượng tìm ở Việt Nam cho từ khoá B2B ngách có đủ để kiểm chứng không. Nộp đơn ngay; nếu không được cấp hoặc dữ liệu bằng 0 thì RAD-054 chuyển `hoãn` và bỏ nhóm `search` khỏi điều kiện vòng đời | Trước khối "Corpus cầu" của GĐ2 |
-| ~~D11~~ | ~~Radar và Pipeline là một ứng dụng hay hai?~~ — **đã chốt 30/11/2026 (CPO): một ứng dụng, "tín hiệu chính là việc"** (theo mô hình Reddit Pro, bằng chứng [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md)). Không có sản phẩm hay app Pipeline riêng. ~~Gói trả phí biến chủ đề/thực thể trên Radar thành việc (người khớp offer, lời soạn sẵn, nút "Theo đuổi") và thêm mục "Việc của tôi" (hàng đợi · pipeline · hiệu quả · thiết lập).~~ — thay bằng (01/12/2026): giao diện là tab **Cơ hội** (thẻ 5 câu, Mang đi / Bỏ qua, trạng thái tự suy ra và giấu khỏi màn hình) và **Hỏi RIGHTLY**, theo [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md). Người dùng miễn phí thấy một thẻ ví dụ cấp công ty và số đếm; danh tính người cụ thể chỉ có ở tầng 03. Điều hướng 4 tab đã chừa chỗ cho Cơ hội để GĐ3 không phải chuyển đổi | Xong |
+| ~~D11~~ | ~~Radar và Pipeline là một ứng dụng hay hai?~~ — **đã chốt 30/11/2026 (CPO): một ứng dụng, "tín hiệu chính là việc"** (theo mô hình Reddit Pro, bằng chứng [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md)). Không có sản phẩm hay app Pipeline riêng. ~~Gói trả phí biến chủ đề/thực thể trên Radar thành việc (người khớp offer, lời soạn sẵn, nút "Theo đuổi") và thêm mục "Việc của tôi" (hàng đợi · pipeline · hiệu quả · thiết lập).~~ — thay bằng (01/12/2026): giao diện là tab **Cơ hội** (thẻ 5 câu, Mang đi / Bỏ qua, trạng thái tự suy ra và giấu khỏi màn hình) và **Hỏi RIGHTLY**, theo `prd/05-co-hoi-va-hoi-rightly.md` (đã xoá 08/12/2026). Người dùng miễn phí thấy một thẻ ví dụ cấp công ty và số đếm; danh tính người cụ thể chỉ có ở tầng 03. Điều hướng 4 tab đã chừa chỗ cho Cơ hội để GĐ3 không phải chuyển đổi | Xong |
 | ~~D12~~ | ~~Ngôn ngữ giao diện thứ hai~~ — **đã chốt 03/12/2026 (CPO): tiếng Anh.** Chưa xếp lịch làm; prototype vẫn chỉ tiếng Việt | Xong |
 | ~~D13~~ | ~~Thị trường nguồn riêng thứ hai~~ — **đã duyệt 03/12/2026 (CPO): Nhật, Philippines** là thị trường tiếp theo được xây nguồn riêng. Lịch, nguồn cụ thể và việc đo cổng ở đó chưa chốt; cổng hiện chỉ đo ở Việt Nam | Xong (danh sách) |
 
@@ -451,9 +399,9 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
 | 05/12/2026 | Nguồn: **B1c — Publisher chốt số** (Claude tự làm, CPO 05/12/2026). `app/src/publish/issue.ts`: tự chốt số ở `issue.closeAt` 07:45 giờ VN, còn việc `running` thì chờ, từ `issue.closeDeadline` 08:30 chốt với những gì đã đăng; một số mỗi ngày VN, chạy lại không tạo số thứ hai, số đã chốt bất biến; không có thẻ thì ghi `issue_skipped`, không chốt số rỗng; chỉ thẻ chữ `llm` chưa Gỡ và chưa vào số nào. Bộ xếp hạng tất định: điểm chuyện + độ mới theo ngày của nguồn (20 điểm, trừ 2 mỗi ngày), chọn tham lam có trần 40% mỗi nguồn và 50% mỗi làn, thiếu thì lấp. `app/src/worker/daily.ts` chạy ở bước đặt lịch mỗi tick (chốt số + xoá dữ liệu người đọc quá hạn lưu một lần mỗi ngày). `app/src/readers/retention.ts`: DSAR người đọc xoá cứng ngay (phiên, phản hồi, hồ sơ, chia sẻ, lượt đọc, người được mời, khảo sát, tài khoản; audit chỉ giữ hash) qua `worker reader delete` và nút "Xoá tài khoản và dữ liệu" trên trang tài khoản; xoá theo thời hạn lưu của migration 007. Lệnh `worker issue close [--at] [--force]`, `worker issue preview`. `seed-demo --llm` chốt số #1 bằng đúng hàm này. CPO duyệt hai đề xuất từ bench demo: Nhận định tối đa 35 từ mỗi câu (`voice_lint.json`, template radar v5), trần compose 500k/ngày (tổng 700k). Kiểm: 262/262 test, typecheck sạch, smoke xanh; DB demo thật (20 thẻ LLM): 07:30 từ chối (chưa tới giờ), 07:50 chốt số #1 gồm 10 tin từ 6 nguồn, 3 làn; chạy lại giữ nguyên. Chưa làm: câu mở số do LLM viết (cần cột mới), trần hiển thị trên Radar, gửi link ký qua Telegram (B1a2). |
 | 06/12/2026 | Prototype: **worker chạy trên linux-box + câu mở số do LLM viết**. Migration `010_issue_intro.sql` (`issue.intro_vi`, `intro_model`, `intro_at`, `intro_attempts`); `app/src/publish/intro.ts`: vai Publisher (`gemma-4-31B-it`) viết một câu mở từ tiêu đề + tóm tắt của chính các tin trong số; kiểm số/tên theo chữ các tin, ≤ 160 ký tự, cụm cấm, "!"; sửa ≤ 2 vòng; trượt thì số không có câu mở (không chữ mẫu); hiện ở đầu `/b/<số>`; `worker issue intro`. `deploy/demo/run-worker.sh` + `update.sh` dừng/khởi động cả web và worker. Ba lỗi lộ ra khi chạy thật trên container: (1) vòng lặp worker tự thoát mã 0 sau tick đầu vì timer ngủ dùng `unref()` (có từ S2; máy dev không lộ vì luôn có sidecar/socket giữ tiến trình) — bỏ `unref`; (2) `scripts/lib/sidecar.mjs` gọi `realpathSync(runtime/)` lúc nạp module nên máy không có model cục bộ không gọi được cả LLM online — chỉ cần `runtime/` khi khởi động sidecar; (3) lỗi gọi LLM bị tính là lượt viết câu mở, đốt hết 3 lượt của số #1 — lỗi hạ tầng giờ không tính lượt. Nguồn chưa duyệt pháp lý nên worker không lấy dữ liệu (10 nguồn bị cổng chặn), không cần token Apify. Kết quả thật: 07:45 sáng 06/12 worker tự chốt số #2 (10 tin) và viết câu mở đạt ngay lượt đầu; số #1 viết lại sau khi đặt lại lượt. Kiểm: 266/266 test, typecheck sạch, smoke xanh (10 migration), worker cục bộ sống qua nhiều tick; trên địa chỉ thật `/b/1`, `/b/2` có câu mở, ảnh 390 px, 1440 px tối, console sạch. Còn: "Xu hướng" đầu câu bị nhận nhầm là tên "Xu" (vòng sửa xử lý được, tốn một lượt). |
 | 06/12/2026 | Prototype: **prototype đầy đủ trên bản demo** (CPO chọn: team xem cả Cơ hội, Hỏi RIGHTLY, Theo dõi bên cạnh app Radar thật). Route `/prototype` phục vụ `prototype/rightly.html` chỉ khi có `RIGHTLY_DEMO_PASSWORD` và `RIGHTLY_PROTOTYPE_FILE` (thiếu thì 404, bản thật không bao giờ lộ prototype), sau cùng Basic Auth, `noindex`; link "Prototype đầy đủ" ở chân trang demo; `update.sh` đóng gói thêm tệp prototype. Prototype vẫn là bản riêng: dữ liệu chụp 1–2/12, agent mô phỏng, không chung tài khoản với app. Kiểm: 267/267 test, typecheck, smoke xanh; trên địa chỉ thật `/prototype` 401 khi không có mật khẩu, 200 (1,27 MB) khi có; ảnh tab Cơ hội 390 px và Hỏi RIGHTLY 1440 px. |
-| 06/12/2026 | Tài liệu: **kế hoạch lát C** ([`kien-truc/08-lat-c-ba-tab.md`](kien-truc/08-lat-c-ba-tab.md) v0.2, CPO 06/12/2026: đưa Cơ hội, Hỏi RIGHTLY, Theo dõi vào app thật). Sau cờ `tabs_c` (bảng `reader_feature`, chặn ở mọi route và lúc đặt việc), chỉ team tới KILL/CONTINUE 25/12; mô hình dữ liệu (migration cấp trước 011–016), kiểm sự thật từng câu cho thẻ Cơ hội (`opportunity_claim`) và báo cáo (`research_claim_source`, nguồn độc lập theo `site_key` + `syndication_key`), fetcher cách ly chống DNS rebinding, bộ thực thi URL theo luật, việc lát C không chạy 00:00–08:00 và có ngân sách riêng; 10 phiên C0–C5b. Outside voice (`console-neo-fci/DeepSeek-V4.1-Flash`, bản 0.1): 21 phát hiện, nhận 20, nhận một phần 1 (tên Radar đã lên từ B2a, trước cửa sổ đo; vẫn thêm so ảnh vào nghiệm thu C0). Chờ CPO chốt Q1–Q6. |
-| 06/12/2026 | Tài liệu: **CPO chốt lát C** ([`kien-truc/08`](kien-truc/08-lat-c-ba-tab.md) v0.4, [`prd/05`](prd/05-co-hoi-va-hoi-rightly.md) v0.5). Lát C bắt đầu sau khi lát B xong; thẻ Cơ hội có cấp công ty + cấp **demand** (dạng chung của "người đang hỏi": cụm nhu cầu từ bài công khai đã có trong kho, gom tất định, không hồ sơ người, che `@handle`, chỉ nguồn `feed = true` có link đã kiểm), làm ngay không chờ nguồn cộng đồng chạy theo lịch; tài khoản demo của CPO chạy được nghiên cứu web mới (trần mặc định 5 lượt/ngày); việc lát C không chạy 00:00–08:00, ngân sách riêng 300k token/ngày; hồ sơ demo mặc định là RIGHTLY. Outside voice trên phần đổi: 18 phát hiện (3 P1, 10 P2, 5 P3), nhận cả 18. |
-| 06/12/2026 | Tài liệu: **brainstorm đưa giao diện prototype vào app thật** ([`kien-truc/09`](kien-truc/09-giao-dien-prototype-vao-app.md) v0.2, CPO 06/12/2026: prototype đẹp hơn app nhiều dù chữ kém hơn). So ảnh `/` và `/prototype` trên bản demo ở 390/1440 px: prototype hơn ở khung (thực thể là vật thể chính, câu trạng thái thị trường, khối có tên), app hơn ở chữ và truy cập. Đề xuất hướng A "khung prototype + chữ app": bước 0 dựng hai biến thể thẻ cho CPO chọn; V1 lớp thị giác ~1–1,5 phiên không migration (thẻ viền, ô chữ viết tắt bảng màu đã kiểm tương phản, câu trạng thái, khối theo làn, chủ đề, cột phụ); V2 sau 25/12 cùng lát C (tab, tìm có lọc tin đã gỡ, nhãn quan hệ, hộp hồ sơ, trích nguồn). Outside voice: 15 phát hiện, nhận 14, nhận một phần 1 (lịch). Chờ CPO chốt U1–U4. |
+| 06/12/2026 | Tài liệu: **kế hoạch lát C** (`kien-truc/08-lat-c-ba-tab.md` (đã xoá 08/12/2026) v0.2, CPO 06/12/2026: đưa Cơ hội, Hỏi RIGHTLY, Theo dõi vào app thật). Sau cờ `tabs_c` (bảng `reader_feature`, chặn ở mọi route và lúc đặt việc), chỉ team tới KILL/CONTINUE 25/12; mô hình dữ liệu (migration cấp trước 011–016), kiểm sự thật từng câu cho thẻ Cơ hội (`opportunity_claim`) và báo cáo (`research_claim_source`, nguồn độc lập theo `site_key` + `syndication_key`), fetcher cách ly chống DNS rebinding, bộ thực thi URL theo luật, việc lát C không chạy 00:00–08:00 và có ngân sách riêng; 10 phiên C0–C5b. Outside voice (`console-neo-fci/DeepSeek-V4.1-Flash`, bản 0.1): 21 phát hiện, nhận 20, nhận một phần 1 (tên Radar đã lên từ B2a, trước cửa sổ đo; vẫn thêm so ảnh vào nghiệm thu C0). Chờ CPO chốt Q1–Q6. |
+| 06/12/2026 | Tài liệu: **CPO chốt lát C** (`kien-truc/08` (đã xoá) v0.4, `prd/05` (đã xoá) v0.5). Lát C bắt đầu sau khi lát B xong; thẻ Cơ hội có cấp công ty + cấp **demand** (dạng chung của "người đang hỏi": cụm nhu cầu từ bài công khai đã có trong kho, gom tất định, không hồ sơ người, che `@handle`, chỉ nguồn `feed = true` có link đã kiểm), làm ngay không chờ nguồn cộng đồng chạy theo lịch; tài khoản demo của CPO chạy được nghiên cứu web mới (trần mặc định 5 lượt/ngày); việc lát C không chạy 00:00–08:00, ngân sách riêng 300k token/ngày; hồ sơ demo mặc định là RIGHTLY. Outside voice trên phần đổi: 18 phát hiện (3 P1, 10 P2, 5 P3), nhận cả 18. |
+| 06/12/2026 | Tài liệu: **brainstorm đưa giao diện prototype vào app thật** (`kien-truc/09` (đã xoá) v0.2, CPO 06/12/2026: prototype đẹp hơn app nhiều dù chữ kém hơn). So ảnh `/` và `/prototype` trên bản demo ở 390/1440 px: prototype hơn ở khung (thực thể là vật thể chính, câu trạng thái thị trường, khối có tên), app hơn ở chữ và truy cập. Đề xuất hướng A "khung prototype + chữ app": bước 0 dựng hai biến thể thẻ cho CPO chọn; V1 lớp thị giác ~1–1,5 phiên không migration (thẻ viền, ô chữ viết tắt bảng màu đã kiểm tương phản, câu trạng thái, khối theo làn, chủ đề, cột phụ); V2 sau 25/12 cùng lát C (tab, tìm có lọc tin đã gỡ, nhãn quan hệ, hộp hồ sơ, trích nguồn). Outside voice: 15 phát hiện, nhận 14, nhận một phần 1 (lịch). Chờ CPO chốt U1–U4. |
 | 06/12/2026 | Prototype: **V1 lớp thị giác từ prototype vào app thật** (CPO duyệt U1–U4, chọn kiểu thẻ A sau bước 0 dựng hai kiểu trên bản sao DB demo). Thẻ Radar có viền không bóng, ô chữ viết tắt (bảng 8 màu cố định, chữ trắng ≥ 5,1:1) + tên thực thể ở dòng đầu, tiêu đề vẫn là sự kiện (F5); câu "Thị trường đang có gì?" + dòng số thật; dải "Chủ đề đang nóng" cuộn ngang; một khối mỗi làn (3 tin + "Xem tất cả N tin"); cột phụ ≥ 1180 px ("Số gần đây" có câu mở, "Chủ đề đang nóng"); `/b/<số>` và `/t/<thẻ>` cùng đầu thẻ; tài khoản hiện chữ viết tắt. Không migration. Sửa thêm lỗi cũ: dòng meta trang `/t` dính chữ (thiếu flex). DESIGN.md v0.2. Kiểm: typecheck, 271/271 test (thêm `test/ux-v1.test.ts`), `next build`, ảnh 390/1440/tối cho `/`, `/b/2`, `/t/5` trên bản production, console sạch. |
 | 06/12/2026 | Prototype: **V1b tương tác học prototype** (CPO 06/12/2026: "UX khi đọc tin hay thao tác cũng nên học prototype"; chốt trực tiếp: ngăn chi tiết, cả khối thẻ là link, Đã đọc chỉ làm mờ, Lưu làm ngay). Bấm thẻ mở ngăn (màn rộng ngăn phải, điện thoại sheet đáy) từ `/t/<thẻ>?manh=1` (mảnh `no-store` + `noindex`), địa chỉ `/t/<thẻ>` chuẩn, Back/Esc/✕ đóng, Tin trước/Tin sau, nền `inert`, bẫy tiêu điểm; `card_open` chỉ sau ≥ 5 giây mở (thử: mở 2 giây không gửi, mở 7 giây gửi một lần kèm số); Đã đọc làm mờ (`rightly-read-v1`, theo lựa chọn cookie); Lưu + "Đã lưu N" + `/da-luu` (`rightly-saved-v1`, không gửi máy chủ); khách bấm phản hồi mở lời mời đăng nhập (`aria-disabled` thay `disabled`). Sửa lỗi V1: `data-page`/`data-issue` nằm trên `div` nên beacon Radar mất số bản tin. Kiểm: typecheck, 275/275 test, `next build`, thử tay toàn luồng trên bản sao DB demo, ảnh 390/1440/tối. DESIGN.md v0.3. |
 | 06/12/2026 | Prototype: **V2 làm sớm: Theo dõi, Lưu theo tài khoản, ô tìm ⌘K, menu "…", đăng nhập quay về đúng tin** (CPO 06/12/2026 "Fix tiếp các điểm chưa làm xong", chọn cả bốn mục V2; Theo dõi đổi quyết định "lát C sau lát B" cho riêng theo dõi công ty). Migration `011_luu_theo_doi.sql` (`saved_card`; `watch_item`, `watch_seen` đúng thiết kế lát C; chỉ mục `card(entity_id, published_at)`), lát C lùi số migration 1. API `/api/luu` (bật/tắt, gộp danh sách trình duyệt lúc đăng nhập), `/api/theo-doi`, `/api/tim` (chỉ tin còn công khai); trang `/theo-doi`, `/tim`; `safeNext` chống open redirect; DSAR xoá ba bảng mới, xoá hẳn thẻ dọn `saved_card` trước. Lỗi tìm thấy khi thử: luật chung `[hidden]{display:none !important}` làm nút Theo dõi/"…" không bao giờ hiện (đổi sang class `signin-only`); đầu trang 390 px tràn (đổi sang biểu tượng); `<a class="btn">` dẹt. Kiểm: typecheck, 281/281 test (thêm `test/v2-tuong-tac.test.ts`), `next build`, thử tay trên bản sao DB demo: khách lưu 2 tin → bấm Đáng đọc trong ngăn → đăng nhập → về đúng `/t/5`, 2 tin chuyển vào tài khoản; Theo dõi APIZ → `/theo-doi`; menu "…" + Esc; ⌘K "hubspot" + Enter mở ngăn `/t/13`; ảnh 390/1440/tối. DESIGN.md v0.4. |
@@ -514,3 +462,21 @@ Nguồn các ngưỡng: [`research/R05`](research/R05-chien-luoc-swot-pestel.md)
   - đăng nhập Google và Tin nói về mình (chỉ câu nối được xưng "bạn").
 - **Nguồn:** CPO duyệt cả 11 nguồn. Claude soạn phiếu, CPO tự chạy lệnh duyệt.
 - **File:** bản nháp E1–E10 đã xoá; 4 EPIC mới là `mo-radar-va-do-cong.md`, `doc-nhu-san-pham-tin-ai.md`, `tin-noi-ve-minh.md`, `sau-cong.md`. |
+| 08/12/2026 | Tài liệu: **đồng bộ tài liệu với quyết định 07/12 và dọn tài liệu dư** (CPO duyệt danh sách xoá).
+- **Xoá** (còn trong git):
+  - `archive/` (8 bản cũ + PDF PRD 1.0);
+  - `prd/05` Cơ hội và Hỏi RIGHTLY, `prd/08` ba tab;
+  - `kien-truc/08` lát C, `kien-truc/09` giao diện prototype vào app;
+  - bản ghi nhớ `docs/memos/ban-tin-chu-y-truoc.md`;
+  - `prototype/rightly-gon.html`.
+- **Giữ `kien-truc/05`** dù đã đề xuất xoá, vì khoảng 20 file code của worker trỏ tới các mục của nó làm đặc tả. Chú thích code trỏ tới `kien-truc/09` đổi sang `DESIGN.md` §6.1, §6.8, §6.9.
+- **Sửa cho khớp:**
+  - `README.md` viết lại gọn: bỏ đoạn mô tả prototype dài hàng nghìn chữ và bảng nợ tài liệu;
+  - `PRD.md` 5.3 có mục "hướng hiện tại";
+  - `prd/01` §6.0 theo app thật; `prd/03` ghi rõ chưa có giao diện;
+  - `ROADMAP.md` §2.1 và §5.0 thay checkpoint 03/12 và kế hoạch alpha cũ;
+  - `KIEN-TRUC.md`;
+  - `kien-truc/06`, `kien-truc/07` có khối "đổi theo quyết định 07/12";
+  - `prd/06` ghi chỗ lệch điều #4 CPO đã chấp nhận;
+  - `research/INDEX.md` thêm R10, ghi R09 là bằng chứng cũ.
+- **Kiểm:** `docs-sync --check` xanh, typecheck, 287/287 test. |

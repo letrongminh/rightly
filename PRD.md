@@ -1,16 +1,14 @@
 # PRD — RIGHTLY
 
-**Phiên bản:** 5.2 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực
-**Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới các phần chi tiết trong [`prd/`](prd/) (01–06).
-**Ba tài liệu chính của repo:** `PRD.md` (tài liệu này) · [`ROADMAP.md`](ROADMAP.md) (đang ở đâu, khi nào mở giai đoạn) · [`KIEN-TRUC.md`](KIEN-TRUC.md) (xây thế nào).
+**Phiên bản:** 5.3 · **Ngày:** 08/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Đây là gì:** tài liệu gốc của sản phẩm. Nó **không** chứa toàn bộ chi tiết — nó chứa **định nghĩa, hợp đồng giữa các tầng, và chỉ số**, rồi dẫn tới các phần chi tiết trong [`prd/`](prd/).
+**Đi cùng:** [`planning/`](planning/README.md) (đang làm gì, quyết định CPO mới nhất) · [`ROADMAP.md`](ROADMAP.md) (giai đoạn, sổ yêu cầu) · [`KIEN-TRUC.md`](KIEN-TRUC.md) (xây thế nào).
 **Bằng chứng:** mọi khẳng định về thị trường/đối thủ đều dẫn tới [`research/INDEX.md`](research/INDEX.md), không tự định nghĩa lại.
-**Thay đổi 5.2 (03/12/2026):** thêm tiền đề thị trường toàn cầu vào §6; `prd/01`, `prd/03` bỏ chỗ loại người dùng ngoài Việt Nam (chỉ còn hoãn nguồn riêng cho thị trường khác); `prd/04`, `prd/06` mở căn cứ luật dữ liệu theo thị trường; `prd/08` H4 lấy thị trường từ hồ sơ.
-**Thay đổi 5.1 (01/12/2026):** mô tả đúng prototype 01/12/2026 — bốn tab Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi; Cơ hội/Mang đi thay "Việc của tôi"/"Theo đuổi"; dẫn thêm hai hợp đồng `prd/05`, `prd/06`. Không đổi yêu cầu nào.
 
 ## Cách đọc
 
 1. Đọc tài liệu này để hiểu **sản phẩm là gì và vì sao nó là một sản phẩm** (không phải ba tool ghép).
-2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md). Hai hợp đồng gắn vào hai tầng: [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội + Hỏi RIGHTLY) · [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) (trang quản trị, sổ nguồn) · [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) (feed, kiểu sự kiện, gói trường hợp dùng; đề xuất).
+2. Vào phần chi tiết theo tầng bạn cần: [`prd/01-radar.md`](prd/01-radar.md) · [`prd/02-lens.md`](prd/02-lens.md) · [`prd/03-pipeline.md`](prd/03-pipeline.md) · [`prd/04-nen-tang.md`](prd/04-nen-tang.md). Hợp đồng đi kèm: [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) (trang quản trị, sổ nguồn) · [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) (feed, kiểu sự kiện, gói trường hợp dùng) · [`prd/09-san-pham-va-ma-nguon-mo.md`](prd/09-san-pham-va-ma-nguon-mo.md) (tin sản phẩm mới, mã nguồn mở).
 3. Muốn biết **đang ở đâu**: [`ROADMAP.md`](ROADMAP.md) §4 — sổ trạng thái 137 yêu cầu.
 4. Muốn biết **cài thế nào**: [`KIEN-TRUC.md`](KIEN-TRUC.md).
 
@@ -45,7 +43,7 @@ Ba tầng nối nhau bằng ba động từ: **Radar quét rộng → Lens lấy
 
 **Lens không bán riêng.** Người dùng không mua "sự hiểu biết"; họ mua câu trả lời của Pipeline, và Lens là lý do câu trả lời đó đúng.
 
-**Hai hợp đồng, không phải hai tầng mới.** [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) khoá giao diện **Cơ hội** và **Hỏi RIGHTLY** của tầng 03 — prototype đã dựng ngày 01/12/2026, **chưa thử với người dùng**. [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) khoá trang quản trị và cách khai một nguồn dữ liệu của lớp nền tảng.
+**Hợp đồng của lớp nền tảng:** [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) khoá trang quản trị và cách khai một nguồn dữ liệu.
 
 ---
 
@@ -57,15 +55,20 @@ Bán lẻ từng tầng thì mỗi tầng đều có đối thủ mạnh hơn: R
 2. **Bằng chứng truy ngược** — từ "có cuộc hẹn" về "câu trích nào, vì sao chọn, lời nào" trong một đường.
 3. **Tài sản dữ liệu độc quyền** — cặp (tín hiệu → kết quả) không mua được trên thị trường.
 
-### Một ứng dụng: tín hiệu chính là việc (D11)
+### Một ứng dụng (D11) và hướng hiện tại
 
-Người dùng chỉ tải **một** ứng dụng RIGHTLY. Ba tầng là kiến trúc bên trong, không phải ba sản phẩm trên màn hình. Điều hướng hiện tại: **Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi** (01/12/2026).
+Người dùng chỉ dùng **một** ứng dụng RIGHTLY. Ba tầng là kiến trúc bên trong, không phải ba sản phẩm trên màn hình.
 
-- **Hôm nay** là feed 4 làn (Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường · Nỗi đau đang lên), khối **"Liên quan tới bạn"** và dải **"N cơ hội mới cho bạn"** dẫn sang Cơ hội. **Theo dõi** giữ watchlist và bản tin sáng.
-- ~~Khi có gói trả phí, **chính thẻ Radar trở thành việc**: chủ đề hiện "N việc cho bạn", trang chủ đề hiện người khớp offer kèm lời soạn sẵn và nút **Theo đuổi**; thực thể hiện sự kiện kích hoạt liên quan.~~ — thay bằng (01/12/2026): gói trả phí mở tab **Cơ hội**. Mỗi thẻ trả lời 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận), kèm "Còn N ngày" và bằng chứng; hành động **Mang đi** hoặc **Bỏ qua**. Danh sách tối đa 10 thẻ/ngày, chia **Người đang hỏi** / **Công ty vừa có chuyện**.
-- ~~Mục **Việc của tôi** gom các việc đó (hàng đợi · pipeline · hiệu quả · thiết lập). Nó là bộ lọc của chính Radar, không phải app thứ hai.~~ — bỏ (01/12/2026): không còn mục "Việc của tôi", nút "Theo đuổi" hay bảng pipeline **Cần trả lời · Đang chờ họ · Xong** trong giao diện. Trạng thái được tự suy ra và giấu khỏi màn hình ([`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md) §2.4).
-- Người dùng miễn phí thấy **một thẻ ví dụ cấp công ty** dựng từ dữ liệu thật và nút **Dùng thử Solo**; danh sách đầy đủ mở ở gói trả phí, còn danh tính **người** cụ thể vẫn chỉ có ở Pipeline (`prd/01-radar.md` §4).
-- **Hỏi RIGHTLY** (thay Khám phá) là ô hỏi + 4 mẫu, cho xem kế hoạch trước khi chạy; hạn mức 3 lượt/tháng (miễn phí) và 30 lượt/tháng (Solo); kết luận chỉ **Ủng hộ / Bác bỏ / Chưa đủ dữ liệu**.
+**Hướng hiện tại** (CPO 07/12/2026; chi tiết và lý do ở [`planning/README.md`](planning/README.md)):
+- **Radar công khai là sản phẩm chính.** Mỗi sáng có Số hôm nay; lưới tin; trang tin có Ý chính và đủ nguồn; trang Công ty và Chủ đề; Theo dõi; tìm ⌘K.
+- **RIGHTLY đưa tin hữu ích; người đọc tự đánh giá** ai là đối thủ hay khách. Không gắn nhãn quan hệ, không chọn công ty làm "cơ hội" thay người dùng.
+- **Cá nhân hoá:** người đăng nhập khai sản phẩm và ngành bán cho; tin liên quan có một câu nối riêng theo mảng.
+- **Cổng 25/12/2026 đo trên Radar công khai:** người tự quay lại và người đăng ký nhận tin.
+- **Sau 25/12:**
+  - gửi tin cá nhân hoá qua bot và email, nếu cổng ra CONTINUE;
+  - nhu cầu thị trường (thay tab Cơ hội cũ);
+  - thiết kế lại RIGHTLY Agent (thay Hỏi RIGHTLY cũ).
+- Pipeline (tầng 03, trả phí) giữ nguyên trong PRD, nhưng chưa có việc nào trong planning.
 
 Bằng chứng và các mô hình đã cân nhắc: [`research/R08`](research/R08-kien-truc-ung-dung-doi-thu.md). Quyết định: `ROADMAP.md` §6.1 D11.
 
@@ -87,7 +90,7 @@ Chi tiết đầy đủ của hợp đồng Lens → Pipeline: [`prd/02-lens.md`
 
 ### 4.1. North Star theo giai đoạn
 
-> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng. Xem [`prd/05-co-hoi-va-hoi-rightly.md`](prd/05-co-hoi-va-hoi-rightly.md).
+> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng.
 
 | Giai đoạn | North Star |
 |---|---|
@@ -129,7 +132,7 @@ Chỉ số chi tiết theo tầng: [`prd/01-radar.md`](prd/01-radar.md) §5 · [
 | Khác công cụ tìm lead ở đâu? | Bán **quyết định + kết quả đo được**, không bán danh bạ hay số lượng tiếp cận | [`research/R01`](research/R01-thi-truong-doi-thu-toan-cau.md) §8 |
 | Khác revenue intelligence ở đâu? | Họ đóng vòng **từ CRM**; RIGHTLY đóng vòng **ở nơi chưa có CRM** | [`research/R01`](research/R01-thi-truong-doi-thu-toan-cau.md) §6 |
 | Khác công cụ quét nhóm địa phương ở đâu (ví dụ ở Việt Nam, thị trường đầu tiên)? | Họ dùng phiên Facebook của khách (vùng đỏ) và không có vòng học; ta không cần quyền ghi, có vòng học | [`research/R02`](research/R02-viet-nam-va-sea.md) §2 |
-| Phục vụ thị trường nào? | **Mọi thị trường** (CPO, 03/12/2026). Việt Nam là nơi dữ liệu dày nhất để bắt đầu, không phải giới hạn; luật dữ liệu, định dạng và câu chữ phải dùng được ngoài Việt Nam | [`prd/05`](prd/05-co-hoi-va-hoi-rightly.md) §1 |
+| Phục vụ thị trường nào? | **Mọi thị trường** (CPO, 03/12/2026). Việt Nam là nơi dữ liệu dày nhất để bắt đầu, không phải giới hạn; luật dữ liệu, định dạng và câu chữ phải dùng được ngoài Việt Nam | `ROADMAP.md` §7 (03/12/2026) |
 | Vì sao không bị platform nuốt? | Vì tầng không thể bundle là **outcome ngoài CRM** | [`research/R03`](research/R03-san-pham-da-kiem-chung.md) §9 |
 
 ---
@@ -151,5 +154,6 @@ Nằm ở [`ROADMAP.md`](ROADMAP.md) §6 — nơi duy nhất, để không có h
 | Chiến lược: SWOT, PESTEL, lựa chọn, kill criteria | [`research/R05`](research/R05-chien-luoc-swot-pestel.md) |
 | Disrupt Radar (benchmark tier 01) | [`research/R06`](research/R06-disrupt-radar.md) |
 | Mã nguồn mở và nhà cung cấp dữ liệu | [`research/R07`](research/R07-oss-va-du-lieu.md) |
+| AlphaSignal: hình mẫu giao diện và cách viết | [`research/R10`](research/R10-alphasignal.md) |
 
 **Quy ước:** research là **bằng chứng**, không phải căn cứ quyết định. Khi PRD và research xung đột, PRD thắng — và research phải được sửa hoặc ghi rõ là bằng chứng cũ.

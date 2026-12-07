@@ -335,7 +335,7 @@
       });
   });
 
-  /* ---------- Lưu và Đã đọc: chỉ trong trình duyệt (kien-truc/09 §8) ---------- */
+  /* ---------- Lưu và Đã đọc: chỉ trong trình duyệt (DESIGN.md §6.8) ---------- */
 
   var SAVED_KEY = 'rightly-saved-v1';
   var READ_KEY = 'rightly-read-v1';
@@ -578,7 +578,7 @@
     },
     true,
   );
-  /* ---------- Theo dõi công ty (đã đăng nhập; kien-truc/09 §8.5) ---------- */
+  /* ---------- Theo dõi công ty (đã đăng nhập; DESIGN.md §6.9) ---------- */
 
   function paintWatch(scope) {
     Array.prototype.forEach.call((scope || document).querySelectorAll('button[data-watch]'), function (button) {
@@ -660,7 +660,7 @@
     }
   });
 
-  /* ---------- ô tìm ⌘K (kien-truc/09 §8.5) ---------- */
+  /* ---------- ô tìm ⌘K (DESIGN.md §6.9) ---------- */
 
   var search = null;
   var searchTimer = null;
@@ -810,7 +810,7 @@
     }
   }, true);
 
-  /* ---------- ngăn chi tiết (kien-truc/09 §8, CPO 06/12/2026) ----------
+  /* ---------- ngăn chi tiết (DESIGN.md §6.8, CPO 06/12/2026) ----------
    * Tăng cường trên link thật /t/<thẻ>: bấm thường thì mở ngăn (màn rộng: ngăn phải,
    * điện thoại: sheet đáy), ⌘/Ctrl/Shift/chuột giữa vẫn mở trang như cũ. Địa chỉ đổi sang
    * /t/<thẻ> CHUẨN (không mang ?r=), Back đóng ngăn. Đo: ngăn mở ≥ 5 giây khi tab đang xem

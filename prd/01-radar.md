@@ -1,6 +1,6 @@
 # PRD 01 — Radar (tầng 01, GĐ1–2)
 
-**Phiên bản:** 4.6 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Phiên bản:** 4.7 · **Ngày:** 08/12/2026 · **Trạng thái:** ✅ Có hiệu lực
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md) — định nghĩa sản phẩm, hợp đồng giữa các tầng, brand.
 **Sổ trạng thái:** [`../ROADMAP.md`](../ROADMAP.md) §4 · **Giai đoạn và cổng:** [`../ROADMAP.md`](../ROADMAP.md) §2 · **Kiến trúc:** [`../kien-truc/02-radar.md`](../kien-truc/02-radar.md).
 **Lịch sử:** 4.1 → 4.2 (30/11/2026) chỉ đổi bố cục — tách brand, giai đoạn, sổ trạng thái ra khỏi PRD. 4.2 → 4.3 (30/11/2026) theo review CPO: RAD-025 thêm mục "Nỗi đau tuần này", chỉ số digest đo tỷ lệ bấm (§5.2), sửa §13. 4.3 → 4.4 (30/11/2026): thêm nhóm J (RAD-050–RAD-056: khuôn thẻ có bằng chứng, vòng đời tín hiệu, độ tin cậy bằng chứng, Hugging Face, Google Trends kiểm chứng, doanh nghiệp nhận trang, bộ mẫu chấm chất lượng), §8.3, ba dòng nguồn ở §10. Không đổi ID và mục cũ. 4.4 → 4.5 (01/12/2026): mô tả điều hướng 4 tab, chế độ dữ liệu thật, sheet 4 khối, Nỗi đau dựng từ một lần chụp Reddit (RAD-057), sáu nguồn chạy thử một lần ở §10. Không đổi ID cũ. 4.5 → 4.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §3.2 (cả bảng so sánh), §8.1, §14, RAD-011, RAD-056 bỏ chỗ chỉ Việt Nam; dòng thẻ thành "Hợp với thị trường của bạn?"; Q6a, Q6b đã chốt. Không đổi ID.
@@ -70,7 +70,7 @@ Giữ ICP của `03-pipeline.md`: **người bán hàng mua-cân-nhắc**, beach
 
 ### 2.4. Thị trường và góc nhìn
 
-- **Người dùng ở mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). **Việt Nam là thị trường đầu tiên**: nơi RIGHTLY có nguồn riêng dày nhất, không phải giới hạn. Giao diện tiếng Việt; **ngôn ngữ giao diện thứ hai là tiếng Anh** (CPO, 03/12/2026, D12), chưa xếp lịch. Ngày, tiền, số và câu chữ không gắn cứng Việt Nam.
+- **Người dùng ở mọi thị trường** (CPO, 03/12/2026). **Việt Nam là thị trường đầu tiên**: nơi RIGHTLY có nguồn riêng dày nhất, không phải giới hạn. Giao diện tiếng Việt; **ngôn ngữ giao diện thứ hai là tiếng Anh** (CPO, 03/12/2026, D12), chưa xếp lịch. Ngày, tiền, số và câu chữ không gắn cứng Việt Nam.
 - Nguồn **toàn cầu + nguồn riêng từng thị trường**; mọi thẻ được **diễn giải theo thị trường của người đọc**: thẻ nào cũng có dòng "Hợp với thị trường của bạn?", thị trường lấy từ hồ sơ. Chưa khai thị trường thì **không hiện dòng này** và hỏi một lần; không mặc định Việt Nam (persona RIGHTLY ở chế độ dữ liệu thật khai Việt Nam). Ý tưởng lấy từ cách Disrupt Radar làm với thị trường Nga.
 - **Phạm vi chủ đề:** làn cung và sự kiện bao quát **"AI & công nghệ cho doanh nghiệp"**; làn cầu bắt đầu **sâu một ngách** (AI/automation cho doanh nghiệp), mỗi tháng thêm một ngách.
 
@@ -127,7 +127,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 ### 5.1. North Star
 
-> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng. Xem [`prd/05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md).
+> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng.
 
 | Giai đoạn | North Star |
 |---|---|
@@ -162,12 +162,14 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 ## 6. Luồng người dùng
 
-### 6.0. Điều hướng và thẻ hiện tại (01/12/2026)
+### 6.0. Điều hướng và thẻ hiện tại (app thật, 08/12/2026)
 
-- Bốn tab: **Hôm nay · Hỏi RIGHTLY (`#search`) · Cơ hội (`#viec`) · Theo dõi (`#watch`)**. Công cụ mô phỏng gom sau một nút **Prototype**; trang quản trị là `#qt`.
-- Tab "Khám phá" cũ và tab "Việc / Việc của tôi" không còn trong giao diện (01/12/2026).
-- **Hôm nay** có 4 làn (Sản phẩm mới · Ai đang đầu tư · Sự kiện thị trường · Nỗi đau đang lên), khối **"Liên quan tới bạn"** với nhãn *Đối thủ · Khách tiềm năng · Chi phí của bạn · Bạn theo dõi · Than phiền · Thị trường · Nền tảng bạn dùng*, và dải **"N cơ hội mới cho bạn"** dẫn sang Cơ hội.
-- **Sheet tin** có 4 khối: **Chuyện gì · Liên quan tới bạn · Nên làm gì · Bằng chứng**; điểm số gập trong "Cách RIGHTLY chọn tin này". Khối "Chuyện gì" hiện **câu trích gốc** (tweet gốc, thông báo gốc, mô tả công việc gốc, đánh giá gốc, quảng cáo gốc) kèm link tới nguồn. Thông báo mời thầu không có link riêng từng tin nên link ghi "Mở trang tra cứu, gõ mã IB…" và thẻ dẫn mã IB.
+- **Thanh mục:** RADAR · BẢN TIN · CHỦ ĐỀ · CÔNG TY và ô tìm ⌘K. Dưới 768 px có thanh mục đáy.
+- **Radar:** lưới tin có tab Mới nhất / Đáng đọc, lọc theo làn và chủ đề. Mỗi thẻ có chân [▲ Đáng đọc · làn · nguồn · Lưu · …].
+- **Trang tin:** dạng bài gồm Nhận định, "N nguồn" và Đọc tiếp. Bấm thẻ thì mở ngăn chi tiết.
+- **Thiết kế:** [`../DESIGN.md`](../DESIGN.md).
+- **Việc sắp làm** ([`../planning/README.md`](../planning/README.md)): Số hôm nay, Ý chính, trang Công ty như AlphaSignal, cá nhân hoá theo hồ sơ.
+- Các tab Hôm nay · Hỏi RIGHTLY · Cơ hội · Theo dõi, khối "Liên quan tới bạn" và nhãn quan hệ chỉ còn trong `prototype/rightly.html`. Phần lớn đã bỏ ngày 07/12/2026.
 
 **1. Lần đầu (không cần tài khoản).** Vào thẳng feed "Nổi bật", đọc ngay. Sau 3 thẻ, gợi ý nhẹ: *"Chọn ngách bạn quan tâm để Radar ưu tiên"* (chọn 1–3 ngách và vài đối thủ). Hồ sơ khách lưu 30 ngày.
 
@@ -186,7 +188,7 @@ Prototype mặc định chạy **dữ liệu thật**; chế độ dữ liệu m
 
 **7. Chia sẻ.** Mỗi thẻ có trang riêng và ảnh chia sẻ riêng; nút "Chia sẻ" lên Zalo, Facebook, LinkedIn, hoặc sao chép link.
 
-**8. Cầu nối sang Pipeline (từ GĐ2).** Cầu nối chính nay là tab **Cơ hội** và **Hỏi RIGHTLY** ([`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md), 01/12/2026). Nút "Xem N người đang hỏi" chỉ còn ở chủ đề **minh hoạ**; chủ đề dựng từ dữ liệu thật không có nút này vì chưa đo được số người đang hỏi (RAD-057).
+**8. Cầu nối sang Pipeline (từ GĐ2).** Tab **Cơ hội** và **Hỏi RIGHTLY** đã bỏ (CPO 07/12/2026); thay bằng nhu cầu thị trường và RIGHTLY Agent, thiết kế lại sau 25/12 ([`../planning/sau-cong.md`](../planning/sau-cong.md)). Nút "Xem N người đang hỏi" chỉ còn ở chủ đề **minh hoạ**; chủ đề dựng từ dữ liệu thật không có nút này vì chưa đo được số người đang hỏi (RAD-057).
 
 ---
 
@@ -502,7 +504,7 @@ Theo quyết định ưu tiên tốc độ, các mục sau **tạm không áp d�
 - Gói trả phí.
 - Đội nhóm, phân quyền.
 - Ứng dụng di động gốc (dùng PWA).
-- Nguồn riêng cho thị trường ngoài Việt Nam: Nhật, Philippines đã được duyệt là thị trường tiếp theo (D13) nhưng chưa xếp lịch (người dùng ở đó vẫn dùng được nguồn toàn cầu và `web_research`, [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §3.3).
+- Nguồn riêng cho thị trường ngoài Việt Nam: Nhật, Philippines đã được duyệt là thị trường tiếp theo (D13) nhưng chưa xếp lịch (người dùng ở đó vẫn dùng được nguồn toàn cầu và `web_research`).
 
 ---
 

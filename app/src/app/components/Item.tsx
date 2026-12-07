@@ -2,7 +2,7 @@ import type { CardView } from '../../reader/data.ts';
 import { avatarTone, entityInitials, formatDate, isoOrEmpty, laneClass, laneLabel } from '../../reader/format.ts';
 
 /**
- * Một tin (DESIGN §6.1, v0.3 theo `kien-truc/09`): một link bọc ô thực thể + tên + meta,
+ * Một tin (DESIGN §6.1, v0.3): một link bọc ô thực thể + tên + meta,
  * tiêu đề sự kiện, tóm tắt, nhận định; hàng hành động nằm ngoài link.
  *
  * Tiêu đề luôn là sự kiện (F5); thực thể ở dòng đầu cạnh ô chữ viết tắt
@@ -24,7 +24,7 @@ export function Item({
   if (framed) classes.push('framed');
   const name = card.entityName;
   const titleId = `card-${card.id}-title`;
-  // Cả khối (đầu thẻ, tiêu đề, tóm tắt, nhận định) là MỘT link thật tới /t/<thẻ> (F1, kien-truc/09 §8):
+  // Cả khối (đầu thẻ, tiêu đề, tóm tắt, nhận định) là MỘT link thật tới /t/<thẻ> (F1, DESIGN.md §6.1):
   // không lồng link khác bên trong, nên làn và nguồn ở dòng meta là chữ thường.
   // Có JS thì /rightly-ui.js mở ngăn chi tiết thay vì rời trang.
   return (

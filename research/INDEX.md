@@ -19,7 +19,8 @@ Khi PRD và research xung đột: **PRD thắng**, và research phải được 
 | Disrupt Radar — benchmark tầng 01 | [`R06`](R06-disrupt-radar.md) | 29/11/2026 | Cao (đọc app + API + Wayback) | `prd/01-radar.md` |
 | Mã nguồn mở và nhà cung cấp dữ liệu theo lớp kiến trúc | [`R07`](R07-oss-va-du-lieu.md) | 29/11/2026 | Trung bình (giá/tính năng của OSS thay đổi) | `kien-truc/01-nen-tang.md` |
 | Đối thủ tổ chức khám phá và hành động trong một hay nhiều ứng dụng? | [`R08`](R08-kien-truc-ung-dung-doi-thu.md) | 30/11/2026 | Cao cho ảnh trang chính thức/App Store; chưa xem giao diện sau đăng nhập | `PRD.md` §3, `ROADMAP.md` D11 |
-| Ba tab Hỏi RIGHTLY, Cơ hội, Theo dõi: đối thủ làm thế nào, người dùng cư xử ra sao, hiện trạng prototype? | [`R09`](R09-ux-ba-tab.md) | 01/12/2026 | Trung bình (phần lớn trang nhà cung cấp, số "tự công bố" ghi rõ; chưa xem giao diện sau đăng nhập; chưa phỏng vấn người dùng) | `prd/08-thiet-ke-ba-tab.md` |
+| Ba tab Hỏi RIGHTLY, Cơ hội, Theo dõi: đối thủ làm thế nào, người dùng cư xử ra sao, hiện trạng prototype? | [`R09`](R09-ux-ba-tab.md) | 01/12/2026 | Trung bình (phần lớn trang nhà cung cấp, số "tự công bố" ghi rõ; chưa xem giao diện sau đăng nhập; chưa phỏng vấn người dùng) | bằng chứng cũ: thiết kế ba tab đã bỏ ngày 07/12/2026 |
+| AlphaSignal làm sản phẩm tin AI thế nào: giao diện, cách viết, bản tin, lớp cho agent? | [`R10`](R10-alphasignal.md) | 07/12/2026 | Cao cho điều đọc trực tiếp; số liệu là số họ tự công bố | `DESIGN.md`, `kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md` §12 |
 
 ---
 

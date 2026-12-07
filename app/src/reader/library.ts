@@ -3,7 +3,7 @@ import { foldVi, searchCards } from '../db/search.ts';
 import type { CardView, ReaderSnapshot } from './data.ts';
 
 /**
- * Lưu, Theo dõi, Tìm của người đọc (kien-truc/09 §8.5, migration 011).
+ * Lưu, Theo dõi, Tìm của người đọc (DESIGN.md §6.9, migration 011).
  * Mọi truy vấn lọc theo `reader_id` của phiên; không bao giờ nhận reader_id từ client.
  */
 

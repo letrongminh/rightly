@@ -137,7 +137,7 @@ ${detailArticle(input, 'card-title')}
 }
 
 /**
- * Mảnh HTML cho ngăn chi tiết (kien-truc/09 §8): không `<main>`, không khung trang.
+ * Mảnh HTML cho ngăn chi tiết (DESIGN.md §6.8): không `<main>`, không khung trang.
  * Mọi chữ đã qua `escapeHtml`; trình duyệt vẫn lọc `<script>` trước khi chèn.
  */
 function detailFragment(input: DetailInput): string {

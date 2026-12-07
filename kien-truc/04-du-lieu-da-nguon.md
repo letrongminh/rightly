@@ -2,7 +2,7 @@
 
 **Phiên bản:** 0.3 · **Ngày:** 03/12/2026 (§7: SQLite, `sqlite-vec`, bảng `job`) · **Trạng thái:** đề xuất, đã qua outside voice (24 phát hiện, đã sửa), chờ CPO duyệt
 **Vị trí:** phần chi tiết của [`../KIEN-TRUC.md`](../KIEN-TRUC.md). **Mở rộng**, không thay thế, [`01-nen-tang.md`](01-nen-tang.md) §2 (xương sống 6 đối tượng) và §5 (thu thập), [`02-radar.md`](02-radar.md) §3, §5 (entity, occurrence, card).
-**Sản phẩm dùng nó:** [`../prd/07-feed-va-goi-su-dung.md`](../prd/07-feed-va-goi-su-dung.md) (feed, mẫu trình bày, gói trường hợp dùng) · [`../prd/06-quan-tri-va-nguon-du-lieu.md`](../prd/06-quan-tri-va-nguon-du-lieu.md) (bản khai nguồn, trang quản trị) · [`../prd/05-co-hoi-va-hoi-rightly.md`](../prd/05-co-hoi-va-hoi-rightly.md) (Cơ hội, Hỏi RIGHTLY).
+**Sản phẩm dùng nó:** [`../prd/07-feed-va-goi-su-dung.md`](../prd/07-feed-va-goi-su-dung.md) (feed, mẫu trình bày, gói trường hợp dùng) · [`../prd/06-quan-tri-va-nguon-du-lieu.md`](../prd/06-quan-tri-va-nguon-du-lieu.md) (bản khai nguồn, trang quản trị).
 
 ## 1. Vấn đề phải giải
 

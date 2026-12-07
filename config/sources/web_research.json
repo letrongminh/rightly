@@ -34,7 +34,7 @@
       "abroad": "Có: đọc trang công khai ở mọi thị trường"
     },
     "backups": "Đường 2: SearXNG (triển khai sau, cùng adapter). Đường 3: người dùng dán link; không đọc sau tường đăng nhập.",
-    "notesExtra": "Bản ghi web_research không tính là nguồn riêng (prd/05 §5)."
+    "notesExtra": "Bản ghi web_research không tính là nguồn riêng."
   },
   "research": {
     "kill_switch": false,

@@ -7,7 +7,7 @@
 
 Hôm nay đã có tín hiệu thị trường Việt: tuyển dụng, mời thầu, quảng cáo, gọi vốn. Còn thiếu một mảng: **sản phẩm nào vừa ra, mã nguồn mở nào đang được gắn sao, cộng đồng công nghệ đang bàn gì**. Product Hunt, GitHub, Hacker News, unikorn.vn là nơi các tin này xuất hiện trước.
 
-Không mở tab "Trending" riêng (CPO giữ 4 tab, [`08-thiet-ke-ba-tab.md`](08-thiet-ke-ba-tab.md) §6). Tin mới đi vào Hôm nay như mọi tin khác.
+Không mở tab "Trending" riêng. Tin mới đi vào Radar như mọi tin khác.
 
 ## 2. Hai loại tin, hai mức kiểm chứng
 

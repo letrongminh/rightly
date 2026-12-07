@@ -2,7 +2,7 @@
 
 **Phiên bản:** 0.2 · **Ngày:** 01/12/2026 · **Trạng thái:** đề xuất, đã qua outside voice, chờ CPO duyệt
 **Kiến trúc đi kèm:** [`../kien-truc/04-du-lieu-da-nguon.md`](../kien-truc/04-du-lieu-da-nguon.md) (5 lớp dữ liệu, hợp đồng, ánh xạ là dữ liệu, chạy lại, dấu vết).
-**Liên quan:** [`01-radar.md`](01-radar.md) (feed, làn) · [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) (Cơ hội, Hỏi RIGHTLY) · [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md) (bản khai nguồn, 10 điều không thể thương lượng).
+**Liên quan:** [`01-radar.md`](01-radar.md) (feed, làn) · [`06-quan-tri-va-nguon-du-lieu.md`](06-quan-tri-va-nguon-du-lieu.md) (bản khai nguồn, 10 điều không thể thương lượng).
 
 Đây là hợp đồng, không phải PRD. Nó khoá **hành vi phải đúng** của feed khi nguồn, kiểu dữ liệu và trường hợp dùng tăng lên. Sổ yêu cầu chỉ viết lại sau khi prototype cho ra bằng chứng.
 

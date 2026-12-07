@@ -1,13 +1,14 @@
-# Kiến trúc 06 — Lát B: bản tin công khai cho chuyên gia, dây chuyền tự đăng
+# Kiến trúc 06 — Lát B: app đọc công khai, dây chuyền tự đăng
 
-**Phiên bản:** 0.7 · **Ngày:** 05/12/2026 · **Trạng thái:** kế hoạch, eng review xong (§14). CEO review xong (spec review 5 → 7 → 8/10; outside voice: 1 Critical, 6 High, đã xử lý; CPO duyệt bản 0.3, bản 0.4 thêm D7–D11). Bản 0.5 theo design review: **tự đăng, không hàng chờ duyệt** (G6) và dây chuyền nội dung [`07-noi-dung-va-thiet-ke-ban-tin.md`](07-noi-dung-va-thiet-ke-ban-tin.md)
-**Nguồn quyết định:** [`../docs/memos/ban-tin-chu-y-truoc.md`](../docs/memos/ban-tin-chu-y-truoc.md) (CPO duyệt 04/12/2026), cộng các quyết định CEO review ở §1a. **Plan này sửa bản ghi nhớ ở các chỗ sau:**
-- đăng nhập nhiều người vào B (D1);
-- feed mở công khai (D3);
-- Litestream vào B (D5);
-- người canh độc lập và màn chấm RAD-056 vào B (D6);
-- mốc 25/12 đếm trên **mọi chuyên gia được mời**, đo bằng link ký theo người (D9), và tiêu chí đọc có cửa sổ cụ thể (§5);
-- **bỏ hàng chờ duyệt, tự đăng ngay** (G6, design review 05/12/2026): sửa mục 4 của bản ghi nhớ ("tự đăng chỉ bật lại khi bộ đo đạt ngưỡng") và A0 §4.5 ("LLM không viết chữ"). Lý do và rủi ro: `07` §1.
+**Phiên bản:** 0.8 · **Ngày:** 08/12/2026 · **Trạng thái:** phần app đọc, tự đăng và chốt số đã làm. Phần gửi số đã bỏ.
+
+> **Đổi theo quyết định CPO 07/12/2026** ([`../planning/README.md`](../planning/README.md)), đè lên mọi mục bên dưới khi mâu thuẫn:
+> - **Không gửi số cho chuyên gia được mời.** Bot Telegram, mã mời, link ký theo người, sổ gửi (B1a2, B3a) không làm nữa. Gửi tin cá nhân hoá qua bot và email làm sau 25/12, chỉ khi cổng ra CONTINUE.
+> - **Cổng 25/12 đo trên Radar công khai** (người quay lại + người đăng ký), không đo trên chuyên gia được mời. Các mục D9, §5 về "mọi chuyên gia được mời" hết hiệu lực.
+> - **Không đóng băng** từ 15/12 (D10 cũ hết hiệu lực).
+> - **Không có agent kiểm lại tin sau khi đăng.** Gỡ chỉ làm bằng tay (§7 về Biên tập tự Gỡ hết hiệu lực).
+>
+> Phần còn hiệu lực: app đọc công khai, LLM viết theo template, bộ kiểm trước khi đăng, chốt số mỗi ngày, Gỡ có bia mộ.
 
 **Agentic first (CPO, 05/12/2026):** không người trong vòng nội dung, người đọc luôn thấy lớp AI, có agent Biên tập sau đăng và agent Tối ưu; xem [`07`](07-noi-dung-va-thiet-ke-ban-tin.md) §0, đè lên các mục dưới khi mâu thuẫn.
 

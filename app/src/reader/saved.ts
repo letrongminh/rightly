@@ -1,4 +1,4 @@
-/** Danh sách "Lưu" của người đọc nằm trong trình duyệt; máy chủ chỉ đọc mã từ URL (kien-truc/09 §8). */
+/** Danh sách "Lưu" của người đọc nằm trong trình duyệt; máy chủ chỉ đọc mã từ URL (DESIGN.md §6.8). */
 
 /** Trần số mã đọc từ URL (danh sách lưu trong trình duyệt tối đa 200 tin). */
 export const MAX_SAVED_IDS = 200;

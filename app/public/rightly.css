@@ -975,7 +975,7 @@ main {
   color: var(--ink);
 }
 
-/* ================= V1 lớp thị giác (kien-truc/09, DESIGN v0.2) ================= */
+/* ================= V1 lớp thị giác (DESIGN.md §6.1) ================= */
 
 /* Bảng màu ô thực thể: cố định, chữ trắng ≥ 5:1 trên mọi tông, không đổi theo chế độ tối. */
 :root {
@@ -1301,7 +1301,7 @@ main {
 }
 .login-link { gap: 8px; }
 
-/* ================= V1b tương tác (kien-truc/09 §8) ================= */
+/* ================= V1b tương tác (DESIGN.md §6.8) ================= */
 
 /* Cả khối thẻ là một link thật; hàng hành động nằm ngoài */
 .card-link {
@@ -1551,7 +1551,7 @@ html.drawer-open .cookie {
   }
 }
 
-/* ================= V2 sớm: Theo dõi, menu "…", tìm (kien-truc/09 §8.5) ================= */
+/* ================= V2 sớm: Theo dõi, menu "…", tìm (DESIGN.md §6.9) ================= */
 
 /* Khách: ba nút trong .more nằm thẳng hàng như nút rời. */
 .more {

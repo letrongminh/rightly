@@ -1,7 +1,7 @@
 # KIẾN TRÚC — RIGHTLY
 
-**Phiên bản:** 4.2 · **Ngày:** 03/12/2026 (stack lưu trữ: SQLite thay Postgres, [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §8.2) · **Trạng thái:** ✅ Có hiệu lực
-**Đây là gì:** hub kiến trúc. Nó chốt **xương sống dữ liệu, luật chung và ranh giới giữa các phần**, rồi dẫn tới ba tài liệu chi tiết trong [`kien-truc/`](kien-truc/).
+**Phiên bản:** 4.3 · **Ngày:** 08/12/2026 · **Trạng thái:** ✅ Có hiệu lực
+**Đây là gì:** hub kiến trúc. Nó chốt **xương sống dữ liệu, luật chung và ranh giới giữa các phần**, rồi dẫn tới các tài liệu chi tiết trong [`kien-truc/`](kien-truc/).
 **Không chứa:** yêu cầu sản phẩm (→ [`PRD.md`](PRD.md)), giai đoạn và trạng thái (→ [`ROADMAP.md`](ROADMAP.md)).
 
 ## Cách đọc theo vai
@@ -13,8 +13,8 @@
 | Làm tầng 02–03 | [`kien-truc/03-phan-doan-va-hanh-dong.md`](kien-truc/03-phan-doan-va-hanh-dong.md) + [`prd/02-lens.md`](prd/02-lens.md) + [`prd/03-pipeline.md`](prd/03-pipeline.md) |
 | Vận hành / chi phí | §5 tài liệu này + [`kien-truc/01-nen-tang.md`](kien-truc/01-nen-tang.md) §7 |
 | Thêm nguồn, đổi nhà cung cấp, sửa feed (đề xuất, chờ duyệt) | [`kien-truc/04-du-lieu-da-nguon.md`](kien-truc/04-du-lieu-da-nguon.md) + [`prd/07-feed-va-goi-su-dung.md`](prd/07-feed-va-goi-su-dung.md) + [`prd/06-quan-tri-va-nguon-du-lieu.md`](prd/06-quan-tri-va-nguon-du-lieu.md) |
-| Thi công lát A0 (DB, worker, chọn tin bằng LLM; S1–S5a đã làm, phần còn lại thay bằng lát B) | [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) |
-| Thi công lát B (bản tin công khai cho chuyên gia, tự đăng, đo mốc 25/12/2026) | [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md) |
+| Worker đang chạy: DB, hàng đợi, ngân sách, cổng pháp lý, vòng đời dữ liệu (lát A0) | [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) |
+| App đọc, tự đăng, chốt số (lát B; phần gửi số cho chuyên gia đã bỏ 07/12/2026) | [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md) |
 | Dây chuyền nội dung (template, LLM viết, bộ kiểm tự động, câu nối cá nhân) và thiết kế bản tin | [`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) |
 
 ---

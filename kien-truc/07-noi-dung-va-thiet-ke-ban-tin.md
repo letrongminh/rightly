@@ -1,9 +1,14 @@
 # Kiến trúc 07 — Dây chuyền nội dung và thiết kế bản tin (lát B)
 
-**Phiên bản:** 0.6 · **Ngày:** 07/12/2026 · **Đổi ở 0.6:** §12 học cách viết của AlphaSignal, template v6 · **Trạng thái:** kế hoạch, ra từ `/plan-design-review` trên toàn prototype (CPO chốt G1–G8 ở §1)
+**Phiên bản:** 0.7 · **Ngày:** 08/12/2026 · **Trạng thái:** đang dùng; template đang chạy `radar@v6` (§12).
 **Đi kèm:** [`06-lat-b-ban-tin.md`](06-lat-b-ban-tin.md) (v0.5 sửa theo tài liệu này). **Nguồn:** prototype `prototype/rightly.html`, ảnh chụp 390 px và 1440 px ngày 05/12/2026, outside voice thiết kế (opencode `console-neo-fci/DeepSeek-V4.1-Flash`, 12 phát hiện F1–F12) và outside voice trên dây chuyền nội dung (cùng model, 13 phát hiện, xem §11), giọng `prd/00-brand.md` §6.2, bộ kiểm giọng `config/voice_lint.json`.
 
 Mục tiêu của CPO cho lát B: bản tin **giữ được sự chú ý và cơn thèm thông tin** của chuyên gia. Thiết kế tốt là cần nhưng chưa đủ. Nội dung phải mạnh, có ảnh hưởng và giữ chân người đọc. Dây chuyền phải tự động tối đa: **tìm → tổng hợp → đăng → tối ưu**.
+
+> **Đổi theo quyết định CPO 07/12/2026** ([`../planning/README.md`](../planning/README.md)):
+> - **bỏ agent Biên tập sau đăng** (kiểm lại mỗi giờ, tự Gỡ, đính chính); Gỡ chỉ làm bằng tay. Các mục về Biên tập sau đăng bên dưới hết hiệu lực;
+> - **không gửi số cho chuyên gia;** cổng 25/12 đo trên Radar công khai;
+> - **câu nối cá nhân được xưng "bạn"** và chỉ nói tin chạm mảng nào của người đọc, không gọi ai là đối thủ hay khách.
 
 ## 0. Agentic first (CPO, 05/12/2026) — đè lên mọi mục bên dưới khi mâu thuẫn
 
@@ -171,7 +176,7 @@ Vai Chọn (S5a) giữ nguyên tên kỹ thuật `select`. `agent_action.role` d
 | G8 | Nguồn gốc tin (mặc định Claude chọn) | Mỗi tin **một** dòng nguồn (tên nguồn · ngày · link), bấm mở trang `/nguon` liệt kê nguồn, cách lấy, cờ D11. Bỏ băng cảnh báo lặp ở đầu mỗi làn |
 
 **G6 đổi các quyết định trước (CPO chủ động đổi, ghi lại để không ai làm theo bản cũ):**
-- bản ghi nhớ `docs/memos/ban-tin-chu-y-truoc.md` mục 4 ("tự đăng chỉ bật lại khi bộ đo đạt ngưỡng") và `06` D3 ("lớp bảo vệ: chỉ thẻ CPO duyệt mới lên");
+- bản ghi nhớ `docs/memos/ban-tin-chu-y-truoc.md` (đã xoá 08/12/2026) mục 4 ("tự đăng chỉ bật lại khi bộ đo đạt ngưỡng") và `06` D3 ("lớp bảo vệ: chỉ thẻ CPO duyệt mới lên");
 - A0 §4.5 "LLM chỉ chọn và gắn nhãn, không viết chữ, không trả số" (`05-lat-a0.md`). Thay bằng: **LLM viết chữ theo template; số và tên trong chữ phải có trong dữ liệu đầu vào, máy kiểm** (§5). LLM vẫn không chấm điểm (nguyên tắc `prd/01` §8);
 - trang duyệt `/duyet` và E4 "nhãn duyệt" (không còn duyệt). Nhãn học lấy từ Gỡ và phản hồi người đọc (§7).
 

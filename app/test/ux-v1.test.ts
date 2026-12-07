@@ -7,7 +7,7 @@ import { AVATAR_TONES, avatarTone, entityInitials } from '../src/reader/format.t
 import { MAX_SAVED_IDS, parseSavedIds } from '../src/reader/saved.ts';
 import { createTempDb } from './helpers.ts';
 
-/** V1 lớp thị giác (kien-truc/09): ô thực thể, tên thực thể, số gần đây. */
+/** V1 lớp thị giác (DESIGN.md §6.1): ô thực thể, tên thực thể, số gần đây. */
 
 const AT = '2026-12-05T01:00:00.000Z';
 
@@ -96,7 +96,7 @@ test('recentClosedIssues: chỉ số đã chốt, mới trước, có giới h�
   );
 });
 
-/* ---------- V1b: ngăn chi tiết, Lưu (kien-truc/09 §8) ---------- */
+/* ---------- V1b: ngăn chi tiết, Lưu (DESIGN.md §6.8) ---------- */
 
 test('mảnh ngăn chi tiết (?manh=1): không <main>, không khung trang, no-store + noindex, có nút Lưu', async (t) => {
   const { db } = createTempDb(t);

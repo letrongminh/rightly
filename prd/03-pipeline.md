@@ -1,8 +1,8 @@
 # PRD 03 — Pipeline (tầng 03, GĐ3)
 
-**Phiên bản:** 3.6 · **Ngày:** 03/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
+**Phiên bản:** 3.7 · **Ngày:** 08/12/2026 · **Trạng thái:** ✅ Có hiệu lực cho **tầng 03** — sản phẩm trả phí
 **Vị trí:** phần chi tiết của [`../PRD.md`](../PRD.md). Sổ trạng thái và cổng: [`../ROADMAP.md`](../ROADMAP.md) §3, §4 · Kiến trúc: [`../kien-truc/03-phan-doan-va-hanh-dong.md`](../kien-truc/03-phan-doan-va-hanh-dong.md).
-**Nguồn gốc:** nâng từ `archive/07-prd-v3.2.md`. 3.4 (30/11/2026) chỉ đổi bố cục — tách cổng phát hành và thứ tự thi công sang ROADMAP; **nội dung yêu cầu không đổi**. 3.5 (01/12/2026): ghi giao diện tầng 03 hiện là tab **Cơ hội** theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md); yêu cầu chức năng, chỉ số và luồng nghiệp vụ không đổi. 3.6 (03/12/2026): thị trường toàn cầu — §2.2, §2.4, §12 coi Việt Nam là thị trường đầu tiên, không phải giới hạn; không đổi ID.
+**Hiện trạng (08/12/2026):** tab Cơ hội, giao diện thử của tầng này, đã bỏ (CPO 07/12/2026, nguyên tắc "người đọc tự đánh giá ai là khách"). Yêu cầu trong tài liệu này giữ nguyên ID nhưng chưa có việc nào trong [`../planning/`](../planning/README.md); xét lại sau cổng 25/12.
 
 ---
 
@@ -19,18 +19,9 @@ Pipeline **không tự làm hai đầu**. Nó nhận tín hiệu đã thu thập
 | Pipeline cho lại | — | outcome dùng làm prior học | doanh thu |
 | Giá | — | không bán riêng | thu phí (§9) |
 
-**Không phải ứng dụng riêng (D11).** Pipeline là lớp hành động trong cùng ứng dụng RIGHTLY: ~~việc gắn vào thẻ chủ đề và thực thể của Radar, gom ở mục "Việc của tôi"~~ — thay bằng (01/12/2026): giao diện của tầng này là tab **Cơ hội**, theo [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md). Không có màn đăng nhập hay điều hướng riêng (`../PRD.md` §3).
+**Không phải ứng dụng riêng (D11).** Pipeline là lớp hành động trong cùng ứng dụng RIGHTLY, không có màn đăng nhập hay điều hướng riêng (`../PRD.md` §3). Hiện **chưa có giao diện**: tab Cơ hội đã bỏ ngày 07/12/2026.
 
-### 0.1. Giao diện hiện tại: Cơ hội (01/12/2026)
-
-Prototype 01/12/2026 không còn bảng pipeline hiển thị. Giao diện của tầng 03 là tab **Cơ hội**:
-
-- Thẻ trả lời 5 câu (Ai · Vì sao bây giờ · Đưa gì · Ở đâu · Cách tiếp cận) + "Còn N ngày" + bằng chứng; hành động **Mang đi** / **Bỏ qua**.
-- Tối đa **10 thẻ/ngày** (mặc định cấu hình được; luật ở `05-co-hoi-va-hoi-rightly.md` §2.6); chia **Người đang hỏi** / **Công ty vừa có chuyện**; người miễn phí thấy một thẻ ví dụ dựng từ dữ liệu thật.
-- Trạng thái (`mang_di`, `da_dang`, `ho_phan_hoi`, `khong_phan_hoi_14_ngay`) tự suy ra và **giấu khỏi giao diện**: không có cột Đang chờ / Xong. Người dùng chỉ thấy một dòng lịch sử (ví dụ "Bạn đã mang đi · chưa báo đã gửi") và mục gập **"Bạn đã mang đi"** dưới danh sách.
-- Đây là **prototype**, chưa thử với người dùng. Sổ yêu cầu chỉ viết lại sau khi có bằng chứng thử (`05-co-hoi-va-hoi-rightly.md` §6.2 bước 5).
-
-Các yêu cầu và luồng nghiệp vụ dưới đây (§5–§8) vẫn là spec của tầng 03; "hàng đợi", "chấp nhận", "pipeline" mô tả dữ liệu và trạng thái phía sau, không phải màn hình hiện tại.
+Các yêu cầu và luồng nghiệp vụ dưới đây (§5–§8) vẫn là spec của tầng 03; "hàng đợi", "chấp nhận", "pipeline" mô tả dữ liệu và trạng thái phía sau, không phải màn hình.
 
 **Ranh giới tài liệu:**
 - Thương hiệu, tagline, triết lý 5 pillar: [`00-brand.md`](00-brand.md). PRD này **không** định nghĩa lại.
@@ -112,7 +103,7 @@ Người bán B2B và B2C có nhu cầu thật cần bán tới người đang c
 
 ### 2.4. Thị trường
 
-**Sản phẩm phục vụ mọi thị trường** (CPO, 03/12/2026; [`05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md) §1). Thứ tự dưới đây là thứ tự **xây nguồn riêng và đo cổng**, không phải giới hạn người dùng: người bán ở thị trường chưa có nguồn riêng vẫn dùng được nguồn toàn cầu và `web_research` (cờ "chỉ có web").
+**Sản phẩm phục vụ mọi thị trường** (CPO, 03/12/2026). Thứ tự dưới đây là thứ tự **xây nguồn riêng và đo cổng**, không phải giới hạn người dùng: người bán ở thị trường chưa có nguồn riêng vẫn dùng được nguồn toàn cầu và `web_research` (cờ "chỉ có web").
 
 | Thứ tự | Thị trường | Ghi chú |
 |---|---|---|
@@ -179,7 +170,7 @@ Giữ nguyên bảng đã kiểm chứng ngày 28/11/2026 (Phụ lục A.1). **K
 
 ### 5.1. North Star
 
-> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng. Xem [`prd/05-co-hoi-va-hoi-rightly.md`](05-co-hoi-va-hoi-rightly.md).
+> **Quyết định CPO (30/11/2026): bỏ North Star khỏi hệ thống.** North Star là thứ CPO tự kiểm chứng, không phải chỉ số sản phẩm hiển thị hay tối ưu theo. Các bảng dưới chỉ giữ làm định nghĩa đo khi CPO cần tra cứu; sản phẩm không hiện số North Star cho người dùng.
 
 > **Số cuộc hội thoại thật được mở từ NBA đã chấp nhận, mỗi tuần, trên mỗi workspace.**
 
@@ -236,7 +227,7 @@ Nếu sau 4 tuần không thể hiện được con số này, khách SaaS sẽ 
 
 ## 6. Luồng người dùng chính
 
-> **Ghi chú (01/12/2026):** các bước dưới là **luồng nghiệp vụ** của tầng 03. Màn hình hiện tại là tab Cơ hội (§0.1): không có hàng đợi 10 dòng hiển thị, không có bước "Chấp nhận / Sửa rồi chấp nhận", không có bảng pipeline; trạng thái tự suy ra và giấu.
+> **Ghi chú:** các bước dưới là **luồng nghiệp vụ** của tầng 03, chưa có màn hình nào dựng theo (xem đầu tài liệu).
 
 **1. Thiết lập (≤ 10 phút)**
 - Nhập: bán gì, cho ai, đối thủ, thị trường.
@@ -609,4 +600,4 @@ Hệ quả: khuôn mở lời mà sản phẩm định sinh ra **đã bị ngư�
 
 ## Phụ lục B — Ánh xạ ID 2.0 → 3.0
 
-> Chuyển về tài liệu lịch sử: [`../archive/07-prd-v3.2.md`](../archive/07-prd-v3.2.md) Phụ lục B. Từ 3.3, ID sống trong [`../ROADMAP.md`](../ROADMAP.md) và ba PRD tầng — không giữ bảng ánh xạ nhóm cũ ở tài liệu có hiệu lực.
+> Bảng ánh xạ nhóm cũ nằm ở PRD 3.2 (đã xoá khỏi repo 08/12/2026, còn trong git). Từ 3.3, ID sống trong [`../ROADMAP.md`](../ROADMAP.md) và ba PRD tầng — không giữ bảng ánh xạ nhóm cũ ở tài liệu có hiệu lực.
