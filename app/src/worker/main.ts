@@ -501,6 +501,17 @@ function commandApproveGroup(argv: string[], group: string): void {
     }
     const approvedIds = result.approved.map((entry) => entry.sourceId);
     console.log(`Đã duyệt ${result.approved.length} nguồn nhóm ${group}: ${approvedIds.join(', ')}`);
+    // Ghi duyệt vào DB chưa đủ: bản khai phải có ô người và tần suất khớp. Nói rõ
+    // nguồn nào vẫn bị chặn để không ai tưởng nhóm đã chạy được.
+    for (const sourceId of approvedIds) {
+      const gate = checkGates(db, sourceId, cfg, at, 'schedule');
+      const legalReasons = gate.reasons.filter((reason) =>
+        ['legal_missing', 'legal_hash_mismatch', 'cadence_not_daily', 'approver_not_human'].includes(reason),
+      );
+      if (legalReasons.length > 0) {
+        console.log(`  ! ${sourceId} vẫn bị chặn: ${legalReasons.join(', ')} (điền ô người trong config/sources/${sourceId}.json, tần suất "Hằng ngày")`);
+      }
+    }
   } finally {
     db.close();
   }

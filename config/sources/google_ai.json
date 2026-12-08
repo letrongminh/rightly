@@ -56,7 +56,13 @@
    "terms": "RSS/Atom công khai do Google AI phát hành; không đăng nhập, không cookie. Chỉ đọc tiêu đề, tóm tắt và bài công khai.",
    "purpose": "Theo dõi thông báo sản phẩm, mô hình và nghiên cứu AI chính thức để viết tin AI News cho người làm sản phẩm AI/automation tại Việt Nam.",
    "pii": "Không lấy dữ liệu cá nhân; chỉ tên tổ chức và nội dung công khai.",
-   "abroad": "Có: Google (Mỹ)"
+   "abroad": "Có: Google (Mỹ)",
+   "approver": "CPO",
+   "approvedAt": "08/12/2026",
+   "reader": "CPO",
+   "readAt": "08/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO 08/12/2026: \"Đồng ý bộ đọc RSS dùng chung; danh sách khoảng 8 nguồn AI chính thức; không cần phiếu duyệt cho từng nguồn\" và \"Hiện tại mặc định approved hết các nguồn, tôi sẽ tự tắt sau\". Claude điền ô người theo lời CPO; duyệt cả nhóm bằng worker approve --group ai-news."
   },
   "backups": "Đường 2: đọc trang tin của tổ chức nếu feed hỏng; chưa dùng.",
   "notesExtra": "Link thẻ là bài gốc; ngày đăng theo feed, thiếu thì lấy lúc RIGHTLY thấy."

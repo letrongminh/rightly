@@ -164,3 +164,25 @@ test('chia tab: thẻ AI News chỉ vào tab AI News, tab thị trường không
   assert.equal(isInGroup(cards[1]!, split.groupSourceIds), false);
   assert.equal(isInGroup(cards[0]!, split.groupSourceIds), true);
 });
+
+test('bản khai thật nhóm ai-news: duyệt cả nhóm "Hằng ngày" thì gate không còn chặn vì pháp lý', (t) => {
+  const { db } = createTempDb(t);
+  const cfg = workerConfig();
+  const sourcesDir = fileURLToPath(new URL('../../config/sources', import.meta.url));
+  syncSources(db, sourcesDir, NOW);
+  const members = (
+    db.prepare('SELECT id, config_json FROM source').all() as { id: string; config_json: string }[]
+  )
+    .filter((row) => JSON.parse(row.config_json)?.spec?.group === AI_NEWS_GROUP)
+    .map((row) => row.id);
+  assert.equal(members.length, 9);
+  recordGroupApproval(db, AI_NEWS_GROUP, members, { by: 'CPO', cadence: 'Hằng ngày' }, NOW, cfg);
+  return import('../src/worker/gates.ts').then(({ checkGates }) => {
+    for (const id of members) {
+      const gate = checkGates(db, id, cfg, NOW, 'schedule');
+      for (const reason of ['legal_missing', 'legal_hash_mismatch', 'cadence_not_daily', 'approver_not_human']) {
+        assert.ok(!gate.reasons.includes(reason), `${id}: ${gate.reasons.join(',')}`);
+      }
+    }
+  });
+});

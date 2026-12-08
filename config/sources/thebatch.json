@@ -55,7 +55,13 @@
    "terms": "Sitemap và bài The Batch là nội dung công khai. Bản ghi của RIGHTLY là trang gốc, không phải bài The Batch; thân bài The Batch chỉ giữ làm ngữ cảnh. CPO đã chấp nhận rủi ro điều khoản (08/12/2026), xem lại trước khi mở Radar công khai.",
    "purpose": "Dùng bài tổng hợp của The Batch để tìm thông báo gốc của phòng lab/công ty AI, rồi viết tin AI News từ trang gốc.",
    "pii": "Không lấy dữ liệu cá nhân; chỉ tên tổ chức, tác giả công khai và nội dung công khai.",
-   "abroad": "Có: DeepLearning.AI (Mỹ) và các trang gốc ở nhiều nước"
+   "abroad": "Có: DeepLearning.AI (Mỹ) và các trang gốc ở nhiều nước",
+   "approver": "CPO",
+   "approvedAt": "08/12/2026",
+   "reader": "CPO",
+   "readAt": "08/12/2026",
+   "cadence": "Hằng ngày",
+   "approvalNote": "CPO 08/12/2026: \"Đồng ý bộ đọc RSS dùng chung; danh sách khoảng 8 nguồn AI chính thức; không cần phiếu duyệt cho từng nguồn\" và \"Hiện tại mặc định approved hết các nguồn, tôi sẽ tự tắt sau\". Claude điền ô người theo lời CPO; duyệt cả nhóm bằng worker approve --group ai-news."
   },
   "backups": "Đường 2: đọc trang The Batch trực tiếp nếu sitemap hỏng; chưa dùng.",
   "notesExtra": "Bản ghi là trang gốc; context_text là thân bài The Batch, chỉ để hiểu bối cảnh, không phải nguồn và không được chép."
