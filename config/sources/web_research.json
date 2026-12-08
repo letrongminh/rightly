@@ -31,7 +31,13 @@
       "terms": "Chỉ đọc trang công khai, GET, theo robots.txt từng host; không đăng nhập, không cookie, không vượt tường trả phí",
       "purpose": "Viết đoạn mô tả công ty trên trang Công ty: công ty làm gì, sản phẩm, mốc gần đây; mỗi câu có link tới trang đã đọc",
       "pii": "Không nêu tên, chức danh hay liên hệ của người; che email, SĐT trước khi lưu; không lưu danh bạ",
-      "abroad": "Có: đọc trang công khai ở mọi thị trường"
+      "abroad": "Có: đọc trang công khai ở mọi thị trường",
+      "approver": "CPO",
+      "approvedAt": "08/12/2026",
+      "reader": "CPO",
+      "readAt": "08/12/2026",
+      "cadence": "Theo yêu cầu",
+      "approvalNote": "CPO 08/12/2026: \"Hiện tại mặc định approved hết các nguồn, tôi sẽ tự tắt sau\". Claude điền ô người đọc và chạy lệnh duyệt theo lời CPO."
     },
     "backups": "Đường 2: SearXNG (triển khai sau, cùng adapter). Đường 3: người dùng dán link; không đọc sau tường đăng nhập.",
     "notesExtra": "Bản ghi web_research không tính là nguồn riêng."

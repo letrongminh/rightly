@@ -51,7 +51,9 @@
       "approver": "CPO",
       "approvedAt": "03/12/2026",
       "cadence": "Hằng ngày",
-      "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức)."
+      "approvalNote": "CPO duyệt chạy theo lịch hằng ngày theo luật đã sửa ngày 03/12/2026 (prd/04 §5 #7: CPO là người duyệt pháp lý cho nguồn Xám, nhận rủi ro pháp lý; ý kiến luật sư là khuyến nghị, không còn là điều kiện chặn Cổng 0a; trước Cổng 2 vẫn cần ý kiến chính thức). CPO 08/12/2026: \"Hiện tại mặc định approved hết các nguồn, tôi sẽ tự tắt sau\". Claude điền ô người đọc và chạy lệnh duyệt theo lời CPO.",
+      "reader": "CPO",
+      "readAt": "08/12/2026"
     },
     "backups": "Đường 2: CareerViet (đang dùng). ITviec trả 403, TopCV và Glints chặn trình duyệt tự động: không dùng nếu không có thoả thuận.",
     "notesExtra": ""

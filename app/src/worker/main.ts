@@ -57,7 +57,7 @@ import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
 import { apifyRunCost, loadApifyToken, settlePendingCosts } from '../jobs/settle-cost.ts';
-import { assertHumanActor, recordApproval, retryDeadJob, setSwitch, unpause } from './admin.ts';
+import { assertHumanActor, recordApproval, retryDeadJob, setSwitch, sourceCadenceOf, unpause } from './admin.ts';
 import { remainingBudget } from './budget.ts';
 import type { SwitchField } from './admin.ts';
 import { loadWorkerConfig } from './config.ts';
@@ -187,11 +187,19 @@ function dryPlan(db: ReturnType<typeof openPrepared>, cfg: WorkerConfig, sources
     // Actor Apify (kể cả connector ghép) không đặt trần: cổng cho qua nhưng ngân sách chặn `budget_no_cap`.
     const noCap = connectorIsApify(config) && hasZeroCaps(config);
     const legal = legalBlockOf(config);
-    const daily = legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
-    const wouldSchedule = daily && gate.allowed && !noCap;
+    const legacyDaily = legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
+    // Cùng luật với scheduleDay: dòng tần suất trên /admin quyết định nếu có.
+    const cadenceRow = sourceCadenceOf(db, source.id);
+    const isMonday = new Date(Date.parse(`${day}T00:00:00Z`)).getUTCDay() === 1;
+    const runsToday = cadenceRow
+      ? cadenceRow.cadence === 'daily' || (cadenceRow.cadence === 'weekly' && isMonday)
+      : legacyDaily;
+    const cadenceReason =
+      cadenceRow && !runsToday ? [cadenceRow.cadence === 'off' ? 'cadence_off' : 'cadence_weekly_monday'] : [];
+    const wouldSchedule = runsToday && source.id !== 'web_research' && gate.allowed && !noCap;
     if (wouldSchedule) eligible += 1;
     if (!gate.allowed || noCap) blocked += 1;
-    const reasons = [...gate.reasons, ...(noCap ? ['budget_no_cap'] : [])];
+    const reasons = [...gate.reasons, ...cadenceReason, ...(noCap ? ['budget_no_cap'] : [])];
     const reasonText = reasons.length > 0 ? reasons.join(',') : '—';
     console.log(
       `${pad(source.id, 16)}${pad(gate.allowed && !noCap ? 'CHO' : 'CHẶN', 7)}${pad(reasonText, 46)}` +
