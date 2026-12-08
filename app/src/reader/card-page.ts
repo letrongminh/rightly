@@ -144,12 +144,15 @@ function keyPointsHtml(card: CardView): string {
   return `<section class="key-points" aria-labelledby="key-points-${card.id}"><h2 class="label-title" id="key-points-${card.id}">Ý chính</h2><ul class="key-points-list">${items}</ul></section>`;
 }
 
-/** Dòng nối cá nhân ở cuối Nhận định; đây là chỗ duy nhất được xưng "bạn". */
+/**
+ * Câu nối cá nhân, đọc liền sau Nhận định; đây là chỗ duy nhất được xưng "bạn".
+ * Không nhãn, không khối riêng (DESIGN.md nguyên tắc 4: cá nhân hoá nằm trong chữ).
+ */
 function personalClauseHtml(card: CardView, personal: PersonalClauseView | null): string {
   if (!personal) return '';
   const pending = personal.clause === null;
   const text = pending ? '' : escapeHtml(personal.clause ?? '');
-  return `<p class="personal-clause${pending ? ' personal-clause-pending' : ''}" data-personal-clause data-card-id="${card.id}"${pending ? ' data-personal-clause-pending hidden' : ''}><span class="personal-clause-label">Liên quan tới hồ sơ của bạn</span> <span class="personal-clause-text">${text}</span> <a class="personal-clause-edit" href="/profile">Sửa hồ sơ</a></p>`;
+  return `<p class="personal-clause${pending ? ' personal-clause-pending' : ''}" data-personal-clause data-card-id="${card.id}"${pending ? ' data-personal-clause-pending hidden' : ''}><span class="personal-clause-text">${text}</span> <a class="personal-clause-edit" href="/profile">Sửa hồ sơ</a></p>`;
 }
 
 function detailArticle(input: DetailInput, titleId: string): string {

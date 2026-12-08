@@ -13,6 +13,7 @@ import { cookieOf } from './session-http.ts';
 
 export interface PersonalClauseHttpDeps {
   llm?: Llm;
+  auditor?: Llm | null;
   maxTokensPerDay?: number;
 }
 
@@ -54,7 +55,7 @@ export async function handlePersonalClausePost(
   const result = await personalClauseForProfile(
     db,
     { cardId, profile: personalProfileOf(profile) },
-    { now, llm: deps.llm, maxTokensPerDay: deps.maxTokensPerDay },
+    { now, llm: deps.llm, auditor: deps.auditor, maxTokensPerDay: deps.maxTokensPerDay },
   );
   if (result.status === 'missing_card') return json({ error: 'card' }, 404);
   return json({

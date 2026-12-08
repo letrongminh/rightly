@@ -198,21 +198,33 @@ TIN
 - Bản ghi nguồn:
 ${lines || '  (không có)'}
 
+MẶC ĐỊNH LÀ KHÔNG CHẠM, trừ khi đối chiếu dưới đây cho kết quả có.
+Đối chiếu từng mục trong hồ sơ (sản phẩm, từng nhóm khách / ngành) với chữ của TIN:
+- CHẠM khi tin nói ra chữ chính mục đó hoặc một thứ thuộc mục đó. Mục rộng cũng tính: hồ sơ khai "AI" thì tin về model, agent, chip AI là chạm (match "AI"); hồ sơ khai "Bán lẻ" thì tin về chuỗi bán lẻ là chạm.
+- KHÔNG CHẠM khi không mục nào xuất hiện trong tin và phải suy diễn mới nối được ("có thể dùng để…", "gợi mở hướng…", "hỗ trợ bạn…").
+Ví dụ: hồ sơ "Phần mềm kế toán; Bán lẻ" + tin "NVIDIA đưa chip mới lên đám mây" → {"relevant": false}.
+Ví dụ: hồ sơ "Nền tảng tuyển dụng; AI" + tin "NVIDIA đưa chip AI mới lên đám mây" → chạm, match "AI".
+
 LUẬT
-- Chỉ nói tin chạm MẢNG nào của người đọc (sản phẩm hoặc nhóm khách). Không khuyên mua bán, không chào hàng.
+- Chỉ nói tin chạm MẢNG nào của người đọc (sản phẩm hoặc nhóm khách). Không khuyên mua bán, không chào hàng, không gợi ý người đọc nên làm gì.
+- "match": chép NGUYÊN VĂN mục trong hồ sơ bị chạm (cả tên sản phẩm hoặc một nhóm khách).
+- "evidence": chép NGUYÊN VĂN một cụm ngắn (3–15 từ) trong TIN cho thấy điều đó; không diễn đạt lại.
 - Không gọi ai là đối thủ hay khách hàng; không dùng các cụm "đối thủ", "đối thủ cạnh tranh", "khách hàng tiềm năng", "khách tiềm năng".
 - Được xưng "bạn" đúng một lần, tự nhiên. Không nhắc tên RIGHTLY.
 - Mọi tên riêng và con số phải có trong tin hoặc hồ sơ; không bịa.
 - Không dấu "!", không URL, tối đa 50 từ.
 - Nếu tin KHÔNG chạm mảng của người đọc, trả đúng: {"relevant": false}
-- Nếu có, trả đúng một đối tượng JSON: {"relevant": true, "clause": "<mệnh đề>"}
-Ví dụ câu đạt: "Cùng mảng CRM cho bán lẻ mà bạn đang làm."
+- Nếu có, trả đúng một đối tượng JSON: {"relevant": true, "match": "<mục hồ sơ>", "evidence": "<cụm nguyên văn trong tin>", "clause": "<mệnh đề>"}
+- "clause" nêu điều cụ thể trong tin chạm mục nào, không viết câu chung chung kiểu "Tin này chạm mảng X".
+Ví dụ câu đạt: "Chuỗi bán lẻ đổi phần mềm quản lý khách hàng, đúng mảng CRM cho bán lẻ bạn đang làm."
 Chỉ trả JSON, không thêm chữ.`;
 }
 
 interface ParsedAnswer {
   relevant: boolean;
   clause: string | null;
+  match: string | null;
+  evidence: string | null;
 }
 
 export function parseClauseAnswer(text: string): ParsedAnswer | null {
@@ -232,10 +244,47 @@ export function parseClauseAnswer(text: string): ParsedAnswer | null {
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
   const row = parsed as Record<string, unknown>;
-  if (row.relevant === false) return { relevant: false, clause: null };
-  const clause = typeof row.clause === 'string' ? row.clause.replace(/\s+/g, ' ').trim() : '';
+  if (row.relevant === false) return { relevant: false, clause: null, match: null, evidence: null };
+  const tidy = (value: unknown): string =>
+    typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+  const clause = tidy(row.clause);
   if (clause.length === 0) return null;
-  return { relevant: true, clause };
+  const match = tidy(row.match);
+  const evidence = tidy(row.evidence);
+  return { relevant: true, clause, match: match || null, evidence: evidence || null };
+}
+
+/** Chữ của TIN (không gồm hồ sơ) để đối chiếu bằng chứng. */
+function newsTextOf(card: ClauseCardMaterial): string {
+  const records = card.records
+    .map((record) => [record.title, record.text, record.quote].filter(Boolean).join(' '))
+    .join(' ');
+  return [card.headline, card.body, card.consequence, card.quote, records].filter(Boolean).join(' ');
+}
+
+/**
+ * Lý do chạm phải kiểm được, không tin lời LLM: `match` là một mục có thật trong
+ * hồ sơ, `evidence` là cụm chép nguyên văn từ tin (≥ 3 từ). Thiếu một trong hai
+ * thì câu nối là suy diễn, không hiện (kiểm thật 08/12/2026: hồ sơ "phần mềm kế
+ * toán" bị nối với mọi tin AI khi chỉ hỏi LLM có chạm hay không).
+ */
+export function checkClauseGrounds(
+  answer: { match: string | null; evidence: string | null },
+  profile: PersonalClauseProfile,
+  card: ClauseCardMaterial,
+): string[] {
+  const issues: string[] = [];
+  const match = foldVi(answer.match ?? '').trim();
+  const items = [profile.product ?? '', ...profile.segments].map((item) => foldVi(item).trim()).filter(Boolean);
+  if (match.length < 2) issues.push('thiếu mục hồ sơ bị chạm');
+  else if (!items.some((item) => item.includes(match) || match.includes(item))) {
+    issues.push(`mục "${answer.match}" không có trong hồ sơ`);
+  }
+  const evidence = foldVi(answer.evidence ?? '').replace(/[“”"'.…]/g, ' ').replace(/\s+/g, ' ').trim();
+  const news = foldVi(newsTextOf(card)).replace(/[“”"'.…]/g, ' ').replace(/\s+/g, ' ');
+  if (evidence.split(' ').filter(Boolean).length < 3) issues.push('thiếu cụm bằng chứng trong tin');
+  else if (!news.includes(evidence)) issues.push('cụm bằng chứng không có nguyên văn trong tin');
+  return issues;
 }
 
 /** Cụm cấm riêng của câu nối: không gọi ai là đối thủ hay khách (CPO 07/12/2026). */
@@ -372,7 +421,8 @@ export function personalTokensSpentToday(db: Db, day: string): number {
     .prepare(
       `SELECT COALESCE(SUM(tokens_in + tokens_out), 0) AS total
          FROM agent_action
-        WHERE action = 'personal_clause' AND created_at >= ? AND created_at < ?`,
+        WHERE action IN ('personal_clause', 'personal_clause_audit')
+          AND created_at >= ? AND created_at < ?`,
     )
     .get(range.start, range.end) as { total: number } | undefined;
   return Number(row?.total ?? 0);
@@ -394,8 +444,116 @@ export function resolvePersonalConfig(env: NodeJS.ProcessEnv = process.env): Per
   return personal;
 }
 
+/** Prompt vai auditor: chỉ hỏi có/không, không viết lại câu. */
+export function buildClauseAuditPrompt(input: { match: string; evidence: string; headline: string }): string {
+  return `Bạn là người kiểm của RIGHTLY. Trả lời một câu hỏi có/không, khắt khe.
+
+Mục trong hồ sơ người đọc: "${clip(input.match, 200)}"
+Tiêu đề tin: "${clip(input.headline, 200)}"
+Cụm chép từ tin: "${clip(input.evidence, 300)}"
+
+Câu hỏi: cụm chép từ tin có nói về CHÍNH mục hồ sơ đó (cùng loại sản phẩm, hoặc đúng nhóm khách / ngành đó, hoặc một thứ thuộc mảng đó) không?
+- Từ gần nghĩa nhưng khác mảng là KHÔNG: "kỹ thuật phần mềm" không phải "phần mềm kế toán"; "bán hàng" không phải "Bán lẻ"; "dữ liệu" không phải "kế toán".
+- Mảng rộng vẫn tính nếu đúng mảng: mục "AI" + cụm "xây dựng agent" là CÓ.
+Chỉ trả JSON: {"ok": true} hoặc {"ok": false}`;
+}
+
+export function parseAuditAnswer(text: string): boolean | null {
+  const match = /"ok"\s*:\s*(true|false)/u.exec(String(text ?? ''));
+  return match ? match[1] === 'true' : null;
+}
+
+/** Log một lượt gọi LLM của câu nối: agent_action + cost_event origin 'personal'. */
+function logPersonalCall(
+  db: Db,
+  input: {
+    role: 'writer' | 'auditor';
+    action: string;
+    cardId: number;
+    hash: string;
+    text: string;
+    model: string;
+    tokensIn: number;
+    tokensOut: number;
+    at: string;
+  },
+): void {
+  const tokens = input.tokensIn + input.tokensOut;
+  if (tokens <= 0) return;
+  insertAgentAction(db, {
+    role: input.role,
+    action: input.action,
+    objectType: 'card',
+    objectId: String(input.cardId),
+    cardId: input.cardId,
+    decision: { profile_hash: input.hash },
+    rawOutputText: input.text,
+    modelVersion: input.model,
+    tokensIn: input.tokensIn,
+    tokensOut: input.tokensOut,
+    outcome: 'ok',
+    now: input.at,
+  });
+  insertCostEvent(db, {
+    ts: input.at,
+    runId: null,
+    sourceId: null,
+    origin: 'personal',
+    actorId: input.model,
+    kind: 'llm',
+    quantity: tokens,
+    unit: 'token',
+    unitPriceMicroUsd: 0,
+    amountMicroUsd: 0,
+  });
+}
+
+async function auditClauseLink(
+  db: Db,
+  input: {
+    cardId: number;
+    hash: string;
+    match: string;
+    evidence: string;
+    headline: string;
+    auditor: Llm | undefined;
+    at: string;
+  },
+): Promise<{ verdict: boolean | 'error' }> {
+  let model: string;
+  let auditor: Llm;
+  try {
+    model = roleSpec('auditor').model;
+    auditor = input.auditor ?? createRoleLlm('auditor');
+  } catch {
+    return { verdict: 'error' };
+  }
+  try {
+    const result = await auditor(buildClauseAuditPrompt(input), { maxTokens: 60, temperature: 0 });
+    logPersonalCall(db, {
+      role: 'auditor',
+      action: 'personal_clause_audit',
+      cardId: input.cardId,
+      hash: input.hash,
+      text: result.text,
+      model,
+      tokensIn: Math.max(0, Math.trunc(result.tokensIn ?? 0)),
+      tokensOut: Math.max(0, Math.trunc(result.tokensOut ?? 0)),
+      at: input.at,
+    });
+    const ok = parseAuditAnswer(result.text);
+    // Trả lời không đọc được: coi như không xác nhận (không hiện câu).
+    return { verdict: ok === true };
+  } catch (error) {
+    console.error(`[personal-clause] gọi auditor lỗi: ${error instanceof Error ? error.message : String(error)}`);
+    return { verdict: 'error' };
+  }
+}
+
 export interface PersonalClauseDeps {
   llm?: Llm;
+  /** Model kiểm lượt hai; `null` = bỏ lượt kiểm (chỉ dùng trong test cũ). */
+  auditor?: Llm | null;
   now?: Date;
   maxTokensPerDay?: number;
 }
@@ -427,8 +585,8 @@ export async function personalClauseForProfile(
   const prompt = buildPersonalClausePrompt(input.profile, card);
   const cap = deps.maxTokensPerDay ?? resolvePersonalConfig().maxTokensPerDay;
   const spent = personalTokensSpentToday(db, vnDay(now));
-  // Ước lượng xấu nhất: prompt + phần sinh tối đa 300 token, chừa biên.
-  const estimate = estimateTokens(prompt) + 300;
+  // Ước lượng xấu nhất: prompt + phần sinh 300 token + lượt kiểm auditor ~300.
+  const estimate = estimateTokens(prompt) + 300 + 300;
   if (spent + estimate > cap) {
     return { clause: null, relevant: false, status: 'no_budget' };
   }
@@ -456,35 +614,17 @@ export async function personalClauseForProfile(
     return { clause: null, relevant: false, status: 'error' };
   }
 
-  const tokens = tokensIn + tokensOut;
-  if (tokens > 0) {
-    insertAgentAction(db, {
-      role: 'writer',
-      action: 'personal_clause',
-      objectType: 'card',
-      objectId: String(input.cardId),
-      cardId: input.cardId,
-      decision: { profile_hash: hash },
-      rawOutputText: answerText,
-      modelVersion: model,
-      tokensIn,
-      tokensOut,
-      outcome: 'ok',
-      now: at,
-    });
-    insertCostEvent(db, {
-      ts: at,
-      runId: null,
-      sourceId: null,
-      origin: 'personal',
-      actorId: model,
-      kind: 'llm',
-      quantity: tokens,
-      unit: 'token',
-      unitPriceMicroUsd: 0,
-      amountMicroUsd: 0,
-    });
-  }
+  logPersonalCall(db, {
+    role: 'writer',
+    action: 'personal_clause',
+    cardId: input.cardId,
+    hash,
+    text: answerText,
+    model,
+    tokensIn,
+    tokensOut,
+    at,
+  });
 
   const parsed = parseClauseAnswer(answerText);
   if (!parsed) {
@@ -513,7 +653,8 @@ export async function personalClauseForProfile(
   }
 
   const checked = checkPersonalClause(parsed.clause ?? '', input.profile, card);
-  if (!checked.ok) {
+  const groundIssues = checkClauseGrounds(parsed, input.profile, card);
+  if (!checked.ok || groundIssues.length > 0) {
     insertPersonalClause(db, {
       cardId: input.cardId,
       profileHash: hash,
@@ -524,6 +665,32 @@ export async function personalClauseForProfile(
       now: at,
     });
     return { clause: null, relevant: false, status: 'rejected' };
+  }
+
+  // Lượt kiểm thứ hai bằng model khác (vai auditor): bằng chứng có thật sự cho
+  // thấy tin nói về đúng mục hồ sơ không. Kiểm thật 08/12/2026: writer nối
+  // "kỹ thuật phần mềm" với "phần mềm kế toán", "bán hàng" với "Bán lẻ".
+  const audit = deps.auditor === null ? { verdict: true } : await auditClauseLink(db, {
+    cardId: input.cardId,
+    hash,
+    match: parsed.match ?? '',
+    evidence: parsed.evidence ?? '',
+    headline: card.headline,
+    auditor: deps.auditor,
+    at,
+  });
+  if (audit.verdict === 'error') return { clause: null, relevant: false, status: 'error' };
+  if (!audit.verdict) {
+    insertPersonalClause(db, {
+      cardId: input.cardId,
+      profileHash: hash,
+      clause: parsed.clause,
+      relevant: false,
+      status: 'not_relevant',
+      model,
+      now: at,
+    });
+    return { clause: null, relevant: false, status: 'not_relevant' };
   }
 
   insertPersonalClause(db, {

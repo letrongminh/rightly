@@ -4,6 +4,7 @@ import type { Db } from '../src/db/connect.ts';
 import { upsertSource } from '../src/db/repo.ts';
 import { handleCardRequest } from '../src/reader/card-page.ts';
 import {
+  buildPersonalClausePrompt,
   checkPersonalClause,
   loadCardMaterial,
   personalClauseForProfile,
@@ -23,6 +24,7 @@ const NOW = new Date('2026-12-08T03:00:00.000Z');
 const AT = '2026-12-07T03:00:00.000Z';
 const PROFILE = { product: 'CRM cho bán lẻ', segments: ['Bán lẻ', 'SaaS'] };
 const VALID_CLAUSE = 'Cùng mảng CRM cho bán lẻ mà bạn đang làm.';
+const GROUNDS = { match: 'Bán lẻ', evidence: 'gói cho chuỗi bán lẻ' };
 
 function seedSource(db: Db): void {
   upsertSource(db, {
@@ -106,6 +108,8 @@ function seedCard(
   return id;
 }
 
+const auditYes = fakeLlm('{"ok": true}');
+
 function fakeLlm(answer: string): { llm: Llm; calls: () => number; prompts: string[] } {
   let calls = 0;
   const prompts: string[] = [];
@@ -145,16 +149,16 @@ test('hai người cùng hồ sơ dùng chung một dòng, chỉ một lần g�
   saveReaderProfile(db, 'demo-reader', { ...PROFILE, companies: [] }, NOW);
   addReader(db, 'reader-b', 'crm cho ban le', ['saas', 'bán lẻ']);
 
-  const fake = fakeLlm(JSON.stringify({ relevant: true, clause: VALID_CLAUSE }));
+  const fake = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
   const first = await personalClauseForProfile(
     db,
     { cardId: 1, profile: PROFILE },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 200_000 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
   );
   const second = await personalClauseForProfile(
     db,
     { cardId: 1, profile: { product: 'crm cho ban le', segments: ['saas', 'bán lẻ'] } },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 200_000 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
   );
 
   assert.equal(fake.calls(), 1);
@@ -180,8 +184,8 @@ test('hai người cùng hồ sơ dùng chung một dòng, chỉ một lần g�
   const cost = db
     .prepare(`SELECT COUNT(*) AS n FROM cost_event WHERE origin = 'personal'`)
     .get() as { n: number };
-  assert.equal(cost.n, 1);
-  assert.equal(personalTokensSpentToday(db, '2026-12-08'), 30);
+  assert.equal(cost.n, 2, 'một dòng writer + một dòng auditor');
+  assert.equal(personalTokensSpentToday(db, '2026-12-08'), 60);
 });
 
 test('LLM trả relevant=false: không hiện và không gọi lại', async (t) => {
@@ -191,12 +195,12 @@ test('LLM trả relevant=false: không hiện và không gọi lại', async (t)
   const first = await personalClauseForProfile(
     db,
     { cardId: 1, profile: PROFILE },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 200_000 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
   );
   const second = await personalClauseForProfile(
     db,
     { cardId: 1, profile: PROFILE },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 200_000 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
   );
   assert.equal(first.clause, null);
   assert.equal(first.relevant, false);
@@ -211,12 +215,12 @@ test('câu có tên không có trong tin/hồ sơ bị loại', async (t) => {
   const { db } = createTempDb(t);
   seedCard(db);
   const fake = fakeLlm(
-    JSON.stringify({ relevant: true, clause: 'Cùng mảng CRM cho bán lẻ mà Beta Corp đang làm.' }),
+    JSON.stringify({ relevant: true, ...GROUNDS, clause: 'Cùng mảng CRM cho bán lẻ mà Beta Corp đang làm.' }),
   );
   const result = await personalClauseForProfile(
     db,
     { cardId: 1, profile: PROFILE },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 200_000 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
   );
   assert.equal(result.clause, null);
   assert.equal(result.status, 'rejected');
@@ -265,11 +269,11 @@ test('câu trượt kiểm giọng bị loại', async (t) => {
 test('chạm trần token ngày thì không gọi LLM', async (t) => {
   const { db } = createTempDb(t);
   seedCard(db);
-  const fake = fakeLlm(JSON.stringify({ relevant: true, clause: VALID_CLAUSE }));
+  const fake = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
   const result = await personalClauseForProfile(
     db,
     { cardId: 1, profile: PROFILE },
-    { llm: fake.llm, now: NOW, maxTokensPerDay: 0 },
+    { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 0 },
   );
   assert.equal(result.status, 'no_budget');
   assert.equal(result.clause, null);
@@ -279,7 +283,7 @@ test('chạm trần token ngày thì không gọi LLM', async (t) => {
 test('API: khách chưa đăng nhập nhận 401, sai Origin nhận 403', async (t) => {
   const { db } = createTempDb(t);
   seedCard(db);
-  const fake = fakeLlm(JSON.stringify({ relevant: true, clause: VALID_CLAUSE }));
+  const fake = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
 
   const guest = await handlePersonalClausePost(db, postRequest({ card_id: 1 }), NOW, { llm: fake.llm });
   assert.equal(guest.status, 401);
@@ -301,11 +305,11 @@ test('API: người đã khai hồ sơ nhận câu nối, dùng lại dòng có 
   seedCard(db);
   ensureDemoReader(db, NOW, {} as NodeJS.ProcessEnv);
   saveReaderProfile(db, 'demo-reader', { ...PROFILE, companies: [] }, NOW);
-  const fake = fakeLlm(JSON.stringify({ relevant: true, clause: VALID_CLAUSE }));
+  const fake = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
   const cookie = signedCookie(db);
 
   const first = await handlePersonalClausePost(db, postRequest({ card_id: 1 }, { cookie }), NOW, {
-    llm: fake.llm,
+    llm: fake.llm, auditor: auditYes.llm,
   });
   assert.equal(first.status, 200);
   const firstBody = (await first.json()) as { clause: string | null; relevant: boolean };
@@ -313,14 +317,14 @@ test('API: người đã khai hồ sơ nhận câu nối, dùng lại dòng có 
   assert.equal(firstBody.relevant, true);
 
   const second = await handlePersonalClausePost(db, postRequest({ card_id: 1 }, { cookie }), NOW, {
-    llm: fake.llm,
+    llm: fake.llm, auditor: auditYes.llm,
   });
   assert.equal(second.status, 200);
   assert.equal((await second.json()).clause, VALID_CLAUSE);
   assert.equal(fake.calls(), 1);
 
   const missing = await handlePersonalClausePost(db, postRequest({ card_id: 999 }, { cookie }), NOW, {
-    llm: fake.llm,
+    llm: fake.llm, auditor: auditYes.llm,
   });
   assert.equal(missing.status, 404);
 });
@@ -337,12 +341,13 @@ test('trang tin: chỗ trống khi chưa có câu, hiện câu khi có, khách k
   });
   const pendingHtml = await pending.text();
   assert.match(pendingHtml, /data-personal-clause-pending/);
-  assert.match(pendingHtml, /Liên quan tới hồ sơ của bạn/);
+  // DESIGN.md nguyên tắc 4: không nhãn "Liên quan tới bạn", câu nằm trong chữ.
+  assert.doesNotMatch(pendingHtml, /Liên quan tới/);
   assert.match(pendingHtml, /Sửa hồ sơ/);
   assert.match(pending.headers.get('cache-control') ?? '', /private/);
 
-  const fake = fakeLlm(JSON.stringify({ relevant: true, clause: VALID_CLAUSE }));
-  await personalClauseForProfile(db, { cardId: 1, profile: PROFILE }, { llm: fake.llm, now: NOW });
+  const fake = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
+  await personalClauseForProfile(db, { cardId: 1, profile: PROFILE }, { llm: fake.llm, auditor: auditYes.llm, now: NOW });
 
   const shown = handleCardRequest(db, 'http://localhost/news/1', '1', {
     readerId: 'demo-reader',
@@ -355,4 +360,82 @@ test('trang tin: chỗ trống khi chưa có câu, hiện câu khi có, khách k
 
   const guest = handleCardRequest(db, 'http://localhost/news/1', '1', { demoPublic: true });
   assert.doesNotMatch(await guest.text(), /data-personal-clause/);
+});
+
+test('câu nối phải có mục hồ sơ và cụm bằng chứng nguyên văn trong tin', async (t) => {
+  // Kiểm thật 08/12/2026: hồ sơ "phần mềm kế toán" bị nối với mọi tin AI vì LLM
+  // tự cho là chạm. Lý do chạm phải kiểm được bằng code, không tin lời LLM.
+  const cases: Array<{ name: string; answer: Record<string, unknown>; status: string }> = [
+    { name: 'thiếu match/evidence', answer: { relevant: true, clause: VALID_CLAUSE }, status: 'rejected' },
+    {
+      name: 'mục không có trong hồ sơ',
+      answer: { relevant: true, match: 'Kế toán', evidence: GROUNDS.evidence, clause: VALID_CLAUSE },
+      status: 'rejected',
+    },
+    {
+      name: 'bằng chứng bịa, không có trong tin',
+      answer: { relevant: true, match: 'Bán lẻ', evidence: 'hỗ trợ hạ tầng AI cho bán lẻ', clause: VALID_CLAUSE },
+      status: 'rejected',
+    },
+    {
+      name: 'bằng chứng chỉ có trong hồ sơ, không có trong tin',
+      answer: { relevant: true, match: 'SaaS', evidence: 'CRM cho bán lẻ', clause: VALID_CLAUSE },
+      status: 'rejected',
+    },
+    { name: 'đủ căn cứ', answer: { relevant: true, ...GROUNDS, clause: VALID_CLAUSE }, status: 'ok' },
+  ];
+  for (const item of cases) {
+    const { db } = createTempDb(t);
+    seedCard(db);
+    const fake = fakeLlm(JSON.stringify(item.answer));
+    const result = await personalClauseForProfile(
+      db,
+      { cardId: 1, profile: PROFILE },
+      { llm: fake.llm, auditor: auditYes.llm, now: NOW, maxTokensPerDay: 200_000 },
+    );
+    assert.equal(result.status, item.status, item.name);
+    assert.equal(result.clause, item.status === 'ok' ? VALID_CLAUSE : null, item.name);
+  }
+});
+
+test('prompt đặt mặc định là không chạm và đòi match + evidence', (t) => {
+  const { db } = createTempDb(t);
+  seedCard(db);
+  const material = loadCardMaterial(db, 1);
+  assert.ok(material);
+  const prompt = buildPersonalClausePrompt(PROFILE, material);
+  assert.match(prompt, /MẶC ĐỊNH LÀ KHÔNG CHẠM/u);
+  assert.match(prompt, /"match"/u);
+  assert.match(prompt, /"evidence"/u);
+});
+
+test('auditor bác mối nối: không hiện, lưu not_relevant; auditor lỗi: không lưu, lần sau thử lại', async (t) => {
+  const { db } = createTempDb(t);
+  seedCard(db);
+  const writer = fakeLlm(JSON.stringify({ relevant: true, ...GROUNDS, clause: VALID_CLAUSE }));
+  const auditNo = fakeLlm('```json\n{"ok": false}\n```');
+  const rejected = await personalClauseForProfile(
+    db,
+    { cardId: 1, profile: PROFILE },
+    { llm: writer.llm, auditor: auditNo.llm, now: NOW, maxTokensPerDay: 200_000 },
+  );
+  assert.equal(rejected.status, 'not_relevant');
+  assert.equal(rejected.clause, null);
+  assert.equal(readPersonalClause(db, 1, profileHashOf(PROFILE))?.status, 'not_relevant');
+  assert.match(auditNo.prompts[0] ?? '', /Bán lẻ/u);
+  assert.match(auditNo.prompts[0] ?? '', /gói cho chuỗi bán lẻ/u);
+  // Token của cả writer và auditor tính vào trần ngày.
+  assert.equal(personalTokensSpentToday(db, '2026-12-08'), 60);
+
+  const other = { product: 'CRM cho bán lẻ', segments: ['Bán lẻ'] };
+  const broken: Llm = async () => {
+    throw new Error('auditor sập');
+  };
+  const failed = await personalClauseForProfile(
+    db,
+    { cardId: 1, profile: other },
+    { llm: writer.llm, auditor: broken, now: NOW, maxTokensPerDay: 200_000 },
+  );
+  assert.equal(failed.status, 'error');
+  assert.equal(readPersonalClause(db, 1, profileHashOf(other)), null);
 });
