@@ -69,8 +69,8 @@ CPO đi qua từng việc của bản nháp và quyết từng cái. 25 quyết 
 | EPIC: người dùng làm được gì | Khi nào | Trạng thái |
 |---|---|---|
 | [**Mở Radar công khai và đo cổng 25/12**](mo-radar-va-do-cong.md): ai cũng đọc được Radar, để lại email nhận tin; CPO thấy số cổng, Gỡ khẩn, đặt tần suất nguồn | Trước ngày mở (CPO chọn ngày) | Đang làm (7/8 việc xong; chặn: tên miền) |
-| [**Đọc RIGHTLY như một sản phẩm tin AI**](doc-nhu-san-pham-tin-ai.md): Số hôm nay, Ý chính, ⌘K có tab, trang Công ty như AlphaSignal, theo dõi chủ đề | Trước ngày mở | Đang làm (5/10 việc xong, AI News đang làm) |
-| [**Tin nói về mình**](tin-noi-ve-minh.md): đăng nhập Google, khai sản phẩm và ngành, câu nối riêng theo mảng | Trước ngày mở | Chưa làm (chặn: tên miền, OAuth Google) |
+| [**Đọc RIGHTLY như một sản phẩm tin AI**](doc-nhu-san-pham-tin-ai.md): Số hôm nay, Ý chính, ⌘K có tab, trang Công ty như AlphaSignal, theo dõi chủ đề | Trước ngày mở | Đang làm (8/10 việc xong; AI News đang làm, chỉnh dần còn lại) |
+| [**Tin nói về mình**](tin-noi-ve-minh.md): đăng nhập Google, khai sản phẩm và ngành, câu nối riêng theo mảng | Trước ngày mở | Đang làm (1/3 việc xong; chặn: tên miền, OAuth Google) |
 | [**Sau cổng 25/12**](sau-cong.md): gửi tin cá nhân hoá (nếu CONTINUE), nhu cầu thị trường, brainstorm RIGHTLY Agent, Theo dõi thêm | Sau 25/12 | Chưa làm |
 
 Khối việc trước ngày mở khoảng 12 phiên (mỗi phiên ≤ 2 giờ).

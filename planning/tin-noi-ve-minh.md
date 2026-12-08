@@ -15,5 +15,5 @@
 | # | Việc | Nghiệm thu | Ước | Trạng thái |
 |---|---|---|---|---|
 | 1 | **Đăng nhập bằng Google:** phiên đăng nhập, chống giả mạo yêu cầu (CSRF), giới hạn 5 lần lỗi trong 15 phút, thu hồi phiên; Claude viết hướng dẫn từng bước để CPO tạo OAuth client | Test CSRF, giới hạn, thu hồi; đăng nhập thật trên tên miền | 1 | Chặn: tên miền + CPO tạo OAuth client |
-| 2 | **Hộp hồ sơ:** sản phẩm gì, bán cho ngành / nhóm khách nào, tuỳ chọn "công ty quan tâm" (chọn thì tự Theo dõi); bỏ qua được, sửa được | Ảnh 390/1440; test lưu, sửa, tự Theo dõi | 0,5 | Chưa làm |
+| 2 | **Hộp hồ sơ:** sản phẩm gì, bán cho ngành / nhóm khách nào, tuỳ chọn "công ty quan tâm" (chọn thì tự Theo dõi); bỏ qua được, sửa được | Ảnh 390/1440; test lưu, sửa, tự Theo dõi | 0,5 | Xong 08/12/2026 (73b3c9d): `/profile`, `/api/profile`; thử bằng đăng nhập demo, Google login còn chặn |
 | 3 | **Câu nối cá nhân:** LLM viết một mệnh đề nói tin chạm mảng nào của người đọc, qua bộ kiểm nguồn; dùng chung cho những người khai giống nhau | Câu trượt kiểm không hiện; hai người cùng hồ sơ dùng chung một dòng | 1 | Chưa làm |
