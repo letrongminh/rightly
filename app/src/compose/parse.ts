@@ -127,6 +127,37 @@ export interface NormalizedOutput {
 }
 
 /**
+ * Đọc mảng `y_chinh` một cách DỄ TÍNH: thiếu hay hỏng một ý chỉ làm ý đó bị
+ * bỏ (warning), không chặn cả thẻ. Ý chính hỏng không phải lỗi của tin.
+ */
+export function readKeyPoints(
+  value: unknown,
+  shortIds: Map<string, string>,
+  issues: ComposeIssue[] = [],
+): Sentence[] {
+  if (value === undefined || value === null) return [];
+  const ids = new Set(shortIds.values());
+  if (!Array.isArray(value)) {
+    issues.push({
+      check: 'y_chinh',
+      message: 'y_chinh phải là mảng câu; bỏ toàn bộ ý chính',
+      warning: true,
+    });
+    return [];
+  }
+  const local: ComposeIssue[] = [];
+  const bullets: Sentence[] = [];
+  value.forEach((item, index) => {
+    const sentence = readSentence(item, `y_chinh[${index}]`, ids, local);
+    if (sentence) bullets.push(sentence);
+  });
+  for (const item of local) {
+    issues.push({ ...item, check: 'y_chinh', warning: true });
+  }
+  return bullets;
+}
+
+/**
  * Đọc khuôn ra có tham chiếu. Khuôn sai/thiếu tham chiếu → issue `shape`
  * (blocking); vẫn trả phần đọc được để bộ kiểm khác chạy và in lỗi cụ thể.
  */
@@ -150,11 +181,12 @@ export function normalizeOutput(
   }
   const tomTat = readSentenceList(raw.tom_tat, 'tom_tat', ids, issues);
   const nhanDinh = readSentenceList(raw.nhan_dinh, 'nhan_dinh', ids, issues);
+  const yChinh = readKeyPoints(raw.y_chinh, shortIds, issues);
 
   if (!title || tomTat.length === 0 || nhanDinh.length === 0) {
     return { output: null, issues };
   }
-  return { output: { tieuDe: title, tomTat, nhanDinh }, issues };
+  return { output: { tieuDe: title, tomTat, nhanDinh, yChinh }, issues };
 }
 
 export function joinSentences(sentences: Sentence[]): string {

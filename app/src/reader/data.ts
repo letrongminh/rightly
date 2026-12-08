@@ -27,6 +27,7 @@ export interface CardRow {
   published_at: string | null;
   created_at: string;
   text_origin: string | null;
+  key_points_json: string | null;
 }
 
 export interface SourceRowView extends SourceFlagRow {
@@ -59,6 +60,19 @@ export interface SourceRecordRow {
   link_status: string;
 }
 
+export interface CardKeyPointSpan {
+  /** Nguyên văn đoạn nguồn, đã định vị lại trong trường `field` của bản ghi. */
+  evidence: string;
+  sourceName: string | null;
+  url: string | null;
+  date: string | null;
+}
+
+export interface CardKeyPoint {
+  text: string;
+  spans: CardKeyPointSpan[];
+}
+
 export interface CardView extends CardRow {
   sourceIds: string[];
   sourceId: string | null;
@@ -70,6 +84,8 @@ export interface CardView extends CardRow {
   entityName: string | null;
   tags: string[];
   tagLabels: string[];
+  /** 3–6 ý chính kèm đoạn chứng; rỗng khi thẻ chưa có hoặc chưa đủ 3 ý. */
+  keyPoints: CardKeyPoint[];
 }
 
 export interface ReaderSnapshot {
@@ -84,7 +100,7 @@ export interface ReaderSnapshot {
 
 const CARD_COLUMNS = `id, entity_id, story_id, headline_vi, body_vi, consequence_vi,
   record_ids_json, lane, tags_json, score, status, removed_at, published_at,
-  created_at, text_origin`;
+  created_at, text_origin, key_points_json`;
 
 function parseJsonArray(text: string): unknown[] {
   try {
@@ -93,6 +109,48 @@ function parseJsonArray(text: string): unknown[] {
   } catch {
     return [];
   }
+}
+
+/** Đọc `card.key_points_json`; bỏ ý không có đoạn chứng mở được. */
+function parseKeyPoints(
+  value: string | null,
+  records: Map<string, SourceRecordRow>,
+  sourceMap: Map<string, SourceRowView>,
+): CardKeyPoint[] {
+  if (!value) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value) as unknown;
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const out: CardKeyPoint[] = [];
+  for (const item of parsed) {
+    if (item === null || typeof item !== 'object') continue;
+    const text = (item as { text?: unknown }).text;
+    const spans = (item as { spans?: unknown }).spans;
+    if (typeof text !== 'string' || text.trim().length === 0 || !Array.isArray(spans)) continue;
+    const mapped: CardKeyPointSpan[] = [];
+    for (const span of spans) {
+      if (span === null || typeof span !== 'object') continue;
+      const recordId =
+        (span as { record_id?: unknown }).record_id ?? (span as { recordId?: unknown }).recordId;
+      const evidence = (span as { evidence?: unknown }).evidence;
+      if (typeof evidence !== 'string' || evidence.trim().length === 0) continue;
+      const record = typeof recordId === 'string' ? records.get(recordId) : undefined;
+      const sourceId = record?.source_id ?? null;
+      mapped.push({
+        evidence,
+        sourceName: sourceId ? (sourceMap.get(sourceId)?.shortName ?? sourceId) : null,
+        url: record?.url ?? null,
+        date: record?.published_at ?? null,
+      });
+    }
+    if (mapped.length === 0) continue;
+    out.push({ text: text.trim(), spans: mapped });
+  }
+  return out;
 }
 
 export function loadSources(db: Db): SourceRowView[] {
@@ -228,6 +286,7 @@ export function buildCardViews(
       .find((record) => record !== undefined && typeof record.url === 'string' && record.url.length > 0);
     const primarySourceId = primary?.source_id ?? sourceIds[0] ?? null;
     const tags = parseJsonArray(row.tags_json).filter((item): item is string => typeof item === 'string');
+    const keyPoints = parseKeyPoints(row.key_points_json, records, sourceMap);
     return {
       ...row,
       sourceIds,
@@ -241,6 +300,8 @@ export function buildCardViews(
       entityName: entityNames.get(row.entity_id) ?? null,
       tags,
       tagLabels: tags.map(tagLabel),
+      // Dưới 3 ý thì khối không có nghĩa (Việc 5): ẩn hẳn thay vì hiện khối cụt.
+      keyPoints: keyPoints.length >= 3 ? keyPoints : [],
     };
   });
 

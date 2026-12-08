@@ -26,6 +26,8 @@ export interface VerifierSentence {
   recordIds: string[];
   valueFields: { recordId: string; field: string }[];
   entityRefs: string[];
+  /** Ý chính (`y_chinh`): câu không đạt chỉ bị bỏ, không chặn cả thẻ. */
+  keyPoint?: boolean;
 }
 
 export interface VerifierPrompt {
@@ -50,6 +52,8 @@ export interface VerdictResult {
   verdicts: Verdict[];
   /** Lỗi hạ tầng (0 phán quyết / sai khuôn) — thử lại một lần rồi hoãn `audit_infra`. */
   infra: boolean;
+  /** Các câu ý chính đã đạt kiểm chéo, kèm đoạn chứng đã định vị. */
+  keyPointVerdicts: Verdict[];
 }
 
 const VERIFIER_FRAME = `Bạn là Auditor của RIGHTLY. Bạn đọc NGUỒN trước, rồi mới đọc các câu đã viết.
@@ -110,7 +114,10 @@ export function buildVerifierPrompt(input: {
     (record) => input.shortIds.get(record.recordId) ?? record.recordId,
   );
   // F1: tiêu đề do bộ kiểm máy giữ, không gửi Auditor.
-  const verifierSentences = [...input.output.tomTat, ...input.output.nhanDinh];
+  const bodySentences = [...input.output.tomTat, ...input.output.nhanDinh];
+  // Ý chính đi sau Tóm tắt + Nhận định; chỉ số lệch đúng phần thân để ghép kết quả.
+  const keyPointSentences = input.output.yChinh ?? [];
+  const verifierSentences = [...bodySentences, ...keyPointSentences];
   const sentencesPayload: VerifierSentence[] = verifierSentences.map((sentence, index) => {
     const refs = sentenceRefIds(sentence).map(
       (recordId) => input.shortIds.get(recordId) ?? recordId,
@@ -124,6 +131,7 @@ export function buildVerifierPrompt(input: {
         field: ref.field,
       })),
       entityRefs: sentence.entityRefs,
+      keyPoint: index >= bodySentences.length,
     };
   });
   const data = {
@@ -295,6 +303,7 @@ export function validateVerdicts(
       issues: [issue('LLM kiểm chéo sai khuôn: thiếu mảng verdicts')],
       verdicts: [],
       infra: true,
+      keyPointVerdicts: [],
     };
   }
   const rawVerdicts = raw.verdicts as unknown[];
@@ -303,6 +312,7 @@ export function validateVerdicts(
       issues: [issue('LLM kiểm chéo không trả phán quyết nào')],
       verdicts: [],
       infra: true,
+      keyPointVerdicts: [],
     };
   }
 
@@ -355,7 +365,9 @@ export function validateVerdicts(
     });
   }
 
+  const keyPointVerdicts: Verdict[] = [];
   for (const sentence of prompt.sentences) {
+    const keyPoint = sentence.keyPoint === true;
     const verdict = byIndex.get(sentence.index);
     const numbers = numberMentions(sentence.text);
     const names = namesNeedingEvidence(sentence.text, genericNames).filter(
@@ -364,14 +376,18 @@ export function validateVerdicts(
     const requiresEvidence = numbers.length > 0 || names.length > 0;
     if (!verdict) {
       issues.push(
-        requiresEvidence
-          ? issue(`câu ${sentence.index} không có đoạn chứng hợp lệ → unsupported`, sentence.text)
+        requiresEvidence || keyPoint
+          ? issue(
+              `câu ${sentence.index} không có đoạn chứng hợp lệ → unsupported`,
+              sentence.text,
+              keyPoint,
+            )
           : issue(`câu ${sentence.index} không có đoạn chứng; câu không có số/tên nên chỉ ghi nhận`, sentence.text, true),
       );
       continue;
     }
     if (verdict.verdict === 'contradicted') {
-      issues.push(issue(`câu ${sentence.index} bị kiểm chéo đánh contradicted`, sentence.text));
+      issues.push(issue(`câu ${sentence.index} bị kiểm chéo đánh contradicted`, sentence.text, keyPoint));
       continue;
     }
     const spans = spanTexts(verdict);
@@ -383,6 +399,7 @@ export function validateVerdicts(
         issue(
           `câu ${sentence.index}: số "${missingNumbers[0]?.raw ?? ''}" không nằm trong hợp các đoạn chứng`,
           sentence.text,
+          keyPoint,
         ),
       );
       continue;
@@ -393,20 +410,31 @@ export function validateVerdicts(
         issue(
           `câu ${sentence.index}: tên "${missingNames[0] ?? ''}" không nằm trong hợp các đoạn chứng`,
           sentence.text,
+          keyPoint,
         ),
       );
       continue;
     }
     if (verdict.verdict === 'unsupported') {
       issues.push(
-        requiresEvidence
-          ? issue(`câu ${sentence.index} bị kiểm chéo đánh unsupported`, sentence.text)
+        requiresEvidence || keyPoint
+          ? issue(`câu ${sentence.index} bị kiểm chéo đánh unsupported`, sentence.text, keyPoint)
           : issue(`câu ${sentence.index} bị đánh unsupported nhưng không có số/tên; chỉ ghi nhận`, sentence.text, true),
       );
+      continue;
     }
+    // Ý chính: phải có ít nhất một đoạn nguồn nguyên văn để người đọc bấm mở;
+    // câu không có nguồn để mở thì bỏ, không chặn thẻ.
+    if (keyPoint && verdict.spans.length === 0) {
+      issues.push(
+        issue(`câu ${sentence.index} (ý chính) không có đoạn chứng nguyên văn; bỏ ý này`, sentence.text, true),
+      );
+      continue;
+    }
+    if (keyPoint) keyPointVerdicts.push(verdict);
   }
 
-  return { issues, verdicts: [...byIndex.values()], infra };
+  return { issues, verdicts: [...byIndex.values()], infra, keyPointVerdicts };
 }
 
 /** Đọc JSON phán quyết từ chữ LLM; lỗi đọc là lỗi hạ tầng. */
@@ -420,7 +448,7 @@ export function parseVerdicts(
   try {
     raw = extractComposeJson(text);
   } catch {
-    return { issues: [issue('JSON kiểm chéo không đọc được')], verdicts: [], infra: true };
+    return { issues: [issue('JSON kiểm chéo không đọc được')], verdicts: [], infra: true, keyPointVerdicts: [] };
   }
   return validateVerdicts(raw, prompt, genericNames, entityName);
 }

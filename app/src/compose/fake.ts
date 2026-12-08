@@ -133,6 +133,26 @@ export function createFakeComposeLlm(): Llm {
           negated: false,
         },
       ],
+      y_chinh: [
+        {
+          text: clip(`${entityName} xuất hiện trong nguồn với một tín hiệu mới.`, 140),
+          value_refs: [{ record_id: recordId, field: 'title' }],
+          entity_refs: ['e1'],
+          negated: false,
+        },
+        {
+          text: clip(`${entityName} có thông tin ở trường tiêu đề của nguồn.`, 140),
+          value_refs: [{ record_id: recordId, field: 'title' }],
+          entity_refs: [],
+          negated: false,
+        },
+        {
+          text: clip(`${entityName} thuộc nhóm tín hiệu đang được theo dõi.`, 140),
+          value_refs: [{ record_id: recordId, field: 'title' }],
+          entity_refs: [],
+          negated: false,
+        },
+      ],
     });
     return {
       text,

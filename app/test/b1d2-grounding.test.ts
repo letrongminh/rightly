@@ -423,7 +423,7 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
 test('template: một file radar phủ 6 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
   assert.equal(files.templateFile.id, 'radar');
-  assert.equal(files.templateFile.version, 7);
+  assert.equal(files.templateFile.version, 8);
   // v6 học cách viết của AlphaSignal (kien-truc/07 §12): tiêu đề có chi tiết cụ thể, nhận định = tin này mở ra gì.
   const rules = files.templateFile.base.rules.join('\n');
   assert.match(rules, /chi tiết cụ thể nhất có trong DATA/);
@@ -460,7 +460,7 @@ test('template: một file radar phủ 6 section, có luật cấm công thức,
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    7,
+    8,
   );
 });
 

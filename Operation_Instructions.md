@@ -49,6 +49,7 @@ node src/worker/main.ts --dry                     # xem nguồn nào bị chặn
 node src/worker/main.ts gate --start 2026-12-08   # số của cổng 25/12: người xem, quay lại, đăng ký, kết luận
 node src/worker/main.ts approve <nguồn> --by CPO  # CPO duyệt pháp lý một nguồn (xem planning/phieu-duyet-nguon.md)
 node src/worker/main.ts pipeline --replay --close-issue   # chọn → đăng → chốt số → viết bản tin trên dữ liệu đã nhập; thêm --source/--limit/--fake
+node src/worker/main.ts card key-points --all --fake      # viết Ý chính cho thẻ đã đăng còn thiếu (bỏ --fake để gọi LLM thật); --card <id> để viết một thẻ
 node src/worker/main.ts card remove <id> --reason "<lý do>" --by CPO   # Gỡ tin (cũng làm được trên /admin)
 ```
 

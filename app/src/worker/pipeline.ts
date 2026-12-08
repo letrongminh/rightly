@@ -1,5 +1,12 @@
 import type { Db } from '../db/connect.ts';
 import { listBudgetDeferrals, listRepairableDeferrals, markPipelineRetry } from '../compose/proposal.ts';
+import {
+  listCardsMissingKeyPoints,
+  loadCardKeyPointRecords,
+  markKeyPointsAttempt,
+  storeCardKeyPoints,
+  writeCardKeyPoints,
+} from '../compose/key-points.ts';
 import type { ComposeProposal } from '../compose/types.ts';
 import { writeMissingBriefs } from '../publish/brief.ts';
 import type { BriefDeps, BriefResult } from '../publish/brief.ts';
@@ -65,6 +72,14 @@ export interface PipelineResult {
   sources: PipelineSourceStats[];
   issue: CloseResult | null;
   briefs: BriefResult[];
+  /** Việc viết Ý chính cho thẻ còn thiếu ở bước (c2). */
+  keyPoints: {
+    cards: number;
+    written: number;
+    empty: number;
+    failed: number;
+    skipped: number;
+  };
   errors: string[];
 }
 
@@ -158,7 +173,13 @@ export async function runPipeline(db: Db, deps: PipelineDeps): Promise<PipelineR
   const log = deps.log ?? (() => undefined);
   const workerId = deps.workerId ?? process.env.RIGHTLY_WORKER_ID ?? 'worker-main';
   const ownerToken = deps.ownerToken ?? newOwnerToken();
-  const result: PipelineResult = { sources: [], issue: null, briefs: [], errors: [] };
+  const result: PipelineResult = {
+    sources: [],
+    issue: null,
+    briefs: [],
+    keyPoints: { cards: 0, written: 0, empty: 0, failed: 0, skipped: 0 },
+    errors: [],
+  };
 
   if (!deps.skipLock) {
     const lock = acquireWorkerLock(db, workerId, now, { ownerToken });
@@ -318,6 +339,69 @@ export async function runPipeline(db: Db, deps: PipelineDeps): Promise<PipelineR
           `đăng: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
+    }
+
+    // (c2) viết Ý chính cho thẻ còn thiếu (thẻ vừa đăng và thẻ cũ chưa có khối này).
+    heartbeat();
+    try {
+      const cards = listCardsMissingKeyPoints(db, { limit });
+      for (const card of cards) {
+        heartbeat();
+        result.keyPoints.cards += 1;
+        try {
+          const records = loadCardKeyPointRecords(db, card);
+          const written = await writeCardKeyPoints(db, card, records, {
+            llm: deps.publish.llm,
+            auditorLlm: deps.publish.auditorLlm,
+            auditorModel: deps.publish.auditorModel,
+            modelVersion: deps.publish.modelVersion,
+            now,
+            compose: deps.publish.compose ?? deps.cfg.compose,
+            config: deps.publish.config,
+            contentRoot: deps.publish.contentRoot,
+            log,
+          });
+          if (written.status === 'ok') {
+            storeCardKeyPoints(db, card.id, written.keyPoints, {
+              modelVersion: written.modelVersion,
+              now,
+            });
+            if (written.keyPoints.length > 0) {
+              result.keyPoints.written += 1;
+            } else {
+              result.keyPoints.empty += 1;
+            }
+          } else if (written.status === 'skipped') {
+            result.keyPoints.skipped += 1;
+            // Hết ngân sách: các thẻ sau cũng vậy, dừng lượt này.
+            if (written.reason === 'budget') break;
+          } else {
+            result.keyPoints.failed += 1;
+            markKeyPointsAttempt(db, card.id);
+            log(`[pipeline] thẻ ${card.id}: chưa viết được Ý chính (${written.status}: ${written.reason ?? '—'})`);
+          }
+        } catch (error) {
+          result.keyPoints.failed += 1;
+          try {
+            markKeyPointsAttempt(db, card.id);
+          } catch {
+            // thẻ bị gỡ giữa lượt: bỏ qua
+          }
+          const message = error instanceof Error ? error.message : String(error);
+          log(`[pipeline] thẻ ${card.id}: lỗi viết Ý chính: ${message}`);
+        }
+      }
+      if (result.keyPoints.cards > 0) {
+        log(
+          `[pipeline] Ý chính: ${result.keyPoints.written} thẻ có ý · ` +
+            `${result.keyPoints.empty} rỗng · ${result.keyPoints.failed} lỗi · ` +
+            `${result.keyPoints.skipped} bỏ qua`,
+        );
+      }
+    } catch (error) {
+      result.errors.push(
+        `viết Ý chính: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
 
     // (d) chốt số nếu tới giờ hoặc được yêu cầu.

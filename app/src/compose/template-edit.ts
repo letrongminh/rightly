@@ -101,7 +101,7 @@ function renderPromptSurface(file: TemplateFile): string {
     'outputs:',
     ...Object.entries(file.outputs).flatMap(([section, fields]) =>
       Object.entries(fields).map(
-        ([field, spec]) => `- ${section}.${field} max_chars=${spec.max_chars ?? '—'} max_items=${spec.max_items ?? '—'}`,
+        ([field, spec]) => `- ${section}.${field} max_chars=${spec.max_chars ?? '—'} min_items=${spec.min_items ?? '—'} max_items=${spec.max_items ?? '—'}`,
       ),
     ),
     'facets:',

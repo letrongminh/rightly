@@ -78,6 +78,43 @@ test('CardView có tên thực thể; trang tin có ô chữ viết tắt + tên
   assert.match(html, /<h1 id="card-title">APIZ ra mắt khoá API<\/h1>/);
 });
 
+test('Ý chính: dưới 3 ý thì ẩn hẳn; đủ 3 ý thì hiện khối, đoạn nguồn mở được (Việc 5)', async (t) => {
+  const { db } = createTempDb(t);
+  seed(db);
+  const point = (text: string) => ({
+    text,
+    spans: [
+      {
+        record_id: 'ph:ext-9:1:m1',
+        field: 'title',
+        start: 0,
+        end: 3,
+        evidence: 'Tin',
+      },
+    ],
+  });
+  db.prepare('UPDATE card SET key_points_json = ? WHERE id = 9').run(
+    JSON.stringify([point('Ý một'), point('Ý hai')]),
+  );
+  const two = await handleCardRequest(db, 'http://localhost/t/9', '9').text();
+  assert.doesNotMatch(two, /class="key-points"/, '2 ý thì không hiện khối cụt');
+
+  db.prepare('UPDATE card SET key_points_json = ? WHERE id = 9').run(
+    JSON.stringify([point('Ý một'), point('Ý hai'), point('Ý ba')]),
+  );
+  const three = await handleCardRequest(db, 'http://localhost/t/9', '9').text();
+  assert.match(three, /<section class="key-points"/);
+  assert.match(three, /<h2 class="label-title" id="key-points-9">Ý chính<\/h2>/);
+  assert.match(three, /<details class="kp-evidence"><summary>Đoạn nguồn<\/summary>/);
+  assert.match(three, /<blockquote class="kp-quote">“Tin”<\/blockquote>/);
+  assert.match(three, /<a class="kp-link" href="https:\/\/example.com\/9"/);
+  assert.equal((three.match(/<li><span class="kp-text">/g) ?? []).length, 3);
+
+  // Ngăn chi tiết dùng chung detailArticle: cũng phải có khối Ý chính.
+  const partial = await handleCardRequest(db, 'http://localhost/t/9?partial=1', '9').text();
+  assert.match(partial, /<section class="key-points"/);
+});
+
 test('recentClosedIssues: chỉ số đã chốt, mới trước, có giới hạn', (t) => {
   const { db } = createTempDb(t);
   const insert = db.prepare(

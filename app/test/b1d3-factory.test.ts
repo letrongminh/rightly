@@ -495,6 +495,10 @@ const INTENTIONAL_ADDED_RULES = [
   "Tóm tắt mở bằng tên thực thể và gói 2–3 chi tiết của nguồn: làm gì, cho ai, bằng cách nào, giá hay điều kiện. Nguồn nêu giới hạn hay điều kiện thì giữ lại giới hạn đó.",
   "Nhận định trả lời \"tin này mở ra gì\": nêu một quyết định cụ thể của người làm hay người bán sản phẩm AI có thể đổi (thử, so sánh, chào bán, định giá, tránh), mở bằng chi tiết của tin.",
   "Số liệu do chính công ty công bố (hiệu năng, số khách, tăng trưởng) thì ghi rõ là số công ty tự công bố.",
+  // v8 (08/12/2026): Ý chính trên trang tin, planning/doc-nhu-san-pham-tin-ai.md Việc 5.
+  'Ý chính: 3–6 gạch đầu dòng, mỗi dòng MỘT sự thật cụ thể đọc được từ DATA: con số, tên, giá, thời hạn, điều kiện, nhóm khách.',
+  'Mỗi dòng Ý chính tối đa 140 ký tự; không lặp lại nguyên câu Tóm tắt; không thêm sự kiện ngoài DATA.',
+  'Mỗi dòng Ý chính phải có ít nhất một đoạn nguồn nguyên văn mở được; dòng không có đoạn nguồn bị bỏ.',
 ];
 
 /** Luật cũ được gộp câu chữ, không phải bị bỏ (F1 gộp tiêu đề; F2 gộp nhận định tin chính). */
@@ -596,8 +600,20 @@ test('migration: 20 bản ghi thật cho prompt tương đương giữa template
       delete newData.template;
       assert.deepEqual(newData, oldData, `dữ liệu vào giống nhau cho ${recordItem.recordId} (${section})`);
 
-      // Trần độ dài giữ nguyên.
-      assert.deepEqual(newTemplate.output, oldTemplate.output, `trần độ dài ${section} giữ nguyên`);
+      // Trần độ dài giữ nguyên cho các phần cũ; `y_chinh` là phần mới (Việc 5).
+      const oldSpecs = oldTemplate.output;
+      const carried = Object.fromEntries(
+        Object.entries(newTemplate.output).filter(([field]) => field in oldSpecs),
+      );
+      assert.deepEqual(carried, oldSpecs, `trần độ dài ${section} giữ nguyên`);
+      if (section === 'item') {
+        const keyPoints = newTemplate.output.y_chinh;
+        assert.deepEqual(
+          { min_items: keyPoints?.min_items, max_items: keyPoints?.max_items, max_chars: keyPoints?.max_chars },
+          { min_items: 3, max_items: 6, max_chars: 140 },
+          'item.y_chinh: 3–6 ý, mỗi ý tối đa 140 ký tự',
+        );
+      }
 
       // Mọi luật cũ vẫn còn trong prompt mới, hoặc nằm trong danh sách gộp cố ý.
       for (const rule of oldTemplate.rules) {

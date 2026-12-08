@@ -21,6 +21,14 @@ import {
   loadProposalRecords,
 } from '../compose/index.ts';
 import { createFakeComposeLlm, FAKE_COMPOSE_MODEL } from '../compose/fake.ts';
+import {
+  listCardsMissingKeyPoints,
+  loadCardKeyPointInput,
+  loadCardKeyPointRecords,
+  markKeyPointsAttempt,
+  storeCardKeyPoints,
+  writeCardKeyPoints,
+} from '../compose/key-points.ts';
 import { countSelectionSets, parseBenchSet, selectionEntryInSet } from '../compose/holdout.ts';
 import { listComposeCandidates } from '../compose/proposal.ts';
 import {
@@ -1362,6 +1370,93 @@ function commandCardRestore(argv: string[], idArg: string): void {
   }
 }
 
+/** `worker card key-points [--all | --card <id>] [--fake] [--limit n]` */
+async function commandCardKeyPoints(argv: string[]): Promise<void> {
+  const { dbPath, configPath } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    const fake = flag(argv, 'fake');
+    const cardArg = option(argv, 'card');
+    const limit = positiveIntOption(argv, 'limit', 50);
+    let cards;
+    if (cardArg !== undefined) {
+      const cardId = Number(cardArg);
+      if (!Number.isInteger(cardId) || cardId <= 0) {
+        throw new Error(`--card phải là số nguyên > 0, nhận ${cardArg}`);
+      }
+      const card = loadCardKeyPointInput(db, cardId);
+      if (!card) throw new Error(`Không có thẻ đã đăng id ${cardId}`);
+      cards = [card];
+    } else {
+      cards = listCardsMissingKeyPoints(db, { limit });
+    }
+    if (cards.length === 0) {
+      console.log('[key-points] không có thẻ nào cần viết');
+      return;
+    }
+
+    const llm = fake ? createFakeComposeLlm() : createRoleLlm('writer');
+    const auditorLlm = fake ? createFakeComposeLlm() : createRoleLlm('auditor');
+    const modelVersion = fake ? FAKE_COMPOSE_MODEL : roleSpec('writer').model;
+    const auditorModel = fake ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model;
+    if (!fake) {
+      console.error(
+        `[key-points] KHÔNG có --fake: vai Viết ${modelVersion}, vai Auditor ${auditorModel} (LLM thật)`,
+      );
+    }
+
+    let written = 0;
+    let empty = 0;
+    let failed = 0;
+    let skipped = 0;
+    for (const card of cards) {
+      const records = loadCardKeyPointRecords(db, card);
+      const result = await writeCardKeyPoints(db, card, records, {
+        llm,
+        auditorLlm,
+        auditorModel,
+        modelVersion,
+        now: new Date(),
+        compose: cfg.compose,
+        log: (message) => console.error(message),
+      });
+      if (result.status === 'ok') {
+        storeCardKeyPoints(db, card.id, result.keyPoints, {
+          modelVersion: result.modelVersion,
+        });
+        if (result.keyPoints.length > 0) {
+          written += 1;
+          console.log(
+            `  thẻ ${card.id}: ${result.keyPoints.length} ý chính · ` +
+              `${result.tokensIn + result.tokensOut} token`,
+          );
+          for (const keyPoint of result.keyPoints) {
+            console.log(`    · ${keyPoint.text}`);
+          }
+        } else {
+          empty += 1;
+          console.log(`  thẻ ${card.id}: không có ý chính đạt kiểm, ghi [] để không viết lại`);
+        }
+      } else if (result.status === 'skipped') {
+        // Hết ngân sách hay thiếu bản ghi: chưa thử viết, lượt sau còn xét lại.
+        skipped += 1;
+        console.log(`  thẻ ${card.id}: BỎ QUA (${result.reason ?? '—'})`);
+      } else {
+        failed += 1;
+        markKeyPointsAttempt(db, card.id);
+        console.log(`  thẻ ${card.id}: LỖI (${result.status}: ${result.reason ?? '—'})`);
+      }
+    }
+    console.log(
+      `[key-points] ${written} thẻ có ý chính · ${empty} thẻ rỗng · ${failed} thẻ lỗi · ` +
+        `${skipped} bỏ qua · ${cards.length} thẻ xét`,
+    );
+  } finally {
+    db.close();
+  }
+}
+
 /** `worker reader invite <tên hiển thị>` hoặc `worker reader invite --file <đường dẫn>` */
 function commandReaderInvite(argv: string[]): void {
   const { dbPath } = paths();
@@ -1870,7 +1965,11 @@ async function main(): Promise<void> {
       commandCardRestore(argv, idArg);
       return;
     }
-    throw new Error('Dùng: worker card <remove|restore> <id>');
+    if (sub === 'key-points') {
+      await commandCardKeyPoints(argv);
+      return;
+    }
+    throw new Error('Dùng: worker card <remove|restore|key-points> <id>');
   }
   if (command === 'reader') {
     if (argv[1] === 'invite') {

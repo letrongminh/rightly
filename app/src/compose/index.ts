@@ -17,6 +17,12 @@ import {
 import { allSentences, extractComposeJson, joinSentences, normalizeOutput } from './parse.ts';
 import { buildComposePrompt, buildRepairPrompt } from './prompt.ts';
 import {
+  checkKeyPoints,
+  fullRecordIds,
+  keyPointsFromVerdicts,
+  serializeKeyPoints,
+} from './key-points.ts';
+import {
   loadProposal,
   loadProposalRecords,
   markComposeDeferred,
@@ -37,6 +43,7 @@ import type {
   ComposeReady,
   ComposeResult,
   DeferReason,
+  KeyPoint,
 } from './types.ts';
 
 const MAX_ATTEMPTS = 3; // 1 lượt viết + 2 lượt sửa
@@ -356,6 +363,7 @@ export async function composeCard(
   let tokensIn = 0;
   let tokensOut = 0;
   let parentActionId: number | null = null;
+  let readyKeyPoints: KeyPoint[] = [];
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     if (attempt > 0) {
@@ -489,6 +497,13 @@ export async function composeCard(
       maxEventAgeDays: config.maxEventAgeDays,
     };
     const checks = output ? runChecks(context, deps.extraChecks) : shapeOnlyIssues(shapeIssues);
+    // Ý chính kiểm riêng từng dòng: dòng hỏng bị bỏ, chỉ ghi warning, không chặn thẻ.
+    let keyPointBullets = output?.yChinh ?? [];
+    if (output && keyPointBullets.length > 0) {
+      const keyPointCheck = checkKeyPoints(context, keyPointBullets);
+      keyPointBullets = keyPointCheck.passing;
+      checks.push(keyPointCheck.result);
+    }
     let blocking = blockingIssues(checks);
     const warnings = warningIssues(checks);
     const allIssues = [...checks.flatMap((result) => result.issues)];
@@ -539,6 +554,8 @@ export async function composeCard(
         blocking = [...blocking, missing];
       } else {
         const auditor = auditorLlm;
+        // Chỉ gửi Auditor các ý chính đã đạt kiểm máy và còn lại sau khi bỏ dòng hỏng.
+        const auditOutput: ComposeOutput = { ...output, yChinh: keyPointBullets };
         let parsed: VerdictResult | null = null;
         let infraMessage: string | null = null;
         // 0 phán quyết / sai khuôn / lỗi gọi = lỗi hạ tầng: thử lại MỘT lần.
@@ -546,7 +563,7 @@ export async function composeCard(
           const verifierInput = buildVerifierPrompt({
             template: verifierTemplate,
             records,
-            output,
+            output: auditOutput,
             shortIds,
           });
           const auditorStartedAt = Date.now();
@@ -686,6 +703,14 @@ export async function composeCard(
             if (titleProblem.length > 0) {
               checks.push({ name: 'title', blocking: true, passed: false, issues: titleProblem });
               blocking = [...blocking, ...titleProblem];
+            } else {
+              const bodyOffset = auditOutput.tomTat.length + auditOutput.nhanDinh.length;
+              readyKeyPoints = keyPointsFromVerdicts(
+                keyPointBullets,
+                parsed.keyPointVerdicts,
+                bodyOffset,
+                fullRecordIds(shortIds),
+              );
             }
           }
         }
@@ -703,6 +728,7 @@ export async function composeCard(
           promptHash,
           modelVersion,
         },
+        keyPoints: readyKeyPoints,
         checks,
         batchId,
         promptHash,
@@ -771,7 +797,9 @@ export function applyComposedText(
       `UPDATE card
           SET headline_vi = ?, body_vi = ?, consequence_vi = ?,
               text_origin = 'llm', template_id = ?, template_version = ?,
-              prompt_hash = ?, model_version = ?, card_version = ?, updated_at = ?
+              prompt_hash = ?, model_version = ?, card_version = ?, updated_at = ?,
+              key_points_json = ?, key_points_model_version = ?, key_points_written_at = ?,
+              key_points_attempts = key_points_attempts + 1
         WHERE id = ?`,
     )
     .run(
@@ -783,6 +811,9 @@ export function applyComposedText(
       text.promptHash,
       text.modelVersion,
       cardVersion,
+      nowIso,
+      serializeKeyPoints(ready.keyPoints ?? []),
+      text.modelVersion,
       nowIso,
       cardId,
     );

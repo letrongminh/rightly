@@ -55,6 +55,8 @@ export type ContentRoleName = 'writer' | 'editor' | 'auditor' | 'publisher' | 'm
 export interface TemplateOutputField {
   max_chars?: number;
   max_items?: number;
+  /** Số mục tối thiểu (Ý chính: 3). Thiếu = không ràng buộc. */
+  min_items?: number;
   /** Yêu cầu riêng của section gắn vào đúng trường này (giữ luật cũ của mô_so/nội cá nhân). */
   rules?: string[];
 }
@@ -185,6 +187,23 @@ export interface ComposeOutput {
   tieuDe: Sentence;
   tomTat: Sentence[];
   nhanDinh: Sentence[];
+  /** Ý chính: 3–6 gạch đầu dòng, mỗi dòng một sự thật cụ thể. Thiếu = thẻ cũ. */
+  yChinh?: Sentence[];
+}
+
+/** Một đoạn chứng nguyên văn của một ý chính (đã định vị trong đúng trường nguồn). */
+export interface KeyPointSpan {
+  recordId: string;
+  field: string;
+  start: number;
+  end: number;
+  evidence: string;
+}
+
+/** Một ý chính đã đạt kiểm máy và kiểm chéo, kèm đoạn nguồn để bấm mở. */
+export interface KeyPoint {
+  text: string;
+  spans: KeyPointSpan[];
 }
 
 export interface ComposeText {
@@ -251,6 +270,8 @@ export interface ComposeDeferred {
 export interface ComposeReady {
   status: 'published-ready';
   text: ComposeText;
+  /** Ý chính đã đạt kiểm; rỗng = không hiện khối (cần ≥ 3 ý). */
+  keyPoints: KeyPoint[];
   checks: ComposeCheckResult[];
   batchId: number;
   promptHash: string;

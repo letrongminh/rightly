@@ -117,9 +117,32 @@ interface DetailInput {
 }
 
 /** Phần thân một tin dạng bài, dùng chung cho trang `/news` và ngăn chi tiết (`?partial=1`). */
+function keyPointsHtml(card: CardView): string {
+  if (card.keyPoints.length === 0) return '';
+  const items = card.keyPoints
+    .map((point) => {
+      const evidence = point.spans
+        .map((span) => {
+          const meta = [span.sourceName, span.date ? formatDate(span.date) : null]
+            .filter((part): part is string => Boolean(part))
+            .map((part) => escapeHtml(part))
+            .join('<span class="sep">·</span>');
+          const link = span.url
+            ? ` <a class="kp-link" href="${escapeHtml(span.url)}" target="_blank" rel="noopener noreferrer" data-out data-card-id="${card.id}">↗</a>`
+            : '';
+          return `<blockquote class="kp-quote">“${escapeHtml(span.evidence)}”</blockquote><p class="kp-source">${meta}${link}</p>`;
+        })
+        .join('');
+      return `<li><span class="kp-text">${escapeHtml(point.text)}</span><details class="kp-evidence"><summary>Đoạn nguồn</summary><div class="kp-evidence-body">${evidence}</div></details></li>`;
+    })
+    .join('');
+  return `<section class="key-points" aria-labelledby="key-points-${card.id}"><h2 class="label-title" id="key-points-${card.id}">Ý chính</h2><ul class="key-points-list">${items}</ul></section>`;
+}
+
 function detailArticle(input: DetailInput, titleId: string): string {
   const { card } = input;
   const body = card.body_vi ? `<p class="summary dek">${escapeHtml(card.body_vi)}</p>` : '';
+  const keyPoints = keyPointsHtml(card);
   const insight = card.consequence_vi
     ? `<section class="insight-box" aria-label="Nhận định"><p class="label-title" aria-hidden="true">Nhận định</p><p class="insight">${escapeHtml(card.consequence_vi)}</p></section>`
     : '';
@@ -131,6 +154,7 @@ ${metaHtml(card)}
 <h1 id="${titleId}">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</h1>
 ${body}
 ${entityRowHtml(card)}
+${keyPoints}
 ${insight}
 ${quote}
 ${sourcesHtml(card, input.records, input.sourceMap)}

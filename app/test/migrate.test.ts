@@ -49,6 +49,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
       '013_admin.sql',
       '014_issue_brief.sql',
       '015_pipeline_retry.sql',
+      '016_key_points.sql',
     ],
   );
 });

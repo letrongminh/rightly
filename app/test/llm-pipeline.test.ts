@@ -189,12 +189,38 @@ test('pipeline: chạy trọn đường ống, chạy lại không nhân đôi t
     .get('vnw') as { status: string; card_id: number | null };
   assert.equal(proposal.status, 'published');
   assert.ok(proposal.card_id);
+  const keyPointsAtPublish = db
+    .prepare('SELECT key_points_json FROM card WHERE id = ?')
+    .get(proposal.card_id) as { key_points_json: string | null };
+  assert.equal(
+    JSON.parse(keyPointsAtPublish.key_points_json ?? '[]').length,
+    3,
+    'thẻ đăng xong đã có 3 ý chính',
+  );
 
+  // Thẻ cũ chưa có Ý chính: bước (c2) viết bù trong lượt pipeline sau.
+  db.prepare(
+    'UPDATE card SET key_points_json = NULL, key_points_model_version = NULL, key_points_written_at = NULL WHERE id = ?',
+  ).run(proposal.card_id);
   const second = await runPipeline(db, pipelineDeps(cfg, NOW));
   const again = second.sources.find((source) => source.sourceId === 'vnw');
   assert.equal(again?.selected, 0, 'lần chạy sau không chọn lại lần chạy đã có lô ok');
   assert.equal(again?.published, 0, 'không đăng lại đề xuất đã đăng');
   assert.equal(count(db, 'card'), 1, 'không nhân đôi thẻ');
+  assert.equal(second.keyPoints.cards, 1, 'bước (c2) xét thẻ vừa mất Ý chính');
+  assert.equal(second.keyPoints.written, 1);
+  const keyPointsBackfilled = db
+    .prepare('SELECT key_points_json FROM card WHERE id = ?')
+    .get(proposal.card_id) as { key_points_json: string | null };
+  assert.equal(
+    JSON.parse(keyPointsBackfilled.key_points_json ?? '[]').length,
+    3,
+    'lượt sau viết bù đủ 3 ý chính',
+  );
+
+  // Có Ý chính rồi thì lượt sau không gọi LLM cho khối này nữa.
+  const third = await runPipeline(db, pipelineDeps(cfg, NOW));
+  assert.equal(third.keyPoints.cards, 0);
 });
 
 test('pipeline: một nguồn lỗi không làm dừng nguồn khác', async (t) => {

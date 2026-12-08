@@ -103,6 +103,12 @@ function outputOf(value: unknown, path: string): Record<string, TemplateOutputFi
       }
       field.max_items = raw.max_items as number;
     }
+    if (raw.min_items !== undefined) {
+      if (!Number.isInteger(raw.min_items) || (raw.min_items as number) <= 0) {
+        throw new Error(`config/content: ${path}.${key}.min_items phải là số nguyên > 0`);
+      }
+      field.min_items = raw.min_items as number;
+    }
     if (raw.rules !== undefined) {
       field.rules = stringArray(raw.rules, `${path}.${key}.rules`);
     }
@@ -323,7 +329,11 @@ function facetMatches(facet: TemplateFacet, context: TemplateContext): boolean {
 }
 
 function sameField(a: TemplateOutputField, b: TemplateOutputField): boolean {
-  return a.max_chars === b.max_chars && a.max_items === b.max_items;
+  return (
+    a.max_chars === b.max_chars &&
+    a.max_items === b.max_items &&
+    a.min_items === b.min_items
+  );
 }
 
 /**
