@@ -71,6 +71,7 @@ CPO đi qua từng việc của bản nháp và quyết từng cái. 25 quyết 
 | [**Mở Radar công khai và đo cổng 25/12**](mo-radar-va-do-cong.md): ai cũng đọc được Radar, để lại email nhận tin; CPO thấy số cổng, Gỡ khẩn, đặt tần suất nguồn | Trước ngày mở (CPO chọn ngày) | Đang làm (7/8 việc xong; chặn: tên miền) |
 | [**Đọc RIGHTLY như một sản phẩm tin AI**](doc-nhu-san-pham-tin-ai.md): Số hôm nay, Ý chính, ⌘K có tab, trang Công ty như AlphaSignal, theo dõi chủ đề | Trước ngày mở | Đang làm (10/11 việc xong; còn "chỉnh dần" chờ CPO chỉ chỗ) |
 | [**Tin nói về mình**](tin-noi-ve-minh.md): đăng nhập Google, khai sản phẩm và ngành, câu nối riêng theo mảng | Trước ngày mở | Đang làm (1/3 việc xong; chặn: tên miền, OAuth Google) |
+| [**Nhu cầu thị trường**](nhu-cau-thi-truong.md): mục "Nhu cầu" gom tín hiệu thành cụm "thị trường đang hỏi, mua, tuyển gì", số tín hiệu, xu hướng, câu trích có nguồn | Làm ngay (CPO 08/12/2026) | Đang làm (0/3 việc xong) |
 | [**Sau cổng 25/12**](sau-cong.md): gửi tin cá nhân hoá (nếu CONTINUE), nhu cầu thị trường, brainstorm RIGHTLY Agent, Theo dõi thêm | Sau 25/12 | Chưa làm |
 
 Khối việc trước ngày mở khoảng 12 phiên (mỗi phiên ≤ 2 giờ).
