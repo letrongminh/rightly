@@ -42,6 +42,7 @@ import { removeCard, restoreCard } from '../cards/lifecycle.ts';
 import { inviteReader, inviteReaders, readInviteNamesFile } from '../readers/invite.ts';
 import { sendIssue } from '../readers/issue.ts';
 import { computeMetrics } from '../metrics/metrics.ts';
+import { computeGate, vnDayOf } from '../metrics/gate.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
@@ -1647,6 +1648,61 @@ function commandMetrics(): void {
   }
 }
 
+/** `worker gate --start YYYY-MM-DD [--end YYYY-MM-DD] [--json]` — số của cổng 25/12. */
+function commandGate(argv: string[]): void {
+  const { dbPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    const minRow = db.prepare('SELECT min(day) AS day FROM visit_day').get() as {
+      day: string | null;
+    };
+    const envStart = (process.env.RIGHTLY_GATE_START ?? '').trim();
+    const start = option(argv, 'start') ?? (envStart.length > 0 ? envStart : null) ?? minRow.day;
+    if (!start) {
+      throw new Error('Chưa có ngày bắt đầu: dùng --start hoặc RIGHTLY_GATE_START (chưa có visit_day)');
+    }
+    const today = option(argv, 'today') ?? vnDayOf(new Date());
+    const end = option(argv, 'end') ?? today;
+    const result = computeGate(db, { start, end, today });
+
+    if (flag(argv, 'json')) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    const verdictLabel: Record<string, string> = {
+      CHUA_DU_MAU: 'CHƯA ĐỦ MẪU (< 150 người xem)',
+      CONTINUE: 'TIẾP TỤC',
+      KILL: 'DỪNG',
+      DOI_HUONG: 'ĐỔI HƯỚNG',
+    };
+    console.log(`Cổng 25/12 · ${result.start} → ${result.end} (hôm nay ${result.today})`);
+    console.log(
+      `Người xem khác nhau ${result.viewers} · quay lại ${result.returners} ` +
+        `(${percentText(result.returnRate)}) · đang chờ ${result.pending}`,
+    );
+    console.log(`Đăng ký nhận tin ${result.signups}`);
+    console.log(
+      `Kết luận: ${verdictLabel[result.verdict] ?? result.verdict} ` +
+        `(ngưỡng: ≥ ${result.thresholds.minViewers} người xem; quay lại ≥ ` +
+        `${percentText(result.thresholds.continueReturnRate)} + ${result.thresholds.continueSignups} đăng ký → tiếp; ` +
+        `quay lại < ${percentText(result.thresholds.killReturnRate)} + < ${result.thresholds.killSignups} đăng ký → dừng)`,
+    );
+    for (const day of result.daily) {
+      console.log(
+        `  ${day.day}  xem ${day.views}/${day.viewers}  mới ${day.newViewers}  ` +
+          `quay lại ${day.returners}  đăng ký ${day.signups}`,
+      );
+    }
+    const refs = Object.entries(result.byRef);
+    if (refs.length > 0) {
+      console.log(`Theo mã giới thiệu: ${refs.map(([ref, n]) => `${ref} ${n}`).join(' · ')}`);
+    }
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -1727,6 +1783,10 @@ async function main(): Promise<void> {
   }
   if (command === 'metrics') {
     commandMetrics();
+    return;
+  }
+  if (command === 'gate') {
+    commandGate(argv);
     return;
   }
   if (command === 'import-data') {

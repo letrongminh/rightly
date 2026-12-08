@@ -3225,3 +3225,168 @@ html.signed-in .more.open {
 .item.framed:not(.tile) {
   border-radius: 0;
 }
+
+/* Nhận tin mỗi ngày (012_do_cong): nền tối mặc định, viền vuông 1px, accent cam. */
+.sub-slot {
+  margin: 18px 0 8px;
+}
+.sub-block {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.sub-block-compact {
+  padding: 10px 14px;
+}
+.sub-form {
+  display: grid;
+  grid-template-columns: auto auto minmax(170px, 1fr) minmax(230px, 1.2fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+}
+.sub-title {
+  margin: 0;
+  font-family: var(--f-title);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.sub-channels {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+}
+.sub-channel {
+  position: relative;
+  cursor: pointer;
+}
+.sub-channel input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sub-channel span {
+  display: block;
+  padding: 7px 12px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-right: 1px solid var(--line-strong);
+}
+.sub-channel:last-child span {
+  border-right: 0;
+}
+.sub-channel input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.sub-channel input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sub-field {
+  min-width: 0;
+}
+.sub-input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+}
+.sub-input:focus {
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+}
+.sub-consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.sub-consent input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+.sub-submit {
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sub-submit:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.sub-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.sub-hp,
+.sub-visually-hidden {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.sub-msg {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.sub-msg-error {
+  color: var(--bad);
+}
+.sub-msg-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.sub-compact {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.sub-confirm {
+  margin: 18px 0;
+}
+.sub-confirm .sub-submit {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .sub-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sub-channels {
+    align-self: flex-start;
+  }
+  .sub-submit {
+    width: 100%;
+  }
+}

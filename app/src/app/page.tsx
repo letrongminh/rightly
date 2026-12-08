@@ -4,6 +4,7 @@ import { TileGrid } from './components/Item.tsx';
 import { latestClosedIssue, loadSnapshot } from '../reader/data.ts';
 import { byLatest, cardDate, sortByWorth, topicIndex, worthCounts } from '../reader/browse.ts';
 import { LANE_LABELS, LANE_ORDER, formatDate, laneClass, laneLabel, tagLabel } from '../reader/format.ts';
+import { subscribeFormHtml } from '../reader/subscribe-form.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,8 @@ export default async function RadarPage({
   const activeTopic = readParam(query.topic);
   const sort = readParam(query.sap) === 'dang-doc' ? 'dang-doc' : null;
   const list = readParam(query.xem) === 'list';
+  const refParam = readParam(query.ref);
+  const subscribeRef = refParam && /^[A-Za-z0-9_-]{4,32}$/.test(refParam) ? refParam : null;
   const pageNo = Math.max(1, Math.min(1000, Number.parseInt(readParam(query.trang) ?? '1', 10) || 1));
   const current = {
     sap: sort,
@@ -90,6 +93,13 @@ export default async function RadarPage({
     year: 'numeric',
   }).format(now);
 
+  const subscribeSlot = (
+    <div
+      className="sub-slot"
+      dangerouslySetInnerHTML={{ __html: subscribeFormHtml({ ref: subscribeRef }) }}
+    />
+  );
+
   return (
     <main className="wrap wide radar" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
       <header className="page-hero">
@@ -110,12 +120,18 @@ export default async function RadarPage({
 
       {all.length === 0 ? (
         snapshot.hidden.length > 0 ? (
-          <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
+          <>
+            <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
+            {subscribeSlot}
+          </>
         ) : (
-          <div className="empty">
-            <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
-            {latest ? <a href={`/b/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
-          </div>
+          <>
+            <div className="empty">
+              <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
+              {latest ? <a href={`/b/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
+            </div>
+            {subscribeSlot}
+          </>
         )
       ) : (
         <>
@@ -144,6 +160,8 @@ export default async function RadarPage({
               </a>
             </div>
           </div>
+
+          {subscribeSlot}
 
           <div className="filter-row" aria-label="Lọc">
             <span className="filter-label">Lọc</span>

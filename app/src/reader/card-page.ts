@@ -4,6 +4,8 @@ import type { CardView, SourceRecordRow, SourceRowView } from './data.ts';
 import { cardRecords, nextReads } from './browse.ts';
 import { avatarTone, entityInitials, escapeHtml, formatDate, isoOrEmpty, laneClass, laneLabel, clipWords } from './format.ts';
 import { THEME_INIT_SCRIPT, bottomNavHtml, cookieBannerHtml, footerHtml, headerHtml } from './chrome.ts';
+import { REF_PATTERN } from './beacon.ts';
+import { subscribeFormHtml } from './subscribe-form.ts';
 
 /**
  * Trang `/t/<card>`. Dựng bằng route handler để trả đúng HTTP 410 cho thẻ đã
@@ -105,6 +107,7 @@ interface DetailInput {
   records: SourceRecordRow[];
   next: CardView[];
   sourceMap: Map<string, SourceRowView>;
+  subscribeRef: string | null;
 }
 
 /** Phần thân một tin dạng bài, dùng chung cho trang `/t` và ngăn chi tiết (`?manh=1`). */
@@ -125,6 +128,7 @@ ${entityRowHtml(card)}
 ${insight}
 ${quote}
 ${sourcesHtml(card, input.records, input.sourceMap)}
+${subscribeFormHtml({ ref: input.subscribeRef })}
 ${actionsHtml(card)}
 </article>
 ${nextReadsHtml(input.next)}`;
@@ -240,11 +244,13 @@ export function handleCardRequest(
     );
   }
 
+  const refParam = url.searchParams.get('ref') ?? '';
   const input: DetailInput = {
     card,
     records: cardRecords(db, card),
     next: nextReads(snapshot, card),
     sourceMap: snapshot.sourceMap,
+    subscribeRef: REF_PATTERN.test(refParam) ? refParam : null,
   };
   if (partial) return htmlResponse(detailFragment(input), 200, security);
   const sourceIndexPublic = card.sourceIds.every(

@@ -1,19 +1,27 @@
 import type { Db } from '../db/connect.ts';
 import { verifyReaderCode } from '../readers/signing.ts';
+import { SESSION_COOKIE, readerOfSession } from './session.ts';
 
 /**
- * Beacon đo đọc (kien-truc/07 §6.4).
+ * Beacon đo đọc (kien-truc/07 §6.4) và đếm người quay lại (012_do_cong).
  *
  * Trang công khai không ghi gì lúc dựng. Script nhỏ gửi POST sau khi trang
  * hiện thật ≥ 5 giây, tab đang xem. Máy chủ:
  *  - bỏ qua HEAD và User-Agent bot/prefetch (không ghi, không đếm);
  *  - chỉ ghi `anon_id` khi cookie đồng ý D8 = "yes" và có cookie `anon_id`;
  *  - kiểm mã `r` bằng `verifyReaderCode` → `invitee_id`;
+ *  - kind `visit`: KHÔNG ghi `read_event`, ghi `visit_day` (người đã đồng ý
+ *    hoặc đã đăng nhập) và `visit_count_day` (mọi lượt xem, không định danh);
  *  - DB bận/lỗi thì bỏ qua và đếm, không bao giờ làm hỏng phản hồi.
  */
 
-export const BEACON_KINDS = ['issue_open', 'card_open', 'card_click_out'] as const;
+/** Các kind ghi `read_event`; `visit` đi đường riêng (hai bảng của 012). */
+export const READ_KINDS = ['issue_open', 'card_open', 'card_click_out'] as const;
+export const BEACON_KINDS = [...READ_KINDS, 'visit'] as const;
 export type BeaconKind = (typeof BEACON_KINDS)[number];
+
+/** Mã `ref` của link chia sẻ: 4–32 ký tự chữ, số, gạch dưới/gạch ngang. */
+export const REF_PATTERN = /^[A-Za-z0-9_-]{4,32}$/;
 
 const BOT_USER_AGENT =
   /bot|crawl|spider|slurp|facebookexternalhit|embedly|quora link preview|pinterest|slack|telegram|whatsapp|discord|twitter|linkedin|preview|headless|phantom|selenium|lighthouse|pingdom|uptime|monitor|feedfetcher|google-inspectiontool|applebot/i;
@@ -69,6 +77,8 @@ export interface BeaconInput {
   cardId: number | null;
   readerCode: string | null;
   anonId: string | null;
+  /** Mã giới thiệu trên URL `?ref=…`, chỉ giữ khi đúng dạng. */
+  ref: string | null;
 }
 
 export function parseBeaconBody(raw: string): BeaconInput | null {
@@ -93,6 +103,7 @@ export function parseBeaconBody(raw: string): BeaconInput | null {
     cardId: toInt(body.cardId),
     readerCode: typeof body.r === 'string' && body.r.length > 0 && body.r.length <= 512 ? body.r : null,
     anonId: null,
+    ref: typeof body.ref === 'string' && REF_PATTERN.test(body.ref) ? body.ref : null,
   };
 }
 
@@ -127,6 +138,61 @@ export function recordReadEvent(db: Db, input: BeaconInput): boolean {
   }
 }
 
+/** Ngày VN (UTC+7) dạng YYYY-MM-DD của một mốc thời gian. */
+export function vnDayOf(date: Date): string {
+  return new Date(date.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export interface VisitInput {
+  /** `a:<anon_id>` khi đã đồng ý, `r:<reader_id>` khi đăng nhập, null khi chỉ đếm gộp. */
+  visitorKey: string | null;
+  refCode: string | null;
+  now?: Date;
+}
+
+/**
+ * Ghi một lượt xem: luôn +1 `visit_count_day` (không định danh), và ghi
+ * `visit_day` khi có visitorKey. Cùng người cùng ngày chỉ một dòng. Lỗi bị nuốt
+ * và đếm như `recordReadEvent`. Trả true khi đã ghi.
+ */
+export function recordVisit(db: Db, input: VisitInput): boolean {
+  const now = input.now ?? new Date();
+  const day = vnDayOf(now);
+  try {
+    db.transaction(() => {
+      db.prepare(
+        `INSERT INTO visit_count_day (day, views) VALUES (?, 1)
+         ON CONFLICT(day) DO UPDATE SET views = views + 1`,
+      ).run(day);
+      if (input.visitorKey) {
+        db.prepare(
+          `INSERT INTO visit_day (visitor_key, day, first_seen_at, ref_code)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(visitor_key, day) DO NOTHING`,
+        ).run(input.visitorKey, day, now.toISOString(), input.refCode);
+      }
+    })();
+    recordedWrites += 1;
+    return true;
+  } catch {
+    skippedWrites += 1;
+    return false;
+  }
+}
+
+/**
+ * Mã người xem cho một yêu cầu: người đăng nhập dùng `r:<id>`, còn lại dùng
+ * `a:<anon_id>` khi cookie đồng ý = yes. CPO không vào `visit_day` (null) nhưng
+ * vẫn được đếm vào `visit_count_day`.
+ */
+export function visitorKeyOf(db: Db, request: Request, now = new Date()): string | null {
+  const cookie = request.headers.get('cookie');
+  const reader = readerOfSession(db, cookieValue(cookie, SESSION_COOKIE), now);
+  if (reader) return reader.isCpo ? null : `r:${reader.id}`;
+  const anon = anonIdFromCookies(cookie);
+  return anon ? `a:${anon}` : null;
+}
+
 function noContent(): Response {
   return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 }
@@ -144,8 +210,16 @@ export async function handleBeacon(db: Db, request: Request): Promise<Response> 
   }
   const body = parseBeaconBody(raw);
   if (!body) return noContent();
+  const now = new Date();
   body.anonId = anonIdFromCookies(request.headers.get('cookie'));
-  const inserted = recordReadEvent(db, body);
+  const inserted =
+    body.kind === 'visit'
+      ? recordVisit(db, {
+          visitorKey: visitorKeyOf(db, request, now),
+          refCode: body.ref,
+          now,
+        })
+      : recordReadEvent(db, body);
   return new Response(null, {
     status: 204,
     headers: {

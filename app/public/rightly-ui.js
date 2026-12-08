@@ -502,6 +502,8 @@
 
   var params = new URLSearchParams(location.search);
   var readerCode = params.get('r');
+  var refParam = params.get('ref');
+  var refCode = refParam && /^[A-Za-z0-9_-]{4,32}$/.test(refParam) ? refParam : undefined;
 
   function numberOrUndefined(value) {
     if (value === null || value === undefined || value === '') return undefined;
@@ -516,6 +518,7 @@
       cardId: numberOrUndefined(cardId),
       issueNo: numberOrUndefined(main ? main.getAttribute('data-issue') : null),
       r: readerCode || undefined,
+      ref: refCode,
     };
     var bodyText = JSON.stringify(payload);
     try {
@@ -566,6 +569,33 @@
   });
 
   armOpen();
+
+  /* Lượt xem: mỗi lần tải trang, ở MỌI trang, cùng luật 5 giây + tab đang xem. */
+  var visitSent = false;
+  var visitTimer = null;
+
+  function armVisit() {
+    if (visitSent || visitTimer || document.visibilityState !== 'visible') return;
+    visitTimer = setTimeout(function () {
+      visitTimer = null;
+      visitSent = true;
+      beacon('visit', null);
+    }, 5000);
+  }
+
+  function disarmVisit() {
+    if (visitTimer) {
+      clearTimeout(visitTimer);
+      visitTimer = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') armVisit();
+    else if (!visitSent) disarmVisit();
+  });
+
+  armVisit();
 
   document.addEventListener(
     'click',
@@ -1078,4 +1108,113 @@
       }
     }
   });
+
+  /* ---------- form Nhận tin mỗi ngày (012_do_cong) ---------- */
+
+  var subBlock = document.querySelector('[data-subscribe]');
+  var subForm = subBlock ? subBlock.querySelector('[data-sub-form]') : null;
+
+  function subSetMessage(text, isError) {
+    if (!subBlock) return;
+    var box = subBlock.querySelector('[data-sub-msg]');
+    if (!box) return;
+    box.textContent = text;
+    box.className = isError ? 'sub-msg sub-msg-error' : 'sub-msg';
+    box.hidden = false;
+  }
+
+  function subReplaceWithCompact() {
+    if (!subBlock) return;
+    subBlock.className = 'sub-block sub-block-compact';
+    subBlock.innerHTML =
+      '<p class="sub-compact">Đã đăng ký nhận tin <span aria-hidden="true">·</span> <a href="/nhan-tin/huy">Huỷ</a></p>';
+  }
+
+  if (subBlock && window.fetch) {
+    fetch('/api/nhan-tin', {
+      headers: { accept: 'application/json' },
+      credentials: 'same-origin',
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (state) {
+        if (state && state.subscribed) subReplaceWithCompact();
+      })
+      .catch(function () {});
+  }
+
+  if (subForm) {
+    var addressInput = subForm.querySelector('[data-sub-address]');
+    var channelInputs = subForm.querySelectorAll('input[name="channel"]');
+
+    function paintChannel() {
+      var channel = 'email';
+      Array.prototype.forEach.call(channelInputs, function (input) {
+        if (input.checked) channel = input.value;
+      });
+      if (!addressInput) return;
+      if (channel === 'telegram') {
+        addressInput.setAttribute('inputmode', 'text');
+        addressInput.setAttribute('autocomplete', 'off');
+        addressInput.setAttribute('placeholder', '@ten_telegram');
+      } else {
+        addressInput.setAttribute('inputmode', 'email');
+        addressInput.setAttribute('autocomplete', 'email');
+        addressInput.setAttribute('placeholder', 'email@example.com');
+      }
+    }
+
+    Array.prototype.forEach.call(channelInputs, function (input) {
+      input.addEventListener('change', paintChannel);
+    });
+    paintChannel();
+
+    subForm.addEventListener('submit', function (event) {
+      if (!window.fetch || !window.FormData) return;
+      event.preventDefault();
+      var data = new FormData(subForm);
+      if (!data.get('ref') && refCode) data.set('ref', refCode);
+      fetch('/api/nhan-tin', {
+        method: 'POST',
+        headers: { accept: 'application/json', 'x-rightly-fetch': '1' },
+        credentials: 'same-origin',
+        body: data,
+      })
+        .then(function (response) {
+          return response.json().then(function (body) {
+            return { ok: response.ok, body: body };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.body || result.body.ok !== true) {
+            var message =
+              result.body && result.body.error ? result.body.error : 'Chưa gửi được. Thử lại.';
+            subSetMessage(message, true);
+            return;
+          }
+          subForm.hidden = true;
+          if (!subBlock) return;
+          var old = subBlock.querySelector('[data-sub-msg]');
+          if (old) old.remove();
+          var confirm = document.createElement('p');
+          confirm.className = 'sub-msg';
+          confirm.textContent = result.body.message || 'Đã ghi nhận.';
+          subBlock.appendChild(confirm);
+          if (result.body.cancelUrl) {
+            var note = document.createElement('p');
+            note.className = 'sub-msg-note';
+            note.appendChild(document.createTextNode('Lưu link huỷ để dùng sau: '));
+            var link = document.createElement('a');
+            link.href = result.body.cancelUrl;
+            link.textContent = result.body.cancelUrl;
+            note.appendChild(link);
+            subBlock.appendChild(note);
+          }
+        })
+        .catch(function () {
+          subSetMessage('Không gửi được. Kiểm tra kết nối rồi thử lại.', true);
+        });
+    });
+  }
 })();

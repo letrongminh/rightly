@@ -22,9 +22,10 @@ export default function PrivacyPage() {
           không. Không ghi nội dung bạn đọc, không dựng hồ sơ quảng cáo, không bán dữ liệu.
         </p>
         <p>
-          Khách chưa đăng nhập: mặc định chỉ đếm gộp. Nếu bạn bấm <strong>Đồng ý</strong> ở banner
-          cookie, RIGHTLY đặt một mã ngẫu nhiên (<code>anon_id</code>) để đếm lượt đọc của cùng một
-          trình duyệt. Không đồng ý thì các dòng đo vẫn được ghi nhưng không có mã trình duyệt.
+          Khách chưa đăng nhập: mặc định chỉ đếm gộp số lượt xem. Nếu bấm <strong>Đồng ý</strong> ở
+          banner cookie, RIGHTLY đặt một mã ngẫu nhiên (<code>anon_id</code>) và đếm ngày bạn quay
+          lại bằng mã ẩn danh đó, chỉ để tính tỷ lệ người quay lại. Không đồng ý thì RIGHTLY chỉ đếm
+          gộp số lượt xem, không có mã trình duyệt.
         </p>
 
         <h2>Cookie RIGHTLY đặt</h2>
@@ -34,6 +35,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <code>anon_id</code>: mã ngẫu nhiên cho trình duyệt đã đồng ý, giữ 90 ngày.
+          </li>
+          <li>
+            <code>rightly_sub</code>: mã huỷ đăng ký nhận tin của trình duyệt này, giữ 400 ngày;
+            máy chủ chỉ giữ bản băm.
           </li>
           <li>
             <code>rightly-theme</code>: chế độ sáng/tối bạn chọn, lưu trong trình duyệt (localStorage).
@@ -67,6 +72,9 @@ export default function PrivacyPage() {
           </li>
           <li>Bản sao lưu Litestream: 30 ngày.</li>
         </ul>
+
+        <h2>Nhận tin mỗi ngày</h2>
+        <p>Địa chỉ email hoặc tên Telegram nhận tin chỉ dùng để gửi tin. Huỷ nhận tin là xoá địa chỉ.</p>
 
         <h2>Xoá dữ liệu</h2>
         <p>
