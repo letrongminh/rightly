@@ -14,7 +14,7 @@ import { insertAudit } from '../db/repo.ts';
  * biết phải trả thẻ nào về sản phẩm.
  */
 
-export type ParentRule = 'prefix' | 'quote' | 'manual';
+export type ParentRule = 'prefix' | 'quote' | 'manual' | 'knowledge' | 'knowledge+web';
 
 export interface ParentDecisionInput {
   productId: string;

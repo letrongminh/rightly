@@ -52,6 +52,8 @@ export interface PipelineDeps {
   log?: (message: string) => void;
   /** Chỉ test: bỏ qua khoá worker. */
   skipLock?: boolean;
+  /** Sau mỗi lượt chọn: gộp sản phẩm về công ty mẹ (worker truyền vào; test bỏ trống). */
+  afterSelect?: (runId: string) => Promise<void>;
   workerId?: string;
   ownerToken?: string;
 }
@@ -235,6 +237,7 @@ export async function runPipeline(db: Db, deps: PipelineDeps): Promise<PipelineR
           );
           stats.runs += 1;
           stats.selected += selected.selected.length;
+          if (deps.afterSelect) await deps.afterSelect(run.id);
           stats.tokens += selected.tokensIn + selected.tokensOut;
           if (selected.stoppedReason === 'llm_error') {
             stats.errors.push(`chọn ${run.id}: LLM lỗi, dừng các lần chạy sau của nguồn`);

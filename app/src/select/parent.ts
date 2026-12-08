@@ -292,16 +292,16 @@ export function decideParent(
 export function entityRecordTexts(db: Db, entityId: string, limit = 10): RecordText[] {
   const rows = db
     .prepare(
-      `SELECT r.title AS title, r.text AS text
-         FROM card c
-         JOIN source_record r ON r.record_id IN (
-           SELECT value FROM json_each(c.record_ids_json)
-         )
-        WHERE c.entity_id = ? AND c.status = 'published'
-        ORDER BY c.id DESC
+      // Cả tin đã đăng lẫn đề xuất (đang chờ, đang hoãn): tầng hiểu biết cần ngữ cảnh
+      // để phân biệt trùng tên ("Coral" startup ≠ Coral của Google) kể cả khi tin chưa đăng.
+      `SELECT DISTINCT r.title AS title, r.text AS text
+         FROM selection_proposal sp
+         JOIN source_record r ON r.record_id IN (SELECT value FROM json_each(sp.record_ids_json))
+        WHERE sp.entity_id = ? OR sp.product_entity_id = ?
+        ORDER BY sp.id DESC
         LIMIT ?`,
     )
-    .all(entityId, limit) as RecordText[];
+    .all(entityId, entityId, limit) as RecordText[];
   return rows;
 }
 

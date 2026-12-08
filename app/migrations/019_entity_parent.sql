@@ -20,6 +20,9 @@ ALTER TABLE entity ADD COLUMN parent_rule TEXT NULL;
 ALTER TABLE entity ADD COLUMN parent_evidence TEXT NULL;
 ALTER TABLE entity ADD COLUMN parent_decided_by TEXT NULL;
 ALTER TABLE entity ADD COLUMN parent_decided_at TEXT NULL;
+-- Lần cuối tầng hiểu biết (LLM + kiểm web) đã xét thực thể này; NULL = chưa xét.
+-- Mỗi thực thể chỉ hỏi LLM một lần; luật `knowledge` (chưa kiểm web) được kiểm lại.
+ALTER TABLE entity ADD COLUMN parent_checked_at TEXT NULL;
 
 CREATE INDEX idx_entity_parent ON entity (parent_id);
 

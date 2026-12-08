@@ -54,7 +54,8 @@ import { sendIssue } from '../readers/issue.ts';
 import { computeMetrics } from '../metrics/metrics.ts';
 import { computeGate, vnDayOf } from '../metrics/gate.ts';
 import { createFakeDescribeLlm, describeCompany, FAKE_DESCRIBE_MODEL, listDescribeTargets } from '../company/describe.ts';
-import { runEntityParents } from '../company/parents-run.ts';
+import { parentPassForRun, recheckKnowledgeParents, runEntityParents } from '../company/parents-run.ts';
+import type { KnowledgeDeps } from '../company/knowledge.ts';
 import { setEntityParent, splitEntityFromParent } from '../company/lineage.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
@@ -263,6 +264,35 @@ function dataDir(): string {
 }
 
 /** Runner `select` cho worker: LLM thật theo `cfg.select.model`, báo lỗi kiểu Telegram khô. */function makeSelectRunner(
+  db: ReturnType<typeof openPrepared>,
+  cfg: WorkerConfig,
+): ReturnType<typeof createSelectRunner> {
+  const inner = makeBaseSelectRunner(db, cfg);
+  // Sau mỗi lượt chọn: gộp sản phẩm về công ty mẹ (luật tên, câu nguồn, hiểu biết + web).
+  // Lỗi ở bước này không làm hỏng việc chọn tin.
+  return async (runDb, input) => {
+    const result = await inner(runDb, input);
+    if (input.runId) await afterSelectParents(runDb, input.runId);
+    return result;
+  };
+}
+
+async function afterSelectParents(db: ReturnType<typeof openPrepared>, runId: string): Promise<void> {
+  try {
+    const report = await parentPassForRun(db, runId, {
+      now: new Date(),
+      configRoot: join(REPO_ROOT, 'config', 'sources'),
+      knowledge: makeKnowledgeDeps(false, (message) => console.error(message)),
+    });
+    for (const row of report.merged) {
+      console.error(`[entity] ${row.product} → ${row.parent} (${row.rule})`);
+    }
+  } catch (error) {
+    console.error(`[entity] lỗi gộp công ty mẹ sau lượt ${runId}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+function makeBaseSelectRunner(
   db: ReturnType<typeof openPrepared>,
   cfg: WorkerConfig,
 ): ReturnType<typeof createSelectRunner> {
@@ -1866,6 +1896,7 @@ async function commandPipeline(argv: string[]): Promise<void> {
     }
     const result = await runPipeline(db, {
       selectLlm: fake ? createFakeLlm() : createFptLlm(cfg.select.model),
+      afterSelect: fake ? undefined : (runId: string) => afterSelectParents(db, runId),
       publish: {
         llm: fake ? createFakeComposeLlm() : createRoleLlm('writer'),
         auditorLlm: fake ? createFakeComposeLlm() : createRoleLlm('auditor'),
@@ -2070,7 +2101,21 @@ async function commandCompanyDescribe(argv: string[]): Promise<void> {
  * `worker entity split <sản_phẩm> --by <tên>` — tách lại.
  * `worker entity set-parent <sản_phẩm> <công_ty> --by <tên> [--evidence "…"]` — gộp tay.
  */
-function commandEntity(argv: string[]): void {
+/**
+ * Tầng hiểu biết cho việc gộp sản phẩm về công ty mẹ: LLM vai Viết + kiểm web.
+ * `fake`: LLM giả luôn trả "không phải sản phẩm" (chạy thử không gọi mạng LLM).
+ */
+export function makeKnowledgeDeps(fake: boolean, log: (message: string) => void): KnowledgeDeps {
+  const llm = fake
+    ? async () => ({ text: '{"is_product":false,"parent":null,"parent_domain":null}', model: 'fake' })
+    : async (prompt: string) => {
+        const result = await createRoleLlm('writer')(prompt, { temperature: 0, maxTokens: 200 });
+        return { text: result.text, model: roleSpec('writer').model };
+      };
+  return { llm, log };
+}
+
+async function commandEntity(argv: string[]): Promise<void> {
   const { dbPath, configPath } = paths();
   const db = openPrepared(dbPath);
   try {
@@ -2079,12 +2124,24 @@ function commandEntity(argv: string[]): void {
       const apply = flag(argv, 'apply');
       const dry = flag(argv, 'dry');
       if (!apply && !dry) {
-        throw new Error('Dùng: worker entity parents --dry | --apply');
+        throw new Error('Dùng: worker entity parents --dry | --apply [--recheck] [--no-knowledge] [--fake]');
       }
-      const report = runEntityParents(db, {
+      const useKnowledge = !flag(argv, 'no-knowledge');
+      const knowledge = useKnowledge ? makeKnowledgeDeps(flag(argv, 'fake'), (message) => console.log(message)) : undefined;
+      if (flag(argv, 'recheck')) {
+        const rows = await recheckKnowledgeParents(db, { now: new Date(), knowledge: knowledge ?? {}, apply });
+        console.log(`[entity parents --recheck] ${rows.length} lần gộp theo hiểu biết chưa kiểm web`);
+        for (const row of rows) console.log(`  ${row.productId} → ${row.parentId}: ${row.outcome} — ${row.detail}`);
+        return;
+      }
+      if (useKnowledge && !flag(argv, 'fake')) {
+        console.error(`[entity] tầng hiểu biết: gọi LLM thật (${roleSpec('writer').model}) + kiểm web; --no-knowledge để tắt`);
+      }
+      const report = await runEntityParents(db, {
         apply,
         now: new Date(),
         configRoot: join(REPO_ROOT, 'config', 'sources'),
+        knowledge,
       });
       const total = report.merged.length + report.kept.length;
       console.log(
@@ -2231,7 +2288,7 @@ async function main(): Promise<void> {
     throw new Error('Dùng: worker company describe <entity_id> [--url <trang>] | --all [--fake] [--dry]');
   }
   if (command === 'entity') {
-    commandEntity(argv);
+    await commandEntity(argv);
     return;
   }
   if (command === 'issue') {
