@@ -34,6 +34,7 @@
 | [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) | Đặc tả worker đang chạy: DB, hàng đợi, ngân sách, cổng pháp lý, vòng đời dữ liệu (code trỏ tới các mục của nó) |
 | [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md) | Lát B: app đọc, số mỗi ngày, tự đăng |
 | [`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) | Dây chuyền nội dung: template, LLM viết, bộ kiểm, cách viết học AlphaSignal (§12) |
+| [`Operation_Instructions.md`](Operation_Instructions.md) | Hướng dẫn chạy app trên localhost: mở app, lệnh, dữ liệu, lỗi hay gặp |
 | [`deploy/local/run.sh`](deploy/local/run.sh) | Chạy app trên localhost (build, web, worker, dừng); DB `data/local/rightly.db`. Bản demo trên linux-box đã huỷ 08/12/2026 |
 
 ## Bằng chứng: `research/`
