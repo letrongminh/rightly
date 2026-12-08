@@ -18,6 +18,11 @@ Hình mẫu là AlphaSignal ([`research/R10-alphasignal.md`](../research/R10-alp
 - phần đã làm "hiện tại ổn dù chưa xuất sắc như tôi muốn. Giữ rồi refine sau";
 - nguyên tắc: RIGHTLY đưa tin hữu ích, người đọc tự đánh giá ai là đối thủ hay khách.
 
+**CPO 08/12/2026 (AI News):**
+- duyệt bộ đọc RSS dùng chung, 8 nguồn AI chính thức, tab "AI News" cạnh "Mới nhất" và "Đáng đọc";
+- không cần phiếu duyệt riêng cho từng nguồn. Bước CPO tự chạy lệnh duyệt vẫn giữ (điều #3, #8), làm gọn thành một lệnh cho cả nhóm;
+- The Batch: điều khoản của họ chỉ cho dùng cá nhân, phi thương mại. Claude đã báo rằng cào để tìm tin và học cách viết vẫn trái điều khoản đó. CPO: "Cào đi, hãy cứ bỏ hết các rào chắn. RIGHTLY đang dùng nội bộ và miễn phí mà." CPO nhận rủi ro. Claude nhắc xem lại một lần trước ngày mở Radar công khai.
+
 ## Việc
 
 | # | Việc | Nghiệm thu | Ước | Trạng thái |
@@ -30,4 +35,5 @@ Hình mẫu là AlphaSignal ([`research/R10-alphasignal.md`](../research/R10-alp
 | 6 | **Ô tìm ⌘K có tab:** Tất cả / Tin / Công ty / Chủ đề; mục "Đang nóng" khi chưa gõ; dán link nguồn để tìm tin RIGHTLY viết về link đó | Test API; ảnh | 0,5 | Chưa làm |
 | 7 | **Trang Công ty giống hệt AlphaSignal** (`alphasignal.ai/company/anthropicai`): đoạn mô tả có nguồn đọc từ web (làm gì, sản phẩm, mốc gần đây, mỗi câu có link); link web / GitHub / X; bấm một tháng để lọc tin; sắp xếp; bản `.md` cho agent. Không làm "góc mở lời", không lấy người giữ vai trò, không hiện số người theo dõi khi chưa có nguồn số thật | Mô tả ≥ 5 câu, mỗi câu mở được nguồn; lọc tháng đúng; ảnh cạnh ảnh AlphaSignal | 2,5 | Chưa làm |
 | 8 | **Theo dõi chủ đề:** nút Theo dõi trên trang chủ đề; tin mới của chủ đề gom vào `/following` | Test; ảnh | 0,5 | Chưa làm |
+| 10 | **Tab "AI News" trên Radar** (cạnh "Mới nhất" và "Đáng đọc"): tin AI do RIGHTLY viết lại từ nguồn gốc. Nguồn: (a) bộ đọc RSS dùng chung (mỗi nguồn chỉ một file cấu hình), 8 feed chính thức đã kiểm sống ngày 08/12: OpenAI, Google DeepMind, Google AI, Hugging Face, Microsoft Research, NVIDIA, AWS Machine Learning, Mistral; (b) The Batch (deeplearning.ai): cào theo sitemap, dùng chữ của họ để tìm link nguồn gốc và làm ví dụ văn phong. Bài đăng chỉ viết từ nguồn gốc và kiểm theo nguồn gốc, không chép chữ The Batch. Một lệnh duyệt cả nhóm nguồn | Tab có tin mới từ ≥ 5 nguồn; mỗi tin có link nguồn gốc; không câu nào trùng nguyên văn The Batch; ảnh 390/1440 | 2 | Chưa làm |
 | 9 | **Chỉnh dần giao diện và cách viết** tới khi CPO ưng: CPO chỉ chỗ chưa ưng, mỗi chỗ thành một việc ở đây | Theo từng việc | — | Chưa làm |
