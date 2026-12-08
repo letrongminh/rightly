@@ -24,6 +24,7 @@ export const SECTIONS: TemplateSection[] = [
   'lead',
   'item',
   'issue_intro',
+  'issue_brief',
   'noi_ca_nhan',
   'verifier',
 ];

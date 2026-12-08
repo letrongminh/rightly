@@ -1,13 +1,13 @@
 {
-  "version": "template_active@2026-12-07",
+  "version": "template_active@2026-12-08",
   "active": {
     "id": "radar",
-    "version": 6,
-    "hash": "31da484e05cf801f0e2991861340db403b507e88d3afbb4545d89b1e4a3f0336",
+    "version": 7,
+    "hash": "c035c1c1c68e484e2e6eced868cac089fedaa4102056cdc8c3b7d559de6efc9c",
     "previous": {
       "id": "radar",
-      "version": 5,
-      "hash": "e61dc3bbd749de95b3f86e9f2b7f56f8f9b27283f50c6facb60cd39d06c8d1b0"
+      "version": 6,
+      "hash": "31da484e05cf801f0e2991861340db403b507e88d3afbb4545d89b1e4a3f0336"
     }
   },
   "pointers": [

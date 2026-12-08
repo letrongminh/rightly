@@ -5,6 +5,7 @@ import { Item } from '../../components/Item.tsx';
 import {
   buildCardViews,
   getClosedIssue,
+  issueBriefView,
   issueCardRows,
   loadSnapshot,
   removedIssueCards,
@@ -34,6 +35,10 @@ export default async function IssuePage({ params }: IssuePageProps) {
   const issue = getClosedIssue(db, issueNo);
   if (!issue) notFound();
 
+  const brief = issueBriefView(db, issue);
+  const opening = brief.opening;
+  const claim = brief.title && brief.title.trim().length > 0 ? brief.title : null;
+
   const snapshot = loadSnapshot(db);
   const { cards } = buildCardViews(db, issueCardRows(db, issueNo), snapshot.sources);
   const visible = cards.filter((card) => snapshot.visible.some((item) => item.id === card.id));
@@ -56,10 +61,27 @@ export default async function IssuePage({ params }: IssuePageProps) {
   return (
     <main className="wrap" data-page="issue" data-issue={issueNo}>
       <div className="issue-head">
-        <h1>RIGHTLY Radar — Số {issueNo}</h1>
-        <span className="day">{formatVnDay(issue.day_vn)}</span>
+        <h1 className={claim ? 'issue-claim' : undefined}>
+          {claim ?? `RIGHTLY Radar — Số ${issueNo}`}
+        </h1>
+        <span className="day">
+          Số {issueNo} · {formatVnDay(issue.day_vn)}
+        </span>
       </div>
-      {issue.intro_vi ? <p className="issue-intro">{issue.intro_vi}</p> : null}
+      {opening.length > 0 ? (
+        <p className="issue-opening">
+          {opening.map((sentence, index) => (
+            <span
+              key={`${sentence.kind}-${index}`}
+              className={sentence.kind === 'pattern' ? 'issue-pattern' : undefined}
+            >
+              {sentence.text}{' '}
+            </span>
+          ))}
+        </p>
+      ) : issue.intro_vi ? (
+        <p className="issue-intro">{issue.intro_vi}</p>
+      ) : null}
 
       {lead ? (
         <div className="feed" style={{ marginTop: 12 }}>

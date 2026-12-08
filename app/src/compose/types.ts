@@ -48,7 +48,7 @@ export interface TypedField {
   iso?: string;
 }
 
-export type TemplateSection = 'lead' | 'item' | 'issue_intro' | 'noi_ca_nhan' | 'verifier';
+export type TemplateSection = 'lead' | 'item' | 'issue_intro' | 'issue_brief' | 'noi_ca_nhan' | 'verifier';
 /** Năm vai nội dung gắn với template; `select` là vai kỹ thuật, không thuộc template. */
 export type ContentRoleName = 'writer' | 'editor' | 'auditor' | 'publisher' | 'manager';
 

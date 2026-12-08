@@ -1,0 +1,50 @@
+OK
+- # radar@6
++ # radar@7
+  voice: prd/00-brand.md §6.2; nhận định mở bằng chi tiết thật của tin (B1d2 template v2); v6 học cách viết của AlphaSignal (research/R10, kien-truc/07 §9): tiêu đề có chi tiết cụ thể, tóm tắt gói 2–3 chi tiết, nhận định là điều tin này mở ra.
+  base.rules:
+  - Chỉ dùng số và tên có trong DATA; số/ngày phải trỏ value_refs vào trường số/ngày có kiểu của bản ghi.
+  - Tiêu đề: chủ ngữ là thực thể, động từ là sự kiện nguồn nói.
+  - Số trong tiêu đề phải xuất hiện ở một câu tóm tắt đã đạt kiểm chéo; tên trong tiêu đề phải là thực thể của tin hoặc có nguyên văn trong nguồn.
+  - Tóm tắt chỉ nói lại điều nguồn nói; không thêm sự kiện mới.
+  - Nhận định phải trả lời: điều này đổi gì cho người đọc (người làm sản phẩm AI/automation): cơ hội, rủi ro, chi phí hay lựa chọn nào thay đổi. Mở câu bằng điều cụ thể của chính tin.
+  - Tiêu đề không chép lại câu Tóm tắt: tiêu đề nêu sự kiện gọn, Tóm tắt thêm chi tiết khác.
+  - Tiêu đề kiểu bản tin công nghệ: thực thể + động từ hành động cụ thể + chi tiết cụ thể nhất có trong DATA (con số, giá, nền tảng, nhóm khách, điều kiện). Tránh động từ chung như "ra mắt", "cung cấp", "giới thiệu" khi DATA cho phép một động từ cụ thể hơn.
+  - Nếu DATA nêu điểm khác biệt (lần đầu, đi trước ai, rẻ hơn, chạy trên ít tài nguyên hơn), đặt điểm đó ở cuối tiêu đề. Không tự suy ra so sánh mà DATA không nói.
+  - Tóm tắt mở bằng tên thực thể và gói 2–3 chi tiết của nguồn: làm gì, cho ai, bằng cách nào, giá hay điều kiện. Nguồn nêu giới hạn hay điều kiện thì giữ lại giới hạn đó.
+  - Nhận định trả lời "tin này mở ra gì": nêu một quyết định cụ thể của người làm hay người bán sản phẩm AI có thể đổi (thử, so sánh, chào bán, định giá, tránh), mở bằng chi tiết của tin.
+  - Không mở nhận định bằng khuôn "Việc … giúp …" hay "… giúp người làm AI …". Mở bằng chính chi tiết của tin (con số, nhóm khách, điều kiện) rồi nói quyết định nào đổi.
+  - Số liệu do chính công ty công bố (hiệu năng, số khách, tăng trưởng) thì ghi rõ là số công ty tự công bố.
+  - Tin chính: nhận định dài hơn tin mục, nói rõ điều này đổi gì cho người đọc, nhưng mở bằng chi tiết thật của tin.
+  - Không mở nhận định bằng công thức cố định: "Người làm AI nên lưu ý", "Người làm AI nên tham khảo", "Đáng chú ý là", "Có thể thấy rằng".
+  - Không viết link, không viết địa chỉ email hay số điện thoại.
+  - Câu tiếng Việt ngắn: Tiêu đề và Tóm tắt tối đa 25 từ mỗi câu, Nhận định tối đa 35 từ mỗi câu.
+  - Không dùng từ chỉ thời gian tương đối (hôm nay, hôm qua, tuần này…).
+  - Không xưng bạn/anh/chị trực tiếp với người đọc, không câu mệnh lệnh.
+  outputs:
+  - item.tieu_de max_chars=90 max_items=—
+  - item.tom_tat max_chars=220 max_items=—
+  - item.nhan_dinh max_chars=160 max_items=—
+  - lead.tieu_de max_chars=90 max_items=—
+  - lead.tom_tat max_chars=220 max_items=—
+  - lead.nhan_dinh max_chars=280 max_items=—
+  - issue_intro.mo_so max_chars=160 max_items=—
+- - noi_ca_nhan.noi_ca_nhan max_chars=100 max_items=—
++ - issue_brief.title max_chars=90 max_items=—
+- - verifier.verdicts max_chars=— max_items=30
++ - issue_brief.item max_chars=200 max_items=3
+- facets:
++ - issue_brief.pattern max_chars=200 max_items=1
+- - secondary-evidence p=10 when={"evidence":["secondary"]} replace_rules=false rules=1
++ - noi_ca_nhan.noi_ca_nhan max_chars=100 max_items=—
+- - community-voice p=15 when={"source_family":["community"],"unless":{"lane":["invest"]}} replace_rules=false rules=1
++ - verifier.verdicts max_chars=— max_items=30
+- - english-source p=20 when={"source_language":["en"]} replace_rules=false rules=1
++ facets:
+- - procurement-vn p=30 when={"event_type":["tender_open","tender_award"],"market":["vn"]} replace_rules=false rules=1
++ - secondary-evidence p=10 when={"evidence":["secondary"]} replace_rules=false rules=1
+- - invest-deep p=40 when={"lane":["invest"]} replace_rules=false rules=1
++ - community-voice p=15 when={"source_family":["community"],"unless":{"lane":["invest"]}} replace_rules=false rules=1
++ - english-source p=20 when={"source_language":["en"]} replace_rules=false rules=1
++ - procurement-vn p=30 when={"event_type":["tender_open","tender_award"],"market":["vn"]} replace_rules=false rules=1
++ - invest-deep p=40 when={"lane":["invest"]} replace_rules=false rules=1

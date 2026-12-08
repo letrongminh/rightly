@@ -3756,3 +3756,150 @@ html.signed-in .more.open {
 /* Đọc tiếp: dòng meta xuống dòng trong ô, không tràn sang ô bên cạnh. */
 .next-read .tile-meta { display: flex; flex-wrap: wrap; align-items: center; white-space: normal; min-width: 0; row-gap: 2px; }
 .next-list li { min-width: 0; }
+
+/* ---------- Khối "Số hôm nay" (issue brief, planning mục 4; DESIGN v0.5) ---------- */
+/* Viền vuông 1px, nền phẳng như ô tin; tiêu đề serif là một luận điểm, mục lục
+   đánh số kiểu AlphaSignal "Signals" (research/R10, kien-truc/07 §12). */
+.brief {
+  margin: 20px 0 8px;
+  padding: 20px 22px 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.brief-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 10px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.brief-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.brief-no { color: var(--accent); }
+.brief-sep { color: var(--faint); }
+.brief-title {
+  margin: 0;
+  max-width: 32ch;
+  font-family: var(--f-display);
+  font-stretch: 62.5%;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.brief-title a { color: inherit; }
+.brief-title a:hover { color: var(--accent); }
+.brief-opening {
+  max-width: 68ch;
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.brief-pattern { color: var(--ink); }
+.brief-toc {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.brief-toc li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto auto;
+  gap: 2px 14px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brief-index {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.brief-link {
+  min-width: 0;
+  font-family: var(--f-title);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink);
+}
+.brief-link:hover { color: var(--accent); }
+.brief-company {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.brief-minutes {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.brief-more {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.brief-more:hover { color: var(--accent-hover); }
+
+/* Trang số: tiêu đề luận điểm + phần mở thay câu mở cũ (migration 014). */
+.issue-head h1.issue-claim {
+  font-family: var(--f-display);
+  font-stretch: 62.5%;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+.issue-opening {
+  max-width: 68ch;
+  margin: 12px 0 4px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.issue-pattern { color: var(--ink); }
+
+/* Sáng: nền trắng, viền và nhãn giữ tương phản như bản tối. */
+:root[data-theme="light"] .brief {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+:root[data-theme="light"] .brief-company,
+:root[data-theme="light"] .brief-minutes {
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .brief { padding: 16px 14px 14px; }
+  .brief-title { max-width: none; font-size: 22px; }
+  .brief-toc li { grid-template-columns: 2em minmax(0, 1fr) auto; }
+  .brief-index { grid-row: 1 / 3; }
+  .brief-link { grid-column: 2; grid-row: 1; }
+  .brief-company { grid-column: 2; grid-row: 2; max-width: none; }
+  .brief-minutes { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+}

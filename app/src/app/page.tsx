@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { getDb } from '../db/server.ts';
 import { TileGrid } from './components/Item.tsx';
-import { latestClosedIssue, loadSnapshot } from '../reader/data.ts';
+import { latestClosedIssue, loadSnapshot, issueBriefView } from '../reader/data.ts';
 import { byLatest, cardDate, sortByWorth, topicIndex, worthCounts } from '../reader/browse.ts';
-import { LANE_LABELS, LANE_ORDER, formatDate, laneClass, laneLabel, tagLabel } from '../reader/format.ts';
+import { LANE_LABELS, LANE_ORDER, formatDate, laneClass, laneLabel, tagLabel, vnIsoDay } from '../reader/format.ts';
 import { subscribeFormHtml } from '../reader/subscribe-form.ts';
+import { IssueBrief } from './components/IssueBrief.tsx';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,6 +101,13 @@ export default async function RadarPage({
     />
   );
 
+  // Khối "Số hôm nay" chỉ ở trang đầu, khi không lọc (planning mục 4).
+  const brief =
+    latest && pageNo === 1 && !activeLane && !activeTopic
+      ? issueBriefView(db, latest)
+      : null;
+  const briefSlot = brief ? <IssueBrief view={brief} today={vnIsoDay(now)} /> : null;
+
   return (
     <main className="wrap wide radar" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
       <header className="page-hero">
@@ -122,6 +130,7 @@ export default async function RadarPage({
         snapshot.hidden.length > 0 ? (
           <>
             <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
+            {briefSlot}
             {subscribeSlot}
           </>
         ) : (
@@ -130,6 +139,7 @@ export default async function RadarPage({
               <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
               {latest ? <a href={`/issues/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
             </div>
+            {briefSlot}
             {subscribeSlot}
           </>
         )
@@ -160,6 +170,8 @@ export default async function RadarPage({
               </a>
             </div>
           </div>
+
+          {briefSlot}
 
           {subscribeSlot}
 

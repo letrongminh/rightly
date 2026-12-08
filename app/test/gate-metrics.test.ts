@@ -118,7 +118,11 @@ test('012 chạy tiếp trên DB đã có 001–011', (t) => {
   migrate(db, oldDir);
   assert.equal(tableExists(db, 'visit_day'), false, 'DB cũ chưa có bảng của 012');
   const result = migrate(db, DEFAULT_MIGRATIONS_DIR);
-  assert.deepEqual(result.applied, ['012_gate_metrics.sql', '013_admin.sql']);
+  assert.deepEqual(result.applied, [
+    '012_gate_metrics.sql',
+    '013_admin.sql',
+    '014_issue_brief.sql',
+  ]);
   for (const name of ['visit_day', 'visit_count_day', 'subscription']) {
     assert.ok(tableExists(db, name), `thiếu bảng ${name} sau khi nâng cấp`);
   }

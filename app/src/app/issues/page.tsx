@@ -33,7 +33,11 @@ export default function IssuesPage() {
               <a href={`/issues/${issue.issue_no}`}>
                 <span className="issue-no">Số {issue.issue_no}</span>
                 <span className="issue-day">{formatVnDay(issue.day_vn)}</span>
-                {issue.intro_vi ? <span className="issue-intro-line">{issue.intro_vi}</span> : null}
+                {issue.title_vi ? (
+                  <span className="issue-intro-line">{issue.title_vi}</span>
+                ) : issue.intro_vi ? (
+                  <span className="issue-intro-line">{issue.intro_vi}</span>
+                ) : null}
               </a>
             </li>
           ))}

@@ -1,7 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import { demoPublicEnabled, filterPublicCards, flagsOfSource, sourceIdsOfRecordIds } from './public.ts';
 import type { PublicFlags, SourceFlagRow } from './public.ts';
-import { laneLabel, tagLabel } from './format.ts';
+import { laneLabel, readingMinutes, tagLabel } from './format.ts';
 
 /**
  * Truy vấn đọc cho app công khai (B2a). Chỉ đọc; không ghi.
@@ -277,13 +277,66 @@ export interface IssueRow {
   created_at: string;
   /** Câu mở số do vai Publisher viết (migration 010); NULL = không hiện. */
   intro_vi: string | null;
+  /** Tiêu đề số là một luận điểm (migration 014); NULL = hiện "Số #<n>". */
+  title_vi: string | null;
+  /** Phần mở số: mảng JSON câu đã đạt kiểm (migration 014); NULL = không hiện. */
+  opening_json: string | null;
 }
+
+/** Một câu trong phần mở số: câu về một tin (`item`) hay câu mẫu hình (`pattern`). */
+export interface OpeningSentence {
+  kind: 'item' | 'pattern';
+  cardId: number | null;
+  text: string;
+}
+
+export interface IssueBriefEntry {
+  id: number;
+  position: number;
+  title: string;
+  entityName: string | null;
+  minutes: number;
+}
+
+export interface IssueBriefView {
+  issueNo: number;
+  dayVn: string;
+  title: string | null;
+  opening: OpeningSentence[];
+  entries: IssueBriefEntry[];
+}
+
+/** Đọc `opening_json`; chữ hỏng hay mục lạ thì bỏ, không làm hỏng trang. */
+export function parseOpening(json: string | null | undefined): OpeningSentence[] {
+  if (!json) return [];
+  let value: unknown;
+  try {
+    value = JSON.parse(json) as unknown;
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(value)) return [];
+  const out: OpeningSentence[] = [];
+  for (const item of value) {
+    if (item === null || typeof item !== 'object') continue;
+    const record = item as Record<string, unknown>;
+    const kind = record.kind;
+    const text = typeof record.text === 'string' ? record.text.trim() : '';
+    if ((kind !== 'item' && kind !== 'pattern') || text.length === 0) continue;
+    const cardId = Number.isInteger(record.card_id) ? Number(record.card_id) : null;
+    if (kind === 'item' && cardId === null) continue;
+    out.push({ kind, cardId: kind === 'item' ? cardId : null, text });
+  }
+  return out;
+}
+
+const ISSUE_COLUMNS = 'issue_no, day_vn, closed_at, sent_at, created_at, intro_vi, title_vi, opening_json';
 
 /** Số đã chốt mới nhất (Radar dùng cho mục "Số gần nhất"). */
 export function latestClosedIssue(db: Db): IssueRow | null {
   const row = db
     .prepare(
-      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
+      `SELECT ${ISSUE_COLUMNS}
          FROM issue
         WHERE closed_at IS NOT NULL
         ORDER BY issue_no DESC
@@ -297,7 +350,7 @@ export function latestClosedIssue(db: Db): IssueRow | null {
 export function recentClosedIssues(db: Db, limit = 5): IssueRow[] {
   return db
     .prepare(
-      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
+      `SELECT ${ISSUE_COLUMNS}
          FROM issue
         WHERE closed_at IS NOT NULL
         ORDER BY issue_no DESC
@@ -311,12 +364,65 @@ export function getClosedIssue(db: Db, issueNo: number): IssueRow | null {
   if (!Number.isInteger(issueNo) || issueNo <= 0) return null;
   const row = db
     .prepare(
-      `SELECT issue_no, day_vn, closed_at, sent_at, created_at, intro_vi
+      `SELECT ${ISSUE_COLUMNS}
          FROM issue
         WHERE issue_no = ? AND closed_at IS NOT NULL`,
     )
     .get(issueNo) as IssueRow | undefined;
   return row ?? null;
+}
+
+/**
+ * Dữ liệu khối "Số hôm nay" và đầu trang số: tiêu đề, phần mở, mục lục tin.
+ * Tin bị gỡ hay nguồn không được hiện công khai thì bỏ khỏi mục lục và bỏ luôn
+ * câu mở gắn với tin đó (câu mở giữ đúng sự thật của tin còn hiện).
+ */
+export function issueBriefView(db: Db, issue: IssueRow, options: SnapshotOptions = {}): IssueBriefView {
+  const sources = loadSources(db);
+  const sourceMap = new Map(sources.map((source) => [source.id, source]));
+  const cards = buildCardViews(db, issueCardRows(db, issue.issue_no), sources).cards;
+  const demoPublic = options.demoPublic ?? demoPublicEnabled(options.env ?? process.env);
+  const { visible } = filterPublicCards(
+    cards.filter((card) => card.status === 'published'),
+    sourceMap,
+    { demoPublic },
+  );
+  const visibleIds = new Set(visible.map((card) => card.id));
+
+  const positions = new Map<number, number>();
+  for (const row of db
+    .prepare('SELECT card_id, position FROM issue_card WHERE issue_no = ?')
+    .all(issue.issue_no) as { card_id: number; position: number }[]) {
+    positions.set(row.card_id, row.position);
+  }
+
+  const entries: IssueBriefEntry[] = visible
+    .map((card) => ({
+      id: card.id,
+      position: positions.get(card.id) ?? 0,
+      title: card.headline_vi ?? '',
+      entityName: card.entityName,
+      minutes: readingMinutes(
+        [card.headline_vi, card.body_vi, card.consequence_vi, card.sourceQuote].filter(Boolean).join(' '),
+      ),
+    }))
+    .sort((a, b) => a.position - b.position);
+
+  const parsed = parseOpening(issue.opening_json);
+  const items = parsed.filter(
+    (sentence) => sentence.kind === 'item' && sentence.cardId !== null && visibleIds.has(sentence.cardId),
+  );
+  const pattern = parsed.find((sentence) => sentence.kind === 'pattern');
+  // Không còn câu về tin nào thì không hiện câu mẫu hình (nó nói về các tin đã nêu).
+  const opening = items.length > 0 ? [...items, ...(pattern ? [pattern] : [])] : [];
+
+  return {
+    issueNo: issue.issue_no,
+    dayVn: issue.day_vn,
+    title: issue.title_vi,
+    opening,
+    entries,
+  };
 }
 
 export function issueCardRows(db: Db, issueNo: number): CardRow[] {

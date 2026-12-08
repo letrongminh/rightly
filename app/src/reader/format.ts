@@ -9,6 +9,13 @@ const DATE_FORMATTER = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
+const ISO_DAY_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat('vi-VN', {
   timeZone: TIME_ZONE,
   weekday: 'long',
@@ -28,6 +35,24 @@ export function formatVnDay(day: string): string {
   if (Number.isNaN(date.getTime())) return day;
   const weekday = WEEKDAY_FORMATTER.format(date);
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${formatDate(date.toISOString())}`;
+}
+
+/** Ngày Việt Nam dạng YYYY-MM-DD (dùng so "số mới nhất" với hôm nay). */
+export function vnIsoDay(date: Date = new Date()): string {
+  return ISO_DAY_FORMATTER.format(date);
+}
+
+/**
+ * Số phút đọc của một tin hay một số, tính tròn lên (AlphaSignal và mục lục số
+ * đều ghi thời gian đọc — research/R10, kien-truc/07 §12). 200 từ mỗi phút,
+ * tối thiểu 1 phút; chữ rỗng vẫn 1 phút.
+ */
+export function readingMinutes(text: string | null | undefined): number {
+  const words = String(text ?? '')
+    .trim()
+    .split(/\s+/u)
+    .filter((word) => word.length > 0).length;
+  return Math.max(1, Math.ceil(words / 200));
 }
 
 /** Ngày của một mốc ISO nếu chỉ cần phần ngày. */

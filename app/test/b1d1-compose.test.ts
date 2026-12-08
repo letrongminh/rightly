@@ -279,7 +279,7 @@ test('compose: một template chạy trọn từ đề xuất tới thẻ text_o
   assert.ok(action.raw_output_text.length > 0);
   assert.ok(action.raw_output_hash.length > 0);
   assert.equal(action.template_id, 'radar');
-  assert.equal(action.template_version, 6);
+  assert.equal(action.template_version, 7);
 
   const cost = db
     .prepare("SELECT * FROM cost_event WHERE origin = 'compose'")
@@ -670,7 +670,7 @@ test('ngân sách: compose hết phần giữ chỗ → hoãn budget, không g�
 
 test('template có ví dụ thật trong data/ và generic_names đọc được', () => {
   const files = loadContentConfig();
-  assert.equal(files.templates.length, 5, 'một section một template trong file radar');
+  assert.equal(files.templates.length, 6, 'một section một template trong file radar');
   for (const template of files.templates) {
     assert.equal(template.id, 'radar');
   }
