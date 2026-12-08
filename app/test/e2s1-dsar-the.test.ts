@@ -76,6 +76,7 @@ test('canh gác: mọi bảng có khoá ngoại tới card đều được delet
   assert.deepEqual(referencing, [
     'card_feedback',
     'compose_batch',
+    'entity_card_product',
     'issue_card',
     'issue_correction',
     'personal_clause',

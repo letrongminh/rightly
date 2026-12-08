@@ -22,6 +22,7 @@ import {
 } from './story.ts';
 import type { PipelineConfigs, PipelineStory, StoryEvent, StoryRecord } from './story.ts';
 import { contentSimilarity, SAME_STORY_COS } from './similarity.ts';
+import { recordCardProduct } from '../company/lineage.ts';
 
 /**
  * Đăng thật (B1b): đề xuất `proposed` → chữ LLM đã đạt kiểm → câu chuyện →
@@ -513,6 +514,7 @@ export async function publishProposal(
         publishedAt,
         nowIso,
       });
+      recordCardProduct(db, cardId, proposal.productEntityId, now);
       applyComposedText(db, cardId, composed, { now });
       indexCardText(db, {
         cardId,
@@ -591,8 +593,8 @@ export function listPublishCandidates(
   params.push(options.limit ?? 100);
   const rows = db
     .prepare(
-      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
-              tags_json, reason, status, defer_count
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, product_entity_id,
+              entity_name, lane, tags_json, reason, status, defer_count
          FROM selection_proposal
         WHERE ${where.join(' AND ')}
         ORDER BY id ASC
@@ -604,6 +606,7 @@ export function listPublishCandidates(
     run_id: string;
     record_ids_json: string;
     entity_id: string | null;
+    product_entity_id: string | null;
     entity_name: string;
     lane: string | null;
     tags_json: string;
@@ -617,6 +620,7 @@ export function listPublishCandidates(
     runId: row.run_id,
     recordIds: parseIds(row.record_ids_json),
     entityId: row.entity_id,
+    productEntityId: row.product_entity_id,
     entityName: row.entity_name,
     lane: row.lane,
     tags: parseIds(row.tags_json),

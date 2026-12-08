@@ -1,6 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import { foldVi, searchCards } from '../db/search.ts';
 import { tagLabel } from './format.ts';
+import { topCompanyId } from '../company/lineage.ts';
 import type { CardView, ReaderSnapshot } from './data.ts';
 
 /**
@@ -68,15 +69,15 @@ export function mergeSaved(db: Db, readerId: string, cardIds: number[], now: Dat
 /* ---------- Theo dõi (công ty và chủ đề, CPO 08/12/2026) ---------- */
 
 export function watchedEntityIds(db: Db, readerId: string): string[] {
-  return (
-    db
-      .prepare(
-        `SELECT entity_id FROM watch_item
-          WHERE reader_id = ? AND kind = 'company' AND status = 'active' AND entity_id IS NOT NULL
-          ORDER BY created_at DESC, id DESC`,
-      )
-      .all(readerId) as { entity_id: string }[]
-  ).map((row) => row.entity_id);
+  const rows = db
+    .prepare(
+      `SELECT entity_id FROM watch_item
+        WHERE reader_id = ? AND kind = 'company' AND status = 'active' AND entity_id IS NOT NULL
+        ORDER BY created_at DESC, id DESC`,
+    )
+    .all(readerId) as { entity_id: string }[];
+  // Sản phẩm đã gộp → theo dõi công ty mẹ (dữ liệu cũ còn mã sản phẩm cũng vậy).
+  return [...new Set(rows.map((row) => topCompanyId(db, row.entity_id)))];
 }
 
 /** Mã chủ đề (`card.tags_json` / `/topics/<mã>`) đang theo dõi. */
@@ -101,6 +102,8 @@ export function setWatch(db: Db, readerId: string, entityId: string, on: boolean
   if (typeof entityId !== 'string' || entityId.length === 0 || entityId.length > 200) return false;
   const entity = db.prepare(`SELECT id FROM entity WHERE id = ?`).get(entityId);
   if (!entity) return false;
+  // Theo dõi một sản phẩm cũ = theo dõi công ty mẹ.
+  entityId = topCompanyId(db, entityId);
   if (!on) {
     db.prepare(`DELETE FROM watch_item WHERE reader_id = ? AND kind = 'company' AND entity_id = ?`).run(
       readerId,

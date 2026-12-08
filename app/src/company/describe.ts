@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from '../db/connect.ts';
+import { topCompanyId } from './lineage.ts';
 import { crawlCompany, loadWebLimits, maskPII, norm, quoteInText, searchDuck } from './web.ts';
 import type { CrawlResult, WebPage } from './web.ts';
 
@@ -136,7 +137,7 @@ export function listDescribeTargets(db: Db, minCards = 2): DescribeTarget[] {
     .prepare(
       `SELECT e.id, e.name, COUNT(c.id) AS cards
          FROM entity e JOIN card c ON c.entity_id = e.id
-        WHERE c.status = 'published' AND e.merged_into IS NULL
+        WHERE c.status = 'published' AND e.merged_into IS NULL AND e.parent_id IS NULL
         GROUP BY e.id
        HAVING COUNT(c.id) >= ?
         ORDER BY cards DESC, e.name`,
@@ -548,7 +549,9 @@ export async function describeCompany(db: Db, entityId: string, deps: DescribeDe
   const log = deps.log ?? (() => {});
   const now = deps.now ?? new Date();
   const limits = deps.limits ?? loadWebLimits();
-  const entity = entityRow(db, entityId);
+  // Mô tả luôn viết cho công ty mẹ: gọi bằng mã sản phẩm cũng về công ty.
+  const companyId = topCompanyId(db, entityId);
+  const entity = entityRow(db, companyId);
   if (!entity) throw new Error(`Không có thực thể ${entityId}`);
   if (entity.kind !== 'company') throw new Error(`Thực thể ${entityId} không phải công ty (kind=${entity.kind})`);
 

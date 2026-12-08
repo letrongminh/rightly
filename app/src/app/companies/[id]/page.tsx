@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation.js';
 import { getDb } from '../../../db/server.ts';
 import { TileGrid } from '../../components/Item.tsx';
 import { ActivityChart, CompanyCell } from '../../components/Browse.tsx';
@@ -20,6 +21,7 @@ import {
 } from '../../../reader/browse.ts';
 import { avatarTone, entityInitials, formatDate, laneClass } from '../../../reader/format.ts';
 import { loadCompanyProfile } from '../../../company/describe.ts';
+import { descendantProductIds, productChildren } from '../../../company/lineage.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -66,8 +68,14 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   const db = getDb();
   const info = entityInfo(db, id);
   if (!info) notFound();
+  // Trang sản phẩm đã gộp → 308 về công ty mẹ (địa chỉ cũ vẫn dùng được).
+  if (info.parent_id !== null) permanentRedirect(`/companies/${encodeURIComponent(info.parent_id)}`);
+
   const snapshot = loadSnapshot(db);
-  const own = snapshot.visible.filter((card) => card.entity_id === id).sort(byLatest);
+  const products = productChildren(db, id);
+  // Tin của công ty gồm tin của mọi sản phẩm con (sau khi gộp, tin đã nằm ở công ty).
+  const ownIds = new Set([id, ...descendantProductIds(db, id)]);
+  const own = snapshot.visible.filter((card) => ownIds.has(card.entity_id)).sort(byLatest);
   if (own.length === 0) notFound();
 
   const now = new Date();
@@ -183,6 +191,21 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           </p>
         ) : null}
       </section>
+
+      {products.length > 0 ? (
+        <section className="panel company-products" aria-labelledby="products">
+          <h2 className="panel-title" id="products">
+            Sản phẩm <span className="panel-sub">tin trên Radar</span>
+          </h2>
+          <div className="chips">
+            {products.map((product) => (
+              <span key={product.id} className="chip" title={product.evidence ?? product.rule ?? ''}>
+                {product.name} <span className="n">{product.cards}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="profile-panels">
         <ActivityChart bars={monthlyActivity(own, now)} label={`Số tin về ${info.name} theo tháng`} />

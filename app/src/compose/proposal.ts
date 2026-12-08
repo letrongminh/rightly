@@ -8,6 +8,7 @@ interface ProposalRow {
   run_id: string;
   record_ids_json: string;
   entity_id: string | null;
+  product_entity_id: string | null;
   entity_name: string;
   lane: string | null;
   tags_json: string;
@@ -36,6 +37,7 @@ export function proposalFromRow(row: ProposalRow): ComposeProposal {
     runId: row.run_id,
     recordIds: parseIds(row.record_ids_json),
     entityId: row.entity_id,
+    productEntityId: row.product_entity_id,
     entityName: row.entity_name,
     lane: row.lane,
     tags: parseTags(row.tags_json),
@@ -46,8 +48,8 @@ export function proposalFromRow(row: ProposalRow): ComposeProposal {
 export function loadProposal(db: Db, id: number): ComposeProposal | null {
   const row = db
     .prepare(
-      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
-              tags_json, reason, status, defer_count
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, product_entity_id,
+              entity_name, lane, tags_json, reason, status, defer_count
          FROM selection_proposal
         WHERE id = ?`,
     )
@@ -64,8 +66,8 @@ export function listComposeCandidates(
   const nowIso = (options.now ?? new Date()).toISOString();
   const rows = db
     .prepare(
-      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
-              tags_json, reason, status, defer_count
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, product_entity_id,
+              entity_name, lane, tags_json, reason, status, defer_count
          FROM selection_proposal
         WHERE status IN ('proposed', 'compose_deferred')
           AND publish = 1
@@ -190,8 +192,8 @@ export function listRepairableDeferrals(
   const limit = options.limit ?? 20;
   const rows = db
     .prepare(
-      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
-              tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, product_entity_id,
+              entity_name, lane, tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
          FROM selection_proposal
         WHERE status = 'compose_deferred'
           AND publish = 1
@@ -223,8 +225,8 @@ export function listBudgetDeferrals(
   if (limit <= 0) return [];
   const rows = db
     .prepare(
-      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
-              tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, product_entity_id,
+              entity_name, lane, tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
          FROM selection_proposal
         WHERE status = 'compose_deferred'
           AND publish = 1

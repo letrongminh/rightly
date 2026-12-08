@@ -10,6 +10,8 @@ export interface ComposeProposal {
   runId: string;
   recordIds: string[];
   entityId: string | null;
+  /** Sản phẩm gốc khi tin đã gộp về công ty mẹ (NULL với công ty thường). */
+  productEntityId?: string | null;
   entityName: string;
   lane: string | null;
   tags: string[];

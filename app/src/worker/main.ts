@@ -54,6 +54,8 @@ import { sendIssue } from '../readers/issue.ts';
 import { computeMetrics } from '../metrics/metrics.ts';
 import { computeGate, vnDayOf } from '../metrics/gate.ts';
 import { createFakeDescribeLlm, describeCompany, FAKE_DESCRIBE_MODEL, listDescribeTargets } from '../company/describe.ts';
+import { runEntityParents } from '../company/parents-run.ts';
+import { setEntityParent, splitEntityFromParent } from '../company/lineage.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
@@ -2063,6 +2065,98 @@ async function commandCompanyDescribe(argv: string[]): Promise<void> {
   }
 }
 
+/**
+ * `worker entity parents --dry|--apply` — chạy bù việc gộp sản phẩm về công ty mẹ.
+ * `worker entity split <sản_phẩm> --by <tên>` — tách lại.
+ * `worker entity set-parent <sản_phẩm> <công_ty> --by <tên> [--evidence "…"]` — gộp tay.
+ */
+function commandEntity(argv: string[]): void {
+  const { dbPath, configPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    const sub = argv[1];
+    if (sub === 'parents') {
+      const apply = flag(argv, 'apply');
+      const dry = flag(argv, 'dry');
+      if (!apply && !dry) {
+        throw new Error('Dùng: worker entity parents --dry | --apply');
+      }
+      const report = runEntityParents(db, {
+        apply,
+        now: new Date(),
+        configRoot: join(REPO_ROOT, 'config', 'sources'),
+      });
+      const total = report.merged.length + report.kept.length;
+      console.log(
+        `[entity parents${apply ? ' --apply' : ' --dry'}] ${total} thực thể company · ` +
+          `gộp ${report.merged.length} · để nguyên ${report.kept.length}` +
+          (apply ? '' : ' · chế độ khô, chưa ghi DB'),
+      );
+      if (report.merged.length > 0) {
+        console.log('GỘP:');
+        console.log(
+          `${pad('sản phẩm', 34)}${pad('công ty mẹ', 26)}${pad('luật', 8)}bằng chứng`,
+        );
+        for (const row of report.merged) {
+          const parent = row.parentId === null ? `${row.parent} (sẽ tạo)` : row.parent;
+          console.log(
+            `${pad(row.productId, 34)}${pad(parent, 26)}${pad(row.rule, 8)}${row.evidence}`,
+          );
+        }
+      }
+      if (report.kept.length > 0) {
+        console.log('ĐỂ NGUYÊN:');
+        for (const row of report.kept) {
+          console.log(`  ${row.id} · ${row.name} — ${row.reason}`);
+        }
+      }
+      if (apply && report.createdParents.length > 0) {
+        console.log(`Công ty mẹ mới tạo: ${report.createdParents.join(' · ')}`);
+      }
+      return;
+    }
+
+    if (sub === 'split') {
+      const productId = argv[2];
+      if (!productId || productId.startsWith('--')) {
+        throw new Error('Dùng: worker entity split <sản_phẩm> --by <tên>');
+      }
+      const cfg = loadWorkerConfig(configPath);
+      const by = assertHumanActor(requireOption(argv, 'by'), cfg.humans);
+      const result = splitEntityFromParent(db, productId, by, new Date());
+      console.log(
+        `[entity split] ${result.productId}: trả ${result.cards} tin và ${result.proposals} đề xuất ` +
+          `về sản phẩm, tách khỏi ${result.parentId}; người thao tác ${by}`,
+      );
+      return;
+    }
+
+    if (sub === 'set-parent') {
+      const productId = argv[2];
+      const parentId = argv[3];
+      if (!productId || productId.startsWith('--') || !parentId || parentId.startsWith('--')) {
+        throw new Error('Dùng: worker entity set-parent <sản_phẩm> <công_ty> --by <tên> [--evidence "…"]');
+      }
+      const cfg = loadWorkerConfig(configPath);
+      const by = assertHumanActor(requireOption(argv, 'by'), cfg.humans);
+      const evidence = option(argv, 'evidence') ?? `Gộp tay bởi ${by}`;
+      const result = setEntityParent(db, productId, parentId, by, evidence, new Date());
+      console.log(
+        `[entity set-parent] ${result.productId} → ${result.parentId}: ` +
+          `${result.cards} tin, ${result.proposals} đề xuất; người thao tác ${by}`,
+      );
+      return;
+    }
+
+    throw new Error(
+      'Dùng: worker entity parents --dry|--apply | split <sản_phẩm> --by <tên> | ' +
+        'set-parent <sản_phẩm> <công_ty> --by <tên>',
+    );
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -2135,6 +2229,10 @@ async function main(): Promise<void> {
       return;
     }
     throw new Error('Dùng: worker company describe <entity_id> [--url <trang>] | --all [--fake] [--dry]');
+  }
+  if (command === 'entity') {
+    commandEntity(argv);
+    return;
   }
   if (command === 'issue') {
     if (argv[1] === 'send') {

@@ -75,6 +75,16 @@ export interface AdminShareRow {
   viewers: number;
 }
 
+export interface AdminParentRow {
+  id: string;
+  name: string;
+  parentId: string;
+  parentName: string;
+  rule: string | null;
+  evidence: string | null;
+  decidedAt: string | null;
+}
+
 export interface AdminFlash {
   kind: 'ok' | 'error';
   message: string;
@@ -86,6 +96,7 @@ export interface AdminData {
   removed: AdminCardRow[];
   logs: AdminLogRow[];
   sources: AdminSourceRow[];
+  parents: AdminParentRow[];
   estimateTotalMicro: number;
   share: AdminShareRow[];
   flash: AdminFlash | null;
@@ -112,6 +123,7 @@ function flashFrom(params: AdminSearchParams): AdminFlash | null {
   if (go === 'removed') return { kind: 'ok', message: 'Đã gỡ tin khỏi Radar.' };
   if (go === 'restored') return { kind: 'ok', message: 'Đã khôi phục tin.' };
   if (go === 'cadence') return { kind: 'ok', message: 'Đã lưu tần suất và trần tháng.' };
+  if (go === 'split') return { kind: 'ok', message: 'Đã tách sản phẩm; tin quay về sản phẩm.' };
   if (go === 'error') {
     return {
       kind: 'error',
@@ -153,6 +165,19 @@ function loadGate(db: Db, cfg: WorkerConfig, now: Date): AdminGate {
       .map(([code, viewers]) => ({ code, viewers }))
       .sort((a, b) => b.viewers - a.viewers || a.code.localeCompare(b.code)),
   };
+}
+
+function loadParents(db: Db): AdminParentRow[] {
+  return db
+    .prepare(
+      `SELECT p.id, p.name, p.parent_id AS parentId, e.name AS parentName,
+              p.parent_rule AS rule, p.parent_evidence AS evidence,
+              p.parent_decided_at AS decidedAt
+         FROM entity p JOIN entity e ON e.id = p.parent_id
+        WHERE p.parent_id IS NOT NULL AND p.merged_into IS NULL
+        ORDER BY e.name COLLATE NOCASE, p.name COLLATE NOCASE`,
+    )
+    .all() as AdminParentRow[];
 }
 
 function loadCards(db: Db, status: 'published' | 'removed'): AdminCardRow[] {
@@ -315,6 +340,7 @@ export function loadAdminData(
     removed: loadCards(db, 'removed'),
     logs: loadLogs(db),
     sources,
+    parents: loadParents(db),
     estimateTotalMicro: sources.reduce((sum, row) => sum + row.estimateMonthMicro, 0),
     share: gate.byRef.slice(0, 20),
     flash: flashFrom(params),

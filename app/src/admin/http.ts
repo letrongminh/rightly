@@ -2,6 +2,7 @@ import type { Db } from '../db/connect.ts';
 import { restoreCard, removeCard } from '../cards/lifecycle.ts';
 import { sameOrigin } from '../reader/session.ts';
 import { setSourceCadence } from '../worker/admin.ts';
+import { splitEntityFromParent } from '../company/lineage.ts';
 import { adminActor, adminReaderOf, notFoundResponse } from './access.ts';
 import { adminWorkerConfig } from './config.ts';
 
@@ -80,6 +81,44 @@ async function cardsAction(db: Db, request: Request, now: Date): Promise<Respons
     if (reason.length === 0) return backError('Gỡ tin cần lý do.');
     removeCard(db, cardId, { actor, reason, now });
     return redirect('/admin?go=removed#go');
+  } catch (error) {
+    return backError(error instanceof Error ? error.message : String(error));
+  }
+}
+
+export function handleAdminEntities(
+  db: Db,
+  request: Request,
+  now = new Date(),
+): Promise<Response> | Response {
+  if (request.method.toUpperCase() !== 'POST') return notFoundResponse();
+  if (!adminReaderOf(db, request, now)) return notFoundResponse();
+  if (!sameOrigin(request)) return badOrigin();
+  return entitiesAction(db, request, now);
+}
+
+async function entitiesAction(db: Db, request: Request, now: Date): Promise<Response> {
+  const cfg = adminWorkerConfig();
+  let actor: string;
+  try {
+    actor = adminActor(cfg);
+  } catch (error) {
+    return backError(error instanceof Error ? error.message : String(error));
+  }
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return backError('Không đọc được biểu mẫu.');
+  }
+  const action = String(form.get('action') ?? 'split');
+  const entityId = String(form.get('entity_id') ?? '').trim();
+  if (entityId.length === 0) return backError('Thiếu mã sản phẩm.');
+  try {
+    if (action !== 'split') return backError('Thao tác không hợp lệ.');
+    splitEntityFromParent(db, entityId, actor, now);
+    return redirect('/admin?go=split#go');
   } catch (error) {
     return backError(error instanceof Error ? error.message : String(error));
   }

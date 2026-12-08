@@ -181,6 +181,7 @@ export function deleteCards(db: Db, cardIds: number[]): void {
     'DELETE FROM personal_clause WHERE card_id = ?',
     'DELETE FROM issue_correction WHERE card_id = ?',
     'DELETE FROM issue_card WHERE card_id = ?',
+    'DELETE FROM entity_card_product WHERE card_id = ?',
     'UPDATE read_event SET card_id = NULL WHERE card_id = ?',
     'UPDATE selection_proposal SET card_id = NULL WHERE card_id = ?',
     'UPDATE compose_batch SET card_id = NULL WHERE card_id = ?',

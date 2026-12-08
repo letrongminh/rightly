@@ -28,6 +28,13 @@ export async function GET(
   const db = getDb();
   const info = entityInfo(db, id);
   if (!info) return new Response('Không tìm thấy công ty.', { status: 404 });
+  // Bản .md của sản phẩm đã gộp dùng công ty mẹ: 308 sang địa chỉ mới.
+  if (info.parent_id !== null) {
+    return new Response(null, {
+      status: 308,
+      headers: { location: `/companies/${encodeURIComponent(info.parent_id)}.md`, 'cache-control': 'no-store' },
+    });
+  }
   const cards = loadSnapshot(db)
     .visible.filter((card) => card.entity_id === id)
     .sort(byLatest);

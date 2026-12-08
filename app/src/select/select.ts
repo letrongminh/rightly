@@ -9,6 +9,13 @@ import type { SelectConfig } from '../worker/config.ts';
 import { sha256Hex } from '../worker/common.ts';
 import { vnDay } from '../worker/time.ts';
 import { resolveEntity } from './resolve.ts';
+import { parentIdOf, topCompanyId, mergeEntityIntoParent } from '../company/lineage.ts';
+import {
+  decideParent,
+  isParentDecision,
+  knownCompanies,
+  officialCompanyNames,
+} from './parent.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONFIG_ROOT = join(HERE, '..', '..', '..', 'config');
@@ -632,6 +639,7 @@ function insertProposal(
     runId: string;
     recordIds: string[];
     entityId: string | null;
+    productEntityId: string | null;
     entityName: string;
     lane: string | null;
     tags: string[];
@@ -648,10 +656,10 @@ function insertProposal(
 ): void {
   db.prepare(
     `INSERT INTO selection_proposal (source_id, run_id, record_ids_json, entity_id, entity_name,
-                                     lane, tags_json, publish, reason, confidence, status,
-                                     quarantine_reason, prompt_version, model_version, batch_id,
-                                     created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                     product_entity_id, lane, tags_json, publish, reason, confidence,
+                                     status, quarantine_reason, prompt_version, model_version,
+                                     batch_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (source_id, prompt_version, record_ids_json) DO NOTHING`,
   ).run(
     input.sourceId,
@@ -659,6 +667,7 @@ function insertProposal(
     JSON.stringify([...input.recordIds].sort()),
     input.entityId,
     input.entityName,
+    input.productEntityId,
     input.lane,
     JSON.stringify(input.tags),
     input.publish ? 1 : 0,
@@ -707,6 +716,8 @@ export async function selectRecords(
     reserveTokens: deps.compose?.reserveTokens ?? DEFAULT_COMPOSE_CONFIG.reserveTokens,
   });
   const allowedTagSet = new Set(tags);
+  // Tên công ty từ các nguồn AI chính thức, dựng một lần cho cả lượt chạy.
+  const officialNames = officialCompanyNames(CONFIG_ROOT);
 
   const ordered = [...input.records].sort((a, b) => a.recordId.localeCompare(b.recordId));
   const considered = ordered.slice(0, config.maxRecordsPerRun);
@@ -841,6 +852,7 @@ export async function selectRecords(
         runId: input.runId,
         recordIds: quarantined.recordIds,
         entityId: null,
+        productEntityId: null,
         entityName: '',
         lane: null,
         tags: [],
@@ -872,6 +884,7 @@ export async function selectRecords(
         runId: input.runId,
         recordIds: card.recordIds,
         entityId: null,
+        productEntityId: null,
         entityName: card.entityName ?? '',
         lane: card.lane,
         tags: [],
@@ -894,13 +907,54 @@ export async function selectRecords(
         sourceId: input.sourceId,
         now: nowIso,
       });
+      // Đã là sản phẩm từ lượt trước: tin gắn công ty mẹ, giữ sản phẩm gốc.
+      const existingParent = parentIdOf(db, resolved.entityId);
+      let entityId = resolved.entityId;
+      let productEntityId: string | null = null;
+      if (existingParent !== null) {
+        entityId = topCompanyId(db, existingParent);
+        productEntityId = resolved.entityId;
+      } else {
+        const ownRecords = batchRecords.filter((entry) => card.recordIds.includes(entry.record.recordId));
+        const orgNames = ownRecords
+          .map((entry) => entry.record.orgName)
+          .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
+        const companies = knownCompanies(db, {
+          excludeId: resolved.entityId,
+          orgNames,
+          officialNames,
+        });
+        const decision = decideParent(
+          card.entityName,
+          companies,
+          ownRecords.map((entry) => ({ title: entry.record.title, text: entry.record.text })),
+        );
+        if (isParentDecision(decision)) {
+          const parentResolved = decision.parentEntityId
+            ? { entityId: decision.parentEntityId }
+            : resolveEntity(db, { name: decision.parentName, sourceId: input.sourceId, now: nowIso });
+          const parentId = topCompanyId(db, parentResolved.entityId);
+          if (parentId !== resolved.entityId) {
+            mergeEntityIntoParent(db, {
+              productId: resolved.entityId,
+              parentId,
+              rule: decision.rule,
+              evidence: decision.evidence,
+              decidedBy: 'pipeline',
+              now,
+            });
+            entityId = parentId;
+            productEntityId = resolved.entityId;
+          }
+        }
+      }
       const reason =
         card.notes.length > 0
           ? `${card.reason} (${card.notes.join('; ')})`.slice(0, 400)
           : card.reason;
       result.selected.push({
         recordIds: card.recordIds,
-        entityId: resolved.entityId,
+        entityId,
         entityName: card.entityName,
         lane: card.lane,
         tags: card.tags,
@@ -913,7 +967,8 @@ export async function selectRecords(
         sourceId: input.sourceId,
         runId: input.runId,
         recordIds: card.recordIds,
-        entityId: resolved.entityId,
+        entityId,
+        productEntityId,
         entityName: card.entityName,
         lane: card.lane,
         tags: card.tags,

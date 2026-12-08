@@ -37,6 +37,8 @@ const ACTION_LABEL: Record<string, string> = {
   select: 'Chọn tin',
   publish: 'Đăng tin',
   issue: 'Chốt số',
+  entity_parent_merge: 'Gộp sản phẩm',
+  entity_split: 'Tách sản phẩm',
 };
 
 const VN_TIME = new Intl.DateTimeFormat('vi-VN', {
@@ -369,6 +371,52 @@ export function AdminView({ data }: { data: AdminData }) {
             </form>
           </div>
         ))}
+      </section>
+
+      <section className="admin-block" aria-labelledby="admin-parents">
+        <h2 id="admin-parents">Sản phẩm đã gộp</h2>
+        <p className="note">
+          Sản phẩm trỏ về công ty mẹ; tin của sản phẩm hiện trên trang công ty. Tách để trả tin
+          về sản phẩm như một công ty riêng.
+        </p>
+        {data.parents.length === 0 ? (
+          <p className="note">Chưa có sản phẩm nào được gộp.</p>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Công ty mẹ</th>
+                  <th>Luật</th>
+                  <th>Bằng chứng</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {data.parents.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.name}</td>
+                    <td>
+                      <a href={`/companies/${encodeURIComponent(row.parentId)}`}>{row.parentName}</a>
+                    </td>
+                    <td>{row.rule ?? '—'}</td>
+                    <td className="admin-evidence">{row.evidence ?? '—'}</td>
+                    <td>
+                      <form className="admin-inline-form" method="post" action="/api/admin/entities">
+                        <input type="hidden" name="action" value="split" />
+                        <input type="hidden" name="entity_id" value={row.id} />
+                        <button className="btn" type="submit">
+                          Tách
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section className="admin-block" aria-labelledby="admin-share">

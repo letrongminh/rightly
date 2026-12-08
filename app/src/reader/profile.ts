@@ -1,6 +1,7 @@
 import type { Db } from '../db/connect.ts';
 import { foldVi } from '../db/search.ts';
 import { MAX_WATCH } from './library.ts';
+import { topCompanyId } from '../company/lineage.ts';
 
 /**
  * Hộp hồ sơ người đọc (planning/tin-noi-ve-minh.md việc 2, CPO 08/12/2026).
@@ -71,16 +72,16 @@ function parseSegments(raw: string): string[] {
 
 /** Công ty đang theo dõi do hồ sơ tạo (không gồm công ty tự theo dõi). */
 export function profileCompanyIds(db: Db, readerId: string): string[] {
-  return (
-    db
-      .prepare(
-        `SELECT entity_id FROM watch_item
-          WHERE reader_id = ? AND kind = 'company' AND origin = 'profile'
-            AND status = 'active' AND entity_id IS NOT NULL
-          ORDER BY created_at ASC, id ASC`,
-      )
-      .all(readerId) as Array<{ entity_id: string }>
-  ).map((row) => row.entity_id);
+  const rows = db
+    .prepare(
+      `SELECT entity_id FROM watch_item
+        WHERE reader_id = ? AND kind = 'company' AND origin = 'profile'
+          AND status = 'active' AND entity_id IS NOT NULL
+        ORDER BY created_at ASC, id ASC`,
+    )
+    .all(readerId) as Array<{ entity_id: string }>;
+  // Sản phẩm đã gộp về công ty mẹ: hồ sơ hiện công ty mẹ.
+  return [...new Set(rows.map((row) => topCompanyId(db, row.entity_id)))];
 }
 
 export function loadReaderProfile(db: Db, readerId: string): ReaderProfileData {
@@ -134,13 +135,17 @@ export function resolveCompanyIds(db: Db, values: string[]): string[] {
     const row = db
       .prepare(
         `SELECT id FROM entity
-          WHERE merged_into IS NULL AND kind = 'company' AND (id = ? OR lower(name) = lower(?))
+          WHERE merged_into IS NULL
+            AND (id = ? OR (kind = 'company' AND parent_id IS NULL AND lower(name) = lower(?)))
           ORDER BY (id = ?) DESC LIMIT 1`,
       )
       .get(value, value, value) as { id: string } | undefined;
-    if (!row || seen.has(row.id)) continue;
-    seen.add(row.id);
-    out.push(row.id);
+    if (!row) continue;
+    // Mã sản phẩm đã gộp → công ty mẹ.
+    const companyId = topCompanyId(db, row.id);
+    if (seen.has(companyId)) continue;
+    seen.add(companyId);
+    out.push(companyId);
     if (out.length >= MAX_PROFILE_COMPANIES) break;
   }
   return out;
@@ -216,6 +221,7 @@ export function searchProfileCompanies(db: Db, query: string, limit = 10): Profi
       `SELECT e.id, e.name, COUNT(c.id) AS n
          FROM entity e JOIN card c ON c.entity_id = e.id
         WHERE c.status = 'published' AND e.merged_into IS NULL AND e.kind = 'company'
+          AND e.parent_id IS NULL
         GROUP BY e.id, e.name
         ORDER BY n DESC, e.name ASC`,
     )

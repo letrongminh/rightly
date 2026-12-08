@@ -78,11 +78,13 @@ export interface EntityInfo {
   kind: string;
   name: string;
   domain: string | null;
+  /** Công ty mẹ khi đây là sản phẩm đã gộp; NULL với công ty thường. */
+  parent_id: string | null;
 }
 
 export function entityInfo(db: Db, id: string): EntityInfo | null {
   const row = db
-    .prepare(`SELECT id, kind, name, domain FROM entity WHERE id = ? AND merged_into IS NULL`)
+    .prepare(`SELECT id, kind, name, domain, parent_id FROM entity WHERE id = ? AND merged_into IS NULL`)
     .get(id) as EntityInfo | undefined;
   return row ?? null;
 }
