@@ -51,6 +51,10 @@ node src/worker/main.ts approve <nguồn> --by CPO  # CPO duyệt pháp lý mộ
 node src/worker/main.ts approve --group ai-news --by CPO --cadence "Hằng ngày"  # CPO duyệt cả nhóm AI News; bản khai phải có ô người (approver/reader/…, cadence "Hằng ngày"), lệnh in nguồn nào còn bị chặn
 node src/worker/main.ts pipeline --replay --close-issue   # chọn → đăng → chốt số → viết bản tin trên dữ liệu đã nhập; thêm --source/--limit/--fake
 node src/worker/main.ts card key-points --all --fake      # viết Ý chính cho thẻ đã đăng còn thiếu (bỏ --fake để gọi LLM thật); --card <id> để viết một thẻ
+node src/worker/main.ts entity parents --dry            # xem sản phẩm nào sẽ gộp về công ty mẹ (luật tên, câu nguồn, hiểu biết LLM + kiểm web); --apply để ghi; worker tự chạy sau mỗi lượt chọn tin
+node src/worker/main.ts entity parents --apply --recheck  # kiểm lại các lần gộp theo hiểu biết chưa kiểm được web; sai thì tự tách
+node src/worker/main.ts entity split <sản_phẩm> --by CPO   # tách một sản phẩm khỏi công ty mẹ (cũng làm được trên /admin)
+node src/worker/main.ts company describe <công_ty> [--url <trang>]   # viết mô tả có nguồn cho trang Công ty
 node src/worker/main.ts card remove <id> --reason "<lý do>" --by CPO   # Gỡ tin (cũng làm được trên /admin)
 node src/worker/main.ts company describe <mã> --url <trang>   # viết mô tả có nguồn cho trang Công ty; --all cho công ty có ≥ 2 tin, --fake để thử không gọi LLM
 ```
