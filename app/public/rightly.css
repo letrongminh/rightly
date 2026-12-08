@@ -4007,3 +4007,20 @@ html.signed-in .more.open {
     padding: 8px 10px;
   }
 }
+
+/* Đoạn chứng của Ý chính: chữ thân nhỏ, không kế thừa kiểu trích dẫn lớn của .detail blockquote. */
+.detail .kp-quote,
+.kp-quote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--f-body, inherit);
+  font-stretch: normal;
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--ink-2, var(--muted));
+}
+.detail .kp-quote::before,
+.kp-quote::before { content: none; }
+.kp-evidence-body .kp-source { margin: 2px 0 8px; }
