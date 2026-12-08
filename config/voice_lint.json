@@ -4,7 +4,7 @@
   "scope": ["generated_text", "translated_text", "labels"],
   "exempt": ["quote.original"],
   "title_summary_max_overlap": 0.7,
-  "max_words_per_insight_sentence": 35,
+  "max_words_per_insight_sentence": 50,
   "banned_phrases": [
     "đáng chú ý",
     "bứt phá",
@@ -19,7 +19,7 @@
   "banned_patterns": [
     { "id": "khong-chi-ma-con", "pattern": "không chỉ[^.!?]{0,80}mà còn", "label": "không chỉ … mà còn" }
   ],
-  "max_words_per_sentence": 25,
+  "max_words_per_sentence": 50,
   "sentence_separators": "[.!?;]",
   "exclamation": {
     "allowed_in": "quote",

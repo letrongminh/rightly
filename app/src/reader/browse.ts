@@ -196,7 +196,8 @@ export function cardRecords(db: Db, card: CardView): SourceRecordRow[] {
   if (wanted.length === 0) return [];
   const rows = db
     .prepare(
-      `SELECT record_id, source_id, url, title, quote, published_at, link_status
+      `SELECT record_id, source_id, url, title, quote, published_at, link_status, org_name,
+              json_extract(attrs_json, '$.discovered_via') AS discovered_via
          FROM source_record WHERE record_id IN (${wanted.map(() => '?').join(', ')})`,
     )
     .all(...wanted) as SourceRecordRow[];

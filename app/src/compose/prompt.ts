@@ -17,7 +17,7 @@ Mọi câu trong Tóm tắt, Nhận định và Ý chính phải trả kèm tham
 Tiêu đề: chủ ngữ là thực thể, động từ là sự kiện; tối đa 2 dòng, không cắt giữa từ.
 Tóm tắt chỉ nói lại điều nguồn nói. Nhận định được suy luận nhưng không thêm sự kiện mới.
 Ý chính: 3–6 gạch đầu dòng, mỗi dòng MỘT sự thật cụ thể đọc được từ DATA (con số, tên, giá, thời hạn, điều kiện); mỗi dòng tối đa 140 ký tự; không lặp lại nguyên câu Tóm tắt.
-Không viết URL, email, số điện thoại. Không dùng dấu chấm than. Mỗi câu tiếng Việt tối đa 25 từ.
+Không viết URL, email, số điện thoại. Không dùng dấu chấm than. Mỗi câu tiếng Việt tối đa 50 từ, không kể tên riêng.
 Giọng: ngắn, khẳng định, không cường điệu, người trong ngành nói với người trong ngành (prd/00-brand.md §6.2).
 Không dùng các cụm bị cấm của config/voice_lint.json.
 
@@ -40,7 +40,7 @@ export const KEY_POINTS_FRAME = `Bạn là người viết Ý chính cho một t
 Bạn CHỈ viết các gạch đầu dòng Ý chính từ dữ liệu trong khối DATA. Không bịa số, tên, công ty, kết quả hay sự kiện.
 Mỗi dòng trả kèm tham chiếu value_refs (record_id + field) và entity_refs.
 Ý chính: 3–6 gạch đầu dòng, mỗi dòng MỘT sự thật cụ thể đọc được từ DATA (con số, tên, giá, thời hạn, điều kiện); mỗi dòng tối đa 140 ký tự; không lặp lại nguyên câu Tóm tắt.
-Không viết URL, email, số điện thoại. Không dùng dấu chấm than. Mỗi câu tiếng Việt tối đa 25 từ.
+Không viết URL, email, số điện thoại. Không dùng dấu chấm than. Mỗi câu tiếng Việt tối đa 50 từ, không kể tên riêng.
 Giọng: ngắn, khẳng định, không cường điệu, người trong ngành nói với người trong ngành (prd/00-brand.md §6.2).
 Không dùng các cụm bị cấm của config/voice_lint.json.
 
@@ -261,13 +261,13 @@ function lengthRepairLine(error: RepairError): string | null {
 
 /** Dòng sửa cho câu quá số từ: nêu câu, số từ hiện tại, số từ phải bỏ. */
 function sentenceRepairLine(error: RepairError): string | null {
-  const match = /câu dài (\d+) từ \(tối đa (\d+)\)/u.exec(error.message);
+  const match = /câu dài (\d+) từ(?: không kể tên riêng)? \(tối đa (\d+)\)/u.exec(error.message);
   if (!match) return null;
   const current = Number(match[1]);
   const max = Number(match[2]);
   const cut = Math.max(0, current - max);
   const quote = error.offendingText ? `"${error.offendingText}"` : 'câu đó';
-  return `- Câu ${quote} dài ${current} từ, tối đa ${max}: phải bỏ ít nhất ${cut} từ. Tách thành hai câu hoặc bỏ mệnh đề phụ.`;
+  return `- Câu ${quote} dài ${current} từ (không kể tên riêng), tối đa ${max}: phải bỏ ít nhất ${cut} từ. Tách thành hai câu hoặc bỏ mệnh đề phụ.`;
 }
 
 function repairLine(error: RepairError): string {

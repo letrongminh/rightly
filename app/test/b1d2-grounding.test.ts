@@ -423,7 +423,7 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
 test('template: một file radar phủ 6 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
   assert.equal(files.templateFile.id, 'radar');
-  assert.equal(files.templateFile.version, 9);
+  assert.equal(files.templateFile.version, 10);
   // v6 học cách viết của AlphaSignal (kien-truc/07 §12): tiêu đề có chi tiết cụ thể, nhận định = tin này mở ra gì.
   const rules = files.templateFile.base.rules.join('\n');
   assert.match(rules, /chi tiết cụ thể nhất có trong DATA/);
@@ -464,7 +464,7 @@ test('template: một file radar phủ 6 section, có luật cấm công thức,
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    9,
+    10,
   );
 });
 
@@ -609,15 +609,17 @@ test('tiêu đề trùng câu Tóm tắt bị chặn; tiêu đề gọn khác c�
   assert.equal(wordOverlap('A b c', 'a B c.'), 1);
 });
 
-// ===== CPO 05/12/2026: Nhận định tới 35 từ, Tóm tắt giữ 25 từ =====
-test('trần số từ: câu Nhận định 30 từ qua, câu Tóm tắt 30 từ bị chặn, Nhận định 36 từ bị chặn', () => {
+// ===== CPO 08/12/2026: mọi câu tối đa 50 từ, không đếm tên riêng =====
+test('trần số từ: 50 từ qua, 51 từ bị chặn; từ viết hoa (tên riêng) không đếm', () => {
   const voice = COMPOSE_CHECKS.find((check) => check.name === 'voice');
   assert.ok(voice);
   const sent = (text: string) => ({ text, valueRefs: [], entityRefs: [], negated: false });
   const words = (n: number) => `${Array.from({ length: n }, (_, i) => `từ${i}`).join(' ')}.`;
   const run = (summary: string, insight: string) =>
-    voice.run({ output: { tieuDe: sent('Tiêu đề gọn'), tomTat: [sent(summary)], nhanDinh: [sent(insight)] }, records: [] } as never);
-  assert.ok(!run(words(10), words(30)).some((item) => /câu dài/u.test(item.message)));
-  assert.ok(run(words(30), words(10)).some((item) => /câu dài 30 từ \(tối đa 25\)/u.test(item.message)));
-  assert.ok(run(words(10), words(36)).some((item) => /câu dài 36 từ \(tối đa 35\)/u.test(item.message)));
+    voice.run({ output: { tieuDe: sent('Tiêu đề gọn'), tomTat: [sent(summary)], nhanDinh: [sent(insight)] }, records: [], proposal: { entityName: '' } } as never);
+  assert.ok(!run(words(50), words(50)).some((item) => /câu dài/u.test(item.message)));
+  assert.ok(run(words(51), words(10)).some((item) => /câu dài 51 từ không kể tên riêng \(tối đa 50\)/u.test(item.message)));
+  assert.ok(run(words(10), words(51)).some((item) => /câu dài 51 từ không kể tên riêng \(tối đa 50\)/u.test(item.message)));
+  const named = `${'Bộ Nông Nghiệp Và Môi Trường '.repeat(5)}${words(45)}`;
+  assert.ok(!run(named, words(10)).some((item) => /câu dài/u.test(item.message)), '25 từ viết hoa + 45 từ thường = 45');
 });

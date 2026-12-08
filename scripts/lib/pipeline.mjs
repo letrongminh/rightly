@@ -722,9 +722,16 @@ export function voiceLint(text, cfg, opts = {}) {
     // không bị cắt thành nhiều "câu" (kien-truc/07 §5 hàng Giọng, §11 phát hiện 4).
     const separators = cfg.sentence_separators || "[.!?;]";
     const splitter = new RegExp(`(?<=${separators})\\s+`, "u");
+    // Không đếm tên riêng (CPO 08/12/2026): bỏ giá trị chép từ nguồn (tên tổ chức, sản phẩm)
+    // và mọi từ viết hoa chữ đầu, giống countedWords ở app/src/compose/checks.ts.
+    const names = [...(opts.names || []), ...(opts.sourceValues || [])]
+      .filter((value) => typeof value === "string" && value.trim().length >= 2)
+      .sort((a, b) => b.length - a.length);
     for (const sentence of s.split(splitter)) {
-      const words = sentence.trim().split(/\s+/).filter(Boolean);
-      if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ (tối đa ${cfg.max_words_per_sentence})`);
+      let rest = sentence;
+      for (const name of names) rest = rest.split(name).join(" ");
+      const words = rest.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, "")).filter((w) => w && !/^\p{Lu}/u.test(w));
+      if (words.length > cfg.max_words_per_sentence) out.push(`câu dài ${words.length} từ không kể tên riêng (tối đa ${cfg.max_words_per_sentence})`);
     }
   }
   return out;
@@ -784,7 +791,8 @@ export function renderCard(story, ctx) {
   const check = (label, text, { exempt = false, maxWords = true } = {}) => {
     if (exempt || text == null || text === "") return;
     const sourceValues = Object.values(vars).filter((value) => typeof value === "string" && value.includes("!"));
-    for (const e of voiceLint(text, ctx.voiceLint, { maxWords, sourceValues })) errors.push(`${label}: ${e}`);
+    const names = [vars.org, vars.entity_name].filter((value) => typeof value === "string");
+    for (const e of voiceLint(text, ctx.voiceLint, { maxWords, sourceValues, names })) errors.push(`${label}: ${e}`);
   };
 
   let headline = renderParts(type.template, vars);

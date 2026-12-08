@@ -441,15 +441,15 @@ test('publish: đăng thẻ mới không đổi chữ thẻ cũ, card_eval theo 
 
 // ===== 7. voiceLint không cắt số/viết tắt, vẫn bắt câu dài =====
 
-test('voiceLint: "1.000.000", "TP.HCM" không bị cắt; câu 40 từ bị bắt', async () => {
+test('voiceLint: "1.000.000", "TP.HCM" không bị cắt; câu 60 từ bị bắt', async () => {
   const pipeline = (await import(PIPELINE_URL)) as {
     voiceLint: (text: string, cfg: unknown, opts?: { maxWords?: boolean }) => string[];
   };
   const cfg = JSON.parse(readFileSync(join(process.cwd(), '..', 'config', 'voice_lint.json'), 'utf8')) as unknown;
   assert.deepEqual(pipeline.voiceLint('Giá gói dịch vụ là 1.000.000 đồng.', cfg), []);
   assert.deepEqual(pipeline.voiceLint('Trụ sở đặt tại TP.HCM.', cfg), []);
-  const long = `${Array.from({ length: 40 }, (_, index) => `từ${index + 1}`).join(' ')}.`;
+  const long = `${Array.from({ length: 60 }, (_, index) => `từ${index + 1}`).join(' ')}.`;
   const issues = pipeline.voiceLint(long, cfg);
-  assert.ok(issues.length >= 1, 'câu 40 từ phải bị bắt');
-  assert.ok(issues.some((issue) => issue.includes('25')), issues.join('; '));
+  assert.ok(issues.length >= 1, 'câu 60 từ phải bị bắt');
+  assert.ok(issues.some((issue) => issue.includes('50')), issues.join('; '));
 });

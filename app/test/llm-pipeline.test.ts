@@ -296,7 +296,7 @@ test('sửa độ dài: prompt nêu trường, số ký tự và số phải c�
 
   const longTitle = `Acme AI ${'A'.repeat(100)}`;
   const longSentenceWords = ['Acme', 'AI'];
-  while (longSentenceWords.length < 30) longSentenceWords.push('mở');
+  while (longSentenceWords.length < 57) longSentenceWords.push('mở');
   const longSentence = `${longSentenceWords.join(' ')}.`;
   const prompts: string[] = [];
   const fake = createFakeComposeLlm();
@@ -363,7 +363,7 @@ test('sửa độ dài: prompt nêu trường, số ký tự và số phải c�
   assert.match(repairPrompt, /Trường Tiêu đề \(tieu_de\)/u);
   assert.ok(repairPrompt.includes(`đang ${longTitle.length} ký tự`), 'nêu số ký tự hiện tại');
   assert.ok(repairPrompt.includes(`phải cắt ít nhất ${cut} ký tự`), 'nêu số ký tự phải cắt');
-  assert.match(repairPrompt, /Câu ".*" dài 30 từ, tối đa 25: phải bỏ ít nhất 5 từ/u);
+  assert.match(repairPrompt, /Câu ".*" dài 55 từ \(không kể tên riêng\), tối đa 50: phải bỏ ít nhất 5 từ/u);
 });
 
 test('thử lại một lần: lỗi length được thử lại đúng một lần, không thử lần ba', async (t) => {

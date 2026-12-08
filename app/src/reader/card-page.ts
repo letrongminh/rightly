@@ -1,5 +1,5 @@
 import type { Db } from '../db/connect.ts';
-import { getCardRow, loadSnapshot } from './data.ts';
+import { getCardRow, loadSnapshot, recordSourceName } from './data.ts';
 import type { CardView, SourceRecordRow, SourceRowView } from './data.ts';
 import { cardRecords, nextReads } from './browse.ts';
 import { avatarTone, entityInitials, escapeHtml, formatDate, isoOrEmpty, laneClass, laneLabel, clipWords } from './format.ts';
@@ -80,7 +80,7 @@ function sourcesHtml(card: CardView, records: SourceRecordRow[], sourceMap: Map<
   if (records.length === 0) return '';
   const items = records
     .map((record) => {
-      const sourceName = sourceMap.get(record.source_id)?.shortName ?? record.source_id;
+      const sourceName = recordSourceName(record, sourceMap) ?? record.source_id;
       const title = record.title ? clipWords(record.title, 140) : sourceName;
       const meta = `<span class="src-meta">${escapeHtml(sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(record.published_at))}">${escapeHtml(formatDate(record.published_at))}</time></span>`;
       const body = record.url

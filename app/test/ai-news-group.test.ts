@@ -186,3 +186,17 @@ test('bản khai thật nhóm ai-news: duyệt cả nhóm "Hằng ngày" thì ga
     }
   });
 });
+
+test('tin qua The Batch ghi nguồn theo trang gốc, nguồn đọc thẳng giữ tên nguồn (CPO 08/12/2026)', async () => {
+  const { recordSourceName } = await import('../src/reader/data.ts');
+  const sources = new Map([
+    ['thebatch', { shortName: 'The Batch' }],
+    ['openai', { shortName: 'OpenAI' }],
+  ]);
+  assert.equal(
+    recordSourceName({ source_id: 'thebatch', org_name: 'Google', discovered_via: 'https://www.deeplearning.ai/the-batch/x' }, sources),
+    'Google',
+  );
+  assert.equal(recordSourceName({ source_id: 'thebatch', org_name: null, discovered_via: 'https://x' }, sources), 'The Batch');
+  assert.equal(recordSourceName({ source_id: 'openai', org_name: 'OpenAI Blog', discovered_via: null }, sources), 'OpenAI');
+});

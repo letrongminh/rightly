@@ -1,6 +1,6 @@
 import type { Db } from '../db/connect.ts';
 import { vnDay } from '../db/repo.ts';
-import { loadVoiceLint, splitSentences } from './checks.ts';
+import { countedWords, knownNames, loadVoiceLint, splitSentences } from './checks.ts';
 import {
   composeTokensSpentToday,
   resolveComposeConfig,
@@ -92,13 +92,14 @@ export function keyPointLocalIssues(
   if (bullet.text.includes('!')) {
     issues.push({ check: 'voice', message: 'dấu "!" ngoài câu trích gốc', offendingText: '!' });
   }
-  const maxWords = voice.max_words_per_sentence ?? 25;
+  const maxWords = voice.max_words_per_sentence ?? 50;
+  const names = knownNames(context);
   for (const sentence of splitSentences(bullet.text)) {
-    const words = sentence.split(/\s+/u).filter(Boolean).length;
+    const words = countedWords(sentence, names);
     if (words > maxWords) {
       issues.push({
         check: 'voice',
-        message: `câu dài ${words} từ (tối đa ${maxWords})`,
+        message: `câu dài ${words} từ không kể tên riêng (tối đa ${maxWords})`,
         offendingText: sentence,
       });
     }

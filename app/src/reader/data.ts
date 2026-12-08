@@ -60,6 +60,23 @@ export interface SourceRecordRow {
   quote: string | null;
   published_at: string | null;
   link_status: string;
+  /** Tên tổ chức của bản ghi (với tin qua The Batch: tên trang gốc, vd. "Google", "GitHub"). */
+  org_name?: string | null;
+  /** Bài tổng hợp đã dẫn tới trang gốc này (The Batch); NULL với nguồn đọc thẳng. */
+  discovered_via?: string | null;
+}
+
+/**
+ * Tên nguồn hiện cho người đọc. Tin đọc qua bài tổng hợp (The Batch) ghi theo
+ * TRANG GỐC đã viết từ đó (CPO 08/12/2026), không ghi tên bài tổng hợp.
+ */
+export function recordSourceName(
+  record: Pick<SourceRecordRow, 'source_id' | 'org_name' | 'discovered_via'> | undefined,
+  sourceMap: Map<string, { shortName: string }>,
+): string | null {
+  if (!record) return null;
+  if (record.discovered_via && record.org_name && record.org_name.trim().length > 0) return record.org_name.trim();
+  return sourceMap.get(record.source_id)?.shortName ?? record.source_id;
 }
 
 export interface CardKeyPointSpan {
@@ -144,7 +161,7 @@ function parseKeyPoints(
       const sourceId = record?.source_id ?? null;
       mapped.push({
         evidence,
-        sourceName: sourceId ? (sourceMap.get(sourceId)?.shortName ?? sourceId) : null,
+        sourceName: sourceId ? recordSourceName(record, sourceMap) : null,
         url: record?.url ?? null,
         date: record?.published_at ?? null,
       });
@@ -237,7 +254,8 @@ function loadRecords(db: Db, recordIds: string[]): Map<string, SourceRecordRow> 
     const placeholders = chunk.map(() => '?').join(', ');
     const rows = db
       .prepare(
-        `SELECT record_id, source_id, url, title, quote, published_at, link_status
+        `SELECT record_id, source_id, url, title, quote, published_at, link_status, org_name,
+                json_extract(attrs_json, '$.discovered_via') AS discovered_via
            FROM source_record
           WHERE record_id IN (${placeholders})`,
       )
@@ -294,7 +312,9 @@ export function buildCardViews(
       ...row,
       sourceIds,
       sourceId: primarySourceId,
-      sourceName: primarySourceId ? (sourceMap.get(primarySourceId)?.shortName ?? primarySourceId) : 'Không rõ nguồn',
+      sourceName:
+        (primary ? recordSourceName(primary, sourceMap) : null) ??
+        (primarySourceId ? (sourceMap.get(primarySourceId)?.shortName ?? primarySourceId) : 'Không rõ nguồn'),
       sourceUrl: linked?.url ?? null,
       sourceQuote: linked?.quote ?? null,
       // Dòng meta là ngày của NGUỒN (DESIGN §6.3), không phải lúc RIGHTLY đăng thẻ:

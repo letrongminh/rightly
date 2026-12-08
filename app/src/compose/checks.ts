@@ -63,8 +63,32 @@ export function splitSentences(text: string): string[] {
     .filter((sentence) => sentence.length > 0);
 }
 
-function wordCount(sentence: string): number {
-  return sentence.split(/\s+/u).filter(Boolean).length;
+/**
+ * Số từ của một câu, KHÔNG đếm tên riêng (CPO 08/12/2026: "nâng lên 50 từ,
+ * không đếm tên riêng"). Tên riêng là:
+ * - tên đã biết của tin (tên thực thể, tên tổ chức trong bản ghi): bỏ cả cụm,
+ *   kể cả chữ thường bên trong như "và" trong "Chi cục Trồng trọt và Bảo vệ thực vật";
+ * - mọi từ viết hoa chữ đầu (tiếng Việt chỉ viết hoa tên riêng và đầu câu;
+ *   từ đầu câu cũng bỏ, lệch tối đa một từ).
+ */
+export function countedWords(sentence: string, names: readonly string[] = []): number {
+  let text = String(sentence ?? '');
+  const known = [...new Set(names.map((name) => String(name ?? '').trim()).filter((name) => name.length >= 2))].sort(
+    (a, b) => b.length - a.length,
+  );
+  for (const name of known) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    text = text.replace(new RegExp(escaped, 'giu'), ' ');
+  }
+  return text
+    .split(/\s+/u)
+    .map((word) => word.replace(/^[^\p{L}\p{N}]+/u, ''))
+    .filter((word) => word.length > 0 && !/^\p{Lu}/u.test(word)).length;
+}
+
+/** Tên riêng đã biết của một tin: tên thực thể của đề xuất và tên tổ chức của bản ghi. */
+export function knownNames(context: Pick<ComposeCheckContext, 'proposal' | 'records'>): string[] {
+  return [context.proposal?.entityName ?? '', ...(context.records ?? []).map((record) => record.orgName ?? '')];
 }
 
 function issue(check: string, message: string, offendingText?: string, warning = false): ComposeIssue {
@@ -218,7 +242,8 @@ const voiceCheck: ComposeCheck = {
         break;
       }
     }
-    const maxWords = config.max_words_per_sentence ?? 25;
+    const maxWords = config.max_words_per_sentence ?? 50;
+    const names = knownNames(context);
     // Nhận định phải nói "điều này đổi gì cho người đọc" nên được dài hơn (CPO 05/12/2026).
     const maxInsightWords = config.max_words_per_insight_sentence ?? maxWords;
     const insights = new Set(context.output.nhanDinh ?? []);
@@ -227,9 +252,9 @@ const voiceCheck: ComposeCheck = {
     for (const item of allSentences(context.output)) {
       const limit = insights.has(item) ? maxInsightWords : maxWords;
       for (const sentence of splitSentences(item.text)) {
-        const words = wordCount(sentence);
+        const words = countedWords(sentence, names);
         if (words > limit) {
-          issues.push(issue('voice', `câu dài ${words} từ (tối đa ${limit})`, sentence));
+          issues.push(issue('voice', `câu dài ${words} từ không kể tên riêng (tối đa ${limit})`, sentence));
         }
       }
     }
