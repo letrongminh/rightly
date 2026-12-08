@@ -14,7 +14,7 @@ Mỗi phiếu lấy nguyên văn khối `legal` trong `config/sources/<nguồn>.
    node src/worker/main.ts approve <nguồn> --by <tên>
    ```
 
-   Sau đó `node src/worker/main.ts status` không còn `legal_not_approved` ở nguồn đó.
+   Sau đó `node src/worker/main.ts --dry` (chế độ khô, không chạy nguồn, không tốn tiền) không còn `legal_hash_mismatch` hay `legal_missing` ở nguồn đó.
 4. Duyệt pháp lý chưa bật chạy. Bật chạy theo lịch là một bước riêng: `worker switch <nguồn> collect on --by <tên>`. Sau này sẽ làm được trên `/admin` (việc 6).
 
 ## Tóm tắt
