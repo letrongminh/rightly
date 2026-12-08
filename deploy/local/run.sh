@@ -1,0 +1,67 @@
+#!/bin/bash
+# Chạy RIGHTLY trên máy CPO (localhost), thay bản demo trên linux-box đã huỷ (08/12/2026).
+# Dùng (từ gốc repo):
+#   deploy/local/run.sh build     # npm ci nếu thiếu, next build, chép static + public vào standalone
+#   deploy/local/run.sh web       # web ở http://127.0.0.1:3000, chạy nền, log data/local/logs/web.log
+#   deploy/local/run.sh worker    # worker vòng lặp, chạy nền, log data/local/logs/worker.log
+#   deploy/local/run.sh stop      # dừng web và worker do script này mở
+#   deploy/local/run.sh status    # web và worker còn chạy không, /api/health trả gì
+# DB: data/local/rightly.db (gitignore). Dựng lại từ data/:
+#   RIGHTLY_DB=$PWD/data/local/rightly.db RIGHTLY_DATA_ROOT=$PWD node app/scripts/seed-demo.mjs --force
+# Mật khẩu (Basic Auth, tên `rightly`) và nút "Vào bằng tài khoản demo" lấy từ ~/.config/rightly/demo.env.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+APP="$ROOT/app"
+LOCAL="$ROOT/data/local"
+mkdir -p "$LOCAL/logs"
+export RIGHTLY_DB="$LOCAL/rightly.db"
+export RIGHTLY_WORKER_CONFIG="$ROOT/config/worker.json"
+export RIGHTLY_PROTOTYPE_FILE="$ROOT/prototype/rightly.html"
+
+load_env() {
+  # Chỉ nạp biến, không in ra.
+  if [ -f "$HOME/.config/rightly/$1" ]; then set -a; . "$HOME/.config/rightly/$1"; set +a; fi
+}
+
+case "${1:-}" in
+  build)
+    cd "$APP"
+    [ -d node_modules ] || npm ci --no-audit --no-fund
+    npx next build
+    cp -R .next/static .next/standalone/.next/
+    cp -R public .next/standalone/
+    ;;
+  web)
+    [ -f "$APP/.next/standalone/server.js" ] || { echo "Chưa build: chạy deploy/local/run.sh build"; exit 1; }
+    [ -f "$RIGHTLY_DB" ] || { echo "Chưa có $RIGHTLY_DB: xem dòng dựng DB ở đầu script"; exit 1; }
+    load_env demo.env
+    export RIGHTLY_DEMO_READER_NAME="${RIGHTLY_DEMO_READER_NAME:-CPO RIGHTLY}" RIGHTLY_DEMO_PUBLIC=1 PORT=3000 HOSTNAME=127.0.0.1 NODE_ENV=production
+    cd "$APP/.next/standalone"
+    nohup node server.js >> "$LOCAL/logs/web.log" 2>&1 < /dev/null &
+    echo $! > "$LOCAL/web.pid"
+    sleep 3
+    echo "web: http://127.0.0.1:3000 ($(curl -s -o /dev/null -w %{http_code} -u "rightly:${RIGHTLY_DEMO_PASSWORD:-}" http://127.0.0.1:3000/api/health))"
+    ;;
+  worker)
+    load_env fpt.env
+    load_env apify.env
+    export RIGHTLY_WORKER_ID=worker-local NODE_ENV=production
+    cd "$APP"
+    nohup node src/worker/main.ts >> "$LOCAL/logs/worker.log" 2>&1 < /dev/null &
+    echo $! > "$LOCAL/worker.pid"
+    echo "worker: pid $(cat "$LOCAL/worker.pid"), log data/local/logs/worker.log"
+    ;;
+  stop)
+    for name in web worker; do
+      if [ -f "$LOCAL/$name.pid" ]; then kill "$(cat "$LOCAL/$name.pid")" 2>/dev/null || true; rm -f "$LOCAL/$name.pid"; echo "đã dừng $name"; fi
+    done
+    ;;
+  status)
+    for name in web worker; do
+      if [ -f "$LOCAL/$name.pid" ] && kill -0 "$(cat "$LOCAL/$name.pid")" 2>/dev/null; then echo "$name: chạy (pid $(cat "$LOCAL/$name.pid"))"; else echo "$name: không chạy"; fi
+    done
+    ;;
+  *)
+    sed -n '2,12p' "$0"; exit 1
+    ;;
+esac

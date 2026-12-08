@@ -10,7 +10,7 @@
 
 Hình mẫu là AlphaSignal ([`research/R10-alphasignal.md`](../research/R10-alphasignal.md)). Thiết kế ở [`DESIGN.md`](../DESIGN.md) v0.5; cách viết ở [`kien-truc/07`](../kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) §12.
 
-**Nghiệm thu:** trên demo, ở 390 px và 1440 px:
+**Nghiệm thu:** trên app localhost (`deploy/local/run.sh`), ở 390 px và 1440 px:
 - đi trọn đường Radar → Số hôm nay → một tin (có Ý chính) → trang công ty (có mô tả có nguồn, bấm một tháng thì lọc tin) → Theo dõi chủ đề → ⌘K tìm theo tab;
 - có ảnh đặt cạnh ảnh AlphaSignal cùng màn; console sạch.
 

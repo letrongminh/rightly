@@ -34,7 +34,7 @@
 | [`kien-truc/05-lat-a0.md`](kien-truc/05-lat-a0.md) | Đặc tả worker đang chạy: DB, hàng đợi, ngân sách, cổng pháp lý, vòng đời dữ liệu (code trỏ tới các mục của nó) |
 | [`kien-truc/06-lat-b-ban-tin.md`](kien-truc/06-lat-b-ban-tin.md) | Lát B: app đọc, số mỗi ngày, tự đăng |
 | [`kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md`](kien-truc/07-noi-dung-va-thiet-ke-ban-tin.md) | Dây chuyền nội dung: template, LLM viết, bộ kiểm, cách viết học AlphaSignal (§12) |
-| [`deploy/demo/README.md`](deploy/demo/README.md) | Bản demo trên linux-box: chạy, cập nhật, tunnel |
+| [`deploy/local/run.sh`](deploy/local/run.sh) | Chạy app trên localhost (build, web, worker, dừng); DB `data/local/rightly.db`. Bản demo trên linux-box đã huỷ 08/12/2026 |
 
 ## Bằng chứng: `research/`
 
@@ -60,7 +60,7 @@ Không phải căn cứ quyết định; PRD và research xung đột thì PRD t
 | `app/` | **App thật:** Next.js + SQLite, worker chạy nguồn, chọn tin, LLM viết, chốt số. Lệnh: `npm test`, `npm run typecheck`, `npm run worker -- <lệnh>` |
 | `scripts/` | Lấy dữ liệu từng nguồn (`<nguồn>-fetch.mjs`), dựng bản ghi (`records.mjs`), dựng feed prototype (`feed-build.mjs`, `feed-check.mjs`), lớp ý nghĩa (`semantic.mjs`), tải model (`llama-setup.mjs`), kiểm tài liệu (`docs-sync.mjs`). Cách thêm hay chạy một nguồn: `AGENTS.md` §8 |
 | `config/` | Bản khai nguồn, kiểu sự kiện, template nội dung, cấu hình worker và nhà cung cấp AI |
-| `prototype/rightly.html` | Prototype một file (dữ liệu thật chụp 01–03/12/2026), mở ở `/prototype` của bản demo. **Không phải kiến trúc đích**; một số tab (Cơ hội, Hỏi RIGHTLY) theo thiết kế đã bỏ ngày 07/12/2026 |
+| `prototype/rightly.html` | Prototype một file (dữ liệu thật chụp 01–03/12/2026), mở ở `/prototype` của app chạy trên localhost. **Không phải kiến trúc đích**; một số tab (Cơ hội, Hỏi RIGHTLY) theo thiết kế đã bỏ ngày 07/12/2026 |
 | `conversation-worker/`, `demand_signal_agent_v3.html` | Prototype đời đầu, giữ làm bằng chứng cho sổ §4.3 (AGENTS.md §10.2) |
 
 ## Kiểm tài liệu

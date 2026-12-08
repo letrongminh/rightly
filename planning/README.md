@@ -7,7 +7,7 @@
 1. **EPIC = một kết quả sản phẩm**, không phải báo cáo hay tài liệu. Viết dưới dạng "ai làm được gì trên app đang chạy". Mỗi EPIC có **bằng chứng nghiệm thu**: một kịch bản người thật làm trên bản đang chạy (demo hay bản thật), kèm ảnh chụp 390/1440/tối hoặc số liệu từ DB thật. Tài liệu, phân tích, review chỉ là Story phụ trợ, không bao giờ là đầu ra của EPIC.
 2. **Story = lát nhỏ nhất tự ra được giá trị**, làm trong ≤ 1 phiên (≤ 2 giờ), có tiêu chí nghiệm thu kiểm được (test, ảnh, truy vấn). Story kỹ thuật thuần (migration, bộ kiểm) được, nhưng phải nằm trong EPIC có kết quả sản phẩm.
 3. **Trạng thái** (chỉ 5 giá trị): `Chưa làm` · `Đang làm` · `Chặn: <ai/cái gì>` · `Xong <ngày> (<commit>)` · `Bỏ (<lý do>)`.
-4. **Làm một Story:** worktree `../LeadGenTools-<story>`, test + typecheck + build, thử tay trên bản sao DB demo, ảnh chụp nếu đổi giao diện; merge, deploy demo nếu người dùng thấy được; đánh dấu Story `Xong` ở đây + một dòng `ROADMAP.md` §7 (AGENTS.md §1).
+4. **Làm một Story:** worktree `../LeadGenTools-<story>`, test + typecheck + build, thử tay trên app localhost (`deploy/local/run.sh`, DB `data/local/rightly.db`), ảnh chụp nếu đổi giao diện; merge, chạy lại app localhost bằng bản mới (`deploy/local/run.sh stop`, `build`, `web`); đánh dấu Story `Xong` ở đây + một dòng `ROADMAP.md` §7 (AGENTS.md §1).
 5. **EPIC xong** khi mọi Story bắt buộc xong **và** kịch bản nghiệm thu chạy được trên bản đang chạy. Story phát sinh thêm vào EPIC đang mở, không mở EPIC mới cho việc lặt vặt.
 6. Quyết định sản phẩm (thứ tự, phạm vi, cách hiện) hỏi CPO trực tiếp; không chạy outside voice cho chúng.
 
