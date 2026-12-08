@@ -1,5 +1,6 @@
 import type { Db } from '../db/connect.ts';
 import { foldVi, searchCards } from '../db/search.ts';
+import { tagLabel } from './format.ts';
 import type { CardView, ReaderSnapshot } from './data.ts';
 
 /**
@@ -64,7 +65,7 @@ export function mergeSaved(db: Db, readerId: string, cardIds: number[], now: Dat
   return added;
 }
 
-/* ---------- Theo dõi (chỉ công ty, lát C mở rộng) ---------- */
+/* ---------- Theo dõi (công ty và chủ đề, CPO 08/12/2026) ---------- */
 
 export function watchedEntityIds(db: Db, readerId: string): string[] {
   return (
@@ -76,6 +77,23 @@ export function watchedEntityIds(db: Db, readerId: string): string[] {
       )
       .all(readerId) as { entity_id: string }[]
   ).map((row) => row.entity_id);
+}
+
+/** Mã chủ đề (`card.tags_json` / `/topics/<mã>`) đang theo dõi. */
+export function watchedTopicIds(db: Db, readerId: string): string[] {
+  return (
+    db
+      .prepare(
+        `SELECT query FROM watch_item
+          WHERE reader_id = ? AND kind = 'topic' AND status = 'active' AND query IS NOT NULL
+          ORDER BY created_at DESC, id DESC`,
+      )
+      .all(readerId) as { query: string }[]
+  ).map((row) => row.query);
+}
+
+function watchCount(db: Db, readerId: string): number {
+  return (db.prepare(`SELECT COUNT(*) AS n FROM watch_item WHERE reader_id = ?`).get(readerId) as { n: number }).n;
 }
 
 /** Bật/tắt Theo dõi một thực thể. Thực thể không tồn tại hay vượt trần → false. */
@@ -90,9 +108,7 @@ export function setWatch(db: Db, readerId: string, entityId: string, on: boolean
     );
     return true;
   }
-  const count = (
-    db.prepare(`SELECT COUNT(*) AS n FROM watch_item WHERE reader_id = ?`).get(readerId) as { n: number }
-  ).n;
+  const count = watchCount(db, readerId);
   const exists = db
     .prepare(`SELECT 1 FROM watch_item WHERE reader_id = ? AND kind = 'company' AND entity_id = ?`)
     .get(readerId, entityId);
@@ -101,6 +117,38 @@ export function setWatch(db: Db, readerId: string, entityId: string, on: boolean
     `INSERT OR IGNORE INTO watch_item (reader_id, kind, entity_id, origin, status, created_at)
      VALUES (?, 'company', ?, 'manual', 'active', ?)`,
   ).run(readerId, entityId, now.toISOString());
+  return true;
+}
+
+/** Chủ đề có tin công khai hay không (mã xuất hiện trong `card.tags_json`). */
+function topicExists(db: Db, topic: string): boolean {
+  const needle = `%${JSON.stringify(topic)}%`;
+  return (
+    db
+      .prepare(`SELECT 1 FROM card WHERE status = 'published' AND tags_json LIKE ? LIMIT 1`)
+      .get(needle) !== undefined
+  );
+}
+
+/**
+ * Bật/tắt Theo dõi một chủ đề: `watch_item` kind='topic', `query` = mã chủ đề (`/topics/<mã>`),
+ * origin='manual' (CPO 08/12/2026). Chủ đề không có tin công khai hay vượt trần → false.
+ */
+export function setWatchTopic(db: Db, readerId: string, topic: string, on: boolean, now: Date): boolean {
+  if (typeof topic !== 'string' || topic.length === 0 || topic.length > 200) return false;
+  if (!on) {
+    db.prepare(`DELETE FROM watch_item WHERE reader_id = ? AND kind = 'topic' AND query = ?`).run(readerId, topic);
+    return true;
+  }
+  if (!topicExists(db, topic)) return false;
+  const exists = db
+    .prepare(`SELECT 1 FROM watch_item WHERE reader_id = ? AND kind = 'topic' AND query = ?`)
+    .get(readerId, topic);
+  if (!exists && watchCount(db, readerId) >= MAX_WATCH) return false;
+  db.prepare(
+    `INSERT OR IGNORE INTO watch_item (reader_id, kind, entity_id, query, origin, status, created_at)
+     VALUES (?, 'topic', NULL, ?, 'manual', 'active', ?)`,
+  ).run(readerId, topic, now.toISOString());
   return true;
 }
 
@@ -119,45 +167,79 @@ export function markWatchSeen(db: Db, readerId: string, now: Date): void {
 }
 
 export interface WatchGroup {
-  entityId: string;
+  /** 'company' hoặc 'topic'. */
+  kind: 'company' | 'topic';
+  /** Mã thực thể (công ty) hay mã chủ đề (`card.tags_json`). */
+  id: string;
   name: string;
+  /** Trang để mở nhóm: `/companies/<mã>` hay `/topics/<mã>`. */
+  href: string;
   cards: CardView[];
   /** Số tin công khai đăng sau lần mở trang Theo dõi gần nhất. */
   fresh: number;
 }
 
-/** Nhóm tin theo công ty đang theo dõi (chỉ tin công khai trong snapshot), mới trước. */
+function byPublishedDesc(a: CardView, b: CardView): number {
+  return String(b.published_at ?? '').localeCompare(String(a.published_at ?? '')) || b.id - a.id;
+}
+
+/**
+ * Nhóm tin theo công ty và chủ đề đang theo dõi (chỉ tin công khai trong snapshot), mới trước.
+ * Công ty trước, rồi chủ đề; mỗi nhóm tối đa `perGroup` tin.
+ */
 export function watchGroups(
   db: Db,
   readerId: string,
   snapshot: ReaderSnapshot,
   seenAt: string | null,
-  perEntity = 3,
+  perGroup = 3,
 ): WatchGroup[] {
-  const ids = watchedEntityIds(db, readerId);
-  const names = new Map<string, string>();
-  for (const id of ids) {
-    const row = db.prepare(`SELECT name FROM entity WHERE id = ?`).get(id) as { name: string } | undefined;
-    if (row) names.set(id, row.name);
-  }
-  return ids
-    .filter((id) => names.has(id))
-    .map((entityId) => {
-      const all = snapshot.visible
-        .filter((card) => card.entity_id === entityId)
-        .sort((a, b) => String(b.published_at ?? '').localeCompare(String(a.published_at ?? '')) || b.id - a.id);
-      const fresh = seenAt ? all.filter((card) => String(card.published_at ?? '') > seenAt).length : 0;
-      return { entityId, name: names.get(entityId) ?? entityId, cards: all.slice(0, perEntity), fresh };
+  const groups: WatchGroup[] = [];
+
+  for (const entityId of watchedEntityIds(db, readerId)) {
+    const row = db.prepare(`SELECT name FROM entity WHERE id = ?`).get(entityId) as { name: string } | undefined;
+    if (!row) continue;
+    const all = snapshot.visible.filter((card) => card.entity_id === entityId).sort(byPublishedDesc);
+    const fresh = seenAt ? all.filter((card) => String(card.published_at ?? '') > seenAt).length : 0;
+    groups.push({
+      kind: 'company',
+      id: entityId,
+      name: row.name,
+      href: `/companies/${encodeURIComponent(entityId)}`,
+      cards: all.slice(0, perGroup),
+      fresh,
     });
+  }
+
+  for (const topic of watchedTopicIds(db, readerId)) {
+    const all = snapshot.visible.filter((card) => card.tags.includes(topic)).sort(byPublishedDesc);
+    const fresh = seenAt ? all.filter((card) => String(card.published_at ?? '') > seenAt).length : 0;
+    groups.push({
+      kind: 'topic',
+      id: topic,
+      name: tagLabel(topic),
+      href: `/topics/${encodeURIComponent(topic)}`,
+      cards: all.slice(0, perGroup),
+      fresh,
+    });
+  }
+
+  return groups;
 }
 
-/** Tổng tin mới trên các công ty đang theo dõi (chấm ở đầu trang). */
+/** Tổng tin mới trên các công ty và chủ đề đang theo dõi (chấm ở đầu trang), không đếm trùng thẻ. */
 export function watchFreshCount(db: Db, readerId: string, snapshot: ReaderSnapshot): number {
   const seenAt = watchSeenAt(db, readerId);
   if (!seenAt) return 0;
-  const ids = new Set(watchedEntityIds(db, readerId));
-  return snapshot.visible.filter((card) => ids.has(card.entity_id) && String(card.published_at ?? '') > seenAt)
-    .length;
+  const entities = new Set(watchedEntityIds(db, readerId));
+  const topics = new Set(watchedTopicIds(db, readerId));
+  if (entities.size === 0 && topics.size === 0) return 0;
+  const fresh = new Set<number>();
+  for (const card of snapshot.visible) {
+    if (String(card.published_at ?? '') <= seenAt) continue;
+    if (entities.has(card.entity_id) || card.tags.some((tag) => topics.has(tag))) fresh.add(card.id);
+  }
+  return fresh.size;
 }
 
 /* ---------- Tìm ---------- */

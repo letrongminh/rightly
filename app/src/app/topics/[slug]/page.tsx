@@ -53,14 +53,26 @@ export default async function TopicPage({ params, searchParams }: Props) {
       <p className="crumbs">
         <a href="/topics">Chủ đề</a> <span aria-hidden="true">/</span> {label}
       </p>
-      <header className="page-hero">
-        <h1 className="display">{label}</h1>
-        <p className="hero-stats">
-          <span>{cards.length} tin</span>
-          <span>{companies.length} công ty</span>
-          <span>mới nhất {formatDate(dates[dates.length - 1])}</span>
-          <a href={`/?topic=${encodeURIComponent(tag)}`}>Lọc Radar theo chủ đề này →</a>
-        </p>
+      <header className="page-hero topic-hero">
+        <div className="profile-text">
+          <h1 className="display">{label}</h1>
+          <p className="hero-stats">
+            <span>{cards.length} tin</span>
+            <span>{companies.length} công ty</span>
+            <span>mới nhất {formatDate(dates[dates.length - 1])}</span>
+            <a href={`/?topic=${encodeURIComponent(tag)}`}>Lọc Radar theo chủ đề này →</a>
+          </p>
+        </div>
+        <button
+          className="btn watch-btn"
+          type="button"
+          data-watch-topic
+          data-topic-slug={tag}
+          data-topic-name={label}
+          aria-pressed="false"
+        >
+          Theo dõi
+        </button>
       </header>
 
       <div className="profile-panels">

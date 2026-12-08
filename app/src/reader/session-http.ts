@@ -18,13 +18,14 @@ import {
   MAX_SAVED,
   mergeSaved,
   savedCardIds,
-  searchVisible,
   setSaved,
   setWatch,
+  setWatchTopic,
   watchFreshCount,
   watchedEntityIds,
+  watchedTopicIds,
 } from './library.ts';
-import { formatDate, laneLabel } from './format.ts';
+import { buildSearchPayload } from './search-palette.ts';
 
 /** Lấy giá trị một cookie từ header `cookie` của yêu cầu. */
 export function cookieOf(request: Request, name: string): string | null {
@@ -120,6 +121,7 @@ export function handleFeedbackState(db: Db, request: Request, now = new Date()):
     feedback: feedbackOf(db, reader.id),
     saved: savedCardIds(db, reader.id).map(String),
     watching: watchedEntityIds(db, reader.id),
+    watchingTopics: watchedTopicIds(db, reader.id),
     watchFresh: watchFreshCount(db, reader.id, loadSnapshot(db)),
   });
 }
@@ -155,30 +157,42 @@ export async function handleSavedPost(db: Db, request: Request, now = new Date()
   return json({ ok: true, saved: savedCardIds(db, reader.id).map(String) });
 }
 
-/** POST /api/follow — `{entity_id, on}` theo dõi / bỏ theo dõi một công ty. */
+/**
+ * POST /api/follow — `{entity_id, on}` theo dõi / bỏ theo dõi một công ty,
+ * hay `{kind: "topic", query: "<mã chủ đề>", on}` theo dõi / bỏ theo dõi một chủ đề.
+ */
 export async function handleWatchPost(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
   if (!reader) return json({ error: 'login' }, 401);
   const body = await readJson(request);
   if (!body) return json({ error: 'json' }, 400);
+  if (typeof body.on !== 'boolean') return json({ error: 'on' }, 400);
+  if (body.kind === 'topic') {
+    const topic = typeof body.query === 'string' ? body.query : '';
+    if (topic.length === 0) return json({ error: 'input' }, 400);
+    if (!setWatchTopic(db, reader.id, topic, body.on, now)) return json({ error: 'topic' }, 404);
+    return json({ ok: true, watchingTopics: watchedTopicIds(db, reader.id) });
+  }
   const entityId = typeof body.entity_id === 'string' ? body.entity_id : '';
-  if (typeof body.on !== 'boolean' || entityId.length === 0) return json({ error: 'input' }, 400);
+  if (entityId.length === 0) return json({ error: 'input' }, 400);
   if (!setWatch(db, reader.id, entityId, body.on, now)) return json({ error: 'entity' }, 404);
   return json({ ok: true, watching: watchedEntityIds(db, reader.id) });
 }
 
-/** GET /api/search?q= — tin còn công khai khớp câu tìm (ô tìm ⌘K). Không cần đăng nhập. */
-export function handleSearch(db: Db, request: Request): Response {
-  const query = new URL(request.url).searchParams.get('q') ?? '';
-  const results = searchVisible(db, loadSnapshot(db), query).map((card) => ({
-    id: card.id,
-    title: card.headline_vi ?? 'Không có tiêu đề',
-    entity: card.entityName,
-    lane: laneLabel(card.lane),
-    date: formatDate(card.sourceDate),
-  }));
-  return new Response(JSON.stringify({ q: query.slice(0, 120), results }), {
+/**
+ * GET /api/search?q=&tab=all|news|companies|topics — bảng lệnh ⌘K: nhóm tin/công ty/chủ đề,
+ * "Đang nóng" khi chưa gõ, tra link nguồn khi dán URL. Không cần đăng nhập.
+ * `results` giữ đúng hành vi cũ cho trang `/search` và client cũ.
+ */
+export function handleSearch(db: Db, request: Request, now = new Date()): Response {
+  const params = new URL(request.url).searchParams;
+  const payload = buildSearchPayload(db, loadSnapshot(db), {
+    q: params.get('q') ?? '',
+    tab: params.get('tab') ?? 'all',
+    now,
+  });
+  return new Response(JSON.stringify(payload), {
     status: 200,
     headers: {
       'content-type': 'application/json; charset=utf-8',

@@ -219,7 +219,7 @@
   /* ---------- tài khoản và phản hồi (Đáng đọc / Không hợp) ---------- */
 
   // Khách: nút mang aria-disabled (vẫn bấm được) để mở lời mời đăng nhập thay vì im lặng.
-  var account = { signedIn: false, feedback: {}, watching: [] };
+  var account = { signedIn: false, feedback: {}, watching: [], watchingTopics: [] };
 
   function feedbackButtons(scope) {
     return Array.prototype.slice.call((scope || document).querySelectorAll('button[data-feedback]'));
@@ -263,7 +263,13 @@
     });
   }
 
-  if (window.fetch && feedbackButtons().length + document.querySelectorAll('[data-account-link]').length > 0) {
+  if (
+    window.fetch &&
+    feedbackButtons().length +
+      document.querySelectorAll('[data-account-link]').length +
+      document.querySelectorAll('[data-watch-topic]').length >
+      0
+  ) {
     fetch('/api/feedback', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (response) {
         return response.ok ? response.json() : { signedIn: false };
@@ -273,6 +279,7 @@
         account.signedIn = true;
         account.feedback = state.feedback || {};
         account.watching = Array.isArray(state.watching) ? state.watching.map(String) : [];
+        account.watchingTopics = Array.isArray(state.watchingTopics) ? state.watchingTopics.map(String) : [];
         root.classList.add('signed-in');
         Array.prototype.forEach.call(document.querySelectorAll('[data-watch-link]'), function (link) {
           link.hidden = false;
@@ -648,15 +655,30 @@
     },
     true,
   );
-  /* ---------- Theo dõi công ty (đã đăng nhập; DESIGN.md §6.9) ---------- */
+  /* ---------- Theo dõi công ty và chủ đề (đã đăng nhập; DESIGN.md §6.9) ---------- */
 
   function paintWatch(scope) {
     Array.prototype.forEach.call((scope || document).querySelectorAll('button[data-watch]'), function (button) {
       var on = account.watching.indexOf(button.getAttribute('data-entity-id')) >= 0;
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       button.textContent = on ? 'Đang theo dõi' : 'Theo dõi';
-      button.setAttribute('aria-label', (on ? 'Bỏ theo dõi ' : 'Theo dõi ') + (button.getAttribute('data-entity-name') || ''));
+      button.setAttribute(
+        'aria-label',
+        (on ? 'Bỏ theo dõi ' : 'Theo dõi ') + (button.getAttribute('data-entity-name') || ''),
+      );
     });
+    Array.prototype.forEach.call(
+      (scope || document).querySelectorAll('button[data-watch-topic]'),
+      function (button) {
+        var on = account.watchingTopics.indexOf(button.getAttribute('data-topic-slug')) >= 0;
+        button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        button.textContent = on ? 'Đang theo dõi' : 'Theo dõi';
+        button.setAttribute(
+          'aria-label',
+          (on ? 'Bỏ theo dõi chủ đề ' : 'Theo dõi chủ đề ') + (button.getAttribute('data-topic-name') || ''),
+        );
+      },
+    );
   }
 
   document.addEventListener('click', function (event) {
@@ -684,6 +706,41 @@
         account.watching = (result.watching || []).map(String);
         paintWatch(document);
         showToast(on ? 'Đang theo dõi ' + name + '. Tin mới gom ở mục Theo dõi' : 'Đã bỏ theo dõi ' + name);
+      })
+      .catch(function () {
+        showToast('Chưa ghi được, thử lại sau');
+      });
+  });
+
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('button[data-watch-topic]') : null;
+    if (!button) return;
+    event.preventDefault();
+    if (!account.signedIn) {
+      openGuestSheet(button);
+      return;
+    }
+    var topic = button.getAttribute('data-topic-slug');
+    var name = button.getAttribute('data-topic-name') || 'chủ đề này';
+    var on = account.watchingTopics.indexOf(topic) < 0;
+    fetch('/api/follow', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'topic', query: topic, on: on }),
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      })
+      .then(function (result) {
+        account.watchingTopics = (result.watchingTopics || []).map(String);
+        paintWatch(document);
+        showToast(
+          on
+            ? 'Đang theo dõi chủ đề ' + name + '. Tin mới gom ở mục Theo dõi'
+            : 'Đã bỏ theo dõi chủ đề ' + name,
+        );
       })
       .catch(function () {
         showToast('Chưa ghi được, thử lại sau');
@@ -730,40 +787,86 @@
     }
   });
 
-  /* ---------- ô tìm ⌘K (DESIGN.md §6.9) ---------- */
+  /* ---------- ô tìm ⌘K dạng bảng lệnh có tab (DESIGN.md §6.9, việc 6) ---------- */
 
   var search = null;
   var searchTimer = null;
   var searchTicket = 0;
   var searchReturn = null;
+  var searchTab = 'all';
+  var searchActive = -1;
+  var sectionOrder = 0;
+  var SEARCH_TABS = [
+    ['all', 'Tất cả'],
+    ['news', 'Tin'],
+    ['companies', 'Công ty'],
+    ['topics', 'Chủ đề'],
+  ];
 
   function ensureSearch() {
     if (search) return;
     search = document.createElement('div');
     search.className = 'search-overlay';
     search.hidden = true;
+    var tabs = SEARCH_TABS.map(function (pair) {
+      return (
+        '<button type="button" role="tab" data-search-tab="' +
+        pair[0] +
+        '" aria-selected="' +
+        (pair[0] === searchTab ? 'true' : 'false') +
+        '">' +
+        pair[1] +
+        '</button>'
+      );
+    }).join('');
     search.innerHTML =
-      '<div class="search-panel" role="dialog" aria-modal="true" aria-label="Tìm trên Radar">' +
+      '<div class="search-panel" role="dialog" aria-modal="true" aria-label="Tìm trên RIGHTLY">' +
       '<form class="search-form" action="/search" method="get" role="search">' +
-      '<label class="sr-only" for="search-overlay-q">Tìm công ty, sản phẩm, chủ đề</label>' +
-      '<input id="search-overlay-q" class="search-input" type="search" name="q" maxlength="120" autocomplete="off" placeholder="Tìm công ty, sản phẩm, chủ đề…">' +
+      '<label class="sr-only" for="search-overlay-q">Tìm tin, công ty, chủ đề hoặc dán link</label>' +
+      '<input id="search-overlay-q" class="search-input" type="search" name="q" maxlength="120" autocomplete="off" ' +
+      'placeholder="Tìm tin, công ty, chủ đề, hoặc dán link…" role="combobox" aria-autocomplete="list" ' +
+      'aria-expanded="true" aria-controls="search-listbox" aria-haspopup="listbox">' +
       '<button type="button" class="icon-btn" data-search-close aria-label="Đóng">✕</button>' +
       '</form>' +
+      '<div class="search-tabs" role="tablist" aria-label="Nhóm kết quả">' +
+      tabs +
+      '</div>' +
+      '<div class="search-results" id="search-listbox" role="listbox" aria-label="Kết quả"></div>' +
       '<p class="search-status" role="status"></p>' +
-      '<ul class="search-results"></ul>' +
       '</div>';
     document.body.appendChild(search);
     var input = search.querySelector('input');
     input.addEventListener('input', function () {
       if (searchTimer) clearTimeout(searchTimer);
       searchTimer = setTimeout(function () {
-        runSearch(input.value);
+        runSearch(input.value, searchTab);
       }, 180);
+    });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive(searchActive + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(searchActive - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setActive(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setActive(optionNodes().length - 1);
+      }
     });
     search.addEventListener('click', function (event) {
       if (event.target === search || event.target.closest('[data-search-close]')) {
         event.preventDefault();
         closeSearch();
+        return;
+      }
+      var tab = event.target.closest('[data-search-tab]');
+      if (tab) {
+        event.preventDefault();
+        selectTab(tab.getAttribute('data-search-tab'));
         return;
       }
       var hit = event.target.closest('a[data-search-hit]');
@@ -774,70 +877,200 @@
         openDrawer(id, null, 'push');
       }
     });
+    search.addEventListener('mouseover', function (event) {
+      var option = event.target.closest('[data-search-option]');
+      if (!option) return;
+      setActive(optionNodes().indexOf(option));
+    });
     search.querySelector('form').addEventListener('submit', function (event) {
-      var first = search.querySelector('a[data-search-hit]');
-      if (first) {
+      var nodes = optionNodes();
+      var target = nodes[searchActive >= 0 ? searchActive : 0];
+      if (target) {
         event.preventDefault();
-        first.click();
+        target.click();
       }
     });
   }
 
-  function runSearch(value) {
+  function optionNodes() {
+    return Array.prototype.slice.call(search.querySelectorAll('[data-search-option]'));
+  }
+
+  function setActive(index) {
+    var nodes = optionNodes();
+    var input = search.querySelector('input');
+    if (nodes.length === 0) {
+      searchActive = -1;
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    if (index < 0) index = 0;
+    if (index >= nodes.length) index = nodes.length - 1;
+    nodes.forEach(function (node, i) {
+      var on = i === index;
+      node.classList.toggle('active', on);
+      node.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) node.id = 'search-option-' + i;
+    });
+    searchActive = index;
+    input.setAttribute('aria-activedescendant', 'search-option-' + index);
+    var node = nodes[index];
+    if (node && node.scrollIntoView) node.scrollIntoView({ block: 'nearest' });
+  }
+
+  function optionFor(item, kind, hot) {
+    var a = document.createElement('a');
+    a.className = 'search-option';
+    a.setAttribute('role', 'option');
+    a.setAttribute('aria-selected', 'false');
+    a.setAttribute('data-search-option', '');
+    a.tabIndex = -1;
+    if (kind === 'news') {
+      a.href = '/news/' + item.id;
+      a.setAttribute('data-search-hit', String(item.id));
+    } else {
+      a.href = item.href;
+    }
+    var title = document.createElement('span');
+    title.className = 'search-title';
+    title.textContent = kind === 'company' ? item.name : kind === 'topic' ? '#' + item.label : item.title;
+    var meta = document.createElement('span');
+    meta.className = 'search-meta';
+    if (kind === 'news') meta.textContent = [item.entity, item.lane, item.date].filter(Boolean).join(' · ');
+    else meta.textContent = hot ? item.count + ' tin trong 7 ngày' : item.count + ' tin';
+    a.appendChild(title);
+    a.appendChild(meta);
+    return a;
+  }
+
+  function appendSection(title, items, kind, hot) {
+    if (!items || items.length === 0) return;
+    var section = document.createElement('section');
+    section.className = 'search-group';
+    section.setAttribute('role', 'group');
+    var heading = document.createElement('h3');
+    heading.className = 'search-group-title';
+    heading.textContent = title;
+    heading.id = 'search-group-' + sectionOrder++;
+    section.setAttribute('aria-labelledby', heading.id);
+    section.appendChild(heading);
+    var list = document.createElement('ul');
+    list.className = 'search-list';
+    list.setAttribute('role', 'presentation');
+    items.forEach(function (item) {
+      var li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
+      li.appendChild(optionFor(item, kind, hot));
+      list.appendChild(li);
+    });
+    section.appendChild(list);
+    search.querySelector('.search-results').appendChild(section);
+  }
+
+  function appendHeading(text) {
+    var heading = document.createElement('h2');
+    heading.className = 'search-heading';
+    heading.setAttribute('role', 'presentation');
+    heading.textContent = text;
+    search.querySelector('.search-results').appendChild(heading);
+  }
+
+  function selectTab(tab) {
+    searchTab = tab;
+    Array.prototype.forEach.call(search.querySelectorAll('[data-search-tab]'), function (button) {
+      button.setAttribute('aria-selected', button.getAttribute('data-search-tab') === tab ? 'true' : 'false');
+    });
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    runSearch(search.querySelector('input').value, tab);
+  }
+
+  function runSearch(value, tab) {
     var query = String(value || '').trim();
     var status = search.querySelector('.search-status');
     var list = search.querySelector('.search-results');
     var ticket = ++searchTicket;
-    if (query.length < 2) {
+    searchActive = -1;
+    if (query.length > 0 && query.length < 2) {
       status.textContent = 'Gõ ít nhất 2 ký tự.';
       list.replaceChildren();
       return;
     }
-    fetch('/api/search?q=' + encodeURIComponent(query), { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/api/search?q=' + encodeURIComponent(query) + '&tab=' + encodeURIComponent(tab || 'all'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
       .then(function (response) {
-        return response.ok ? response.json() : { results: [] };
+        return response.ok ? response.json() : { mode: 'text', groups: { news: [], companies: [], topics: [] } };
       })
       .then(function (data) {
         if (ticket !== searchTicket) return;
-        var results = data.results || [];
-        status.textContent = results.length > 0 ? results.length + ' tin khớp' : 'Không có tin nào khớp.';
-        list.replaceChildren.apply(
-          list,
-          results.map(function (item) {
-            var li = document.createElement('li');
-            var a = document.createElement('a');
-            a.href = '/news/' + item.id;
-            a.setAttribute('data-search-hit', String(item.id));
-            var title = document.createElement('span');
-            title.className = 'search-title';
-            title.textContent = item.title;
-            var meta = document.createElement('span');
-            meta.className = 'search-meta';
-            meta.textContent = [item.entity, item.lane, item.date].filter(Boolean).join(' · ');
-            a.appendChild(title);
-            a.appendChild(meta);
-            li.appendChild(a);
-            return li;
-          }),
-        );
+        renderResults(data);
       })
       .catch(function () {
-        if (ticket === searchTicket) status.textContent = 'Không tìm được, thử lại sau.';
+        if (ticket === searchTicket) {
+          status.textContent = 'Không tìm được, thử lại sau.';
+          list.replaceChildren();
+        }
       });
+  }
+
+  function renderResults(data) {
+    var status = search.querySelector('.search-status');
+    var list = search.querySelector('.search-results');
+    var groups = data.groups || { news: [], companies: [], topics: [] };
+    list.replaceChildren();
+    searchActive = -1;
+    sectionOrder = 0;
+
+    if (data.mode === 'url') {
+      var note = document.createElement('p');
+      note.className = 'search-note';
+      var matched = data.link && data.link.matched;
+      note.textContent = matched ? 'RIGHTLY đã viết về link này' : 'RIGHTLY chưa viết về link này';
+      list.appendChild(note);
+      if (matched) appendSection('Tin RIGHTLY đã viết', (data.link && data.link.results) || [], 'news');
+      status.textContent = '';
+      setActive(0);
+      return;
+    }
+
+    if (data.mode === 'empty') {
+      if (groups.companies.length > 0 || groups.topics.length > 0) {
+        appendHeading('Đang nóng');
+        appendSection('Công ty', groups.companies, 'company', true);
+        appendSection('Chủ đề', groups.topics, 'topic', true);
+      }
+      appendSection(groups.news.length === 5 ? '5 tin mới nhất' : 'Tin mới nhất', groups.news, 'news');
+      status.textContent = '';
+      setActive(0);
+      return;
+    }
+
+    appendSection('Tin', groups.news, 'news');
+    appendSection('Công ty', groups.companies, 'company');
+    appendSection('Chủ đề', groups.topics, 'topic');
+    var total = groups.news.length + groups.companies.length + groups.topics.length;
+    status.textContent =
+      total > 0 ? total + ' kết quả khớp “' + (data.q || '') + '”' : 'Không có kết quả nào khớp “' + (data.q || '') + '”.';
+    setActive(0);
   }
 
   function openSearch() {
     ensureSearch();
+    var input = search.querySelector('input');
     if (!search.hidden) {
-      search.querySelector('input').focus();
+      input.focus();
       return;
     }
     searchReturn = document.activeElement;
     search.hidden = false;
     root.classList.add('search-open');
-    var input = search.querySelector('input');
     input.focus();
     input.select();
+    runSearch(input.value, searchTab);
   }
 
   function closeSearch(keepFocus) {

@@ -1764,6 +1764,128 @@ html.signed-in .more.open .act {
   font-size: 13px;
 }
 
+/* Bảng lệnh ⌘K có tab (việc 6) */
+.search-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.search-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.search-tabs [role='tab'] {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.search-tabs [role='tab']:hover {
+  color: var(--ink);
+}
+
+.search-tabs [role='tab'][aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.search-results {
+  min-height: 0;
+  flex: 1;
+}
+
+.search-heading {
+  margin: 14px 8px 2px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.search-group-title {
+  margin: 14px 8px 2px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-results a.search-option.active,
+.search-results a.search-option:hover {
+  background: var(--surface-2);
+}
+
+.search-results a.search-option.active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.search-note {
+  margin: 14px 8px 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .search-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .search-panel {
+    width: 100%;
+    max-height: none;
+    height: 100dvh;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+}
+
+/* Trang chủ đề: nút Theo dõi cạnh đầu trang (giống trang công ty) */
+.topic-hero .watch-btn {
+  margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .topic-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .topic-hero .profile-text {
+    min-width: 0;
+  }
+
+  .topic-hero .watch-btn {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+}
+
 html.search-open {
   overflow: hidden;
 }

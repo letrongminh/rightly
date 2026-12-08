@@ -27,7 +27,7 @@ export default async function WatchPage() {
           <h1>Theo dõi</h1>
         </div>
         <div className="empty">
-          <p>Đăng nhập để theo dõi công ty: tin mới về công ty đó sẽ gom ở đây.</p>
+          <p>Đăng nhập để theo dõi công ty và chủ đề: tin mới sẽ gom ở đây.</p>
           <a href="/login?next=/following">Đăng nhập →</a>
         </div>
       </main>
@@ -38,6 +38,11 @@ export default async function WatchPage() {
   const groups = watchGroups(db, reader.id, loadSnapshot(db), seenAt);
   markWatchSeen(db, reader.id, new Date());
   const fresh = groups.reduce((sum, group) => sum + group.fresh, 0);
+  const companies = groups.filter((group) => group.kind === 'company').length;
+  const topics = groups.filter((group) => group.kind === 'topic').length;
+  const summary = [companies > 0 ? `${companies} công ty` : '', topics > 0 ? `${topics} chủ đề` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <main className="wrap" data-page="watch">
@@ -45,33 +50,49 @@ export default async function WatchPage() {
         <h1>Theo dõi</h1>
         <p className="sub">
           {groups.length === 0
-            ? 'Chưa theo dõi công ty nào.'
-            : `${groups.length} công ty${fresh > 0 ? ` · ${fresh} tin mới từ lần xem trước` : ''}`}
+            ? 'Chưa theo dõi công ty hay chủ đề nào.'
+            : `${summary}${fresh > 0 ? ` · ${fresh} tin mới từ lần xem trước` : ''}`}
         </p>
       </div>
       {groups.length === 0 ? (
         <div className="empty">
-          <p>Bấm "Theo dõi" dưới một tin để gom tin mới về công ty đó vào đây.</p>
+          <p>
+            Bấm "Theo dõi" dưới một tin để gom tin mới về công ty đó, hay trên trang một chủ đề để gom tin
+            mới của chủ đề vào đây.
+          </p>
           <a href="/">Về Radar →</a>
         </div>
       ) : (
         groups.map((group) => (
-          <section key={group.entityId} className="lane-section" aria-labelledby={`w-${group.entityId}`}>
+          <section key={`${group.kind}-${group.id}`} className="lane-section" aria-labelledby={`w-${group.kind}-${group.id}`}>
             <div className="section-head">
-              <h2 className="section-title" id={`w-${group.entityId}`}>
-                {group.name}
+              <h2 className="section-title" id={`w-${group.kind}-${group.id}`}>
+                <a href={group.href}>{group.name}</a>
                 {group.fresh > 0 ? <span className="fresh-count">{group.fresh} mới</span> : null}
               </h2>
-              <button
-                className="act watch-btn"
-                type="button"
-                data-watch
-                data-entity-id={group.entityId}
-                data-entity-name={group.name}
-                aria-pressed="true"
-              >
-                Đang theo dõi
-              </button>
+              {group.kind === 'company' ? (
+                <button
+                  className="act watch-btn"
+                  type="button"
+                  data-watch
+                  data-entity-id={group.id}
+                  data-entity-name={group.name}
+                  aria-pressed="true"
+                >
+                  Đang theo dõi
+                </button>
+              ) : (
+                <button
+                  className="act watch-btn"
+                  type="button"
+                  data-watch-topic
+                  data-topic-slug={group.id}
+                  data-topic-name={group.name}
+                  aria-pressed="true"
+                >
+                  Đang theo dõi
+                </button>
+              )}
             </div>
             {group.cards.length > 0 ? (
               <div className="feed cards">
@@ -80,7 +101,11 @@ export default async function WatchPage() {
                 ))}
               </div>
             ) : (
-              <p className="note">Chưa có tin công khai nào về công ty này.</p>
+              <p className="note">
+                {group.kind === 'company'
+                  ? 'Chưa có tin công khai nào về công ty này.'
+                  : 'Chưa có tin công khai nào trong chủ đề này.'}
+              </p>
             )}
           </section>
         ))
