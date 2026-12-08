@@ -29,7 +29,7 @@ CPO đi qua từng việc của bản nháp và quyết từng cái. 25 quyết 
    - muốn đo đủ 7 ngày quay lại thì phải mở chậm nhất khoảng 14/12.
 6. **Bỏ phần "tin sai tự biến mất"** (kiểm lại tin mỗi giờ, tự Gỡ, đính chính). CPO: "Tin đã tổng hợp có thể sai nhưng không thể có resources để verify mỗi giờ được." Hệ quả: không có kiểm lại tin sau khi đăng, Gỡ chỉ làm bằng tay. Việc xoá thẻ theo DSAR đã xong ngày 06/12 nên code vẫn giữ.
 7. **Bỏ luôn đường xoá chữ thô trong nhật ký agent.** CPO chọn "Bỏ luôn" sau khi được báo rõ rủi ro. Chữ thô LLM viết ra (`agent_action.raw_output_text`) vẫn **không xoá được**, nên không đúng điều không thể thương lượng #4 của `prd/06` §3 (thời hạn lưu, xoá ≤ 72 giờ). Đây là chỗ lệch đã biết và CPO chấp nhận.
-8. **Phần đo cho CPO:** trước ngày mở làm đếm người quay lại, form nhận tin, `/quan-tri` có số cổng và Gỡ khẩn, chia sẻ có mã giới thiệu. Bỏ số đo theo người được mời và khảo sát qua bot. Báo cáo nội dung và màn chấm tin làm sau 25/12.
+8. **Phần đo cho CPO:** trước ngày mở làm đếm người quay lại, form nhận tin, `/admin` có số cổng và Gỡ khẩn, chia sẻ có mã giới thiệu. Bỏ số đo theo người được mời và khảo sát qua bot. Báo cáo nội dung và màn chấm tin làm sau 25/12.
 9. **Giao diện và cách viết học AlphaSignal** (đã làm 07/12): giữ. CPO: "Hiện tại ổn dù chưa xuất sắc như tôi muốn. Giữ rồi refine sau."
 10. **Số mỗi ngày trên web:** làm trước ngày mở. Khối "Số hôm nay" ở đầu Radar gồm tiêu đề số là một luận điểm, 3 câu mở và mục lục kèm phút đọc.
 11. **"Ý chính" trên trang tin:** làm trước ngày mở (CPO chọn, Claude từng đề xuất để sau). 3–6 gạch đầu dòng, mỗi dòng có nguồn và qua bộ kiểm.
@@ -42,7 +42,7 @@ CPO đi qua từng việc của bản nháp và quyết từng cái. 25 quyết 
     - có thêm tuỳ chọn "công ty quan tâm", chọn thì tự Theo dõi công ty đó;
     - câu nối chỉ nói tin chạm mảng nào, không gọi ai là đối thủ hay khách.
 17. **Nguồn:** CPO "duyệt tất cả nguồn" (11 nguồn). Ghi nhận chính thức theo `prd/06` #3, #8: Claude soạn phiếu và điền sẵn khối `legal` cho từng nguồn, rồi **CPO tự chạy** `worker approve <nguồn> --by <tên>`. Agent không duyệt thay.
-18. **Tần suất chạy từng nguồn là một cài đặt** (CPO: "Có cơ chế cho phép setting tần suất"). CPO đặt và đổi tần suất cho mỗi nguồn trên `/quan-tri`, kèm ước chi phí Apify mỗi tháng và trần tháng. `admin.ts` vốn không cho agent tự điền `cadence` (điều #8). Ước tính lúc ghi: chạy cả 11 nguồn mỗi ngày tốn khoảng $29/tháng, tính từ các lần chạy thật trong `data/`.
+18. **Tần suất chạy từng nguồn là một cài đặt** (CPO: "Có cơ chế cho phép setting tần suất"). CPO đặt và đổi tần suất cho mỗi nguồn trên `/admin`, kèm ước chi phí Apify mỗi tháng và trần tháng. `admin.ts` vốn không cho agent tự điền `cadence` (điều #8). Ước tính lúc ghi: chạy cả 11 nguồn mỗi ngày tốn khoảng $29/tháng, tính từ các lần chạy thật trong `data/`.
 19. **Không đóng băng trong lúc đo** (bỏ quyết định đóng băng 15/12 cũ). Mỗi lần đổi điều người xem thấy thì ghi ngày vào `ROADMAP.md` §7, để lúc đọc số của cổng biết trong thời gian đó đã có thay đổi gì.
 20. **Tab "Cơ hội" đổi thành "market demand" (nhu cầu thị trường), làm sau 25/12.**
     - Gom các tín hiệu nhu cầu thành cụm: thị trường đang hỏi, mua hay tuyển gì; bao nhiêu tín hiệu; đang tăng hay giảm. Mỗi cụm có nguồn và câu trích.

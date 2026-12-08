@@ -15,7 +15,7 @@ Mỗi phiếu lấy nguyên văn khối `legal` trong `config/sources/<nguồn>.
    ```
 
    Sau đó `node src/worker/main.ts status` không còn `legal_not_approved` ở nguồn đó.
-4. Duyệt pháp lý chưa bật chạy. Bật chạy theo lịch là một bước riêng: `worker switch <nguồn> collect on --by <tên>`. Sau này sẽ làm được trên `/quan-tri` (việc 6).
+4. Duyệt pháp lý chưa bật chạy. Bật chạy theo lịch là một bước riêng: `worker switch <nguồn> collect on --by <tên>`. Sau này sẽ làm được trên `/admin` (việc 6).
 
 ## Tóm tắt
 

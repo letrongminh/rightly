@@ -81,6 +81,18 @@ opencode run --model "console-neo-fci/DeepSeek-V4.1-Flash" --agent plan "<prompt
 - Chạy từ gốc repo, chạy nền, **không** đặt `timeout 900`.
 - Lần chạy lỗi thì báo là **thiếu phần review**, không bao giờ báo là đạt.
 
+## 4.1. Đặt tên bằng tiếng Anh (CPO, 08/12/2026)
+
+Mọi tên kỹ thuật đặt bằng **tiếng Anh**, không dùng tiếng Việt không dấu:
+- đường dẫn trang và API (`/admin`, `/api/subscribe`, `/unsubscribe`; không viết `/quan-tri`, `/api/nhan-tin`);
+- tham số URL, tên trường form, tên cookie, khoá localStorage;
+- nhánh git và worktree (`gate-metrics`, `../LeadGenTools-gate-metrics`; không viết `do-cong`);
+- tên file code, test, migration (`012_gate_metrics.sql`); tên bảng, cột, hàm, biến, lệnh CLI.
+
+Chữ người dùng đọc (nhãn, nút, tiêu đề, thông báo) và tài liệu vẫn viết tiếng Việt. Chú thích trong code viết tiếng Việt như hiện nay.
+
+Các đường dẫn tiếng Việt đã có từ trước (`/cong-ty`, `/chu-de`, `/theo-doi`, `/da-luu`, `/tim`, `/dang-nhap`, `/chinh-sach`, `/nguon`, `/api/luu`, `/api/theo-doi`…) là nợ cũ. Đổi chúng thì phải có redirect 301 từ tên cũ, vì link đã chia sẻ không được gãy.
+
 ## 5. Commit và push
 
 - Commit vào `main`, rồi push `origin main` ngay khi các kiểm tra ở §3 xanh. Việc nhiều bước làm trên nhánh hoặc worktree riêng thì merge fast-forward vào `main` rồi push.
