@@ -72,7 +72,7 @@ export function parseSitemap(xml) {
 
 /** Bài mới chưa thấy: sắp theo lastmod mới trước rồi tới URL, cắt `max`. */
 export function pickBatchArticles(entries, options = {}) {
-  const seen = new Set((options.seen ?? []).map((url) => normalizeUrl(url)));
+  const seen = new Set([...(options.seen ?? [])].map((url) => normalizeUrl(url)));
   const max = Number.isInteger(options.max) && options.max > 0 ? options.max : 15;
   const articles = (Array.isArray(entries) ? entries : [])
     .filter((entry) => entry && typeof entry.loc === "string" && isBatchArticleUrl(entry.loc))
@@ -102,6 +102,10 @@ const BLOCKED_HOSTS = [
   "reddit.com",
   "news.ycombinator.com",
   "deeplearning.ai",
+  "dlai.onelink.me",
+  "elevenlabs.io",
+  "apps.apple.com",
+  "play.google.com",
   "google.com",
 ];
 
@@ -237,15 +241,19 @@ export function pickOriginLinks(links, options = {}) {
     }
     const host = parsed.hostname.replace(/^www\./i, "").toLowerCase();
     const depth = parsed.pathname.split("/").filter(Boolean).length;
+    // Trang công ty/phòng lab và nghiên cứu lên trước; còn lại giữ thứ tự xuất
+    // hiện trong bài (link đầu thường là nguồn chính). Bản tin tổng hợp giữ đúng
+    // thứ tự vì mỗi link là một tin riêng.
+    const score = options.digest ? 0 : scoreHost(host);
     scored.push({
       url,
       host,
-      score: scoreHost(host),
+      score: score >= 8 ? score : 0,
+      position: scored.length,
       depth,
-      pathLength: parsed.pathname.length,
     });
   }
-  scored.sort((a, b) => b.score - a.score || b.depth - a.depth || a.pathLength - b.pathLength || a.url.localeCompare(b.url));
+  scored.sort((a, b) => b.score - a.score || a.position - b.position);
   return scored.slice(0, max).map((item) => item.url);
 }
 
@@ -286,14 +294,72 @@ export function parseJsonLdDate(html) {
   return null;
 }
 
-/** Đọc một trang The Batch: tiêu đề, ngày, chữ, link ngoài. */
+/**
+ * Thân bài The Batch: khối `prose` trong <article> tới hết </article>. Link ở
+ * thanh điều hướng, chân trang, quảng cáo app nằm ngoài khối này nên bị bỏ.
+ * Không thấy cấu trúc đó (trang khác, trang gốc) thì trả cả trang.
+ */
+export function batchBody(html) {
+  const text = String(html ?? "");
+  const articleStart = text.search(/<article\b/i);
+  const articleEnd = articleStart >= 0 ? text.indexOf("</article>", articleStart) : -1;
+  if (articleStart < 0 || articleEnd < 0) return text;
+  const article = text.slice(articleStart, articleEnd);
+  const prose = article.search(/<div\b[^>]*class\s*=\s*["'][^"']*\bprose\b/i);
+  return prose >= 0 ? article.slice(prose) : article;
+}
+
+/** Bản tin tổng hợp "Data Points": mỗi đoạn là một tin riêng, mỗi tin một link. */
+export function isDigest(bodyText) {
+  return /\bedition of Data Points\b/i.test(String(bodyText ?? ""));
+}
+
+/** Bỏ dòng của trình đọc âm thanh nhúng đầu bài. */
+function cleanContext(text) {
+  return String(text ?? "")
+    .replace(/Loading the Elevenlabs Text to Speech AudioNative Player\.*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Ngữ cảnh của từng link trong bản tin tổng hợp: mỗi tin mở bằng một đoạn tiêu
+ * đề in đậm (`<p><strong>`), nên cắt thân bài theo các đoạn đó; mọi link trong
+ * một tin nhận chữ của đúng tin ấy. Trả Map url chuẩn hoá → chữ.
+ */
+export function digestContexts(bodyHtml, baseUrl) {
+  const text = String(bodyHtml ?? "");
+  const starts = [0];
+  const headline = /<p\b[^>]*>\s*<strong\b/gi;
+  let match;
+  while ((match = headline.exec(text)) !== null) if (match.index > 0) starts.push(match.index);
+  starts.push(text.length);
+  const out = new Map();
+  for (let index = 0; index + 1 < starts.length; index += 1) {
+    const chunk = text.slice(starts[index], starts[index + 1]);
+    const context = cleanContext(stripHtml(decodeEntities(chunk))).slice(0, 4000);
+    if (!context) continue;
+    for (const link of extractLinks(chunk, baseUrl)) {
+      const key = normalizeUrl(link);
+      if (!out.has(key)) out.set(key, context);
+    }
+  }
+  return out;
+}
+
+/** Đọc một trang The Batch: tiêu đề, ngày, chữ, link ngoài (chỉ trong thân bài). */
 export function parseBatchPage(html, url) {
   const text = String(html ?? "");
+  const body = batchBody(text);
+  const bodyText = extractArticle(text, 12_000);
+  const digest = isDigest(stripHtml(body));
   return {
     title: parseArticleTitle(text) ?? parseFeed(text).title ?? url,
     date: parseJsonLdDate(text),
-    text: extractArticle(text, 12_000),
-    links: extractLinks(text, url),
+    text: cleanContext(bodyText),
+    links: extractLinks(body, url),
+    digest,
+    contexts: digest ? digestContexts(body, url) : new Map(),
   };
 }
 

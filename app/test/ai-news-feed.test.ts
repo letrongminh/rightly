@@ -300,3 +300,21 @@ test('prompt: thân bài The Batch nằm trong khối NGỮ CẢNH, không lọt
   assert.ok(!dataSection.includes('context_text'));
   assert.ok(prompt.slice(dataEnd).includes('CONTEXT_ONLY_TOKEN'));
 });
+
+test('The Batch: chỉ lấy link trong thân bài; bản tin Data Points cắt ngữ cảnh theo từng tin', async () => {
+  const batch = await import('../../scripts/lib/thebatch.mjs');
+  const html = readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), 'fixtures/batch-digest.html'), 'utf8');
+  const page = batch.parseBatchPage(html, 'https://www.deeplearning.ai/the-batch/qwen4');
+  assert.equal(page.digest, true);
+  assert.ok(!page.links.some((url: string) => url.includes('technologyreview.com/nav')), 'link thanh điều hướng bị bỏ');
+  assert.ok(!page.links.some((url: string) => url.includes('apps.apple.com')), 'link quảng cáo app ở chân trang bị bỏ');
+  const picked = batch.pickOriginLinks(page.links, { max: 8, digest: true });
+  assert.deepEqual(picked, ['https://www.marktechpost.com/qwen4', 'https://www.ft.com/content/abc', 'https://variety.com/yt-ai-music']);
+  const variety = page.contexts.get(batch.normalizeUrl('https://variety.com/yt-ai-music'));
+  assert.match(variety, /YouTube pulls royalties for AI music/, 'link thứ hai của tin nhận ngữ cảnh của cả tin');
+  assert.doesNotMatch(variety, /Qwen/, 'không lẫn tin khác');
+  const qwen = page.contexts.get(batch.normalizeUrl('https://www.marktechpost.com/qwen4'));
+  assert.match(qwen, /Qwen4-35B-A3B/);
+  assert.doesNotMatch(qwen, /Elevenlabs/);
+  assert.doesNotMatch(page.text, /Elevenlabs/);
+});

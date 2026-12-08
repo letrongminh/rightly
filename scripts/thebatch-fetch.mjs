@@ -165,7 +165,8 @@ async function run(input) {
     const page = parseBatchPage(batchHtml, article.loc);
     const batchDate = page.date ?? article.lastmod ?? null;
     const batchText = page.text || batchResult.text || "";
-    const originUrls = pickOriginLinks(page.links, { max: maxOrigins });
+    // Bản tin tổng hợp: mỗi link là một tin riêng nên lấy tới 8 tin.
+    const originUrls = pickOriginLinks(page.links, { max: page.digest ? Math.max(maxOrigins, 8) : maxOrigins, digest: page.digest });
 
     let produced = 0;
     for (const originUrl of originUrls) {
@@ -198,7 +199,7 @@ async function run(input) {
         org: hostLabel(originUrl),
         category: "ai",
         official: 0,
-        context_text: batchText,
+        context_text: page.contexts.get(key) ?? batchText,
         discovered_via: article.loc,
         batch_title: page.title,
         origin_host: new URL(originUrl).hostname.replace(/^www\./i, ""),
