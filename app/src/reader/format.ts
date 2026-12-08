@@ -82,9 +82,11 @@ const TAG_LABELS: Record<string, string> = {
   'segment:saas': 'SaaS',
   'segment:ai-consulting': 'Tư vấn AI',
   'segment:public-sector': 'Khu vực công',
-  'product:competitor-tool': 'Công cụ đối thủ',
+  // CPO 07/12/2026 (nguyên tắc 15): RIGHTLY không gọi ai là đối thủ thay người đọc.
+  'product:competitor-tool': 'Công cụ cùng mảng',
   'topic:ai-tooling': 'Công cụ AI',
   'topic:market': 'Thị trường',
+  'topic:demand': 'Nhu cầu thị trường',
   'topic:ai-adoption': 'Ứng dụng AI',
   'segment:public_sector': 'Khu vực công',
 };
