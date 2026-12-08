@@ -24,9 +24,10 @@ function isLocalHost(request: NextRequest): boolean {
 }
 
 /**
- * Bản `.md` cho agent của trang Công ty: `/companies/<mã>.md` và
- * `/companies/<mã>?format=md` chuyển sang route handler Markdown (tránh trùng
- * `page.tsx` với `route.ts` trong cùng thư mục).
+ * Bản `.md` cho agent của trang Công ty và trang Nhu cầu: `/companies/<mã>.md`,
+ * `/companies/<mã>?format=md`, `/demand/<id>.md`, `/demand/<id>?format=md`
+ * chuyển sang route handler Markdown (tránh trùng `page.tsx` với `route.ts`
+ * trong cùng thư mục).
  */
 function passOrRewrite(request: NextRequest): NextResponse {
   const url = new URL(request.url);
@@ -39,6 +40,20 @@ function passOrRewrite(request: NextRequest): NextResponse {
   if (/^\/companies\/[^/]+$/.test(url.pathname) && url.searchParams.get('format') === 'md') {
     const id = url.pathname.split('/').pop() ?? '';
     const target = new URL(`/api/company-md/${id}`, url.origin);
+    const search = new URLSearchParams(url.search);
+    search.delete('format');
+    target.search = search.toString();
+    return NextResponse.rewrite(target);
+  }
+  const demandDotted = url.pathname.match(/^\/demand\/([^/]+)\.md$/);
+  if (demandDotted) {
+    const target = new URL(`/api/demand-md/${demandDotted[1]}`, url.origin);
+    target.search = url.search;
+    return NextResponse.rewrite(target);
+  }
+  if (/^\/demand\/[^/]+$/.test(url.pathname) && url.searchParams.get('format') === 'md') {
+    const id = url.pathname.split('/').pop() ?? '';
+    const target = new URL(`/api/demand-md/${id}`, url.origin);
     const search = new URLSearchParams(url.search);
     search.delete('format');
     target.search = search.toString();

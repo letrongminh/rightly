@@ -933,10 +933,18 @@
     }
     var title = document.createElement('span');
     title.className = 'search-title';
-    title.textContent = kind === 'company' ? item.name : kind === 'topic' ? '#' + item.label : item.title;
+    title.textContent =
+      kind === 'company'
+        ? item.name
+        : kind === 'topic'
+          ? '#' + item.label
+          : kind === 'demand'
+            ? item.label
+            : item.title;
     var meta = document.createElement('span');
     meta.className = 'search-meta';
     if (kind === 'news') meta.textContent = [item.entity, item.lane, item.date].filter(Boolean).join(' · ');
+    else if (kind === 'demand') meta.textContent = [item.kindLabel, item.count + ' tín hiệu'].filter(Boolean).join(' · ');
     else meta.textContent = hot ? item.count + ' tin trong 7 ngày' : item.count + ' tin';
     a.appendChild(title);
     a.appendChild(meta);
@@ -1003,7 +1011,7 @@
       cache: 'no-store',
     })
       .then(function (response) {
-        return response.ok ? response.json() : { mode: 'text', groups: { news: [], companies: [], topics: [] } };
+        return response.ok ? response.json() : { mode: 'text', groups: { news: [], companies: [], topics: [], demand: [] } };
       })
       .then(function (data) {
         if (ticket !== searchTicket) return;
@@ -1020,7 +1028,7 @@
   function renderResults(data) {
     var status = search.querySelector('.search-status');
     var list = search.querySelector('.search-results');
-    var groups = data.groups || { news: [], companies: [], topics: [] };
+    var groups = data.groups || { news: [], companies: [], topics: [], demand: [] };
     list.replaceChildren();
     searchActive = -1;
     sectionOrder = 0;
@@ -1052,7 +1060,8 @@
     appendSection('Tin', groups.news, 'news');
     appendSection('Công ty', groups.companies, 'company');
     appendSection('Chủ đề', groups.topics, 'topic');
-    var total = groups.news.length + groups.companies.length + groups.topics.length;
+    appendSection('Nhu cầu', groups.demand, 'demand');
+    var total = groups.news.length + groups.companies.length + groups.topics.length + (groups.demand || []).length;
     status.textContent =
       total > 0 ? total + ' kết quả khớp “' + (data.q || '') + '”' : 'Không có kết quả nào khớp “' + (data.q || '') + '”.';
     setActive(0);

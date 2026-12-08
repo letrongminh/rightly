@@ -4,6 +4,9 @@ import type { CardView, ReaderSnapshot } from './data.ts';
 import { formatDate, laneLabel, tagLabel } from './format.ts';
 import { byLatest, cardDate } from './browse.ts';
 import { MAX_QUERY_CHARS, MAX_RESULTS, searchVisible } from './library.ts';
+import { listClusters } from '../demand/trend.ts';
+import { DEMAND_KIND_LABELS } from '../demand/page-data.ts';
+import type { DemandKind } from '../demand/types.ts';
 
 /**
  * Ô tìm ⌘K dạng bảng lệnh có tab (planning/doc-nhu-san-pham-tin-ai.md việc 6):
@@ -43,10 +46,21 @@ export interface SearchTopicHit {
   href: string;
 }
 
+export interface SearchDemandHit {
+  id: string;
+  label: string;
+  kind: DemandKind;
+  /** Nhãn loại bằng tiếng Việt để ô tìm hiện dòng meta. */
+  kindLabel: string;
+  count: number;
+  href: string;
+}
+
 export interface SearchGroups {
   news: SearchNewsHit[];
   companies: SearchCompanyHit[];
   topics: SearchTopicHit[];
+  demand: SearchDemandHit[];
 }
 
 export interface SearchLinkInfo {
@@ -191,6 +205,29 @@ export function searchTopics(snapshot: ReaderSnapshot, rawQuery: string, limit =
     .map(([tag, count]) => topicHit(tag, count));
 }
 
+/** Cụm nhu cầu còn sống có nhãn khớp câu gõ; nhiều tín hiệu trước. */
+export function searchDemandClusters(
+  db: Db,
+  rawQuery: string,
+  now: Date,
+  limit = 6,
+): SearchDemandHit[] {
+  const folded = foldVi(rawQuery);
+  if (folded.length === 0) return [];
+  return listClusters(db, { now, quoteLimit: 0 })
+    .filter((cluster) => cluster.count > 0 && foldVi(cluster.label).includes(folded))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'vi'))
+    .slice(0, limit)
+    .map((cluster) => ({
+      id: cluster.id,
+      label: cluster.label,
+      kind: cluster.kind,
+      kindLabel: DEMAND_KIND_LABELS[cluster.kind],
+      count: cluster.count,
+      href: `/demand/${encodeURIComponent(cluster.id)}`,
+    }));
+}
+
 export interface HotPicks {
   companies: SearchCompanyHit[];
   topics: SearchTopicHit[];
@@ -232,9 +269,9 @@ function newsHit(card: CardView): SearchNewsHit {
 /* ---------- dựng phản hồi ---------- */
 
 function filterGroups(groups: SearchGroups, tab: SearchTab): SearchGroups {
-  if (tab === 'news') return { news: groups.news, companies: [], topics: [] };
-  if (tab === 'companies') return { news: [], companies: groups.companies, topics: [] };
-  if (tab === 'topics') return { news: [], companies: [], topics: groups.topics };
+  if (tab === 'news') return { news: groups.news, companies: [], topics: [], demand: [] };
+  if (tab === 'companies') return { news: [], companies: groups.companies, topics: [], demand: [] };
+  if (tab === 'topics') return { news: [], companies: [], topics: groups.topics, demand: [] };
   return groups;
 }
 
@@ -258,7 +295,7 @@ export function buildSearchPayload(db: Db, snapshot: ReaderSnapshot, input: Sear
       tab,
       mode: 'empty',
       hot,
-      groups: filterGroups({ news: hot.news, companies: hot.companies, topics: hot.topics }, tab),
+      groups: filterGroups({ news: hot.news, companies: hot.companies, topics: hot.topics, demand: [] }, tab),
       results: [],
     };
   }
@@ -271,16 +308,17 @@ export function buildSearchPayload(db: Db, snapshot: ReaderSnapshot, input: Sear
       tab,
       mode: 'url',
       link: { url: q, matched: results.length > 0, results },
-      groups: filterGroups({ news: results, companies: [], topics: [] }, tab),
+      groups: filterGroups({ news: results, companies: [], topics: [], demand: [] }, tab),
       results,
     };
   }
 
-  // Gõ chữ: tin (toàn văn + tên thực thể), công ty, chủ đề.
+  // Gõ chữ: tin (toàn văn + tên thực thể), công ty, chủ đề, nhu cầu.
   const groups: SearchGroups = {
     news: searchVisible(db, snapshot, q).map(newsHit),
     companies: searchCompanies(snapshot, q),
     topics: searchTopics(snapshot, q),
+    demand: searchDemandClusters(db, q, now),
   };
   return { q, tab, mode: 'text', groups: filterGroups(groups, tab), results: groups.news };
 }

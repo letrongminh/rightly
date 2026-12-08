@@ -21,11 +21,13 @@ export const ICONS = {
   issue: svg('<path d="M4 5.5h16v13H4z"></path><path d="M4 6l8 6.5L20 6"></path>'),
   topic: svg('<path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"></path>'),
   company: svg('<path d="M4 20.5V8l6-3v15.5M10 20.5h10V10l-10-2"></path><path d="M13.5 13h3M13.5 16.5h3"></path>'),
+  demand: svg('<circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3.5"></circle>'),
 };
 
 /** Các mục của thanh mục; `nav` là tiền tố đường dẫn để đánh dấu mục đang xem (rightly-ui.js). */
 export const NAV_ITEMS = [
   { href: '/', nav: '/', label: 'Radar', icon: ICONS.radar },
+  { href: '/demand', nav: '/demand', label: 'Nhu cầu', icon: ICONS.demand },
   { href: '/issues', nav: '/issues', label: 'Bản tin', icon: ICONS.issue },
   { href: '/topics', nav: '/topics', label: 'Chủ đề', icon: ICONS.topic },
   { href: '/companies', nav: '/companies', label: 'Công ty', icon: ICONS.company },
@@ -68,6 +70,7 @@ export function footerHtml(showPrototype = false): string {
     <span class="footer-mark">RIGHTLY</span>
     <nav aria-label="Chân trang">
       <a href="/">Radar</a>
+      <a href="/demand">Nhu cầu</a>
       <a href="/issues">Bản tin</a>
       <a href="/topics">Chủ đề</a>
       <a href="/companies">Công ty</a>
