@@ -65,7 +65,7 @@ export function renderCompanyMarkdown(input: CompanyMarkdownInput): string {
       const date = card.sourceDate ?? card.published_at ?? '';
       const title = escapeMd(card.headline_vi ?? 'Không có tiêu đề');
       const source = card.sourceUrl ? ` — [nguồn](${card.sourceUrl})` : '';
-      lines.push(`- ${formatDate(date)} · ${escapeMd(laneLabel(card.lane))} — ${title}${source}`);
+      lines.push(`- ${formatDate(date)} · ${escapeMd(laneLabel(card.lane))} — [${title}](/news/${card.id})${source}`);
     }
   }
   lines.push('');

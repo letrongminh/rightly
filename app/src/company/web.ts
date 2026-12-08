@@ -683,7 +683,8 @@ export async function crawlCompany({ seeds, limits = loadWebLimits(), log = () =
       skipped += 1;
       continue;
     }
-    if (job.kind === 'job' || job.depth >= limits.maxDepth) continue;
+    // Trang nguồn của tin trên trang tổng hợp (blog AWS, blog.google…): đọc đúng trang đó, không lan sang cả site.
+    if (job.kind === 'job' || job.kind === 'source' || job.depth >= limits.maxDepth) continue;
     const candidates = pageLinks(html, page.final_url || job.url)
       .filter((link) => allowed(rootHost(link.url), link.url) && worthFollowing(link.url))
       .map((link) => ({ ...link, rank: linkRank(link.url, link.label) }))

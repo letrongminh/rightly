@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from '../db/connect.ts';
-import { crawlCompany, loadWebLimits, maskPII, norm, quoteInText } from './web.ts';
+import { crawlCompany, loadWebLimits, maskPII, norm, quoteInText, searchDuck } from './web.ts';
 import type { CrawlResult, WebPage } from './web.ts';
 
 /**
@@ -236,10 +236,31 @@ export function seedsForEntity(entity: EntityRow, extras: string[], records: str
   for (const url of records) {
     const host = hostOf(url);
     // Trang nguồn của công ty (repo, blog, trang giới thiệu) vẫn là nguồn thật; trang
-    // tổng hợp cũng đọc được nhưng không gọi là "trang chủ công ty".
-    if (!isDirectoryHost(host)) add(url, 'home');
+    // tổng hợp (blog AWS nói về khách hàng, blog.google…) cũng đọc, nhưng chỉ đúng trang
+    // đó (kind 'source', không lan) và không gọi là "trang chủ công ty".
+    add(url, isDirectoryHost(host) ? 'source' : 'home');
   }
   return seeds;
+}
+
+/**
+ * Chưa có trang chủ (không miền, không --url, link tin đều là trang tổng hợp): tìm trang
+ * chính thức trên DuckDuckGo HTML (robots cho phép, đúng bản khai web_research) và lấy
+ * kết quả đầu tiên không phải trang tổng hợp. Không thấy thì trả null, không đoán.
+ */
+export async function findOfficialSite(
+  name: string,
+  limits: ReturnType<typeof loadWebLimits>,
+  search: typeof searchDuck = searchDuck,
+): Promise<string | null> {
+  const found = await search(`${name} official website`, limits);
+  for (const url of found.results) {
+    const host = hostOf(url);
+    if (host && !isDirectoryHost(host) && !/wikipedia\.org$|crunchbase\.com$|bloomberg\.com$/.test(host)) {
+      return `https://${host}`;
+    }
+  }
+  return null;
 }
 
 export function linksFromSeeds(entity: EntityRow, seeds: Array<{ url: string }>, pages: WebPage[]): CompanyLink[] {
@@ -471,6 +492,8 @@ export interface DescribeDeps {
   now?: Date;
   extras?: string[];
   crawl?: typeof crawlCompany;
+  /** Tìm trang chính thức khi chưa có trang chủ; test thay bằng hàm giả. */
+  findSite?: (name: string, limits: ReturnType<typeof loadWebLimits>) => Promise<string | null>;
   limits?: ReturnType<typeof loadWebLimits>;
   log?: (message: string) => void;
 }
@@ -499,6 +522,15 @@ export async function describeCompany(db: Db, entityId: string, deps: DescribeDe
   if (entity.kind !== 'company') throw new Error(`Thực thể ${entityId} không phải công ty (kind=${entity.kind})`);
 
   const seeds = seedsForEntity(entity, deps.extras ?? [], recordUrls(db, entity.id));
+  if (!seeds.some((seed) => seed.kind === 'home')) {
+    const official = await (deps.findSite ?? findOfficialSite)(entity.name, limits);
+    if (official) {
+      log(`  trang chính thức tìm được: ${official}`);
+      seeds.unshift({ url: official, kind: 'home' });
+    } else {
+      log('  không tìm được trang chính thức; chỉ đọc trang nguồn của tin');
+    }
+  }
   if (seeds.length === 0) {
     throw new Error(
       `Công ty ${entity.name} chưa có miền hay trang nguồn nào để đọc ` +

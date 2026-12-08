@@ -354,3 +354,19 @@ test('hồ sơ: GET cần phiên, POST chặn khác nguồn; tìm công ty trả
   const searchBody = (await search.json()) as { companies: Array<{ id: string; name: string }> };
   assert.deepEqual(searchBody.companies, [{ id: 'e-a', name: 'Acme Robotics' }]);
 });
+
+test('hạt giống: link tin trên trang tổng hợp vẫn đọc (kind source); chưa có trang chủ thì tìm trang chính thức', async () => {
+  const { seedsForEntity, findOfficialSite } = await import('../src/company/describe.ts');
+  const entity = { id: 'carbon-arc', name: 'Carbon Arc', domain: null, kind: 'company' };
+  const seeds = seedsForEntity(entity as never, [], ['https://aws.amazon.com/blogs/machine-learning/how-carbon-arc-builds/']);
+  assert.deepEqual(seeds, [{ url: 'https://aws.amazon.com/blogs/machine-learning/how-carbon-arc-builds/', kind: 'source' }]);
+  const fakeSearch = async () => ({
+    engine: 'duckduckgo-html',
+    query: 'q',
+    status: 'ok',
+    results: ['https://en.wikipedia.org/wiki/Carbon_Arc', 'https://www.producthunt.com/x', 'https://www.carbonarc.co/about'],
+  });
+  assert.equal(await findOfficialSite('Carbon Arc', {} as never, fakeSearch as never), 'https://carbonarc.co');
+  const none = async () => ({ engine: 'duckduckgo-html', query: 'q', status: 'blocked', results: [] });
+  assert.equal(await findOfficialSite('Carbon Arc', {} as never, none as never), null);
+});
