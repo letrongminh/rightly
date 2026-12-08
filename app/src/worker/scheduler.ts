@@ -1,5 +1,6 @@
 import type { Db } from '../db/connect.ts';
 import { enqueue } from '../db/queue.ts';
+import { sourceCadenceOf } from './admin.ts';
 import type { WorkerConfig } from './config.ts';
 import { legalBlockOf, nonEmptyString, parseSourceConfig } from './common.ts';
 import { checkGates } from './gates.ts';
@@ -29,6 +30,11 @@ function isDaily(config: ReturnType<typeof parseSourceConfig>): boolean {
   return legal !== null && nonEmptyString(legal.cadence) === 'Hằng ngày';
 }
 
+/** Thứ trong tuần theo lịch VN: 0 = Chủ nhật, 1 = thứ Hai. */
+function vnWeekday(day: string): number {
+  return new Date(Date.parse(`${day}T00:00:00Z`)).getUTCDay();
+}
+
 /**
  * Đặt `fetch` cho mọi nguồn nhịp "Hằng ngày" đã qua cổng, khoá
  * `fetch:<nguồn>:<ngày VN>`. Trước giờ chạy trong ngày thì không làm gì.
@@ -52,14 +58,22 @@ export function scheduleDay(db: Db, cfg: WorkerConfig, now: Date): ScheduleResul
   for (const source of sources) {
     // Nguồn đã lưu trữ (bản khai bị xoá khỏi config) không vào lịch, không ghi quyết định.
     if (source.archived_at !== null) continue;
-    let daily = false;
+    // web_research chỉ chạy theo yêu cầu của trang Công ty, không bao giờ vào lịch.
+    if (source.id === 'web_research') continue;
+    let legacyDaily = false;
     try {
-      daily = isDaily(parseSourceConfig(source));
+      legacyDaily = isDaily(parseSourceConfig(source));
     } catch {
-      daily = false;
+      legacyDaily = false;
     }
-    // web_research và nguồn không có nhịp hằng ngày không bao giờ vào lịch.
-    if (!daily) continue;
+    // Có dòng `source_cadence` thì nó quyết định; không có thì giữ hành vi cũ
+    // (nhịp "Hằng ngày" trong bản khai). Weekly chỉ chạy thứ Hai giờ VN.
+    const cadence = sourceCadenceOf(db, source.id);
+    const runsToday = cadence
+      ? cadence.cadence === 'daily' ||
+        (cadence.cadence === 'weekly' && vnWeekday(day) === 1)
+      : legacyDaily;
+    if (!runsToday) continue;
 
     const baseKey = `fetch:${source.id}:${day}`;
     // Việc của ngày: tối đa 3 lần (việc gốc + r2 + r3). Còn việc SỐNG (queued,

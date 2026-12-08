@@ -115,6 +115,45 @@
 
   /* ---------- chia sẻ (Web Share API, dự phòng chép liên kết) ---------- */
 
+  /* Mã giới thiệu (việc 7): người đã đăng nhập nhận mã CỐ ĐỊNH theo người từ
+   * thẻ meta máy chủ dựng; khách có mã ngẫu nhiên 8 ký tự giữ ở localStorage
+   * `rightly-ref-v1`. Cả hai khớp /^[A-Za-z0-9_-]{4,32}$/ để beacon nhận. */
+  var SHARE_REF_KEY = 'rightly-ref-v1';
+  var SHARE_REF_PATTERN = /^[A-Za-z0-9_-]{4,32}$/;
+  var shareRefMeta = document.querySelector('meta[name="rightly-share-ref"]');
+  var serverShareRef = shareRefMeta ? shareRefMeta.getAttribute('content') || '' : '';
+
+  function randomShareRef() {
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var bytes = new Uint8Array(8);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var out = '';
+    for (var j = 0; j < bytes.length; j += 1) out += alphabet.charAt(bytes[j] % alphabet.length);
+    return out;
+  }
+
+  function shareRef() {
+    if (SHARE_REF_PATTERN.test(serverShareRef)) return serverShareRef;
+    var stored = null;
+    try {
+      stored = localStorage.getItem(SHARE_REF_KEY);
+    } catch (error) {
+      stored = null;
+    }
+    if (stored && SHARE_REF_PATTERN.test(stored)) return stored;
+    var code = randomShareRef();
+    try {
+      localStorage.setItem(SHARE_REF_KEY, code);
+    } catch (error) {
+      /* chế độ riêng tư: dùng mã tạm cho lượt này */
+    }
+    return code;
+  }
+
   var toast = null;
   var toastTimer = null;
 
@@ -165,14 +204,15 @@
     var button = event.target && event.target.closest ? event.target.closest('[data-share]') : null;
     if (!button) return;
     event.preventDefault();
-    var url = new URL(button.getAttribute('data-share-url') || location.href, location.href).href;
+    var url = new URL(button.getAttribute('data-share-url') || location.href, location.href);
+    url.searchParams.set('ref', shareRef());
     var title = button.getAttribute('data-share-title') || document.title;
     if (navigator.share) {
-      navigator.share({ title: title, url: url }).catch(function () {
+      navigator.share({ title: title, url: url.href }).catch(function () {
         /* người đọc huỷ hộp chia sẻ: không làm gì */
       });
     } else {
-      copyText(url);
+      copyText(url.href);
     }
   });
 

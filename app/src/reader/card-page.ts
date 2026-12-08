@@ -13,14 +13,19 @@ import { subscribeFormHtml } from './subscribe-form.ts';
  * `/rightly.css` và script `/rightly-ui.js` với các trang App Router.
  */
 
-export function docShell(input: {
+export interface DocShellInput {
   title: string;
   description?: string;
   noindex?: boolean;
   og?: string;
   content: string;
-}): string {
+  /** Mã giới thiệu cố định của người đã đăng nhập (việc 7); không có = khách. */
+  shareRef?: string | null;
+}
+
+export function docShell(input: DocShellInput): string {
   const og = input.og ?? '';
+  const shareRef = input.shareRef ?? '';
   return `<!doctype html>
 <html lang="vi">
 <head>
@@ -29,6 +34,7 @@ export function docShell(input: {
 <title>${escapeHtml(input.title)}</title>
 <meta name="description" content="${escapeHtml(input.description ?? '')}">
 ${input.noindex ? '<meta name="robots" content="noindex">' : ''}
+${shareRef ? `<meta name="rightly-share-ref" content="${escapeHtml(shareRef)}">` : ''}
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/rightly.css">
 <script>${THEME_INIT_SCRIPT}</script>
@@ -182,6 +188,8 @@ function htmlResponse(html: string, status: number, headers: Record<string, stri
 export interface CardRequestOptions {
   /** Chỉ test: bỏ qua env demo. */
   demoPublic?: boolean;
+  /** Mã giới thiệu cố định của người đã đăng nhập (việc 7). */
+  shareRef?: string | null;
 }
 
 /**
@@ -207,7 +215,7 @@ export function handleCardRequest(
       ? { 'referrer-policy': 'no-referrer', 'cache-control': 'private, no-store' }
       : { 'cache-control': 'public, max-age=30, s-maxage=30' };
   const page = (title: string, content: string, fragment: string, noindex: boolean): string =>
-    partial ? fragment : docShell({ title, noindex, content });
+    partial ? fragment : docShell({ title, noindex, content, shareRef: options.shareRef });
 
   if (!/^\d+$/.test(rawCard)) {
     return htmlResponse(
@@ -271,6 +279,7 @@ export function handleCardRequest(
     noindex: !sourceIndexPublic,
     og,
     content: detailContent(input),
+    shareRef: options.shareRef,
   });
   return htmlResponse(html, 200, security);
 }

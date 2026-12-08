@@ -92,19 +92,41 @@ export function lastSettledRunCostMicro(db: Db, sourceId: string): number | null
   return row ? row.cost_micro_usd : null;
 }
 
+export interface MonthCap {
+  microUsd: number;
+  /** true = trần đặt trên trang /admin (`source_cadence.month_cap_usd`). */
+  explicit: boolean;
+}
+
+/**
+ * Trần tháng hiệu lực: `source_cadence.month_cap_usd` (nếu có) thay
+ * `spec.capMonth`. Trần đặt tay bằng 0 nghĩa là dừng hẳn, khác quy ước
+ * "capMonth 0 = không đặt trần" của bản khai.
+ */
+export function monthCapOf(db: Db, sourceId: string, config: SourceConfig): MonthCap {
+  const row = db
+    .prepare('SELECT month_cap_usd FROM source_cadence WHERE source_id = ?')
+    .get(sourceId) as { month_cap_usd: number | null } | undefined;
+  if (row && row.month_cap_usd !== null) {
+    return { microUsd: microFromUsd(row.month_cap_usd), explicit: true };
+  }
+  return { microUsd: sourceCapsMicro(config).monthMicroUsd, explicit: false };
+}
+
 /**
  * Ước tính lần chạy:
  *  - nguồn miễn phí → 0;
- *  - chỉ có trần tháng (capDay 0): `min(chi phí chốt gần nhất ?? capMonth, capMonth)`;
+ *  - chỉ có trần tháng (capDay 0): `min(chi phí chốt gần nhất ?? trần tháng, trần tháng)`;
  *  - có trần ngày: `min(chi phí chốt gần nhất ?? capDay, capDay)`.
  * Không bao giờ vượt trần ngày/tháng của nguồn → hạ trần không khoá chết.
  */
 export function estimateMicroUsd(db: Db, sourceId: string, config: SourceConfig): number {
   const caps = sourceCapsMicro(config);
+  const month = monthCapOf(db, sourceId, config);
   const last = lastSettledRunCostMicro(db, sourceId);
-  if (isFreeSource(config)) return 0;
+  if (isFreeSource(config) && !month.explicit) return 0;
   if (caps.dayMicroUsd === 0) {
-    return Math.min(last ?? caps.monthMicroUsd, caps.monthMicroUsd);
+    return Math.min(last ?? month.microUsd, month.microUsd);
   }
   if (last === null) return caps.dayMicroUsd;
   return Math.min(last, caps.dayMicroUsd);
@@ -126,7 +148,9 @@ export function remainingBudget(
 ): Remaining {
   const source = getSourceRow(db, sourceId);
   if (!source) throw new Error(`Không có nguồn ${sourceId}`);
-  const caps = sourceCapsMicro(parseSourceConfig(source));
+  const config = parseSourceConfig(source);
+  const caps = sourceCapsMicro(config);
+  const month = monthCapOf(db, sourceId, config);
   const sourceSpend = spent(db, { sourceId, now, timeZone: cfg.timezone });
   const systemSpend = spent(db, { sourceId: null, now, timeZone: cfg.timezone });
 
@@ -136,10 +160,11 @@ export function remainingBudget(
     caps.dayMicroUsd === 0
       ? null
       : Math.max(0, caps.dayMicroUsd - spendTotal(sourceSpend.day));
-  const sourceMonthRoom =
-    caps.monthMicroUsd === 0
+  const sourceMonthRoom = month.explicit
+    ? Math.max(0, month.microUsd - spendTotal(sourceSpend.month))
+    : month.microUsd === 0
       ? null
-      : Math.max(0, caps.monthMicroUsd - spendTotal(sourceSpend.month));
+      : Math.max(0, month.microUsd - spendTotal(sourceSpend.month));
   const systemDayRoom = Math.max(
     0,
     microFromUsd(cfg.systemCapDayUsd) - spendTotal(systemSpend.day),
@@ -204,12 +229,15 @@ export function reserve(
     if (!source) throw new Error(`Không có nguồn ${sourceId}`);
     const config = parseSourceConfig(source);
     const caps = sourceCapsMicro(config);
-    const free = isFreeSource(config);
+    const month = monthCapOf(db, sourceId, config);
+    // Trần tháng đặt trên /admin biến nguồn "miễn phí" thành nguồn có trần.
+    const free = isFreeSource(config) && !month.explicit;
     const budget = remainingBudget(db, sourceId, cfg, now);
 
     // Actor Apify (kể cả connector ghép như `rss + apify_actor`) không có trần
-    // nào: có thể thu không giới hạn → chặn hẳn.
-    if (connectorIsApify(config) && hasZeroCaps(config)) {
+    // nào: có thể thu không giới hạn → chặn hẳn. Trần tháng đặt tay được tính
+    // là có trần dù bản khai để 0.
+    if (connectorIsApify(config) && hasZeroCaps(config) && !month.explicit) {
       return {
         ok: false,
         reason: 'budget_no_cap',
@@ -648,10 +676,20 @@ export function budgetAlerts(db: Db, cfg: WorkerConfig, now: Date): BudgetAlert[
     config_json: string;
   }[];
   for (const source of sources) {
-    const caps = sourceCapsMicro(parseSourceConfig(source));
-    if (caps.dayMicroUsd === 0 && caps.monthMicroUsd === 0) continue;
+    const config = parseSourceConfig(source);
+    const caps = sourceCapsMicro(config);
+    const month = monthCapOf(db, source.id, config);
+    if (caps.dayMicroUsd === 0 && month.microUsd === 0) continue;
     const spend = spent(db, { sourceId: source.id, now, timeZone: cfg.timezone });
-    alerts.push(...alertsFor('source', source.id, spend, caps, cfg.alertAtPct));
+    alerts.push(
+      ...alertsFor(
+        'source',
+        source.id,
+        spend,
+        { dayMicroUsd: caps.dayMicroUsd, monthMicroUsd: month.microUsd },
+        cfg.alertAtPct,
+      ),
+    );
   }
 
   return alerts;

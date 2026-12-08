@@ -4,6 +4,7 @@ import { getDb } from '../../db/server.ts';
 import { SESSION_COOKIE, demoLoginEnabled, readerOfSession } from '../../reader/session.ts';
 import type { SessionReader } from '../../reader/session.ts';
 import { bottomNavHtml, cookieBannerHtml, footerHtml, headerHtml } from '../../reader/chrome.ts';
+import { shareRefForReader } from '../../readers/share.ts';
 
 /**
  * Khung dùng chung của app đọc (DESIGN v0.5 §6.4): đầu trang + thanh mục, thanh mục đáy,
@@ -28,6 +29,16 @@ function Slot({ html }: { html: string }) {
 
 export async function SiteHeader(): Promise<ReactNode> {
   return <Slot html={headerHtml(await currentReaderName())} />;
+}
+
+/**
+ * Mã giới thiệu cố định của người đã đăng nhập, đặt ở `<head>` để
+ * `/rightly-ui.js` gắn `?ref=` vào link Chia sẻ (việc 7). Khách không có thẻ này.
+ */
+export async function ShareRefMeta(): Promise<ReactNode> {
+  const reader = await currentReader();
+  if (!reader) return null;
+  return <meta name="rightly-share-ref" content={shareRefForReader(reader.id)} />;
 }
 
 export function BottomNav(): ReactNode {

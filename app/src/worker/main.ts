@@ -339,7 +339,9 @@ async function runOnceCommand(argv: string[]): Promise<void> {
   try {
     syncSources(db, sourcesDir, new Date());
     const schedule = scheduleDay(db, cfg, new Date());
-    runDailyTasks(db, cfg, new Date(), {}, (message) => console.log(message));
+    runDailyTasks(db, cfg, new Date(), {}, (message) => console.log(message), {
+      dataDir: dataDir(),
+    });
     if (schedule.scheduled.length > 0) {
       console.log(
         `Đã đặt ${schedule.scheduled.filter((item) => item.created).length} việc mới; ` +
@@ -407,8 +409,10 @@ async function loopCommand(argv: string[]): Promise<void> {
         },
         schedule: (at) => {
           scheduleDay(db, cfg, at);
-          // Chốt số 07:45 và xoá dữ liệu người đọc quá hạn (B1c).
-          runDailyTasks(db, cfg, at, dailyState, (message) => console.log(message));
+          // Chốt số 07:45 và xoá dữ liệu quá hạn (B1c, purge nguồn Xám).
+          runDailyTasks(db, cfg, at, dailyState, (message) => console.log(message), {
+            dataDir: dataDir(),
+          });
         },
         run: async (at) => {
           await runOnce(

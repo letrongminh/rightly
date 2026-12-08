@@ -11,6 +11,13 @@ import type { WorkerConfig } from './config.ts';
 export const AGENT_ACTOR =
   /\b(agent|claude|opencode|gpt|llm|bot|system|assistant|ai|deepseek|openai|gemini|anthropic|gemma)\b/i;
 
+/**
+ * Tên người thao tác ghi vào nhật ký khi việc đến từ trang /admin (chỉ CPO vào
+ * được). Hằng số này phải có trong `humans` của `config/worker.json` và vẫn đi
+ * qua `assertHumanActor` (điều #8).
+ */
+export const CPO_ACTOR = 'CPO';
+
 /** Tên người hợp lệ: khớp chính xác (sau trim) danh sách `humans` và không phải tên agent. */
 export function isHumanName(name: string, humans: readonly string[]): boolean {
   const trimmed = name.trim();
@@ -267,6 +274,100 @@ export function setSwitch(
   });
 
   return transaction.immediate();
+}
+
+export type SourceCadence = 'daily' | 'weekly' | 'off';
+
+export const SOURCE_CADENCES: readonly SourceCadence[] = ['daily', 'weekly', 'off'];
+
+export interface SourceCadenceRow {
+  source_id: string;
+  cadence: SourceCadence;
+  month_cap_usd: number | null;
+  updated_by: string;
+  updated_at: string;
+}
+
+/** Dòng tần suất của nguồn, hoặc null khi chưa đặt (scheduler giữ hành vi cũ). */
+export function sourceCadenceOf(db: Db, sourceId: string): SourceCadenceRow | null {
+  const row = db
+    .prepare(
+      `SELECT source_id, cadence, month_cap_usd, updated_by, updated_at
+         FROM source_cadence WHERE source_id = ?`,
+    )
+    .get(sourceId) as SourceCadenceRow | undefined;
+  return row ?? null;
+}
+
+export interface SourceCadenceInput {
+  /** Tên người thao tác (điều #8); trang /admin dùng `CPO_ACTOR`. */
+  by: string;
+  cadence: string;
+  /** Trần tháng USD; null = dùng `spec.capMonth` của bản khai. */
+  monthCapUsd: number | null;
+}
+
+function assertCadence(value: string): SourceCadence {
+  if (!(SOURCE_CADENCES as readonly string[]).includes(value)) {
+    throw new Error(`Tần suất phải là daily, weekly hoặc off, nhận ${JSON.stringify(value)}`);
+  }
+  return value as SourceCadence;
+}
+
+function assertMonthCap(value: number | null): number | null {
+  if (value === null) return null;
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`Trần tháng phải là số USD >= 0 hoặc để trống, nhận ${String(value)}`);
+  }
+  return value;
+}
+
+/**
+ * Đặt tần suất + trần tháng cho một nguồn (trang /admin). Chỉ người thật gọi
+ * được; mọi lần đổi ghi `audit_log` với actor + from/to. KHÔNG đụng duyệt pháp
+ * lý: nguồn chưa duyệt vẫn bị `checkGates` chặn.
+ */
+export function setSourceCadence(
+  db: Db,
+  sourceId: string,
+  input: SourceCadenceInput,
+  now: Date,
+  cfg: WorkerConfig,
+): SourceCadenceRow {
+  const actor = assertHumanActor(input.by, cfg.humans);
+  const source = getSourceRow(db, sourceId);
+  if (!source) throw new Error(`Không có nguồn ${sourceId}; chạy sync trước`);
+  const cadence = assertCadence(input.cadence);
+  const monthCapUsd = assertMonthCap(input.monthCapUsd);
+  const at = now.toISOString();
+
+  return db.transaction((): SourceCadenceRow => {
+    const before = sourceCadenceOf(db, sourceId);
+    db.prepare(
+      `INSERT INTO source_cadence (source_id, cadence, month_cap_usd, updated_by, updated_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (source_id) DO UPDATE SET
+         cadence = excluded.cadence,
+         month_cap_usd = excluded.month_cap_usd,
+         updated_by = excluded.updated_by,
+         updated_at = excluded.updated_at`,
+    ).run(sourceId, cadence, monthCapUsd, actor, at);
+    const after = sourceCadenceOf(db, sourceId) as SourceCadenceRow;
+    insertAudit(db, {
+      ts: at,
+      actor,
+      action: 'source_cadence',
+      objectType: 'source',
+      objectId: sourceId,
+      detail: {
+        from: before?.cadence ?? null,
+        to: after.cadence,
+        monthCapFrom: before?.month_cap_usd ?? null,
+        monthCapTo: after.month_cap_usd,
+      },
+    });
+    return after;
+  }).immediate();
 }
 
 export interface HealthRow {

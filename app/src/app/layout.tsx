@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { BottomNav, CookieBanner, SiteFooter, SiteHeader } from './components/Chrome.tsx';
+import { BottomNav, CookieBanner, ShareRefMeta, SiteFooter, SiteHeader } from './components/Chrome.tsx';
 import { THEME_INIT_SCRIPT } from '../reader/chrome.ts';
 
 export const metadata: Metadata = {
@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/fonts/fonts.css" />
         <link rel="stylesheet" href="/rightly.css" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <ShareRefMeta />
       </head>
       <body>
         <SiteHeader />

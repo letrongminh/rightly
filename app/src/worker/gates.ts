@@ -74,6 +74,32 @@ function approvalMatches(db: Db, sourceId: string, legalHash: string, legal: Rec
 }
 
 /**
+ * Nguồn đã duyệt pháp lý cho ĐÚNG `legal_hash` hiện tại hay chưa. Dùng cho
+ * trang /admin để hiện trạng thái; KHÔNG thay `checkGates` (đổi tần suất trên
+ * web không được coi là duyệt lại).
+ */
+export function legalApproved(db: Db, sourceId: string): boolean {
+  const source = getSourceRow(db, sourceId);
+  if (!source || source.archived_at !== null || source.config_rejected_at !== null) return false;
+  let config: SourceConfig;
+  try {
+    config = parseSourceConfig(source);
+  } catch {
+    return false;
+  }
+  const legal = legalBlockOf(config);
+  if (!legal) return false;
+  const complete =
+    nonEmptyString(legal.approver) !== null &&
+    nonEmptyString(legal.approvedAt) !== null &&
+    nonEmptyString(legal.reader) !== null &&
+    nonEmptyString(legal.readAt) !== null &&
+    nonEmptyString(legal.cadence) !== null;
+  if (!complete) return false;
+  return approvalMatches(db, sourceId, source.legal_hash ?? '', legal);
+}
+
+/**
  * Cổng §4.4: pháp lý + hash duyệt, nhịp hằng ngày, kill switch, tự tạm dừng,
  * và điều #1 (không input đăng nhập). Luôn ghi `gate_decision`.
  */
