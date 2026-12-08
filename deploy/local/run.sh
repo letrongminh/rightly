@@ -2,7 +2,8 @@
 # Chạy RIGHTLY trên máy CPO (localhost), thay bản demo trên linux-box đã huỷ (08/12/2026).
 # Dùng (từ gốc repo):
 #   deploy/local/run.sh build     # npm ci nếu thiếu, next build, chép static + public vào standalone
-#   deploy/local/run.sh web       # web ở http://127.0.0.1:3000, chạy nền, log data/local/logs/web.log
+#   deploy/local/run.sh dev       # chế độ dev ở http://127.0.0.1:3000, tự nạp lại khi code đổi (để xem thay đổi ngay)
+#   deploy/local/run.sh web       # bản build ở http://127.0.0.1:3000, chạy nền, log data/local/logs/web.log
 #   deploy/local/run.sh worker    # worker vòng lặp, chạy nền, log data/local/logs/worker.log
 #   deploy/local/run.sh stop      # dừng web và worker do script này mở
 #   deploy/local/run.sh status    # web và worker còn chạy không, /api/health trả gì
@@ -42,6 +43,18 @@ case "${1:-}" in
     sleep 3
     echo "web: http://127.0.0.1:3000 ($(curl -s -o /dev/null -w %{http_code} -u "rightly:${RIGHTLY_DEMO_PASSWORD:-}" http://127.0.0.1:3000/api/health))"
     ;;
+  dev)
+    # Chế độ phát triển: tự nạp lại khi code trên main đổi (sau mỗi lần Claude merge).
+    [ -f "$RIGHTLY_DB" ] || { echo "Chưa có $RIGHTLY_DB: xem dòng dựng DB ở đầu script"; exit 1; }
+    load_env demo.env
+    export RIGHTLY_DEMO_READER_NAME="${RIGHTLY_DEMO_READER_NAME:-CPO RIGHTLY}" RIGHTLY_DEMO_PUBLIC=1
+    cd "$APP"
+    [ -d node_modules ] || npm ci --no-audit --no-fund
+    nohup npx next dev -H 127.0.0.1 -p 3000 >> "$LOCAL/logs/dev.log" 2>&1 < /dev/null &
+    echo $! > "$LOCAL/web.pid"
+    sleep 6
+    echo "dev: http://127.0.0.1:3000 ($(curl -s -o /dev/null -w %{http_code} -u "rightly:${RIGHTLY_DEMO_PASSWORD:-}" http://127.0.0.1:3000/api/health)), tự nạp lại khi code đổi"
+    ;;
   worker)
     load_env fpt.env
     load_env apify.env
@@ -53,7 +66,7 @@ case "${1:-}" in
     ;;
   stop)
     for name in web worker; do
-      if [ -f "$LOCAL/$name.pid" ]; then kill "$(cat "$LOCAL/$name.pid")" 2>/dev/null || true; rm -f "$LOCAL/$name.pid"; echo "đã dừng $name"; fi
+      if [ -f "$LOCAL/$name.pid" ]; then pid="$(cat "$LOCAL/$name.pid")"; pkill -TERM -P "$pid" 2>/dev/null || true; kill "$pid" 2>/dev/null || true; rm -f "$LOCAL/$name.pid"; echo "đã dừng $name"; fi
     done
     ;;
   status)
