@@ -3,6 +3,7 @@ import { getDb } from '../db/server.ts';
 import { TileGrid } from './components/Item.tsx';
 import { latestClosedIssue, loadSnapshot, issueBriefView } from '../reader/data.ts';
 import { byLatest, cardDate, sortByWorth, topicIndex, worthCounts } from '../reader/browse.ts';
+import { AI_NEWS_GROUP, isInGroup, splitByGroup } from '../reader/groups.ts';
 import { LANE_LABELS, LANE_ORDER, formatDate, laneClass, laneLabel, tagLabel, vnIsoDay } from '../reader/format.ts';
 import { subscribeFormHtml } from '../reader/subscribe-form.ts';
 import { IssueBrief } from './components/IssueBrief.tsx';
@@ -27,7 +28,7 @@ function readParam(value: string | string[] | undefined): string | null {
 function radarHref(current: Record<string, string | null>, change: Record<string, string | null>): string {
   const merged = { ...current, ...change };
   const params = new URLSearchParams();
-  for (const key of ['sort', 'lane', 'topic', 'view', 'page']) {
+  for (const key of ['tab', 'sort', 'lane', 'topic', 'view', 'page']) {
     const value = merged[key];
     if (value) params.set(key, value);
   }
@@ -48,12 +49,14 @@ export default async function RadarPage({
   const lane = readParam(query.lane);
   const activeLane = lane && (LANE_ORDER as readonly string[]).includes(lane) ? lane : null;
   const activeTopic = readParam(query.topic);
+  const aiNewsTab = readParam(query.tab) === 'ai-news';
   const sort = readParam(query.sort) === 'worth' ? 'worth' : null;
   const list = readParam(query.view) === 'list';
   const refParam = readParam(query.ref);
   const subscribeRef = refParam && /^[A-Za-z0-9_-]{4,32}$/.test(refParam) ? refParam : null;
   const pageNo = Math.max(1, Math.min(1000, Number.parseInt(readParam(query.page) ?? '1', 10) || 1));
   const current = {
+    tab: aiNewsTab ? 'ai-news' : null,
     sort: sort,
     lane: activeLane,
     topic: activeTopic,
@@ -68,12 +71,24 @@ export default async function RadarPage({
   const worth = worthCounts(db);
   const now = new Date();
 
-  const filtered = all.filter((card) => {
+  // AI News là nhóm nguồn riêng (`spec.group = "ai-news"`), không phải tín hiệu
+  // thị trường: tab Mới nhất/Đáng đọc KHÔNG trộn tin AI News, tab AI News chỉ có
+  // tin của nhóm này. Trang công ty/chủ đề/tìm kiếm vẫn thấy tin như thường.
+  const split = splitByGroup(all, snapshot.sources, AI_NEWS_GROUP);
+  const aiNewsAll = split.inGroup;
+  const marketAll = split.outOfGroup;
+  const pool = aiNewsTab ? aiNewsAll : marketAll;
+
+  const filtered = pool.filter((card) => {
     if (activeLane && card.lane !== activeLane) return false;
     if (activeTopic && !card.tags.includes(activeTopic)) return false;
     return true;
   });
-  const ordered = sort === 'worth' ? sortByWorth(filtered, worth) : [...filtered].sort(byLatest);
+  const ordered = aiNewsTab
+    ? [...filtered].sort(byLatest)
+    : sort === 'worth'
+      ? sortByWorth(filtered, worth)
+      : [...filtered].sort(byLatest);
   const shown = ordered.slice(0, pageNo * PAGE_SIZE);
   const hasMore = ordered.length > shown.length;
 
@@ -82,8 +97,8 @@ export default async function RadarPage({
     return Number.isFinite(at) && now.getTime() - at <= DAY_MS;
   }).length;
   const laneTotals = new Map<string, number>();
-  for (const card of all) if (card.lane) laneTotals.set(card.lane, (laneTotals.get(card.lane) ?? 0) + 1);
-  const topics = topicIndex(all, now);
+  for (const card of pool) if (card.lane) laneTotals.set(card.lane, (laneTotals.get(card.lane) ?? 0) + 1);
+  const topics = topicIndex(pool, now);
   const filtering = Boolean(activeLane || activeTopic);
 
   const dateLabel = new Intl.DateTimeFormat('vi-VN', {
@@ -103,10 +118,19 @@ export default async function RadarPage({
 
   // Khối "Số hôm nay" chỉ ở trang đầu, khi không lọc (planning mục 4).
   const brief =
-    latest && pageNo === 1 && !activeLane && !activeTopic
+    latest && pageNo === 1 && !activeLane && !activeTopic && !aiNewsTab
       ? issueBriefView(db, latest)
       : null;
   const briefSlot = brief ? <IssueBrief view={brief} today={vnIsoDay(now)} /> : null;
+
+  // Lý do thật khi tab AI News trống — không bịa "chưa có tin" chung chung.
+  const aiNewsHiddenCount = snapshot.hidden.filter((card) => isInGroup(card, split.groupSourceIds)).length;
+  const aiNewsEmptyReason =
+    split.groupSourceIds.size === 0
+      ? 'Chưa có nguồn AI News nào đang bật hiển thị công khai.'
+      : aiNewsHiddenCount > 0
+        ? `${aiNewsHiddenCount} tin AI News đang bị ẩn theo điều kiện hiển thị công khai.`
+        : 'Các nguồn AI News đã khai nhưng chưa có tin nào được duyệt và đăng.';
 
   return (
     <main className="wrap wide radar" data-page="radar" data-issue={latest?.issue_no ?? undefined}>
@@ -126,7 +150,7 @@ export default async function RadarPage({
         ) : null}
       </header>
 
-      {all.length === 0 ? (
+      {all.length === 0 && !aiNewsTab ? (
         snapshot.hidden.length > 0 ? (
           <>
             <p className="note">Tin đang chờ duyệt hiển thị công khai theo nguồn</p>
@@ -147,11 +171,29 @@ export default async function RadarPage({
         <>
           <div className="feed-bar">
             <nav className="tabs" aria-label="Sắp xếp">
-              <a href={radarHref(current, { sort: null })} aria-current={sort ? undefined : 'page'}>
+              <a
+                href={radarHref(current, { tab: null, sort: null, page: null })}
+                aria-current={!sort && !aiNewsTab ? 'page' : undefined}
+              >
                 Mới nhất
               </a>
-              <a href={radarHref(current, { sort: 'worth' })} aria-current={sort ? 'page' : undefined}>
+              <a
+                href={radarHref(current, { tab: null, sort: 'worth', page: null })}
+                aria-current={!aiNewsTab && sort ? 'page' : undefined}
+              >
                 Đáng đọc
+              </a>
+              <a
+                href={radarHref(current, {
+                  tab: 'ai-news',
+                  sort: null,
+                  lane: null,
+                  topic: null,
+                  page: null,
+                })}
+                aria-current={aiNewsTab ? 'page' : undefined}
+              >
+                AI News {aiNewsAll.length > 0 ? <span className="n">{aiNewsAll.length}</span> : null}
               </a>
             </nav>
             <div className="view-toggle" role="group" aria-label="Kiểu xem">
@@ -175,46 +217,48 @@ export default async function RadarPage({
 
           {subscribeSlot}
 
-          <div className="filter-row" aria-label="Lọc">
-            <span className="filter-label">Lọc</span>
-            {LANE_ORDER.filter((laneId) => (laneTotals.get(laneId) ?? 0) > 0).map((laneId) => (
-              <a
-                key={laneId}
-                className="chip"
-                href={radarHref(current, { lane: activeLane === laneId ? null : laneId })}
-                aria-current={activeLane === laneId ? 'true' : undefined}
-              >
-                <span className={`dot ${laneClass(laneId)}`} aria-hidden="true" />
-                {LANE_LABELS[laneId]} <span className="n">{laneTotals.get(laneId)}</span>
-              </a>
-            ))}
-            {topics.length > 0 ? (
-              <details className="chip-menu">
-                <summary className="chip" aria-current={activeTopic ? 'true' : undefined}>
-                  {activeTopic ? tagLabel(activeTopic) : 'Chủ đề'} <span aria-hidden="true">▾</span>
-                </summary>
-                <div className="chip-menu-panel">
-                  {topics.map((topic) => (
-                    <a
-                      key={topic.id}
-                      href={radarHref(current, { topic: activeTopic === topic.id ? null : topic.id })}
-                      aria-current={activeTopic === topic.id ? 'true' : undefined}
-                    >
-                      <span>{topic.label}</span>
-                      <span className="n">{topic.count}</span>
-                    </a>
-                  ))}
-                </div>
-              </details>
-            ) : null}
-            {filtering ? (
-              <a className="clear-filter" href={radarHref(current, { lane: null, topic: null })}>
-                Bỏ lọc
-              </a>
-            ) : null}
-          </div>
+          {aiNewsTab ? null : (
+            <div className="filter-row" aria-label="Lọc">
+              <span className="filter-label">Lọc</span>
+              {LANE_ORDER.filter((laneId) => (laneTotals.get(laneId) ?? 0) > 0).map((laneId) => (
+                <a
+                  key={laneId}
+                  className="chip"
+                  href={radarHref(current, { lane: activeLane === laneId ? null : laneId })}
+                  aria-current={activeLane === laneId ? 'true' : undefined}
+                >
+                  <span className={`dot ${laneClass(laneId)}`} aria-hidden="true" />
+                  {LANE_LABELS[laneId]} <span className="n">{laneTotals.get(laneId)}</span>
+                </a>
+              ))}
+              {topics.length > 0 ? (
+                <details className="chip-menu">
+                  <summary className="chip" aria-current={activeTopic ? 'true' : undefined}>
+                    {activeTopic ? tagLabel(activeTopic) : 'Chủ đề'} <span aria-hidden="true">▾</span>
+                  </summary>
+                  <div className="chip-menu-panel">
+                    {topics.map((topic) => (
+                      <a
+                        key={topic.id}
+                        href={radarHref(current, { topic: activeTopic === topic.id ? null : topic.id })}
+                        aria-current={activeTopic === topic.id ? 'true' : undefined}
+                      >
+                        <span>{topic.label}</span>
+                        <span className="n">{topic.count}</span>
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              ) : null}
+              {filtering ? (
+                <a className="clear-filter" href={radarHref(current, { lane: null, topic: null })}>
+                  Bỏ lọc
+                </a>
+              ) : null}
+            </div>
+          )}
 
-          {filtering ? (
+          {!aiNewsTab && filtering ? (
             <p className="filter-status" role="status">
               {ordered.length} tin
               {activeLane ? ` · làn ${laneLabel(activeLane)}` : ''}
@@ -223,10 +267,17 @@ export default async function RadarPage({
           ) : null}
 
           {ordered.length === 0 ? (
-            <div className="empty">
-              <p>Chưa có tin cho bộ lọc này.</p>
-              <a href="/">Bỏ lọc, xem Radar →</a>
-            </div>
+            aiNewsTab ? (
+              <div className="empty">
+                <p>Chưa có tin AI News.</p>
+                <p className="note">{aiNewsEmptyReason}</p>
+              </div>
+            ) : (
+              <div className="empty">
+                <p>Chưa có tin cho bộ lọc này.</p>
+                <a href="/">Bỏ lọc, xem Radar →</a>
+              </div>
+            )
           ) : (
             <TileGrid cards={shown} worth={worth} list={list} />
           )}
@@ -239,7 +290,7 @@ export default async function RadarPage({
             </div>
           ) : null}
 
-          {!filtering ? (
+          {!aiNewsTab && !filtering ? (
             <p className="lane-empty">
               <span className="dot lane-demand" aria-hidden="true" />
               {LANE_LABELS.demand}: chưa có nguồn cho làn này

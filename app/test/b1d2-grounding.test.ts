@@ -423,13 +423,17 @@ test('tuổi tin: ad_running và hiring dùng observed_at, launch dùng publishe
 test('template: một file radar phủ 6 section, có luật cấm công thức, seed chạy hai lần không nhân đôi', (t) => {
   const files = loadContentConfig();
   assert.equal(files.templateFile.id, 'radar');
-  assert.equal(files.templateFile.version, 8);
+  assert.equal(files.templateFile.version, 9);
   // v6 học cách viết của AlphaSignal (kien-truc/07 §12): tiêu đề có chi tiết cụ thể, nhận định = tin này mở ra gì.
   const rules = files.templateFile.base.rules.join('\n');
   assert.match(rules, /chi tiết cụ thể nhất có trong DATA/);
   assert.match(rules, /tin này mở ra gì/);
   assert.match(rules, /tự công bố/);
   assert.match(rules, /Không xưng bạn\/anh\/chị/, 'v6 vẫn giữ luật không xưng hô trực tiếp');
+  // v9 học cách viết của The Batch (08/12/2026): mở bằng cái mới, một dòng cách hoạt động, một câu vì sao quan trọng.
+  assert.match(rules, /Mở bằng chính cái mới/);
+  assert.match(rules, /cách hoạt động/);
+  assert.match(rules, /vì sao điều này quan trọng/);
   assert.deepEqual(
     files.templates.map((item) => item.section).sort(),
     ['issue_brief', 'issue_intro', 'item', 'lead', 'noi_ca_nhan', 'verifier'],
@@ -460,7 +464,7 @@ test('template: một file radar phủ 6 section, có luật cấm công thức,
   assert.equal(seedTemplateActive(db, files, T0), 0, 'gieo lần hai không thêm dòng');
   assert.equal(
     selectTemplate(db, files, { section: 'item', eventType: 'hiring', lane: 'event' })?.version,
-    8,
+    9,
   );
 });
 

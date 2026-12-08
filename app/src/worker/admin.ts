@@ -204,6 +204,48 @@ export function recordApproval(
   return transaction.immediate();
 }
 
+export interface GroupApprovalResult {
+  group: string;
+  cadence: string;
+  /** Các nguồn đã ghi duyệt, theo thứ tự id, kèm legal_hash đã duyệt. */
+  approved: { sourceId: string; legalHash: string }[];
+}
+
+/**
+ * Duyệt CẢ NHÓM nguồn (`worker approve --group <nhóm>`). Mỗi nguồn vẫn ghi một
+ * dòng `source_approval` + `audit_log` theo `legal_hash` hiện tại; người duyệt và
+ * người đọc là `--by`, thời điểm là lúc chạy, nhịp lấy từ `--cadence`. Đi qua
+ * `assertHumanActor` nên agent/system bị từ chối (điều #8). Nguồn ngoài nhóm
+ * không bị đụng vì caller chỉ truyền id của nhóm.
+ */
+export function recordGroupApproval(
+  db: Db,
+  group: string,
+  sourceIds: readonly string[],
+  input: { by: string; cadence: string },
+  now: Date,
+  cfg: WorkerConfig,
+): GroupApprovalResult {
+  const by = assertHumanActor(input.by, cfg.humans);
+  const cadence = nonEmptyString(input.cadence);
+  if (!cadence) {
+    throw new Error(`Duyệt nhóm "${group}" cần --cadence (ví dụ daily)`);
+  }
+  const atIso = now.toISOString();
+  const approved: { sourceId: string; legalHash: string }[] = [];
+  for (const sourceId of [...sourceIds].sort((a, b) => a.localeCompare(b))) {
+    const row = recordApproval(
+      db,
+      sourceId,
+      { by, approver: by, approvedAt: atIso, reader: by, readAt: atIso, cadence },
+      now,
+      cfg,
+    );
+    approved.push({ sourceId, legalHash: row.legal_hash });
+  }
+  return { group, cadence, approved };
+}
+
 export type SwitchField = 'collect' | 'visible' | 'auto_publish';
 
 const SWITCH_FIELDS: readonly SwitchField[] = ['collect', 'visible', 'auto_publish'];

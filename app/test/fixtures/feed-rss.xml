@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>OpenAI News</title>
+    <item>
+      <title><![CDATA[OpenAI ra mắt mô hình mới &amp; nhanh hơn]]></title>
+      <link>https://openai.com/index/new-model/</link>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Mô hình mới chạy <b>nhanh hơn</b> bản trước.</p><script>alert(1)</script>]]></description>
+    </item>
+    <item>
+      <title>Tin cũ</title>
+      <link>https://example.com/old</link>
+      <pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+      <description>Tin rất cũ, phải bị bỏ.</description>
+    </item>
+    <item>
+      <title>Tin không ngày</title>
+      <link>https://example.com/nodate</link>
+    </item>
+  </channel>
+</rss>

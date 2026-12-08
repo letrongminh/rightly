@@ -1,0 +1,231 @@
+{
+ "id": "thebatch",
+ "source": {
+  "id": "thebatch",
+  "name": "The Batch (deeplearning.ai)",
+  "lane": "product",
+  "tier": "Sitemap + bài công khai",
+  "cost": "$0",
+  "family": "research",
+  "credibility": 0.7
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Bản tin AI quốc tế; bài gốc thường ở phòng lab/công ty nước ngoài, chưa có bản riêng cho Việt Nam."
+ ],
+ "spec": {
+  "id": "s-thebatch",
+  "name": "The Batch: bài tổng hợp dẫn tới thông báo gốc của phòng lab/công ty AI",
+  "lane": "Sản phẩm",
+  "family": "research",
+  "group": "ai-news",
+  "connector": "thebatch",
+  "tier": "grey",
+  "schedule": "Chưa bật lịch; chạy một lần do người bấm (nhóm ai-news chờ duyệt).",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = URL trang gốc",
+  "params": [
+   [
+    "Sitemap",
+    "https://www.deeplearning.ai/sitemap.xml"
+   ],
+   [
+    "Số bài mỗi lần",
+    "{{input.maxArticles}}"
+   ],
+   [
+    "Trang gốc",
+    "Tối đa 3 link mỗi bài; bỏ x.com, youtube, wikipedia, bit.ly, trang chia sẻ"
+   ],
+   [
+    "Cách ly",
+    "Bài không tải được trang gốc nào"
+   ]
+  ],
+  "feed": {
+   "sitemapUrl": "https://www.deeplearning.ai/sitemap.xml",
+   "maxArticles": 15,
+   "maxOrigins": 3,
+   "articleMaxChars": 8000,
+   "category": "ai"
+  },
+  "legal": {
+   "terms": "Sitemap và bài The Batch là nội dung công khai. Bản ghi của RIGHTLY là trang gốc, không phải bài The Batch; thân bài The Batch chỉ giữ làm ngữ cảnh. CPO đã chấp nhận rủi ro điều khoản (08/12/2026), xem lại trước khi mở Radar công khai.",
+   "purpose": "Dùng bài tổng hợp của The Batch để tìm thông báo gốc của phòng lab/công ty AI, rồi viết tin AI News từ trang gốc.",
+   "pii": "Không lấy dữ liệu cá nhân; chỉ tên tổ chức, tác giả công khai và nội dung công khai.",
+   "abroad": "Có: DeepLearning.AI (Mỹ) và các trang gốc ở nhiều nước"
+  },
+  "backups": "Đường 2: đọc trang The Batch trực tiếp nếu sitemap hỏng; chưa dùng.",
+  "notesExtra": "Bản ghi là trang gốc; context_text là thân bài The Batch, chỉ để hiểu bối cảnh, không phải nguồn và không được chép."
+ },
+ "mapping": {
+  "version": "thebatch@2026-12-08",
+  "provider": {
+   "kind": "html_list_detail",
+   "ref": "https://www.deeplearning.ai/sitemap.xml"
+  },
+  "provenance": {
+   "origin": "deeplearning.ai/the-batch (bài tổng hợp) → trang gốc",
+   "license_note": "Trang gốc công khai; thân bài The Batch chỉ làm ngữ cảnh",
+   "source_tier": "grey"
+  },
+  "record": {
+   "record_type": {
+    "const": "article"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "en"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice4000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "org.name": {
+    "path": "$.org"
+   },
+   "attrs.org": {
+    "path": "$.org"
+   },
+   "attrs.category": {
+    "path": "$.category"
+   },
+   "attrs.official": {
+    "path": "$.official",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.text_source": {
+    "path": "$.text_source"
+   },
+   "attrs.context_text": {
+    "path": "$.context_text",
+    "steps": [
+     "trim",
+     "slice8000"
+    ]
+   },
+   "attrs.discovered_via": {
+    "path": "$.discovered_via"
+   },
+   "attrs.batch_title": {
+    "path": "$.batch_title"
+   },
+   "attrs.origin_host": {
+    "path": "$.origin_host"
+   }
+  },
+  "events": [
+   {
+    "event_type": "ai_release",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.org",
+     "prefix": "company:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "org": {
+      "from": "attrs.org",
+      "origin": "extracted"
+     },
+     "category": {
+      "from": "attrs.category",
+      "origin": "extracted"
+     },
+     "official": {
+      "from": "attrs.official",
+      "origin": "extracted",
+      "kind": "number"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days"
+    },
+    "value": 60,
+    "reason": "older_than_60d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "The Batch",
+  "link_label": "The Batch · bài gốc",
+  "quote_label": "Trích trang gốc",
+  "quote_foot": "{org} · đăng {published_vn}",
+  "quote_link_label": "Mở bài gốc",
+  "badges": [
+   [
+    {
+     "text": "{published_vn}"
+    }
+   ],
+   [
+    {
+     "text": "{category}"
+    }
+   ]
+  ]
+ }
+}

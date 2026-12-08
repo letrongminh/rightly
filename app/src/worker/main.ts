@@ -57,7 +57,7 @@ import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
 import { apifyRunCost, loadApifyToken, settlePendingCosts } from '../jobs/settle-cost.ts';
-import { assertHumanActor, recordApproval, retryDeadJob, setSwitch, sourceCadenceOf, unpause } from './admin.ts';
+import { assertHumanActor, recordApproval, recordGroupApproval, retryDeadJob, setSwitch, sourceCadenceOf, unpause } from './admin.ts';
 import { remainingBudget } from './budget.ts';
 import type { SwitchField } from './admin.ts';
 import { loadWorkerConfig } from './config.ts';
@@ -70,6 +70,7 @@ import {
   nonEmptyString,
   parseSourceConfig,
   readSourceConfig,
+  readSourceConfigs,
   sourceCapsMicro,
   usdFromMicro,
 } from './common.ts';
@@ -465,6 +466,42 @@ async function loopCommand(argv: string[]): Promise<void> {
   } finally {
     detachSignals();
     release(db, workerId, ownerToken);
+    db.close();
+  }
+}
+
+/**
+ * `worker approve --group <nhóm> --by <tên> --cadence <nhịp>`: ghi duyệt cho MỌI
+ * nguồn trong nhóm, mỗi nguồn một dòng `source_approval` + `audit_log` theo
+ * `legal_hash` hiện tại. Người duyệt và người đọc là `--by`; thời điểm là lúc
+ * chạy; nhịp lấy từ `--cadence`. Vẫn qua `assertHumanActor`: agent bị từ chối.
+ */
+function commandApproveGroup(argv: string[], group: string): void {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    const by = requireOption(argv, 'by');
+    const cadence = requireOption(argv, 'cadence');
+    // Kiểm người thật TRƯỚC khi ghi bất cứ dòng nào (điều #8).
+    assertHumanActor(by, cfg.humans);
+
+    const at = new Date();
+    syncSources(db, sourcesDir, at);
+    const { configs } = readSourceConfigs(sourcesDir);
+    const members = configs
+      .filter((config) => config.spec.group === group)
+      .map((config) => config.id)
+      .sort((a, b) => a.localeCompare(b));
+    if (members.length === 0) throw new Error(`Nhóm "${group}" không có nguồn nào trong config/sources`);
+
+    const result = recordGroupApproval(db, group, members, { by, cadence }, at, cfg);
+    for (const { sourceId, legalHash } of result.approved) {
+      console.log(`Đã ghi duyệt ${sourceId} (nhóm ${group}) cho legal_hash ${legalHash}`);
+    }
+    const approvedIds = result.approved.map((entry) => entry.sourceId);
+    console.log(`Đã duyệt ${result.approved.length} nguồn nhóm ${group}: ${approvedIds.join(', ')}`);
+  } finally {
     db.close();
   }
 }
@@ -1936,8 +1973,15 @@ async function main(): Promise<void> {
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
 
   if (command === 'approve') {
+    const group = option(argv, 'group');
+    if (group) {
+      commandApproveGroup(argv, group);
+      return;
+    }
     const sourceId = argv[1];
-    if (!sourceId) throw new Error('Dùng: worker approve <nguồn> --by <tên>');
+    if (!sourceId) {
+      throw new Error('Dùng: worker approve <nguồn> --by <tên> | worker approve --group <nhóm> --by <tên> --cadence <nhịp>');
+    }
     commandApprove(argv, sourceId);
     return;
   }

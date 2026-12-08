@@ -499,6 +499,10 @@ const INTENTIONAL_ADDED_RULES = [
   'Ý chính: 3–6 gạch đầu dòng, mỗi dòng MỘT sự thật cụ thể đọc được từ DATA: con số, tên, giá, thời hạn, điều kiện, nhóm khách.',
   'Mỗi dòng Ý chính tối đa 140 ký tự; không lặp lại nguyên câu Tóm tắt; không thêm sự kiện ngoài DATA.',
   'Mỗi dòng Ý chính phải có ít nhất một đoạn nguồn nguyên văn mở được; dòng không có đoạn nguồn bị bỏ.',
+  // v9 (08/12/2026): học cách viết của The Batch cho tin AI News (Việc 4).
+  'Mở bằng chính cái mới: tiêu đề và câu đầu Tóm tắt nêu ngay thứ vừa ra hay vừa thay đổi, không mở bằng bối cảnh chung hay lịch sử.',
+  'Ý chính có một dòng nói cụ thể cách hoạt động (cơ chế, cách làm, kiến trúc hay quy trình) đúng như nguồn nêu, viết bằng lời của RIGHTLY.',
+  'Nhận định có một câu nói vì sao điều này quan trọng: nó đổi gì cho người làm sản phẩm AI hay automation.',
 ];
 
 /** Luật cũ được gộp câu chữ, không phải bị bỏ (F1 gộp tiêu đề; F2 gộp nhận định tin chính). */

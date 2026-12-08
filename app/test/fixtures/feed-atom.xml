@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>DeepMind Blog</title>
+  <entry>
+    <title>Alpha mới</title>
+    <link rel="self" href="https://deepmind.google/api/self" />
+    <link rel="alternate" href="https://deepmind.google/blog/alpha/" />
+    <id>tag:deepmind,2026:alpha</id>
+    <published>2026-12-06T10:00:00Z</published>
+    <updated>2026-12-06T12:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Mô hình &lt;b&gt;Alpha&lt;/b&gt; đạt kết quả mới.&lt;/p&gt;</summary>
+  </entry>
+  <entry>
+    <title>Gemma mới</title>
+    <link rel="alternate" href="https://deepmind.google/blog/gemma/" />
+    <id>tag:deepmind,2026:gemma</id>
+    <published>2026-12-04T08:00:00Z</published>
+    <summary>Mô hình Gemma mở cho cộng đồng.</summary>
+  </entry>
+</feed>

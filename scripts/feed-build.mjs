@@ -15,7 +15,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, SNAP, SOURCES, COLORS, loadSource, loadConfigs, groupStories, renderCard, matchRules, resolveParams, voiceLint, vnDate, ageDays } from "./lib/pipeline.mjs";
+import { ROOT, SNAP, dataSources, COLORS, loadSource, loadConfigs, groupStories, renderCard, matchRules, resolveParams, voiceLint, vnDate, ageDays } from "./lib/pipeline.mjs";
 
 const DRY = process.argv.includes("--dry");
 const all = loadConfigs(ROOT);
@@ -27,13 +27,15 @@ const latest = (src) => fs.readFileSync(path.join(ROOT, `data/${src}/latest.txt`
 const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 const DEADLINE_FIELDS = new Set(["dates.expires_at", "dates.deadline_at"]);
 const enabled = new Set(pack.enabled_event_types);
+// Chỉ dựng nguồn có dữ liệu VÀ có bản chọn của người; nguồn AI News chưa có bản chọn thì bỏ qua.
+const BUILD_SOURCES = dataSources(ROOT).filter((src) => fs.existsSync(path.join(ROOT, `config/selection/${src}.json`)));
 
 const quarantineAll = [];
 const q = (src, o) => quarantineAll.push({ source: src, ...o });
 
 // ---------- lượt 1: nạp mọi nguồn ----------
 const S = {};
-for (const src of SOURCES) {
+for (const src of BUILD_SOURCES) {
   const run = latest(src);
   const loaded = loadSource(src, run, ROOT);
   const sel = JSON.parse(fs.readFileSync(path.join(ROOT, `config/selection/${src}.json`), "utf8"));
@@ -48,7 +50,7 @@ const keepRecord = (r) => S[r.source_id].usedRecords.set(r.record_id, { url: r.u
 const keepEvent = (src, e) => S[src].usedEvents.set(e.event_id, e);
 
 // ---------- chủ đề Nỗi đau (Reddit): giữ hình dạng module RT ----------
-for (const src of SOURCES) {
+for (const src of BUILD_SOURCES) {
   const st = S[src];
   for (const t of enabled.has("discussion") ? st.sel.topics || [] : []) {   // gói không bật "discussion" thì không có chủ đề Nỗi đau
     const errs = [];
@@ -72,7 +74,7 @@ for (const src of SOURCES) {
 
 // ---------- lượt 2: gom mục chọn theo thực thể trên mọi nguồn ----------
 const groups = new Map();   // slug → [{src, entry, k}]
-for (const src of SOURCES) (S[src].sel.entries || []).forEach((entry, k) => {
+for (const src of BUILD_SOURCES) (S[src].sel.entries || []).forEach((entry, k) => {
   if (!groups.has(entry.entity)) groups.set(entry.entity, []);
   groups.get(entry.entity).push({ src, entry, k });
 });
@@ -184,7 +186,7 @@ for (const [slug, allMembers] of groups) {
 // ---------- ghi khối ----------
 const ext = {};
 const summary = [];
-for (const src of SOURCES) {
+for (const src of BUILD_SOURCES) {
   const st = S[src], cfg = st.cfg, log = st.log;
   const spec = cfg.spec && cfg.spec.admin !== false ? { ...cfg.spec, params: resolveParams(cfg.spec.params, log) } : null;   // bản khai quản trị sinh từ config/sources/<nguồn>.json
   ext[src] = {

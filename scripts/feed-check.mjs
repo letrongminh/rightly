@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
-import { ROOT, SNAP, SOURCES, loadSource, loadConfigs, voiceLint } from "./lib/pipeline.mjs";
+import { ROOT, SNAP, dataSources, loadSource, loadConfigs, voiceLint } from "./lib/pipeline.mjs";
 import { checkItemCard, vnDayText } from "./lib/card-checks.mjs";
 let nDeadlineOk = 0;
 
@@ -156,7 +156,7 @@ const banned = all.voiceLint.banned_phrases;
 
 // Bộ nhớ chung cho mọi nguồn: thẻ chéo nguồn trỏ tới bản ghi, sự kiện của nhiều nguồn (kien-truc/04 §2.5)
 const ALL = { recordsById: new Map(), events: [] };
-for (const src of SOURCES) {
+for (const src of dataSources(ROOT)) {
   const run = fs.readFileSync(path.join(ROOT, `data/${src}/latest.txt`), "utf8").trim();
   const L = loadSource(src, run, ROOT);
   for (const [k, v] of L.recordsById) ALL.recordsById.set(k, v);

@@ -32,6 +32,27 @@ export const FETCH_SCRIPTS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Script theo KIỂU KẾT NỐI, cho nguồn chưa có dòng riêng trong `FETCH_SCRIPTS`.
+ * Nguồn dùng chung một script phải truyền mã nguồn làm tham số.
+ */
+export const CONNECTOR_FETCH_SCRIPTS: Readonly<Record<string, string>> = {
+  feed: 'scripts/feed-fetch.mjs',
+  thebatch: 'scripts/thebatch-fetch.mjs',
+};
+
+/** Chọn script + tham số cho một nguồn: ưu tiên dòng riêng, rồi tới kiểu kết nối. */
+export function resolveFetchScript(
+  sourceId: string,
+  connector: string | null | undefined,
+): { script: string; args: string[] } | null {
+  const direct = FETCH_SCRIPTS[sourceId];
+  if (direct) return { script: direct, args: [] };
+  const byConnector = connector ? CONNECTOR_FETCH_SCRIPTS[connector] : undefined;
+  if (byConnector) return { script: byConnector, args: [sourceId] };
+  return null;
+}
+
+/**
  * Lỗi của một lần chạy script, kèm hai thông tin worker cần:
  * - `billable`: nhà cung cấp có thể đã tính tiền (đừng trả khoản giữ chỗ);
  * - `capBlocked`: script tự từ chối vì trần chi (mã thoát 2) — đây là kết quả
@@ -284,11 +305,23 @@ export function createScriptFetchRunner(
       }
     });
 
+  /** Kiểu kết nối của nguồn, đọc từ bản khai; không đọc được thì null. */
+  const connectorOf = (sourceId: string): string | null => {
+    try {
+      const config = readSourceConfig(configDir, sourceId);
+      const connector = config?.spec?.connector;
+      return typeof connector === 'string' ? connector : null;
+    } catch {
+      return null;
+    }
+  };
+
   return async (sourceId, runnerOptions) => {
-    const script = FETCH_SCRIPTS[sourceId];
-    if (!script) {
+    const resolved = resolveFetchScript(sourceId, connectorOf(sourceId));
+    if (!resolved) {
       throw new FetchError(`Chưa có script lấy dữ liệu cho nguồn ${sourceId}`, { billable: false });
     }
+    const { script, args: scriptArgs } = resolved;
     const scriptPath = join(options.repoRoot, script);
     if (!existsSync(scriptPath)) {
       throw new FetchError(`Không thấy ${script} cho nguồn ${sourceId}`, { billable: false });
@@ -314,7 +347,7 @@ export function createScriptFetchRunner(
     try {
       result = await exec({
         file: process.execPath,
-        args: [scriptPath],
+        args: [scriptPath, ...scriptArgs],
         cwd: options.repoRoot,
         env,
         timeoutMs,

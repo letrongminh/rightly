@@ -79,6 +79,74 @@ function outputText(output: ComposeOutput): string {
     .join(' ');
 }
 
+/** Toàn bộ chữ máy viết, gồm cả Ý chính (để kiểm chép). */
+function fullOutputText(output: ComposeOutput): string {
+  const keyPoints = (output.yChinh ?? []).map((item) => item.text).join(' ');
+  return [outputText(output), keyPoints].filter(Boolean).join(' ');
+}
+
+/** Số từ liền mạch trùng khối ngữ cảnh thì coi là chép. */
+export const NO_COPY_MIN_WORDS = 8;
+
+/** Tách từ để so chép: hạ chữ thường, bỏ dấu câu, gộp khoảng trắng. */
+export function copyWords(text: string): string[] {
+  return String(text ?? '')
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .split(/\s+/u)
+    .filter(Boolean);
+}
+
+/**
+ * Cửa sổ từ dài `size` xuất hiện ở cả câu máy viết và khối ngữ cảnh, nếu có.
+ * So theo từ đã chuẩn hoá, nên đổi dấu câu hay hoa/thường không lách được.
+ */
+export function findCopiedWindow(
+  text: string,
+  contextText: string,
+  size: number = NO_COPY_MIN_WORDS,
+): string | null {
+  const words = copyWords(text);
+  const contextWords = copyWords(contextText);
+  if (words.length < size || contextWords.length < size) return null;
+  const contextWindows = new Set<string>();
+  for (let index = 0; index + size <= contextWords.length; index += 1) {
+    contextWindows.add(contextWords.slice(index, index + size).join(' '));
+  }
+  for (let index = 0; index + size <= words.length; index += 1) {
+    const window = words.slice(index, index + size).join(' ');
+    if (contextWindows.has(window)) return window;
+  }
+  return null;
+}
+
+const noCopyCheck: ComposeCheck = {
+  name: 'no_copy',
+  blocking: true,
+  run: (context) => {
+    if (!context.output) return [];
+    const text = fullOutputText(context.output);
+    const issues: ComposeIssue[] = [];
+    const seen = new Set<string>();
+    for (const record of context.records) {
+      const contextText = record.attrs?.context_text;
+      if (typeof contextText !== 'string' || contextText.trim().length === 0) continue;
+      const copied = findCopiedWindow(text, contextText);
+      if (!copied || seen.has(copied)) continue;
+      seen.add(copied);
+      issues.push(
+        issue(
+          'no_copy',
+          `chép ${NO_COPY_MIN_WORDS} từ liền mạch từ khối ngữ cảnh ("${copied}"); phải viết lại bằng lời của RIGHTLY, chỉ lấy sự thật từ DATA`,
+          copied,
+        ),
+      );
+    }
+    return issues;
+  },
+};
+
 const shapeCheck: ComposeCheck = {
   name: 'shape',
   blocking: true,
@@ -260,7 +328,7 @@ export const B1D1_CHECKS: ComposeCheck[] = [
 ];
 
 /** Bộ kiểm máy đầy đủ: B1d1 + nền (số/tên/phủ định/gán nhầm/thời gian/chắc chắn/trích dẫn). */
-export const COMPOSE_CHECKS: ComposeCheck[] = [...B1D1_CHECKS, ...GROUNDING_CHECKS];
+export const COMPOSE_CHECKS: ComposeCheck[] = [...B1D1_CHECKS, ...GROUNDING_CHECKS, noCopyCheck];
 
 export function runChecks(
   context: ComposeCheckContext,

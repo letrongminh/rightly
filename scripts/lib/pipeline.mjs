@@ -25,7 +25,15 @@ export { maskPayload };
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 export const SNAP = new Date(2026, 11, 1); // 1/12/2026 — ngày chụp của bản demo (TODAY trong prototype, chế độ dữ liệu thật), cùng ngày chạy các nguồn
 export const PIPE_VERSION = "pipeline@2026-12-01";
-export const SOURCES = ["tender", "vnw", "ads", "reddit", "g2", "x", "hn", "github", "ph", "unikorn"];
+export const SOURCES = [
+  "tender", "vnw", "ads", "reddit", "g2", "x", "hn", "github", "ph", "unikorn",
+  // Tin AI News: cùng đường ống nhưng không dựng thẻ prototype (xem feed-build/check).
+  "openai", "deepmind", "google_ai", "huggingface", "msresearch", "nvidia", "aws_ml", "mistral", "thebatch",
+];
+/** Nguồn có dữ liệu dưới data/<nguồn>/latest.txt (dùng cho feed-build/check). */
+export function dataSources(root = ROOT) {
+  return SOURCES.filter((src) => fs.existsSync(path.join(root, "data", src, "latest.txt")));
+}
 export const COLORS = ["#0F766E", "#1D4ED8", "#7C3AED", "#B45309", "#BE123C", "#0369A1", "#4D7C0F"];
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -138,6 +146,8 @@ export const STEPS = {
   cut300: (v) => clipWord(v, 300),
   slice800: (v) => String(v).slice(0, 800),
   slice2000: (v) => String(v).slice(0, 2000),
+  slice4000: (v) => String(v).slice(0, 4000),
+  slice8000: (v) => String(v).slice(0, 8000),
   to_iso: (v) => {
     if (v == null || v === "") return null;
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v); // chỉ có ngày: không tự gán múi giờ

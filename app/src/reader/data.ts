@@ -38,6 +38,8 @@ export interface SourceRowView extends SourceFlagRow {
   flags: PublicFlags;
   lane: string | null;
   connector: string | null;
+  /** Nhóm nguồn (`spec.group`), ví dụ "ai-news"; null khi bản khai không khai. */
+  group: string | null;
   legalPurpose: string | null;
   /** Tên ngắn cho dòng meta: `source.name` của bản khai, bỏ phần trong ngoặc ("VietnamWorks"). */
   shortName: string;
@@ -204,6 +206,7 @@ export function loadSources(db: Db): SourceRowView[] {
       flags: flagsOfSource(row),
       lane: typeof source.lane === 'string' ? source.lane : null,
       connector: typeof spec.connector === 'string' ? spec.connector : null,
+      group: typeof spec.group === 'string' ? spec.group : null,
       legalPurpose: typeof legal.purpose === 'string' ? legal.purpose : null,
       shortName: shortSourceName(typeof source.name === 'string' ? source.name : null, row.name),
     };

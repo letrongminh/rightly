@@ -1,0 +1,219 @@
+{
+ "id": "mistral",
+ "source": {
+  "id": "mistral",
+  "name": "Mistral AI (tin chính thức)",
+  "lane": "product",
+  "tier": "RSS công khai",
+  "cost": "$0",
+  "family": "research",
+  "credibility": 0.9
+ },
+ "feed": true,
+ "vn": [
+  "maybe",
+  "Tin công bố bằng tiếng Anh từ phòng lab/công ty AI quốc tế; chưa có bản riêng cho Việt Nam."
+ ],
+ "spec": {
+  "id": "s-mistral",
+  "name": "Mistral AI: thông báo sản phẩm, mô hình và nghiên cứu AI chính thức",
+  "lane": "Sản phẩm",
+  "family": "research",
+  "group": "ai-news",
+  "connector": "feed",
+  "tier": "green",
+  "schedule": "Chưa bật lịch; chạy một lần do người bấm (nhóm ai-news chờ duyệt).",
+  "capDay": 0,
+  "capMonth": 0,
+  "dedupe": "external_id = URL bài",
+  "params": [
+   [
+    "Endpoint",
+    "https://mistral.ai/rss.xml"
+   ],
+   [
+    "Số tin mỗi lần",
+    "{{input.maxItems}}"
+   ],
+   [
+    "Tuổi tin tối đa",
+    "{{input.maxAgeDays}} ngày"
+   ],
+   [
+    "Bài gốc",
+    "Tải trang bài, tôn trọng robots.txt, ≥ 1 giây mỗi host"
+   ]
+  ],
+  "feed": {
+   "url": "https://mistral.ai/rss.xml",
+   "maxItems": 20,
+   "maxAgeDays": 45,
+   "fetchArticle": true,
+   "articleMaxChars": 6000,
+   "category": "ai"
+  },
+  "legal": {
+   "terms": "RSS/Atom công khai do Mistral AI phát hành; không đăng nhập, không cookie. Chỉ đọc tiêu đề, tóm tắt và bài công khai.",
+   "purpose": "Theo dõi thông báo sản phẩm, mô hình và nghiên cứu AI chính thức để viết tin AI News cho người làm sản phẩm AI/automation tại Việt Nam.",
+   "pii": "Không lấy dữ liệu cá nhân; chỉ tên tổ chức và nội dung công khai.",
+   "abroad": "Có: Mistral AI (Pháp)"
+  },
+  "backups": "Đường 2: đọc trang tin của tổ chức nếu feed hỏng; chưa dùng.",
+  "notesExtra": "Link thẻ là bài gốc; ngày đăng theo feed, thiếu thì lấy lúc RIGHTLY thấy."
+ },
+ "mapping": {
+  "version": "mistral@2026-12-08",
+  "provider": {
+   "kind": "rss",
+   "ref": "https://mistral.ai/rss.xml"
+  },
+  "provenance": {
+   "origin": "mistral.ai (RSS/Atom công khai)",
+   "license_note": "RSS/Atom công khai; chạy thử một lần do người bấm",
+   "source_tier": "green"
+  },
+  "record": {
+   "record_type": {
+    "const": "article"
+   },
+   "external_id": {
+    "path": "$.external_id",
+    "steps": [
+     "str"
+    ]
+   },
+   "url": {
+    "path": "$.url"
+   },
+   "link_status": {
+    "const": "verified"
+   },
+   "lookup_hint": {
+    "const": null
+   },
+   "dates.published_at": {
+    "path": "$.date",
+    "steps": [
+     "to_iso"
+    ]
+   },
+   "dates.observed_at": {
+    "run": "finished"
+   },
+   "lang": {
+    "const": "en"
+   },
+   "title": {
+    "path": "$.title",
+    "steps": [
+     "trim"
+    ]
+   },
+   "text": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "slice4000"
+    ]
+   },
+   "quote": {
+    "path": "$.text",
+    "steps": [
+     "trim",
+     "cut300"
+    ]
+   },
+   "org.name": {
+    "path": "$.org"
+   },
+   "attrs.org": {
+    "path": "$.org"
+   },
+   "attrs.feed_url": {
+    "path": "$.feed_url"
+   },
+   "attrs.category": {
+    "path": "$.category"
+   },
+   "attrs.official": {
+    "path": "$.official",
+    "steps": [
+     "number"
+    ]
+   },
+   "attrs.text_source": {
+    "path": "$.text_source"
+   }
+  },
+  "events": [
+   {
+    "event_type": "ai_release",
+    "id": "{event_type}:{source_id}:{external_id}",
+    "subject": {
+     "kind": "entity",
+     "from": "attrs.org",
+     "prefix": "company:"
+    },
+    "occurred_at": "dates.published_at",
+    "fields": {
+     "org": {
+      "from": "attrs.org",
+      "origin": "extracted"
+     },
+     "category": {
+      "from": "attrs.category",
+      "origin": "extracted"
+     },
+     "official": {
+      "from": "attrs.official",
+      "origin": "extracted",
+      "kind": "number"
+     }
+    }
+   }
+  ],
+  "filters": [
+   {
+    "when": {
+     "field": "url",
+     "op": "empty"
+    },
+    "reason": "missing_link"
+   },
+   {
+    "when": {
+     "field": "title",
+     "op": "empty"
+    },
+    "reason": "missing_title"
+   },
+   {
+    "when": {
+     "field": "dates.published_at",
+     "op": "older_than_days"
+    },
+    "value": 60,
+    "reason": "older_than_60d"
+   }
+  ]
+ },
+ "card": {
+  "outlet": "Mistral AI",
+  "link_label": "Mistral AI · bài gốc",
+  "quote_label": "Trích Mistral AI",
+  "quote_foot": "{org} · đăng {published_vn}",
+  "quote_link_label": "Mở bài gốc",
+  "badges": [
+   [
+    {
+     "text": "{published_vn}"
+    }
+   ],
+   [
+    {
+     "text": "{category}"
+    }
+   ]
+  ]
+ }
+}

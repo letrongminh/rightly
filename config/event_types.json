@@ -1,6 +1,6 @@
 {
- "version": "event_types@2026-12-02",
- "updated": "2026-12-01",
+ "version": "event_types@2026-12-08",
+ "updated": "2026-12-08",
  "note": "Danh mục kiểu sự kiện (kien-truc/04 §3.3). Mỗi mục sở hữu lược đồ fields, luật occurred_at, luật strength, cửa sổ gom, mẫu trình bày, bảng dữ kiện, luật Cơ hội, evidence_class và ánh xạ sang occurrence.reason. Mẫu trình bày là danh sách đoạn: {text} (có thể chứa {trường}), {field} (lấy giá trị trường), {when, text} (đoạn chỉ hiện khi điều kiện đúng). Không có đoạn văn tự do.",
  "fields_note": "Mọi giá trị đều có origin. Chỉ copied/translated mới được lấy từ văn bản và phải có span; giá trị lấy từ trường có cấu trúc của bản ghi (attrs, metrics, org, dates) là extracted/copied không span, bằng chứng là evidence.field. Con số chỉ được copied hoặc extracted.",
  "types": {
@@ -1506,6 +1506,92 @@
     {
      "key": "published_at",
      "label": "Tạo",
+     "format": "vn_date"
+    }
+   ],
+   "opportunity": {
+    "create": false
+   }
+  },
+  "ai_release": {
+   "status": "đang dùng",
+   "evidence_class": "firsthand",
+   "freshness": "occurred",
+   "reason": {
+    "code": "tin_ai",
+    "label": "Tin AI"
+   },
+   "occurred_at": {
+    "from": "dates.published_at",
+    "fallback": "dates.observed_at"
+   },
+   "story_window_days": null,
+   "strength": [
+    {
+     "when": {
+      "field": "official",
+      "op": "eq",
+      "value": 1
+     },
+     "value": 2,
+     "note": "thông báo chính thức từ phòng lab/công ty"
+    },
+    {
+     "value": 1
+    }
+   ],
+   "fields_schema": {
+    "type": "object",
+    "required": [
+     "org"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "org": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "official": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   },
+   "field_labels": {
+    "org": "Tổ chức",
+    "category": "Nhóm",
+    "official": "Nguồn chính thức"
+   },
+   "template": [
+    {
+     "field": "org"
+    },
+    {
+     "text": " công bố tin AI mới"
+    },
+    {
+     "when": {
+      "field": "category",
+      "op": "exists"
+     },
+     "text": " ({category})"
+    }
+   ],
+   "facts": [
+    {
+     "key": "org",
+     "label": "Tổ chức"
+    },
+    {
+     "key": "category",
+     "label": "Nhóm"
+    },
+    {
+     "key": "published_at",
+     "label": "Đăng",
      "format": "vn_date"
     }
    ],

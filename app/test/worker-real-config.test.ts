@@ -18,7 +18,7 @@ test('config/sources thật: đủ ô duyệt nhưng chưa ghi duyệt vào DB t
   const ids = (db.prepare('SELECT id FROM source ORDER BY id').all() as { id: string }[]).map(
     (row) => row.id,
   );
-  assert.equal(ids.length, 11);
+  assert.equal(ids.length, 20);
   // CPO 08/12/2026 "mặc định approved hết các nguồn": vnw/unikorn đã đủ ô người trong bản khai.
   // DB mới chưa có dòng `source_approval` nên vẫn bị chặn: duyệt chỉ có hiệu lực qua `worker approve`.
   for (const id of ['vnw', 'unikorn', 'web_research']) {
