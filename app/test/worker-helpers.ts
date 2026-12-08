@@ -25,6 +25,7 @@ export function workerConfig(overrides: {
   purge?: Partial<WorkerConfig['purge']>;
   select?: Partial<WorkerConfig['select']>;
   compose?: Partial<WorkerConfig['compose']>;
+  personal?: Partial<WorkerConfig['personal']>;
   issue?: Partial<WorkerConfig['issue']>;
 } = {}): WorkerConfig {
   return {
@@ -64,6 +65,10 @@ export function workerConfig(overrides: {
       fallbackDeadline: '07:30',
       maxEventAgeDays: 14,
       ...overrides.compose,
+    },
+    personal: {
+      maxTokensPerDay: 200_000,
+      ...overrides.personal,
     },
     issue: {
       closeAt: '07:45',

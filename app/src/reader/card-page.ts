@@ -6,6 +6,9 @@ import { avatarTone, entityInitials, escapeHtml, formatDate, isoOrEmpty, laneCla
 import { THEME_INIT_SCRIPT, bottomNavHtml, cookieBannerHtml, footerHtml, headerHtml } from './chrome.ts';
 import { REF_PATTERN } from './beacon.ts';
 import { subscribeFormHtml } from './subscribe-form.ts';
+import { loadReaderProfile, profileIsEmpty } from './profile.ts';
+import { personalClauseViewForProfile, personalProfileOf } from './personal-clause.ts';
+import type { PersonalClauseView } from './personal-clause.ts';
 
 /**
  * Trang `/news/<card>`. Dựng bằng route handler để trả đúng HTTP 410 cho thẻ đã
@@ -114,6 +117,8 @@ interface DetailInput {
   next: CardView[];
   sourceMap: Map<string, SourceRowView>;
   subscribeRef: string | null;
+  /** Câu nối cá nhân; null = không hiện (khách / chưa khai hồ sơ / tin không chạm). */
+  personal: PersonalClauseView | null;
 }
 
 /** Phần thân một tin dạng bài, dùng chung cho trang `/news` và ngăn chi tiết (`?partial=1`). */
@@ -139,12 +144,20 @@ function keyPointsHtml(card: CardView): string {
   return `<section class="key-points" aria-labelledby="key-points-${card.id}"><h2 class="label-title" id="key-points-${card.id}">Ý chính</h2><ul class="key-points-list">${items}</ul></section>`;
 }
 
+/** Dòng nối cá nhân ở cuối Nhận định; đây là chỗ duy nhất được xưng "bạn". */
+function personalClauseHtml(card: CardView, personal: PersonalClauseView | null): string {
+  if (!personal) return '';
+  const pending = personal.clause === null;
+  const text = pending ? '' : escapeHtml(personal.clause ?? '');
+  return `<p class="personal-clause${pending ? ' personal-clause-pending' : ''}" data-personal-clause data-card-id="${card.id}"${pending ? ' data-personal-clause-pending hidden' : ''}><span class="personal-clause-label">Liên quan tới hồ sơ của bạn</span> <span class="personal-clause-text">${text}</span> <a class="personal-clause-edit" href="/profile">Sửa hồ sơ</a></p>`;
+}
+
 function detailArticle(input: DetailInput, titleId: string): string {
   const { card } = input;
   const body = card.body_vi ? `<p class="summary dek">${escapeHtml(card.body_vi)}</p>` : '';
   const keyPoints = keyPointsHtml(card);
   const insight = card.consequence_vi
-    ? `<section class="insight-box" aria-label="Nhận định"><p class="label-title" aria-hidden="true">Nhận định</p><p class="insight">${escapeHtml(card.consequence_vi)}</p></section>`
+    ? `<section class="insight-box" aria-label="Nhận định"><p class="label-title" aria-hidden="true">Nhận định</p><p class="insight">${escapeHtml(card.consequence_vi)}</p>${personalClauseHtml(card, input.personal)}</section>`
     : '';
   const quote = card.sourceQuote
     ? `<blockquote>“${escapeHtml(clipWords(card.sourceQuote, 300))}”<cite>Trích ${escapeHtml(card.sourceName)}</cite></blockquote>`
@@ -214,6 +227,8 @@ export interface CardRequestOptions {
   demoPublic?: boolean;
   /** Mã giới thiệu cố định của người đã đăng nhập (việc 7). */
   shareRef?: string | null;
+  /** Người đã đăng nhập: có hồ sơ thì trang có câu nối cá nhân (việc 3). */
+  readerId?: string | null;
 }
 
 /**
@@ -231,11 +246,13 @@ export function handleCardRequest(
 ): Response {
   const url = new URL(requestUrl);
   const signed = url.searchParams.get('r') !== null;
+  const readerProfile = options.readerId ? loadReaderProfile(db, options.readerId) : null;
+  const personalized = readerProfile !== null && !profileIsEmpty(readerProfile);
   // Mảnh cho ngăn chi tiết: không cache (Biên tập có thể Gỡ bất cứ lúc nào), không index.
   const partial = url.searchParams.get('partial') === '1';
   const security: Record<string, string> = partial
     ? { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' }
-    : signed
+    : signed || personalized
       ? { 'referrer-policy': 'no-referrer', 'cache-control': 'private, no-store' }
       : { 'cache-control': 'public, max-age=30, s-maxage=30' };
   const page = (title: string, content: string, fragment: string, noindex: boolean): string =>
@@ -283,6 +300,10 @@ export function handleCardRequest(
     next: nextReads(snapshot, card),
     sourceMap: snapshot.sourceMap,
     subscribeRef: REF_PATTERN.test(refParam) ? refParam : null,
+    personal:
+      personalized && readerProfile
+        ? personalClauseViewForProfile(db, personalProfileOf(readerProfile), card.id)
+        : null,
   };
   if (partial) return htmlResponse(detailFragment(input), 200, security);
   const sourceIndexPublic = card.sourceIds.every(

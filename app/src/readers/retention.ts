@@ -89,7 +89,7 @@ export function purgeReaderData(db: Db, now: Date = new Date()): ReaderPurgeResu
     run(
       'personal_clause',
       `DELETE FROM personal_clause
-        WHERE created_at < ?
+        WHERE written_at < ?
            OR card_id IN (SELECT id FROM card WHERE status = 'removed' OR removed_at IS NOT NULL)`,
       days(90),
     );

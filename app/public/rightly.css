@@ -3070,6 +3070,39 @@ html.signed-in .tile-foot .more .act.signin-only {
   font-size: 16px;
   line-height: 1.6;
 }
+.personal-clause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.personal-clause[hidden] {
+  display: none;
+}
+.personal-clause-label {
+  color: var(--accent);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.personal-clause-text {
+  color: var(--ink);
+}
+.personal-clause-edit {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.personal-clause-edit:hover {
+  color: var(--ink);
+}
 .detail blockquote {
   margin: 24px 0 0;
   padding: 0 0 0 16px;

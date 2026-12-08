@@ -1211,6 +1211,41 @@
     else disarmDrawerOpen();
   });
 
+  /**
+   * Câu nối cá nhân: trang tin đã dựng chỗ trống (ẩn) khi người đọc có hồ sơ mà
+   * chưa có câu. Gọi API viết nền rồi chèn câu khi có; lỗi hay tin không chạm
+   * mảng thì để nguyên chỗ trống ẩn, trang không đổi.
+   */
+  function hydratePersonalClause(scope) {
+    if (!window.fetch || !scope) return;
+    var nodes = scope.querySelectorAll('[data-personal-clause][data-card-id][data-personal-clause-pending]');
+    Array.prototype.forEach.call(nodes, function (node) {
+      if (node.getAttribute('data-clause-tried') === '1') return;
+      node.setAttribute('data-clause-tried', '1');
+      var cardId = Number(node.getAttribute('data-card-id'));
+      if (!cardId) return;
+      fetch('/api/personal-clause', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ card_id: cardId }),
+      })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          if (!data || typeof data.clause !== 'string' || data.clause.length === 0) return;
+          var text = node.querySelector('.personal-clause-text');
+          if (!text) return;
+          text.textContent = data.clause;
+          node.removeAttribute('data-personal-clause-pending');
+          node.hidden = false;
+        })
+        .catch(function () {});
+    });
+  }
+
   /** Chèn mảnh HTML đã escape phía máy chủ; vẫn bỏ <script> và thuộc tính on* cho chắc. */
   function insertFragment(html) {
     var template = document.createElement('template');
@@ -1278,6 +1313,7 @@
           document.documentElement.classList.add('drawer-open');
         }
         insertFragment(result.text);
+        hydratePersonalClause(drawerBody);
         drawerCard = String(id);
         var detail = drawerBody.querySelector('[data-title]');
         document.title = detail ? detail.getAttribute('data-title') + ' · RIGHTLY Radar' : drawerPrevTitle;
@@ -1582,4 +1618,6 @@
       clearProfileSuggest();
     });
   }
+
+  hydratePersonalClause(document);
 })();

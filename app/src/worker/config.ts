@@ -33,6 +33,15 @@ export interface ComposeConfig {
   maxEventAgeDays: number;
 }
 
+/**
+ * Câu nối cá nhân (planning/tin-noi-ve-minh.md việc 3). Trần token/ngày riêng để
+ * viết câu nối không ăn vào ngân sách select/compose.
+ */
+export interface PersonalConfig {
+  /** Trần token (vào + ra) mỗi ngày VN cho các lần gọi viết câu nối. */
+  maxTokensPerDay: number;
+}
+
 /** Khuôn bản tin (kien-truc/06 §7, §8): mặc định nếu CPO chưa chốt. */
 export interface IssueConfig {
   /** Giờ tự chốt số (giờ VN). */
@@ -76,6 +85,8 @@ export interface WorkerConfig {
   select: SelectConfig;
   /** Bộ viết `compose`. Thiếu khối thì dùng mặc định. */
   compose: ComposeConfig;
+  /** Câu nối cá nhân. Thiếu khối thì dùng mặc định. */
+  personal: PersonalConfig;
   /** Khuôn bản tin. Thiếu khối thì dùng mặc định. */
   issue: IssueConfig;
 }
@@ -93,6 +104,7 @@ const TOP_KEYS = new Set([
   'purge',
   'select',
   'compose',
+  'personal',
   'issue',
 ]);
 
@@ -106,6 +118,7 @@ const COMPOSE_KEYS = new Set([
   'fallbackDeadline',
   'maxEventAgeDays',
 ]);
+const PERSONAL_KEYS = new Set(['maxTokensPerDay']);
 const ISSUE_KEYS = new Set(['closeAt', 'closeDeadline', 'sendAt', 'maxCards']);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
@@ -121,6 +134,10 @@ export const DEFAULT_COMPOSE_CONFIG: ComposeConfig = {
   reserveTokens: 500_000,
   fallbackDeadline: '07:30',
   maxEventAgeDays: 14,
+};
+
+export const DEFAULT_PERSONAL_CONFIG: PersonalConfig = {
+  maxTokensPerDay: 200_000,
 };
 
 export const DEFAULT_ISSUE_CONFIG: IssueConfig = {
@@ -214,6 +231,19 @@ function validateComposeConfig(value: unknown): ComposeConfig {
       raw.maxEventAgeDays ?? DEFAULT_COMPOSE_CONFIG.maxEventAgeDays,
       'compose.maxEventAgeDays',
       { min: 1, integer: true },
+    ),
+  };
+}
+
+function validatePersonalConfig(value: unknown): PersonalConfig {
+  if (value === undefined) return DEFAULT_PERSONAL_CONFIG;
+  const raw = assertPlainObject(value, 'personal');
+  assertNoUnknownKeys(raw, PERSONAL_KEYS, 'personal');
+  return {
+    maxTokensPerDay: assertNumber(
+      raw.maxTokensPerDay ?? DEFAULT_PERSONAL_CONFIG.maxTokensPerDay,
+      'personal.maxTokensPerDay',
+      { min: 0, integer: true },
     ),
   };
 }
@@ -334,6 +364,7 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
     },
     select: validateSelectConfig(object.select),
     compose: validateComposeConfig(object.compose),
+    personal: validatePersonalConfig(object.personal),
     issue: validateIssueConfig(object.issue),
   };
 }

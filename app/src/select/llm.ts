@@ -1,9 +1,23 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Llm, LlmResult } from './select.ts';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+/**
+ * Gốc repo để tìm `config/ai-providers.json` và `scripts/lib/ai.mjs`. Tính theo
+ * `import.meta.url` cho worker (chạy node thẳng), rồi lùi về `process.cwd()` cho
+ * máy chủ Next đã đóng gói (bundle nằm trong `.next/`, đường dẫn nguồn không còn).
+ */
+function resolveRepoRoot(): string {
+  const here = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const candidates = [here, join(process.cwd(), '..'), process.cwd()];
+  for (const candidate of candidates) {
+    if (existsSync(join(candidate, 'config', 'ai-providers.json'))) return candidate;
+  }
+  return here;
+}
+
+const REPO_ROOT = resolveRepoRoot();
 const AI_MODULE = pathToFileURL(join(REPO_ROOT, 'scripts', 'lib', 'ai.mjs')).href;
 export const AI_PROVIDERS_PATH = join(REPO_ROOT, 'config', 'ai-providers.json');
 
@@ -104,7 +118,7 @@ export function createRoleLlm(role: ContentRole): Llm {
   let aiPromise: Promise<FptAi> | null = null;
   const ai = async (): Promise<FptAi> => {
     aiPromise ??= (async () => {
-      const mod = (await import(AI_MODULE)) as {
+      const mod = (await import(/* turbopackIgnore: true */ AI_MODULE)) as {
         createAI: (choice: Record<string, string>) => FptAi;
       };
       return mod.createAI({ llm: spec.provider });
@@ -147,7 +161,7 @@ export function createFptLlm(model: string): Llm {
   let aiPromise: Promise<FptAi> | null = null;
   const ai = async (): Promise<FptAi> => {
     aiPromise ??= (async () => {
-      const mod = (await import(AI_MODULE)) as {
+      const mod = (await import(/* turbopackIgnore: true */ AI_MODULE)) as {
         createAI: (choice: Record<string, string>) => FptAi;
       };
       return mod.createAI({ llm: model });

@@ -20,6 +20,7 @@ test('config/worker.json thật đọc và kiểm được', () => {
   assert.deepEqual(cfg.notify, { mode: 'dry', dedupeMinutes: 60 });
   // CPO 08/12/2026: trần token viết tin 2 triệu mỗi ngày (mặc định trong code vẫn 500 nghìn).
   assert.deepEqual(cfg.compose, { ...DEFAULT_COMPOSE_CONFIG, reserveTokens: 2_000_000 });
+  assert.deepEqual(cfg.personal, { maxTokensPerDay: 200_000 });
   assert.deepEqual(cfg.issue, DEFAULT_ISSUE_CONFIG);
 });
 
@@ -54,6 +55,26 @@ test('config: humans phải là mảng không rỗng chuỗi; notify live bị t
     () => validateWorkerConfig({ ...base, notify: { mode: 'live', dedupeMinutes: 60 } }),
     /live.*S2/,
   );
+});
+
+test('personal: thiếu khối thì dùng mặc định, giá trị sai bị từ chối', () => {
+  const { personal: _personal, ...withoutPersonal } = workerConfig();
+  assert.deepEqual(validateWorkerConfig(withoutPersonal).personal, { maxTokensPerDay: 200_000 });
+  const base = workerConfig();
+  assert.equal(
+    validateWorkerConfig({ ...base, personal: { maxTokensPerDay: 0 } }).personal.maxTokensPerDay,
+    0,
+    '0 hợp lệ (tắt viết câu nối)',
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, personal: { maxTokensPerDay: -1 } }),
+    /personal.maxTokensPerDay/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, personal: { maxTokensPerDay: 1.5 } }),
+    /personal.maxTokensPerDay/,
+  );
+  assert.throws(() => validateWorkerConfig({ ...base, personal: { extra: 1 } }), /khoá lạ/);
 });
 
 test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai bị từ chối', () => {

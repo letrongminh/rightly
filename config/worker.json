@@ -35,6 +35,9 @@
     "fallbackDeadline": "07:30",
     "maxEventAgeDays": 14
   },
+  "personal": {
+    "maxTokensPerDay": 200000
+  },
   "issue": {
     "closeAt": "07:45",
     "closeDeadline": "08:30",

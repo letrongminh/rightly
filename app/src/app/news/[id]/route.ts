@@ -22,6 +22,7 @@ export async function GET(
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), new Date());
   return handleCardRequest(db, request.url, card, {
     shareRef: reader ? shareRefForReader(reader.id) : null,
+    readerId: reader?.id ?? null,
   });
 }
 
