@@ -74,7 +74,7 @@ export function safeNext(raw: unknown): string {
     return '/';
   }
   if (url.host !== 'rightly.local') return '/';
-  const allowed = /^\/(|news\/\d+|issues|issues\/\d+|saved|following|search|sources|companies|topics|companies\/[A-Za-z0-9%._:-]{1,120}|topics\/[A-Za-z0-9%._:-]{1,120})$/;
+  const allowed = /^\/(|news\/\d+|issues|issues\/\d+|saved|following|profile|search|sources|companies|topics|companies\/[A-Za-z0-9%._:-]{1,120}|topics\/[A-Za-z0-9%._:-]{1,120})$/;
   if (!allowed.test(url.pathname)) return '/';
   url.searchParams.delete('r');
   return url.pathname + url.search;

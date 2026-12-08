@@ -53,6 +53,7 @@ import { inviteReader, inviteReaders, readInviteNamesFile } from '../readers/inv
 import { sendIssue } from '../readers/issue.ts';
 import { computeMetrics } from '../metrics/metrics.ts';
 import { computeGate, vnDayOf } from '../metrics/gate.ts';
+import { createFakeDescribeLlm, describeCompany, FAKE_DESCRIBE_MODEL, listDescribeTargets } from '../company/describe.ts';
 import { purgeExpired } from '../jobs/purge.ts';
 import { addDeletionRequest } from '../jobs/lifecycle.ts';
 import { processDeletionRequest, processOpenDeletionRequests } from '../jobs/dsar.ts';
@@ -1979,6 +1980,89 @@ function commandGate(argv: string[]): void {
   }
 }
 
+/** `worker company describe <entity_id> [--url <trang>] | --all [--limit n] [--fake] [--dry]` */
+async function commandCompanyDescribe(argv: string[]): Promise<void> {
+  const { dbPath } = paths();
+  const db = openPrepared(dbPath);
+  try {
+    const fake = flag(argv, 'fake');
+    const dry = flag(argv, 'dry');
+    const all = flag(argv, 'all');
+    const limit = positiveIntOption(argv, 'limit', 50);
+    const extras: string[] = [];
+    for (let index = 0; index < argv.length; index += 1) {
+      const arg = argv[index] ?? '';
+      if (arg.startsWith('--url=')) {
+        const value = arg.slice('--url='.length);
+        if (value) extras.push(value);
+      } else if (arg === '--url' && argv[index + 1] && !argv[index + 1]!.startsWith('--')) {
+        extras.push(argv[index + 1]!);
+      }
+    }
+    const targets = all
+      ? listDescribeTargets(db, 2).slice(0, limit)
+      : (() => {
+          const entityId = argv[2];
+          if (!entityId || entityId.startsWith('--')) {
+            throw new Error(
+              'Dùng: worker company describe <entity_id> [--url <trang>] | --all [--limit n] [--fake] [--dry]',
+            );
+          }
+          return [{ id: entityId, name: entityId, cards: 0 }];
+        })();
+    if (targets.length === 0) {
+      console.log('[company] không có công ty nào có ≥ 2 tin công khai');
+      return;
+    }
+    if (dry) {
+      console.log(`[company --dry] ${targets.length} công ty sẽ viết mô tả${fake ? ' (LLM giả)' : ''}:`);
+      for (const target of targets) console.log(`  ${target.id} · ${target.name} · ${target.cards} tin`);
+      return;
+    }
+    if (!fake) {
+      console.error(`[company] KHÔNG có --fake: gọi LLM thật, vai Viết ${roleSpec('writer').model}`);
+    }
+    const llm = fake
+      ? createFakeDescribeLlm()
+      : async (prompt: string) => {
+          const result = await createRoleLlm('writer')(prompt, { temperature: 0.2, maxTokens: 2000 });
+          return { text: result.text, model: roleSpec('writer').model };
+        };
+    let ok = 0;
+    let failed = 0;
+    for (const target of targets) {
+      console.log(`[company] ${target.id} · ${target.name}`);
+      try {
+        const result = await describeCompany(db, target.id, {
+          llm,
+          model: fake ? FAKE_DESCRIBE_MODEL : roleSpec('writer').model,
+          extras,
+          log: (message) => console.log(message),
+        });
+        ok += 1;
+        console.log(
+          `[company] ${result.entityId}: giữ ${result.kept} câu · ${result.links.length} link · ` +
+            `đọc ${result.pagesRead} trang · model ${result.model}`,
+        );
+        if (result.kept < 5) {
+          console.log(
+            `[company] ${result.entityId}: chỉ ${result.kept} câu đạt; trang sẽ hiện "đang thu thập thêm nguồn"`,
+          );
+        }
+      } catch (error) {
+        failed += 1;
+        console.error(
+          `[company] ${target.id}: ✖ ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    console.log(`[company] xong: ${ok} công ty có mô tả · ${failed} lỗi`);
+    if (failed > 0) process.exitCode = 1;
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -2044,6 +2128,13 @@ async function main(): Promise<void> {
       return;
     }
     throw new Error('Dùng: worker reader invite <tên hiển thị> | --file <đường dẫn> | delete <mã> --by <tên>');
+  }
+  if (command === 'company') {
+    if (argv[1] === 'describe') {
+      await commandCompanyDescribe(argv);
+      return;
+    }
+    throw new Error('Dùng: worker company describe <entity_id> [--url <trang>] | --all [--fake] [--dry]');
   }
   if (command === 'issue') {
     if (argv[1] === 'send') {

@@ -52,6 +52,7 @@ node src/worker/main.ts approve --group ai-news --by CPO --cadence "Hằng ngày
 node src/worker/main.ts pipeline --replay --close-issue   # chọn → đăng → chốt số → viết bản tin trên dữ liệu đã nhập; thêm --source/--limit/--fake
 node src/worker/main.ts card key-points --all --fake      # viết Ý chính cho thẻ đã đăng còn thiếu (bỏ --fake để gọi LLM thật); --card <id> để viết một thẻ
 node src/worker/main.ts card remove <id> --reason "<lý do>" --by CPO   # Gỡ tin (cũng làm được trên /admin)
+node src/worker/main.ts company describe <mã> --url <trang>   # viết mô tả có nguồn cho trang Công ty; --all cho công ty có ≥ 2 tin, --fake để thử không gọi LLM
 ```
 
 ## 5. Gặp lỗi

@@ -1490,4 +1490,96 @@
         });
     });
   }
+
+  /* ---------- Hồ sơ người đọc: tìm công ty để thêm ---------- */
+
+  var profileSearch = document.querySelector('[data-profile-company-search]');
+  if (profileSearch && window.fetch) {
+    var profileSuggest = document.querySelector('[data-profile-suggest]');
+    var profileSelected = document.querySelector('[data-profile-selected]');
+    var profileTimer = null;
+
+    function clearProfileSuggest() {
+      if (!profileSuggest) return;
+      profileSuggest.hidden = true;
+      profileSuggest.replaceChildren();
+    }
+
+    function addProfileCompany(id, name) {
+      if (!profileSelected || !id) return;
+      var exists = Array.prototype.some.call(
+        profileSelected.querySelectorAll('input[name="companies"]'),
+        function (input) {
+          return input.value === id;
+        },
+      );
+      if (exists) {
+        showToast('Công ty này đã có trong hồ sơ');
+        return;
+      }
+      var item = document.createElement('li');
+      var label = document.createElement('label');
+      label.className = 'check-chip';
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'companies';
+      input.value = id;
+      input.checked = true;
+      var text = document.createElement('span');
+      text.textContent = name || id;
+      label.appendChild(input);
+      label.appendChild(text);
+      item.appendChild(label);
+      profileSelected.appendChild(item);
+      showToast('Đã thêm ' + (name || id) + '. Bấm Lưu hồ sơ để theo dõi');
+    }
+
+    function paintProfileSuggest(companies) {
+      if (!profileSuggest) return;
+      profileSuggest.replaceChildren();
+      companies.forEach(function (company) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'chip';
+        button.textContent = company.name;
+        button.addEventListener('click', function () {
+          addProfileCompany(company.id, company.name);
+          profileSearch.value = '';
+          clearProfileSuggest();
+        });
+        profileSuggest.appendChild(button);
+      });
+      profileSuggest.hidden = companies.length === 0;
+    }
+
+    profileSearch.addEventListener('input', function () {
+      var q = profileSearch.value.trim();
+      if (profileTimer) clearTimeout(profileTimer);
+      if (q.length < 2) {
+        clearProfileSuggest();
+        return;
+      }
+      profileTimer = setTimeout(function () {
+        fetch('/api/profile/companies?q=' + encodeURIComponent(q), {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        })
+          .then(function (response) {
+            return response.ok ? response.json() : { companies: [] };
+          })
+          .then(function (data) {
+            paintProfileSuggest(Array.isArray(data.companies) ? data.companies : []);
+          })
+          .catch(function () {
+            clearProfileSuggest();
+          });
+      }, 180);
+    });
+
+    document.addEventListener('click', function (event) {
+      if (event.target === profileSearch) return;
+      if (profileSuggest && profileSuggest.contains(event.target)) return;
+      clearProfileSuggest();
+    });
+  }
 })();

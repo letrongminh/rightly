@@ -41,6 +41,11 @@ export default async function LoginPage({
             Bạn đang đăng nhập là <strong>{name}</strong>. Bấm “Đáng đọc” hay “Không hợp” trên từng tin để
             Radar biết tin nào hợp với bạn.
           </p>
+          <p>
+            <a className="btn primary" href="/profile">
+              Hồ sơ người đọc
+            </a>
+          </p>
           <form method="post" action="/api/logout">
             <button className="btn" type="submit">
               Đăng xuất

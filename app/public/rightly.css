@@ -4148,3 +4148,116 @@ html.signed-in .more.open {
 .detail .kp-quote::before,
 .kp-quote::before { content: none; }
 .kp-evidence-body .kp-source { margin: 2px 0 8px; }
+
+/* ---------- trang Công ty: mô tả có nguồn, lọc theo tháng ---------- */
+.company-about {
+  max-width: 68ch;
+  padding: 0 0 24px;
+}
+.company-desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.company-desc .src {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.company-desc .src:hover {
+  color: var(--accent-hover);
+}
+.month-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 0 20px;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.month-strip .chip {
+  flex: 0 0 auto;
+}
+
+/* ---------- hộp hồ sơ người đọc ---------- */
+.profile-form {
+  display: grid;
+  gap: 16px;
+  max-width: 780px;
+  margin-top: 8px;
+}
+.profile-form .panel {
+  border: 1px solid var(--line);
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.field > span {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field .search-input {
+  width: 100%;
+}
+.check-chips,
+.profile-selected,
+.profile-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.check-chip:hover {
+  border-color: var(--accent);
+}
+.check-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+.check-chip input {
+  accent-color: var(--accent);
+}
+.profile-selected {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.profile-selected:empty {
+  display: none;
+}
+.profile-suggest {
+  margin-top: 10px;
+}
+.profile-suggest .chip {
+  cursor: pointer;
+}
+.profile-invite {
+  margin: 0 0 24px;
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

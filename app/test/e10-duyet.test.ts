@@ -230,6 +230,7 @@ test('safeNext: nhận trang công ty, chủ đề, lưu trữ bản tin; vẫn 
   assert.equal(safeNext('/companies/ent-apiz'), '/companies/ent-apiz');
   assert.equal(safeNext('/topics/topic:market'), '/topics/topic:market');
   assert.equal(safeNext('/issues'), '/issues');
+  assert.equal(safeNext('/profile'), '/profile');
   assert.equal(safeNext('/companies/a/b'), '/');
   assert.equal(safeNext('//evil.example/companies'), '/');
   assert.equal(safeNext('/admin'), '/');

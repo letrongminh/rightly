@@ -154,8 +154,7 @@ function monthKey(date: Date): string {
 }
 
 /** Số tin mỗi tháng trong `months` tháng gần nhất (tính tới tháng của `now`, giờ Việt Nam). */
-export function monthlyActivity(cards: CardView[], now: Date, months = 12): MonthBar[] {
-  const [year, month] = monthKey(now).split('-').map(Number) as [number, number];
+export function monthlyActivity(cards: CardView[], now: Date, months = 12): MonthBar[] {  const [year, month] = monthKey(now).split('-').map(Number) as [number, number];
   const bars: MonthBar[] = [];
   for (let back = months - 1; back >= 0; back -= 1) {
     const total = year * 12 + (month - 1) - back;
@@ -171,6 +170,20 @@ export function monthlyActivity(cards: CardView[], now: Date, months = 12): Mont
     if (bar) bar.count += 1;
   }
   return bars;
+}
+
+/** Tháng hợp lệ dạng `YYYY-MM` (lọc tháng trên trang Công ty). */
+export function isValidMonth(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+/** Tin thuộc đúng một tháng `YYYY-MM` theo ngày của nguồn (giờ Việt Nam). */
+export function cardsInMonth(cards: CardView[], month: string): CardView[] {
+  if (!isValidMonth(month)) return cards;
+  return cards.filter((card) => {
+    const time = Date.parse(cardDate(card));
+    return Number.isFinite(time) && monthKey(new Date(time)) === month;
+  });
 }
 
 /* ---------- làn ---------- */

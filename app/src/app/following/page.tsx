@@ -4,6 +4,7 @@ import { Item } from '../components/Item.tsx';
 import { currentReader } from '../components/Chrome.tsx';
 import { loadSnapshot } from '../../reader/data.ts';
 import { markWatchSeen, watchGroups, watchSeenAt } from '../../reader/library.ts';
+import { loadReaderProfile, profileIsEmpty } from '../../reader/profile.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,7 @@ export default async function WatchPage() {
   const db = getDb();
   const seenAt = watchSeenAt(db, reader.id);
   const groups = watchGroups(db, reader.id, loadSnapshot(db), seenAt);
+  const profileEmpty = profileIsEmpty(loadReaderProfile(db, reader.id));
   markWatchSeen(db, reader.id, new Date());
   const fresh = groups.reduce((sum, group) => sum + group.fresh, 0);
   const companies = groups.filter((group) => group.kind === 'company').length;
@@ -54,6 +56,11 @@ export default async function WatchPage() {
             : `${summary}${fresh > 0 ? ` · ${fresh} tin mới từ lần xem trước` : ''}`}
         </p>
       </div>
+      {profileEmpty ? (
+        <p className="note profile-invite">
+          Khai sản phẩm và nhóm khách để Radar chọn tin hợp hơn. <a href="/profile">Khai hồ sơ →</a>
+        </p>
+      ) : null}
       {groups.length === 0 ? (
         <div className="empty">
           <p>

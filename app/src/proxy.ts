@@ -23,13 +23,37 @@ function isLocalHost(request: NextRequest): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
 }
 
+/**
+ * Bản `.md` cho agent của trang Công ty: `/companies/<mã>.md` và
+ * `/companies/<mã>?format=md` chuyển sang route handler Markdown (tránh trùng
+ * `page.tsx` với `route.ts` trong cùng thư mục).
+ */
+function passOrRewrite(request: NextRequest): NextResponse {
+  const url = new URL(request.url);
+  const dotted = url.pathname.match(/^\/companies\/([^/]+)\.md$/);
+  if (dotted) {
+    const target = new URL(`/api/company-md/${dotted[1]}`, url.origin);
+    target.search = url.search;
+    return NextResponse.rewrite(target);
+  }
+  if (/^\/companies\/[^/]+$/.test(url.pathname) && url.searchParams.get('format') === 'md') {
+    const id = url.pathname.split('/').pop() ?? '';
+    const target = new URL(`/api/company-md/${id}`, url.origin);
+    const search = new URLSearchParams(url.search);
+    search.delete('format');
+    target.search = search.toString();
+    return NextResponse.rewrite(target);
+  }
+  return NextResponse.next();
+}
+
 export function proxy(request: NextRequest): NextResponse {
   const password = process.env.RIGHTLY_DEMO_PASSWORD ?? '';
   if (password.length === 0) {
     if (process.env.RIGHTLY_DEMO_PUBLIC === '1' && !isLocalHost(request)) {
       return new NextResponse('Bản demo chưa đặt mật khẩu: chỉ mở trên localhost.', { status: 503 });
     }
-    return NextResponse.next();
+    return passOrRewrite(request);
   }
   const header = request.headers.get('authorization') ?? '';
   if (header.startsWith('Basic ')) {
@@ -38,7 +62,7 @@ export function proxy(request: NextRequest): NextResponse {
     const user = separator >= 0 ? decoded.slice(0, separator) : '';
     const given = separator >= 0 ? decoded.slice(separator + 1) : '';
     if (safeEqual(user, USER) && safeEqual(given, password)) {
-      const response = NextResponse.next();
+      const response = passOrRewrite(request);
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return response;
     }
