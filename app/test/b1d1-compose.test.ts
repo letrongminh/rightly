@@ -632,6 +632,48 @@ test('ngân sách: select không ăn phần giữ chỗ của compose', async (t
   assert.equal(llmTokensSpentToday(db, '2026-12-05'), 500);
 });
 
+test('ngân sách: token compose không làm select dừng (select chỉ so token của chính nó)', async (t) => {
+  const { db } = createTempDb(t);
+  insertRun(db);
+  insertRecord(db, 'vnw:2127650:1:vnw@2026-12-01');
+  // Compose đã tiêu 900 token (dưới phần giữ chỗ 1000); select chưa tiêu gì.
+  db.prepare(
+    `INSERT INTO compose_batch (status, tokens_in, tokens_out, created_at) VALUES ('ok', 600, 300, ?)`,
+  ).run(T0.toISOString());
+  let calls = 0;
+  const result = await selectRecords(
+    db,
+    {
+      sourceId: SOURCE,
+      runId: RUN,
+      records: [
+        {
+          recordId: 'vnw:2127650:1:vnw@2026-12-01',
+          sourceId: SOURCE,
+          title: 'Business Development Manager',
+          text: 'You will be one of the first sales hires in our AI business.',
+          orgName: 'Silkwires Digital Agency',
+          url: 'https://www.vietnamworks.com/job-2127650-jv',
+          publishedAt: '2026-12-04T02:00:00.000Z',
+          observedAt: '2026-12-05T02:00:00.000Z',
+        },
+      ],
+    },
+    {
+      llm: async () => {
+        calls += 1;
+        return { text: '{"cards":[]}', tokensIn: 1, tokensOut: 1 };
+      },
+      packId: 'tu-van-ai',
+      now: T0,
+      select: { maxTokensPerDay: 1500 },
+      compose: { reserveTokens: 1000 },
+    },
+  );
+  assert.equal(calls, 1, 'trần select 500 còn nguyên dù tổng đã dùng 900');
+  assert.notEqual(result.stoppedReason, 'max_tokens_per_day');
+});
+
 test('ngân sách: compose hết phần giữ chỗ → hoãn budget, không gọi LLM', async (t) => {
   const { db } = createTempDb(t);
   insertRun(db);

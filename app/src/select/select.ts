@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from '../db/connect.ts';
 import { insertCostEventOnce } from '../db/repo.ts';
-import { llmTokensSpentToday, selectTokenCap } from '../compose/budget.ts';
+import { selectTokenCap, selectTokensSpentToday } from '../compose/budget.ts';
 import { DEFAULT_COMPOSE_CONFIG, DEFAULT_SELECT_CONFIG } from '../worker/config.ts';
 import type { SelectConfig } from '../worker/config.ts';
 import { sha256Hex } from '../worker/common.ts';
@@ -755,7 +755,7 @@ export async function selectRecords(
   }
 
   const result = baseResult();
-  let tokensToday = llmTokensSpentToday(db, today);
+  let tokensToday = selectTokensSpentToday(db, today);
 
   for (let index = 0; index < batches.length; index += 1) {
     if (tokensToday >= tokenCap) {

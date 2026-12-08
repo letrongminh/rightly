@@ -47,7 +47,7 @@
   "feed": {
    "url": "https://www.microsoft.com/en-us/research/feed/",
    "maxItems": 20,
-   "maxAgeDays": 45,
+   "maxAgeDays": 14,
    "fetchArticle": true,
    "articleMaxChars": 6000,
    "category": "ai"

@@ -35,6 +35,14 @@ export function llmTokensSpentToday(db: Db, day: string): number {
   return sumRange(db, 'select_batch', range) + sumRange(db, 'compose_batch', range);
 }
 
+/**
+ * Token chỉ của select trong ngày VN. Select so với `selectTokenCap` (tổng trừ
+ * phần giữ chỗ compose); compose có trần riêng nên không được ăn vào phần này.
+ */
+export function selectTokensSpentToday(db: Db, day: string): number {
+  return sumRange(db, 'select_batch', vnDayRange(day));
+}
+
 /** Token chỉ của compose trong ngày VN (phần giữ chỗ `compose.reserveTokens`). */
 export function composeTokensSpentToday(db: Db, day: string): number {
   return sumRange(db, 'compose_batch', vnDayRange(day));
