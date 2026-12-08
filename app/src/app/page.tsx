@@ -119,7 +119,7 @@ export default async function RadarPage({
             {fresh > 0 ? <span>{fresh} mới trong 24 giờ</span> : null}
             {latest ? (
               <a href={`/issues/${latest.issue_no}`}>
-                Đọc Số {latest.issue_no} · {formatDate(latest.closed_at)} <span aria-hidden="true">→</span>
+                Đọc Số {latest.issue_no} · {formatDate(latest.day_vn)} <span aria-hidden="true">→</span>
               </a>
             ) : null}
           </p>

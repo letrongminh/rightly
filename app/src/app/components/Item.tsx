@@ -28,7 +28,7 @@ export function Item({
   // không lồng link khác bên trong, nên làn và nguồn ở dòng meta là chữ thường.
   // Có JS thì /rightly-ui.js mở ngăn chi tiết thay vì rời trang.
   return (
-    <article className={classes.join(' ')} data-card-item={card.id}>
+    <article className={classes.join(' ')} data-card-item={card.id} suppressHydrationWarning>
       <a className="card-link" href={`/news/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
         <span className="card-head">
           {name ? (
@@ -153,7 +153,7 @@ export function Tile({ card, worth = 0 }: { card: CardView; worth?: number }) {
   const titleId = `card-${card.id}-title`;
   const tone = avatarTone(card.entity_id);
   return (
-    <article className="item tile" data-card-item={card.id}>
+    <article className="item tile" data-card-item={card.id} suppressHydrationWarning>
       <a className="card-link" href={`/news/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
         <span className={`tile-visual tv-${tone}`} aria-hidden="true">
           <span className="tile-initials">{entityInitials(name ?? card.sourceName)}</span>

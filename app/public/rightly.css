@@ -3789,12 +3789,12 @@ html.signed-in .more.open {
 .brief-sep { color: var(--faint); }
 .brief-title {
   margin: 0;
-  max-width: 32ch;
+  max-width: 760px;
   font-family: var(--f-display);
   font-stretch: 62.5%;
   font-weight: 400;
-  font-size: 26px;
-  line-height: 1.16;
+  font-size: 32px;
+  line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;

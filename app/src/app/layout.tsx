@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <ShareRefMeta />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <SiteHeader />
         {children}
         <SiteFooter />

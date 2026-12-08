@@ -27,3 +27,7 @@ config.json
 
 # Model và llama.cpp chạy tại chỗ (scripts/llama-setup.mjs) — không commit
 runtime/
+
+# Do next dev/build tự sinh lại (08/12/2026)
+app/AGENTS.md
+app/next-env.d.ts

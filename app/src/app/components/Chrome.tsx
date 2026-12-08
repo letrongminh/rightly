@@ -24,7 +24,9 @@ export async function currentReaderName(): Promise<string | null> {
 }
 
 function Slot({ html }: { html: string }) {
-  return <div className="chrome-slot" dangerouslySetInnerHTML={{ __html: html }} />;
+  // rightly-ui.js sửa khung (aria-current, nút tài khoản, băng cookie) trước khi React hydrate:
+  // React không được vá lại chỗ này, chỉ bỏ cảnh báo lệch.
+  return <div className="chrome-slot" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export async function SiteHeader(): Promise<ReactNode> {
