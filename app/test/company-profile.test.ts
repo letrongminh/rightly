@@ -370,3 +370,25 @@ test('hạt giống: link tin trên trang tổng hợp vẫn đọc (kind source
   const none = async () => ({ engine: 'duckduckgo-html', query: 'q', status: 'blocked', results: [] });
   assert.equal(await findOfficialSite('Carbon Arc', {} as never, none as never), null);
 });
+
+test('link web: trang chủ truyền bằng --url thành link web kể cả host là nguồn tổng hợp', async () => {
+  const { linksFromSeeds } = await import('../src/company/describe.ts');
+  const entity = { id: 'mistral-ai', name: 'Mistral AI', domain: null, kind: 'company' };
+  const links = linksFromSeeds(entity as never, [{ url: 'https://mistral.ai/about', kind: 'home' }], []);
+  assert.deepEqual(links, [{ kind: 'web', url: 'https://mistral.ai' }]);
+});
+
+test('lời tự nhận so sánh nhất phải ghi "theo công ty"; đánh giá bên thứ ba thì không', async () => {
+  const { selfClaimUnmarked } = await import('../src/company/describe.ts');
+  assert.equal(selfClaimUnmarked('Công ty đã xây dựng cơ sở hạ tầng toàn cầu rộng lớn nhất thế giới.', 'Chúng tôi đã xây dựng cơ sở hạ tầng toàn cầu rộng lớn nhất thế giới'), true);
+  assert.equal(selfClaimUnmarked('Theo công ty, AWS có cơ sở hạ tầng rộng lớn nhất.', 'We built the largest global infrastructure'), false);
+  assert.equal(selfClaimUnmarked('Gartner công nhận AWS là Đơn vị dẫn đầu năm thứ 15.', 'Gartner names AWS a Leader for the 15th year'), false);
+  assert.equal(selfClaimUnmarked('Công ty cung cấp dịch vụ lưu trữ.', 'We offer storage'), false);
+});
+
+test('lời tự nhận: trang của chính công ty viết ngôi thứ ba vẫn phải ghi "theo công ty"', async () => {
+  const { selfClaimUnmarked } = await import('../src/company/describe.ts');
+  assert.equal(selfClaimUnmarked('Công ty cung cấp bộ tính năng đám mây sâu rộng nhất.', 'AWS offers the broadest set of cloud capabilities', true), true);
+  assert.equal(selfClaimUnmarked('Gartner công nhận AWS dẫn đầu.', 'Gartner names AWS a Leader', false), false);
+  assert.equal(selfClaimUnmarked('Gartner công nhận AWS dẫn đầu.', 'Gartner names AWS a Leader', true), false, 'đã nêu ai nói thì giữ');
+});
