@@ -43,5 +43,12 @@
     "closeDeadline": "08:30",
     "sendAt": "08:00",
     "maxCards": 10
+  },
+  "demand": {
+    "batch": 10,
+    "maxRecordsPerRun": 300,
+    "maxTokensPerDay": 300000,
+    "trendMinSignals": 3,
+    "trendRatio": 1.5
   }
 }

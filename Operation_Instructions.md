@@ -54,6 +54,9 @@ node src/worker/main.ts card key-points --all --fake      # viết Ý chính cho
 node src/worker/main.ts entity parents --dry            # xem sản phẩm nào sẽ gộp về công ty mẹ (luật tên, câu nguồn, hiểu biết LLM + kiểm web); --apply để ghi; worker tự chạy sau mỗi lượt chọn tin
 node src/worker/main.ts entity parents --apply --recheck  # kiểm lại các lần gộp theo hiểu biết chưa kiểm được web; sai thì tự tách
 node src/worker/main.ts entity split <sản_phẩm> --by CPO   # tách một sản phẩm khỏi công ty mẹ (cũng làm được trên /admin)
+node src/worker/main.ts demand assign --dry        # xem lô tín hiệu nhu cầu (hỏi/mua/tuyển) sẽ hỏi LLM; bỏ --dry để gán thật, --fake để thử không gọi LLM
+node src/worker/main.ts demand merge --dry         # xem cặp cụm nhu cầu trùng nghĩa LLM đề xuất; --apply để gộp thật, --fake để thử
+node src/worker/main.ts demand split <mã_cụm> --by CPO   # tách một cụm nhu cầu đã bị gộp, trả tín hiệu về cụm gốc
 node src/worker/main.ts company describe <công_ty> [--url <trang>]   # viết mô tả có nguồn cho trang Công ty
 node src/worker/main.ts card remove <id> --reason "<lý do>" --by CPO   # Gỡ tin (cũng làm được trên /admin)
 node src/worker/main.ts company describe <mã> --url <trang>   # viết mô tả có nguồn cho trang Công ty; --all cho công ty có ≥ 2 tin, --fake để thử không gọi LLM

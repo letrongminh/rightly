@@ -92,6 +92,9 @@ import { createFakeBriefLlm, writeIssueBrief, writeMissingBriefs } from '../publ
 import type { DailyState } from './daily.ts';
 import { syncSources } from './sync.ts';
 import { atVnTime, vnDay } from './time.ts';
+import { demandAssign } from '../demand/assign.ts';
+import { demandMerge, splitCluster } from '../demand/merge.ts';
+import { createFakeDemandLlm, createFakeMergeLlm, FAKE_DEMAND_MODEL } from '../demand/fake.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = join(HERE, '..', '..');
@@ -370,6 +373,44 @@ async function settleCosts(
   }
 }
 
+/**
+ * Sau bước `records` của MỘT nguồn: gom bản ghi nhu cầu mới vào cụm rồi gộp
+ * cụm trùng nghĩa. Tự động hoàn toàn, không hàng chờ duyệt. Lỗi ở đây KHÔNG làm
+ * hỏng việc `records` hay việc khác — chỉ in ra log.
+ */
+async function afterRecordsDemand(
+  db: ReturnType<typeof openPrepared>,
+  cfg: WorkerConfig,
+  sourceId: string,
+): Promise<void> {
+  try {
+    const model = roleSpec('writer').model;
+    const log = (message: string): void => console.error(message);
+    const assigned = await demandAssign(db, {
+      llm: createRoleLlm('writer'),
+      now: new Date(),
+      sourceId,
+      config: cfg.demand,
+      model,
+      log,
+    });
+    if (assigned.signals === 0) return;
+    await demandMerge(db, {
+      llm: createRoleLlm('writer'),
+      now: new Date(),
+      config: cfg.demand,
+      model,
+      apply: true,
+      actor: 'worker',
+      log,
+    });
+  } catch (error) {
+    console.error(
+      `[demand] lỗi sau records nguồn ${sourceId}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
 async function runOnceCommand(argv: string[]): Promise<void> {
   const { dbPath, configPath, sourcesDir } = paths();
   const cfg = loadWorkerConfig(configPath);
@@ -406,6 +447,7 @@ async function runOnceCommand(argv: string[]): Promise<void> {
       {
         fetchRunner: makeRunner(flag(argv, 'fake-runner')),
         recordsRunner: makeRecordsRunner(),
+        afterRecords: (runDb, sourceId) => afterRecordsDemand(runDb, cfg, sourceId),
         selectRunner: makeSelectRunner(db, cfg),
         publishRunner: makePublishRunner(cfg),
         clock: () => new Date(),
@@ -473,6 +515,7 @@ async function loopCommand(argv: string[]): Promise<void> {
             {
               fetchRunner: makeRunner(flag(argv, 'fake-runner')),
               recordsRunner: makeRecordsRunner(),
+              afterRecords: (runDb, sourceId) => afterRecordsDemand(runDb, cfg, sourceId),
               selectRunner: makeSelectRunner(db, cfg),
               publishRunner: makePublishRunner(cfg),
               clock: () => new Date(),
@@ -2214,6 +2257,129 @@ async function commandEntity(argv: string[]): Promise<void> {
   }
 }
 
+/**
+ * `worker demand assign [--limit n] [--fake] [--dry]`
+ * `worker demand merge [--dry|--apply] [--fake]`
+ * `worker demand split <cluster_id> [--by <tên>]`
+ *
+ * Gom tín hiệu nhu cầu vào cụm, tính bằng LLM + bộ kiểm tất định. Không hàng
+ * chờ người duyệt: mọi thứ hợp lệ được ghi ngay.
+ */
+async function commandDemand(argv: string[]): Promise<void> {
+  const action = argv[1];
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+
+    if (action === 'assign') {
+      const fake = flag(argv, 'fake');
+      const dry = flag(argv, 'dry');
+      const limit = positiveIntOption(argv, 'limit', cfg.demand.maxRecordsPerRun);
+      const model = fake ? FAKE_DEMAND_MODEL : roleSpec('writer').model;
+      const llm = dry
+        ? async () => ({ text: '', tokensIn: 0, tokensOut: 0 })
+        : fake
+          ? createFakeDemandLlm()
+          : createRoleLlm('writer');
+      if (!dry && !fake) {
+        console.error(`[demand assign] KHÔNG có --fake: vai Viết ${model} (LLM thật)`);
+      }
+      const result = await demandAssign(db, {
+        llm,
+        now: new Date(),
+        limit,
+        config: cfg.demand,
+        model,
+        dryRun: dry,
+        log: (message) => console.error(message),
+      });
+      if (dry) {
+        console.log(result.firstPrompt ?? '(không có bản ghi nhu cầu nào chưa xét)');
+        console.log(
+          `\n[demand assign --dry] ${result.recordsConsidered} bản ghi, ${result.batches} lô · KHÔNG gọi LLM.`,
+        );
+        return;
+      }
+      const totalTokens = result.tokensIn + result.tokensOut;
+      console.log(
+        `[demand assign] ${result.recordsConsidered} bản ghi xét · ${result.batches} lô · ` +
+          `${result.signals} tín hiệu · ${result.skipped} bị loại · ` +
+          `${result.missing} bỏ sót · ${result.duplicate} trùng · ${result.clustersCreated} cụm mới · ${totalTokens} token`,
+      );
+      const reasons = Object.entries(result.byReason).sort((a, b) => b[1] - a[1]);
+      for (const [reason, count] of reasons) console.log(`  loại ${reason}: ${count}`);
+      if (result.stoppedReason) console.log(`  dừng: ${result.stoppedReason}`);
+      const clusters = db
+        .prepare(
+          `SELECT kind, count(*) AS clusters FROM demand_cluster
+            WHERE merged_into IS NULL GROUP BY kind ORDER BY kind`,
+        )
+        .all() as { kind: string; clusters: number }[];
+      const signals = db
+        .prepare('SELECT kind, count(*) AS signals FROM demand_signal GROUP BY kind ORDER BY kind')
+        .all() as { kind: string; signals: number }[];
+      console.log(
+        `Cụm còn sống: ${clusters.map((row) => `${row.kind} ${row.clusters}`).join(' · ') || '—'}; ` +
+          `tín hiệu: ${signals.map((row) => `${row.kind} ${row.signals}`).join(' · ') || '—'}`,
+      );
+      return;
+    }
+
+    if (action === 'merge') {
+      if (flag(argv, 'dry') && flag(argv, 'apply')) {
+        throw new Error('Chọn một: --dry (xem trước) hoặc --apply (gộp thật)');
+      }
+      const fake = flag(argv, 'fake');
+      const apply = flag(argv, 'apply');
+      const model = fake ? FAKE_DEMAND_MODEL : roleSpec('writer').model;
+      if (!fake) console.error(`[demand merge] KHÔNG có --fake: vai Viết ${model} (LLM thật)`);
+      const result = await demandMerge(db, {
+        llm: fake ? createFakeMergeLlm() : createRoleLlm('writer'),
+        now: new Date(),
+        config: cfg.demand,
+        apply,
+        model,
+        actor: actorOf(argv, cfg),
+        log: (message) => console.error(message),
+      });
+      for (const proposal of result.proposals) {
+        const state = apply ? 'ĐÃ GỘP' : 'đề xuất';
+        console.log(
+          `  ${state}: "${proposal.mergeLabel}" → "${proposal.keepLabel}" (${proposal.kind})` +
+            (proposal.reason ? ` — ${proposal.reason}` : ''),
+        );
+      }
+      console.log(
+        `[demand merge]${apply ? '' : ' (xem trước)'} ${result.proposals.length} cặp đề xuất · ` +
+          `${result.applied.length} cặp đã gộp · ${result.signalsMoved} tín hiệu chuyển · ` +
+          `${result.tokensIn + result.tokensOut} token` +
+          (result.stoppedReason ? ` · dừng: ${result.stoppedReason}` : ''),
+      );
+      if (!apply) console.log('Xem trước, chưa gộp. Thêm --apply để gộp thật.');
+      return;
+    }
+
+    if (action === 'split') {
+      const id = argv[2] && !argv[2].startsWith('--') ? argv[2] : requireOption(argv, 'id');
+      const result = splitCluster(db, id, { actor: actorOf(argv, cfg), now: new Date() });
+      console.log(
+        `[demand split] ${result.clusterId}: tách khỏi ${result.from}, ` +
+          `${result.signalsRestored} tín hiệu trả về`,
+      );
+      return;
+    }
+
+    throw new Error(
+      'Dùng: worker demand assign [--limit n] [--fake] [--dry] | ' +
+        'merge [--dry|--apply] [--fake] | split <cluster_id>',
+    );
+  } finally {
+    db.close();
+  }
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : undefined;
@@ -2344,6 +2510,10 @@ async function main(): Promise<void> {
   }
   if (command === 'select-bench') {
     await commandSelectBench(argv);
+    return;
+  }
+  if (command === 'demand') {
+    await commandDemand(argv);
     return;
   }
   if (command === 'compose') {

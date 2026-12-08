@@ -42,6 +42,23 @@ export interface PersonalConfig {
   maxTokensPerDay: number;
 }
 
+/**
+ * Nhu cầu thị trường (planning/nhu-cau-thi-truong.md): phanh token của bước
+ * gom tín hiệu bằng LLM và ngưỡng tính xu hướng.
+ */
+export interface DemandConfig {
+  /** Số bản ghi mỗi lô gọi LLM. */
+  batch: number;
+  /** Trần bản ghi mỗi lượt `demand assign`. */
+  maxRecordsPerRun: number;
+  /** Trần token (vào + ra) mỗi ngày VN cho `demand assign` + `demand merge`. */
+  maxTokensPerDay: number;
+  /** Số tín hiệu tối thiểu trong 14 ngày gần nhất để coi là "đang tăng/giảm". */
+  trendMinSignals: number;
+  /** Tỷ lệ 14 ngày gần / 14 ngày trước để coi là tăng (và nghịch đảo để coi là giảm). */
+  trendRatio: number;
+}
+
 /** Khuôn bản tin (kien-truc/06 §7, §8): mặc định nếu CPO chưa chốt. */
 export interface IssueConfig {
   /** Giờ tự chốt số (giờ VN). */
@@ -89,6 +106,8 @@ export interface WorkerConfig {
   personal: PersonalConfig;
   /** Khuôn bản tin. Thiếu khối thì dùng mặc định. */
   issue: IssueConfig;
+  /** Nhu cầu thị trường. Thiếu khối thì dùng mặc định. */
+  demand: DemandConfig;
 }
 
 const TOP_KEYS = new Set([
@@ -106,6 +125,7 @@ const TOP_KEYS = new Set([
   'compose',
   'personal',
   'issue',
+  'demand',
 ]);
 
 const AUTO_PAUSE_KEYS = new Set(['consecutiveErrors', 'consecutiveZero', 'dropVs7dPct']);
@@ -120,6 +140,13 @@ const COMPOSE_KEYS = new Set([
 ]);
 const PERSONAL_KEYS = new Set(['maxTokensPerDay']);
 const ISSUE_KEYS = new Set(['closeAt', 'closeDeadline', 'sendAt', 'maxCards']);
+const DEMAND_KEYS = new Set([
+  'batch',
+  'maxRecordsPerRun',
+  'maxTokensPerDay',
+  'trendMinSignals',
+  'trendRatio',
+]);
 
 export const DEFAULT_SELECT_CONFIG: SelectConfig = {
   model: 'fpt-gemma',
@@ -145,6 +172,14 @@ export const DEFAULT_ISSUE_CONFIG: IssueConfig = {
   closeDeadline: '08:30',
   sendAt: '08:00',
   maxCards: 10,
+};
+
+export const DEFAULT_DEMAND_CONFIG: DemandConfig = {
+  batch: 10,
+  maxRecordsPerRun: 300,
+  maxTokensPerDay: 300_000,
+  trendMinSignals: 3,
+  trendRatio: 1.5,
 };
 
 function assertPlainObject(value: unknown, path: string): Record<string, unknown> {
@@ -266,6 +301,38 @@ function validateIssueConfig(value: unknown): IssueConfig {
   };
 }
 
+function validateDemandConfig(value: unknown): DemandConfig {
+  if (value === undefined) return DEFAULT_DEMAND_CONFIG;
+  const raw = assertPlainObject(value, 'demand');
+  assertNoUnknownKeys(raw, DEMAND_KEYS, 'demand');
+  return {
+    batch: assertNumber(raw.batch ?? DEFAULT_DEMAND_CONFIG.batch, 'demand.batch', {
+      min: 1,
+      integer: true,
+    }),
+    maxRecordsPerRun: assertNumber(
+      raw.maxRecordsPerRun ?? DEFAULT_DEMAND_CONFIG.maxRecordsPerRun,
+      'demand.maxRecordsPerRun',
+      { min: 1, integer: true },
+    ),
+    maxTokensPerDay: assertNumber(
+      raw.maxTokensPerDay ?? DEFAULT_DEMAND_CONFIG.maxTokensPerDay,
+      'demand.maxTokensPerDay',
+      { min: 1, integer: true },
+    ),
+    trendMinSignals: assertNumber(
+      raw.trendMinSignals ?? DEFAULT_DEMAND_CONFIG.trendMinSignals,
+      'demand.trendMinSignals',
+      { min: 1, integer: true },
+    ),
+    trendRatio: assertNumber(
+      raw.trendRatio ?? DEFAULT_DEMAND_CONFIG.trendRatio,
+      'demand.trendRatio',
+      { min: 1 },
+    ),
+  };
+}
+
 function validateSelectConfig(value: unknown): SelectConfig {
   if (value === undefined) return DEFAULT_SELECT_CONFIG;
   const raw = assertPlainObject(value, 'select');
@@ -366,6 +433,7 @@ export function validateWorkerConfig(raw: unknown): WorkerConfig {
     compose: validateComposeConfig(object.compose),
     personal: validatePersonalConfig(object.personal),
     issue: validateIssueConfig(object.issue),
+    demand: validateDemandConfig(object.demand),
   };
 }
 

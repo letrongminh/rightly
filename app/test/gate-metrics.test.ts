@@ -126,6 +126,7 @@ test('012 chạy tiếp trên DB đã có 001–011', (t) => {
     '016_key_points.sql',
     '018_company_profile.sql',
     '019_entity_parent.sql',
+    '020_demand.sql',
     '022_personal_clause.sql',
   ]);
   for (const name of ['visit_day', 'visit_count_day', 'subscription']) {

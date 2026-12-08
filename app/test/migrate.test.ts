@@ -52,6 +52,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
       '016_key_points.sql',
       '018_company_profile.sql',
       '019_entity_parent.sql',
+      '020_demand.sql',
       '022_personal_clause.sql',
     ],
   );

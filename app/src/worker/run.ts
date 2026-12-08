@@ -57,6 +57,11 @@ export interface RunDeps {
    * trong cùng giao dịch complete (và worker mới nhận việc `records`).
    */
   recordsRunner?: (db: Db, input: RecordsRunnerInput) => Promise<RecordsRunnerResult>;
+  /**
+   * Chạy NGAY sau khi một việc `records` nhập xong (worker dùng để gom tín hiệu
+   * nhu cầu). Lỗi ở bước này không làm hỏng việc `records`.
+   */
+  afterRecords?: (db: Db, sourceId: string) => Promise<void>;
   /** Runner của việc `select`; có runner thì worker mới nhận việc `select`. */
   selectRunner?: (db: Db, input: SelectRunnerInput) => Promise<SelectRunnerResult>;
   /**
@@ -221,6 +226,17 @@ async function runRecordsJob(
     deps.log?.(
       `[records] ${sourceId}: ${imported.records} bản ghi, ${imported.events} sự kiện`,
     );
+    if (deps.afterRecords) {
+      try {
+        await deps.afterRecords(db, sourceId);
+      } catch (error) {
+        deps.log?.(
+          `[records] ${sourceId}: bước sau records lỗi (không ảnh hưởng việc records): ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
     return {
       sourceId,
       status: 'done',

@@ -27,6 +27,7 @@ export function workerConfig(overrides: {
   compose?: Partial<WorkerConfig['compose']>;
   personal?: Partial<WorkerConfig['personal']>;
   issue?: Partial<WorkerConfig['issue']>;
+  demand?: Partial<WorkerConfig['demand']>;
 } = {}): WorkerConfig {
   return {
     timezone: overrides.timezone ?? 'Asia/Ho_Chi_Minh',
@@ -76,6 +77,14 @@ export function workerConfig(overrides: {
       sendAt: '08:00',
       maxCards: 10,
       ...overrides.issue,
+    },
+    demand: {
+      batch: 10,
+      maxRecordsPerRun: 300,
+      maxTokensPerDay: 300_000,
+      trendMinSignals: 3,
+      trendRatio: 1.5,
+      ...overrides.demand,
     },
   };
 }

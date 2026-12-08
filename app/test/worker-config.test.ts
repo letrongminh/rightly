@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   DEFAULT_COMPOSE_CONFIG,
+  DEFAULT_DEMAND_CONFIG,
   DEFAULT_ISSUE_CONFIG,
   loadWorkerConfig,
   validateWorkerConfig,
@@ -22,6 +23,7 @@ test('config/worker.json thật đọc và kiểm được', () => {
   assert.deepEqual(cfg.compose, { ...DEFAULT_COMPOSE_CONFIG, reserveTokens: 2_000_000 });
   assert.deepEqual(cfg.personal, { maxTokensPerDay: 200_000 });
   assert.deepEqual(cfg.issue, DEFAULT_ISSUE_CONFIG);
+  assert.deepEqual(cfg.demand, DEFAULT_DEMAND_CONFIG);
 });
 
 test('khoá lạ hoặc giá trị sai đều throw', () => {
@@ -86,6 +88,7 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
     maxEventAgeDays: 14,
   });
   assert.deepEqual(defaults.issue, { closeAt: '07:45', closeDeadline: '08:30', sendAt: '08:00', maxCards: 10 });
+  assert.deepEqual(defaults.demand, DEFAULT_DEMAND_CONFIG);
 
   const base = workerConfig();
   assert.equal(
@@ -123,6 +126,14 @@ test('compose/issue: thiếu khối thì dùng mặc định, giá trị sai b�
   assert.throws(
     () => validateWorkerConfig({ ...base, issue: { ...base.issue, closeAt: '24:00' } }),
     /issue.closeAt/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, demand: { ...base.demand, batch: 0 } }),
+    /demand.batch/,
+  );
+  assert.throws(
+    () => validateWorkerConfig({ ...base, demand: { ...base.demand, extra: 1 } }),
+    /khoá lạ/,
   );
   assert.throws(
     () => validateWorkerConfig({ ...base, issue: { ...base.issue, sendAt: '08:0' } }),
