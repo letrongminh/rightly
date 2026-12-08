@@ -283,6 +283,13 @@ export interface ComposeDeps {
   config?: ContentConfigFiles;
   /** Chỉ dựng prompt đầu tiên, không gọi LLM, không ghi DB. */
   dryRun?: boolean;
+  /**
+   * `--replay`: đo tuổi tin theo mốc này (lúc lần chạy nguồn kết thúc) thay vì
+   * `now`. Mọi mốc ghi DB/ngân sách vẫn theo `now`.
+   */
+  eventAgeAsOf?: Date | null;
+  /** Nhiệt độ lượt viết đầu tiên; mặc định 0. Lượt thử lại giữa các lần chạy dùng khác 0. */
+  firstTemperature?: number;
   /** Bản ghi đã nạp sẵn (bench); mặc định đọc theo `proposal.recordIds`. */
   records?: ComposeRecord[];
   /** Bổ sung bộ kiểm của B1d2. */
@@ -315,6 +322,8 @@ export interface ComposeCheckContext {
   /** Mã ngắn `r1`… đã có trong prompt. */
   shortIds: Map<string, string>;
   now: Date;
+  /** Mốc đo tuổi tin khi `--replay`; thiếu thì dùng `now`. */
+  eventAgeAsOf?: Date | null;
   genericNames: string[];
   maxEventAgeDays: number;
 }

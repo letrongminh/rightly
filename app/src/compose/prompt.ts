@@ -154,17 +154,64 @@ ${DATA_START}${dataBlock({
   return { prompt, shortIds, promptHash: sha256Hex(prompt) };
 }
 
+export interface RepairError {
+  check: string;
+  message: string;
+  /** Câu/trường cụ thể bị lỗi (bộ kiểm giọng đưa câu quá dài vào đây). */
+  offendingText?: string;
+}
+
+const FIELD_LABEL: Record<string, string> = {
+  tieu_de: 'Tiêu đề (tieu_de)',
+  tom_tat: 'Tóm tắt (tom_tat)',
+  nhan_dinh: 'Nhận định (nhan_dinh)',
+};
+
+/** Dòng sửa cho lỗi độ dài: nêu trường, số ký tự hiện tại, số phải cắt, gợi ý bỏ gì. */
+function lengthRepairLine(error: RepairError): string | null {
+  if (error.check !== 'length') return null;
+  const match = /^([a-z_]+) dài (\d+) ký tự, tối đa (\d+)$/u.exec(error.message.trim());
+  if (!match) return null;
+  const field = match[1] as string;
+  const current = Number(match[2]);
+  const max = Number(match[3]);
+  const cut = Math.max(0, current - max);
+  const label = FIELD_LABEL[field] ?? field;
+  const advice =
+    field === 'tieu_de'
+      ? 'Giữ tên thực thể và sự kiện chính; bỏ tính từ, bối cảnh và danh sách phụ.'
+      : 'Bỏ chi tiết phụ (bối cảnh, ví dụ, danh sách phụ) trước; giữ con số, tên và điều kiện chính.';
+  return `- Trường ${label} đang ${current} ký tự, tối đa ${max}: phải cắt ít nhất ${cut} ký tự. ${advice}`;
+}
+
+/** Dòng sửa cho câu quá số từ: nêu câu, số từ hiện tại, số từ phải bỏ. */
+function sentenceRepairLine(error: RepairError): string | null {
+  const match = /câu dài (\d+) từ \(tối đa (\d+)\)/u.exec(error.message);
+  if (!match) return null;
+  const current = Number(match[1]);
+  const max = Number(match[2]);
+  const cut = Math.max(0, current - max);
+  const quote = error.offendingText ? `"${error.offendingText}"` : 'câu đó';
+  return `- Câu ${quote} dài ${current} từ, tối đa ${max}: phải bỏ ít nhất ${cut} từ. Tách thành hai câu hoặc bỏ mệnh đề phụ.`;
+}
+
+function repairLine(error: RepairError): string {
+  return (
+    lengthRepairLine(error) ?? sentenceRepairLine(error) ?? `- [${error.check}] ${error.message}`
+  );
+}
+
 export function buildRepairPrompt(input: {
   template: ContentTemplate;
   proposal: ComposeProposal;
   records: ComposeRecord[];
   genericNames: string[];
   previousOutput: string;
-  errors: { check: string; message: string }[];
+  errors: RepairError[];
 }): ComposePrompt {
   const base = buildComposePrompt(input);
-  const errorLines = input.errors.map((error) => `- [${error.check}] ${error.message}`).join('\n');
-  const prompt = `LẦN VIẾT TRƯỚC BỊ TỪ CHỐI. Phải viết LẠI KHÁC ĐI để sửa đúng từng lỗi sau (rút gọn khi quá dài, tách câu khi câu quá 25 từ):
+  const errorLines = input.errors.map(repairLine).join('\n');
+  const prompt = `LẦN VIẾT TRƯỚC BỊ TỪ CHỐI. Phải viết LẠI KHÁC ĐI để sửa ĐÚNG từng lỗi sau; mỗi lỗi ghi rõ trường, số đo hiện tại và mức phải cắt. Không giữ nguyên câu hay trường bị lỗi:
 ${errorLines}
 
 ${base.prompt}

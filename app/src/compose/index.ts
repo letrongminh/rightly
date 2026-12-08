@@ -365,7 +365,11 @@ export async function composeCard(
         records,
         genericNames: files.genericNames,
         previousOutput,
-        errors: lastIssues.map((issue) => ({ check: issue.check, message: issue.message })),
+        errors: lastIssues.map((issue) => ({
+          check: issue.check,
+          message: issue.message,
+          offendingText: issue.offendingText,
+        })),
       });
       prompt = repair.prompt;
       shortIds = repair.shortIds;
@@ -376,7 +380,11 @@ export async function composeCard(
     const startedAt = Date.now();
     try {
       // Vòng sửa: temperature > 0, vì ở 0 model trả y nguyên lần trước (bench 05/12/2026).
-      llmResult = await deps.llm(prompt, { temperature: attempt === 0 ? 0 : 0.4 });
+      // Lượt thử lại giữa các lần chạy (`--pipeline` thử lại đề xuất hoãn) cũng đổi
+      // nhiệt độ ngay từ lượt đầu để không lặp lại y bản cũ.
+      llmResult = await deps.llm(prompt, {
+        temperature: attempt === 0 ? (deps.firstTemperature ?? 0) : 0.4,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const batchId = insertComposeBatch(db, {
@@ -476,6 +484,7 @@ export async function composeCard(
       proposal,
       shortIds,
       now,
+      eventAgeAsOf: deps.eventAgeAsOf ?? null,
       genericNames: files.genericNames,
       maxEventAgeDays: config.maxEventAgeDays,
     };

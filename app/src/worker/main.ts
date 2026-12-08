@@ -38,6 +38,8 @@ import { loadVerifyFixtures, runVerifyBench } from '../compose/verify-bench.ts';
 import { retryQuarantined } from '../select/retry.ts';
 import { retryPublishFailed } from '../publish/retry.ts';
 import { createPublishRunner, listPublishCandidates, publishProposals } from '../publish/index.ts';
+import { runPipeline } from './pipeline.ts';
+import type { PipelineResult } from './pipeline.ts';
 import { removeCard, restoreCard } from '../cards/lifecycle.ts';
 import { inviteReader, inviteReaders, readInviteNamesFile } from '../readers/invite.ts';
 import { sendIssue } from '../readers/issue.ts';
@@ -1638,6 +1640,104 @@ function percentText(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+function deferredText(deferred: Record<string, number>): string {
+  const parts = Object.entries(deferred)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([reason, count]) => `${reason} ${count}`);
+  return parts.length > 0 ? parts.join(', ') : '—';
+}
+
+/** In bảng tổng kết từng nguồn của `worker pipeline`. */
+function printPipelineSummary(result: PipelineResult, replay: boolean): void {
+  console.log(
+    `${pad('nguồn', 16)}${pad('lần chạy', 10)}${pad('chọn', 7)}${pad('đăng', 7)}${pad('gộp', 7)}` +
+      `${pad('hoãn', 40)}${pad('lỗi', 7)}token`,
+  );
+  let totals = { runs: 0, selected: 0, published: 0, deduped: 0, failed: 0, tokens: 0 };
+  for (const source of result.sources) {
+    totals = {
+      runs: totals.runs + source.runs,
+      selected: totals.selected + source.selected,
+      published: totals.published + source.published,
+      deduped: totals.deduped + source.deduped,
+      failed: totals.failed + source.failed,
+      tokens: totals.tokens + source.tokens,
+    };
+    console.log(
+      `${pad(source.sourceId, 16)}${pad(String(source.runs), 10)}${pad(String(source.selected), 7)}` +
+        `${pad(String(source.published), 7)}${pad(String(source.deduped), 7)}` +
+        `${pad(deferredText(source.deferred), 40)}${pad(String(source.failed), 7)}${source.tokens}`,
+    );
+    for (const message of source.errors) console.log(`  └ ${source.sourceId}: ${message}`);
+  }
+  console.log(
+    `Tổng: ${totals.runs} lần chạy, chọn ${totals.selected}, đăng ${totals.published}, ` +
+      `gộp ${totals.deduped}, lỗi ${totals.failed}, ${totals.tokens} token` +
+      `${replay ? ' · replay: tuổi tin tính theo lúc lần chạy nguồn kết thúc' : ''}`,
+  );
+  const issue = result.issue;
+  if (issue) {
+    const label = {
+      closed: `đã chốt số #${issue.issueNo ?? '?'}`,
+      exists: `số #${issue.issueNo ?? '?'} đã có`,
+      skipped: `không chốt (${issue.reason ?? '—'})`,
+      wait: `chưa chốt: ${issue.reason ?? 'chờ'}`,
+      early: `chưa tới giờ chốt (${issue.reason ?? '—'})`,
+    }[issue.status];
+    console.log(`Số: ${label}`);
+  }
+  if (result.briefs.length > 0) {
+    console.log(
+      `Bản tin: viết ${result.briefs.filter((brief) => brief.status === 'written').length}/` +
+        `${result.briefs.length} số còn thiếu`,
+    );
+  }
+  for (const message of result.errors) console.log(`✖ ${message}`);
+}
+
+/** `worker pipeline [--source <id>] [--limit n] [--fake] [--replay] [--close-issue]`. */
+async function commandPipeline(argv: string[]): Promise<void> {
+  const { dbPath, configPath, sourcesDir } = paths();
+  const cfg = loadWorkerConfig(configPath);
+  const fake = flag(argv, 'fake');
+  const replay = flag(argv, 'replay');
+  const db = openPrepared(dbPath);
+  try {
+    syncSources(db, sourcesDir, new Date());
+    if (!fake) {
+      console.error(
+        `[pipeline] KHÔNG có --fake: chọn ${cfg.select.model}, viết ${roleSpec('writer').model}, ` +
+          `kiểm chéo ${roleSpec('auditor').model}, viết số ${roleSpec('publisher').model} (LLM thật)`,
+      );
+    }
+    const result = await runPipeline(db, {
+      selectLlm: fake ? createFakeLlm() : createFptLlm(cfg.select.model),
+      publish: {
+        llm: fake ? createFakeComposeLlm() : createRoleLlm('writer'),
+        auditorLlm: fake ? createFakeComposeLlm() : createRoleLlm('auditor'),
+        auditorModel: fake ? FAKE_COMPOSE_MODEL : roleSpec('auditor').model,
+        modelVersion: fake ? FAKE_COMPOSE_MODEL : roleSpec('writer').model,
+        compose: cfg.compose,
+        section: 'item',
+        log: (message) => console.error(message),
+      },
+      brief: {
+        llm: fake ? createFakeBriefLlm() : createRoleLlm('publisher'),
+        model: fake ? 'fake-publisher' : roleSpec('publisher').model,
+      },
+      cfg,
+      replay,
+      closeIssueNow: flag(argv, 'close-issue'),
+      sourceId: option(argv, 'source') ?? null,
+      limit: positiveIntOption(argv, 'limit', 20),
+      log: (message) => console.log(message),
+    });
+    printPipelineSummary(result, replay);
+  } finally {
+    db.close();
+  }
+}
+
 /** `worker metrics` — tính §5 kien-truc/06 từ DB, in cho CPO. */
 function commandMetrics(): void {
   const { dbPath } = paths();
@@ -1809,6 +1909,10 @@ async function main(): Promise<void> {
       'Dùng: worker issue close [--at <ISO>] [--force] | preview [--at <ISO>] | ' +
         'brief [--fake] [--issue <n>] | send <số>',
     );
+  }
+  if (command === 'pipeline') {
+    await commandPipeline(argv);
+    return;
   }
   if (command === 'publish') {
     await commandPublish(argv);

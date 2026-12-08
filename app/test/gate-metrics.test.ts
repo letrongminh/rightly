@@ -122,6 +122,7 @@ test('012 chạy tiếp trên DB đã có 001–011', (t) => {
     '012_gate_metrics.sql',
     '013_admin.sql',
     '014_issue_brief.sql',
+    '015_pipeline_retry.sql',
   ]);
   for (const name of ['visit_day', 'visit_count_day', 'subscription']) {
     assert.ok(tableExists(db, name), `thiếu bảng ${name} sau khi nâng cấp`);

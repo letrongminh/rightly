@@ -2,18 +2,26 @@ import type { Db } from '../db/connect.ts';
 import type { SelectRecordInput } from './select.ts';
 
 /**
- * Đọc bản ghi của MỘT lần chạy từ DB. Không lọc `is_latest`: bộ đo so với lựa
- * chọn tay phải thấy đúng nội dung của lần chạy đó, kể cả khi một lần chạy sau
- * đã thay bản mới hơn.
+ * Đọc bản ghi của MỘT lần chạy từ DB. Mặc định không lọc `is_latest`: bộ đo so
+ * với lựa chọn tay phải thấy đúng nội dung của lần chạy đó, kể cả khi một lần
+ * chạy sau đã thay bản mới hơn. `worker pipeline` truyền `latestOnly: true` khi
+ * chạy lại dữ liệu cũ: bản đã bị lần chạy sau thay thì sự kiện trỏ sang bản mới,
+ * chọn bản cũ sẽ sinh đề xuất không đăng được.
  */
-export function loadRunRecords(db: Db, sourceId: string, runId: string): SelectRecordInput[] {
+export function loadRunRecords(
+  db: Db,
+  sourceId: string,
+  runId: string,
+  options: { latestOnly?: boolean } = {},
+): SelectRecordInput[] {
+  const latestFilter = options.latestOnly === true ? ' AND is_latest = 1' : '';
   const rows = db
     .prepare(
       `SELECT record_id, source_id, external_id, title, text, org_name, url,
               published_at, observed_at, starts_at, expires_at, deadline_at,
               metrics_json, attrs_json
          FROM source_record
-        WHERE source_id = ? AND run_id = ?
+        WHERE source_id = ? AND run_id = ?${latestFilter}
         ORDER BY record_id`,
     )
     .all(sourceId, runId) as {

@@ -17,6 +17,7 @@ Từ 08/12/2026 RIGHTLY chạy trên máy CPO; bản demo trên linux-box đã h
 | `deploy/local/run.sh status` | Xem app và worker còn chạy không |
 | `deploy/local/run.sh build` rồi `deploy/local/run.sh web` | Chạy bản build: nhanh hơn, giống lúc mở thật. **Không** tự cập nhật, đổi code thì `stop`, `build`, `web` lại |
 | `deploy/local/run.sh worker` | Chạy worker (chốt số lúc 07:45, viết chữ bằng LLM, dọn dữ liệu quá hạn). Cần khoá FPT ở `~/.config/rightly/fpt.env`. Nguồn chưa duyệt pháp lý bị chặn, nên worker không lấy dữ liệu và không tốn tiền Apify |
+| `deploy/local/run.sh rebuild` | Dựng lại DB bằng chữ LLM thật: nhập `data/` rồi chạy `pipeline --replay --close-issue`. Cần khoá FPT; tốn token. Chỉ thay DB cũ khi có ít nhất một thẻ đăng được; bản cũ giữ ở `data/local/rightly.prev.db`, sau đó chạy lại `dev` (hoặc `web`) |
 
 Chỉ chạy một trong hai chế độ `dev` hoặc `web` mỗi lúc, vì cả hai cùng dùng cổng 3000.
 
@@ -47,6 +48,7 @@ export RIGHTLY_DB=$PWD/../data/local/rightly.db
 node src/worker/main.ts --dry                     # xem nguồn nào bị chặn và vì sao (không chạy nguồn, không tốn tiền)
 node src/worker/main.ts gate --start 2026-12-08   # số của cổng 25/12: người xem, quay lại, đăng ký, kết luận
 node src/worker/main.ts approve <nguồn> --by CPO  # CPO duyệt pháp lý một nguồn (xem planning/phieu-duyet-nguon.md)
+node src/worker/main.ts pipeline --replay --close-issue   # chọn → đăng → chốt số → viết bản tin trên dữ liệu đã nhập; thêm --source/--limit/--fake
 node src/worker/main.ts card remove <id> --reason "<lý do>" --by CPO   # Gỡ tin (cũng làm được trên /admin)
 ```
 

@@ -2,6 +2,9 @@ import type { Db } from '../db/connect.ts';
 import { assertCanPublish } from '../cards/lifecycle.ts';
 import { indexCardText } from '../db/search.ts';
 import { applyComposedText, composeCard, loadProposalRecords } from '../compose/index.ts';
+import {
+  insertAgentAction,
+} from '../compose/logging.ts';
 import type {
   ComposeProposal,
   ComposeReady,
@@ -76,6 +79,17 @@ export interface PublishDeps {
   sameStoryCos?: number;
   /** Hàm so nội dung thay được (test/embedding về sau). */
   similarityOf?: (a: string, b: string) => number;
+  /**
+   * `--replay`: đo tuổi tin theo lúc lần chạy nguồn kết thúc thay vì `now`.
+   * Trả null thì dùng `now` (chạy thường).
+   */
+  eventAgeAsOf?: (proposal: ComposeProposal) => Date | null;
+  /** Ngày đăng thẻ; replay giữ ngày của lần chạy nguồn. */
+  publishedAtOf?: (proposal: ComposeProposal) => string | null;
+  /** Nhiệt độ lượt viết đầu tiên; lượt thử lại giữa các lần chạy truyền khác 0. */
+  firstTemperature?: number;
+  /** `--replay`: ghi `agent_action` { replay: true, as_of } cho thẻ đăng. */
+  replay?: boolean;
   log?: (message: string) => void;
 }
 
@@ -419,6 +433,8 @@ export async function publishProposal(
     contentRoot: deps.contentRoot,
     config: deps.config,
     records,
+    eventAgeAsOf: deps.eventAgeAsOf?.(proposal) ?? null,
+    firstTemperature: deps.firstTemperature,
     log: deps.log,
   });
   tokens = { tokensIn: composed.tokensIn, tokensOut: composed.tokensOut };
@@ -481,6 +497,7 @@ export async function publishProposal(
   }
 
   const recordIds = mergeRecordIds(rendered.item.records ?? [], proposal.recordIds);
+  const publishedAt = deps.publishedAtOf?.(proposal) ?? nowIso;
   let cardId = 0;
   try {
     db.transaction(() => {
@@ -493,7 +510,7 @@ export async function publishProposal(
         tags: proposal.tags,
         score: story.score ?? null,
         promptVersion: `${composed.text.templateId}@${composed.text.templateVersion}`,
-        publishedAt: nowIso,
+        publishedAt,
         nowIso,
       });
       applyComposedText(db, cardId, composed, { now });
@@ -504,6 +521,26 @@ export async function publishProposal(
         body: composed.text.tomTat,
       });
       markPublished(db, proposal.id, cardId);
+      if (deps.replay) {
+        // Dấu vết replay: thẻ đăng hôm nay nhưng nội dung đo theo mốc lần chạy nguồn.
+        insertAgentAction(db, {
+          role: 'publisher',
+          action: 'publish_replay',
+          objectType: 'card',
+          objectId: String(cardId),
+          proposalId: proposal.id,
+          cardId,
+          decision: {
+            replay: true,
+            as_of: publishedAt,
+            story_id: story.story_id,
+          },
+          evidence: { source_id: proposal.sourceId, source_run: proposal.runId },
+          modelVersion: deps.modelVersion ?? null,
+          outcome: 'published',
+          now: nowIso,
+        });
+      }
     }).immediate();
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

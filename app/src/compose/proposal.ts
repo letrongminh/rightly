@@ -152,6 +152,76 @@ function jsonObject(value: string): Record<string, unknown> {
 
 const RETRY_DELAY_MINUTES = [30, 120, 360, 720];
 
+/**
+ * Lý do hoãn viết lại được: `worker pipeline` thử lại ĐÚNG MỘT lần ở lần chạy kế.
+ * Lỗi dữ liệu (`event_age`) và lỗi kiểm nền (number/name/negation/time…) không
+ * bao giờ nằm trong danh sách này.
+ */
+export const REPAIRABLE_DEFER_REASONS: ReadonlySet<string> = new Set([
+  'length',
+  'voice',
+  'shape',
+]);
+
+interface DeferredRow extends ProposalRow {
+  last_error_json: string | null;
+  pipeline_retry_count: number;
+}
+
+function deferReasonOf(row: DeferredRow): string | null {
+  if (!row.last_error_json) return null;
+  try {
+    const parsed = JSON.parse(row.last_error_json) as { reason?: unknown };
+    return typeof parsed.reason === 'string' ? parsed.reason : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Đề xuất hoãn vì lý do sửa được, chưa dùng lượt thử lại giữa các lần chạy.
+ * `pipeline_retry_count` (migration 015) tách riêng lượt này khỏi `defer_count`
+ * trong một lượt viết, nên mỗi đề xuất chỉ được thử lại một lần.
+ */
+export function listRepairableDeferrals(
+  db: Db,
+  options: { sourceId?: string; limit?: number } = {},
+): ComposeProposal[] {
+  const limit = options.limit ?? 20;
+  const rows = db
+    .prepare(
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
+              tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
+         FROM selection_proposal
+        WHERE status = 'compose_deferred'
+          AND publish = 1
+          AND pipeline_retry_count = 0
+          AND (? IS NULL OR source_id = ?)
+        ORDER BY id ASC`,
+    )
+    .all(options.sourceId ?? null, options.sourceId ?? null) as DeferredRow[];
+  const out: ComposeProposal[] = [];
+  for (const row of rows) {
+    const reason = deferReasonOf(row);
+    if (reason === null || !REPAIRABLE_DEFER_REASONS.has(reason)) continue;
+    out.push(proposalFromRow(row));
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Đánh dấu đã dùng lượt thử lại duy nhất; gọi TRƯỚC khi viết lại. */
+export function markPipelineRetry(db: Db, proposalId: number): boolean {
+  const info = db
+    .prepare(
+      `UPDATE selection_proposal
+          SET pipeline_retry_count = pipeline_retry_count + 1
+        WHERE id = ? AND status = 'compose_deferred' AND pipeline_retry_count = 0`,
+    )
+    .run(proposalId);
+  return info.changes === 1;
+}
+
 /** Ghi trạng thái hoãn thật: đếm lần, lý do JSON, hẹn thử lại có giãn cách. */
 export function markComposeDeferred(
   db: Db,

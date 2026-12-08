@@ -232,9 +232,10 @@ const eventAgeCheck: ComposeCheck = {
   blocking: true,
   run: (context) => {
     if (context.records.length === 0) return [];
+    const asOf = context.eventAgeAsOf ?? context.now;
     const ages = context.records
       .map((record) => ageDateOf(record))
-      .map((date) => (date ? ageDays(date, context.now) : null))
+      .map((date) => (date ? ageDays(date, asOf) : null))
       .filter((age): age is number => age !== null);
     if (ages.length === 0) return [];
     const oldest = Math.max(...ages);
