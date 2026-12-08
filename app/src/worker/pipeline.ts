@@ -1,5 +1,5 @@
 import type { Db } from '../db/connect.ts';
-import { listRepairableDeferrals, markPipelineRetry } from '../compose/proposal.ts';
+import { listBudgetDeferrals, listRepairableDeferrals, markPipelineRetry } from '../compose/proposal.ts';
 import type { ComposeProposal } from '../compose/types.ts';
 import { writeMissingBriefs } from '../publish/brief.ts';
 import type { BriefDeps, BriefResult } from '../publish/brief.ts';
@@ -261,6 +261,15 @@ export async function runPipeline(db: Db, deps: PipelineDeps): Promise<PipelineR
         // này để lượt sau thử, đúng "thử lại một lần ở lần chạy kế". Trần `limit`
         // là trần CẢ HAI việc của nguồn trong lượt này.
         const proposals = listPublishCandidates(db, { sourceId: source.id, limit });
+        // Hoãn vì hết ngân sách: viết lại như đề xuất mới, không tốn lượt thử lại.
+        const budgetRetries = listBudgetDeferrals(db, {
+          sourceId: source.id,
+          limit: Math.max(0, limit - proposals.length),
+        });
+        proposals.push(...budgetRetries);
+        if (budgetRetries.length > 0) {
+          log(`[pipeline] ${source.id}: viết lại ${budgetRetries.length} đề xuất hoãn vì hết ngân sách`);
+        }
         const retries = listRepairableDeferrals(db, {
           sourceId: source.id,
           limit: Math.max(0, limit - proposals.length),

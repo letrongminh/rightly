@@ -210,6 +210,37 @@ export function listRepairableDeferrals(
   return out;
 }
 
+/**
+ * Đề xuất hoãn vì HẾT NGÂN SÁCH token trong ngày (`budget`). Đây không phải lỗi
+ * nội dung: viết lại mỗi khi còn ngân sách, không tốn lượt thử lại của
+ * `pipeline_retry_count` (CPO 08/12/2026: 20 tin hoãn vì hết trần không được thử lại).
+ */
+export function listBudgetDeferrals(
+  db: Db,
+  options: { sourceId?: string; limit?: number } = {},
+): ComposeProposal[] {
+  const limit = options.limit ?? 20;
+  if (limit <= 0) return [];
+  const rows = db
+    .prepare(
+      `SELECT id, source_id, run_id, record_ids_json, entity_id, entity_name, lane,
+              tags_json, reason, status, defer_count, last_error_json, pipeline_retry_count
+         FROM selection_proposal
+        WHERE status = 'compose_deferred'
+          AND publish = 1
+          AND (? IS NULL OR source_id = ?)
+        ORDER BY id ASC`,
+    )
+    .all(options.sourceId ?? null, options.sourceId ?? null) as DeferredRow[];
+  const out: ComposeProposal[] = [];
+  for (const row of rows) {
+    if (deferReasonOf(row) !== 'budget') continue;
+    out.push(proposalFromRow(row));
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 /** Đánh dấu đã dùng lượt thử lại duy nhất; gọi TRƯỚC khi viết lại. */
 export function markPipelineRetry(db: Db, proposalId: number): boolean {
   const info = db

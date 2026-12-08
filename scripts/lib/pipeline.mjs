@@ -699,7 +699,13 @@ export function voiceLint(text, cfg, opts = {}) {
   const low = s.toLowerCase();
   for (const phrase of cfg.banned_phrases || []) if (low.includes(phrase.toLowerCase())) out.push(`cụm bị cấm "${phrase}"`);
   for (const p of cfg.banned_patterns || []) if (new RegExp(p.pattern, "iu").test(s)) out.push(`mẫu bị cấm "${p.label || p.id}"`);
-  if (s.includes("!")) out.push('dấu "!" ngoài câu trích gốc');
+  // "!" nằm trong giá trị chép nguyên văn từ nguồn (tên sản phẩm, mô tả của người ra mắt…) là chữ của nguồn,
+  // không phải chữ RIGHTLY viết: bỏ các giá trị đó ra trước khi tìm "!".
+  let own = s;
+  for (const value of opts.sourceValues || []) {
+    if (typeof value === "string" && value.includes("!")) own = own.split(value).join(" ");
+  }
+  if (own.includes("!")) out.push('dấu "!" ngoài câu trích gốc');
   // Độ dài câu chỉ kiểm trên chữ RIGHTLY tự viết; chuỗi có giá trị chép từ nguồn thì không ép
   if (opts.maxWords !== false) {
     // Chỉ tách khi dấu ngăn câu có KHOẢNG TRẮNG sau nó: "1.000.000" và "TP.HCM"
@@ -767,7 +773,8 @@ export function renderCard(story, ctx) {
   const errors = [];
   const check = (label, text, { exempt = false, maxWords = true } = {}) => {
     if (exempt || text == null || text === "") return;
-    for (const e of voiceLint(text, ctx.voiceLint, { maxWords })) errors.push(`${label}: ${e}`);
+    const sourceValues = Object.values(vars).filter((value) => typeof value === "string" && value.includes("!"));
+    for (const e of voiceLint(text, ctx.voiceLint, { maxWords, sourceValues })) errors.push(`${label}: ${e}`);
   };
 
   let headline = renderParts(type.template, vars);

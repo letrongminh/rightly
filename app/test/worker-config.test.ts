@@ -18,7 +18,8 @@ test('config/worker.json thật đọc và kiểm được', () => {
   assert.deepEqual(cfg.humans, ['CPO', 'Lev']);
   assert.deepEqual(cfg.autoPause, { consecutiveErrors: 3, consecutiveZero: 2, dropVs7dPct: 50 });
   assert.deepEqual(cfg.notify, { mode: 'dry', dedupeMinutes: 60 });
-  assert.deepEqual(cfg.compose, DEFAULT_COMPOSE_CONFIG);
+  // CPO 08/12/2026: trần token viết tin 2 triệu mỗi ngày (mặc định trong code vẫn 500 nghìn).
+  assert.deepEqual(cfg.compose, { ...DEFAULT_COMPOSE_CONFIG, reserveTokens: 2_000_000 });
   assert.deepEqual(cfg.issue, DEFAULT_ISSUE_CONFIG);
 });
 

@@ -544,3 +544,37 @@ test('khoá: pipeline thứ hai bị từ chối khi pipeline đầu còn chạy
   assert.equal(result.sources[0]?.published, 1);
   assert.equal(count(db, 'worker_heartbeat'), 0, 'nhả khoá sau khi xong');
 });
+
+test('hoãn vì hết ngân sách: lần chạy sau viết lại, không tốn lượt thử lại', async (t) => {
+  const { db } = createTempDb(t);
+  const seed = baseSeed('vnw', 'Acme AI');
+  seedRun(db, seed);
+  insertProposal(db, {
+    id: 1,
+    source: 'vnw',
+    runId: seed.runId,
+    recordId: seed.recordId,
+    entityId: seed.entityId,
+    entityName: seed.entityName,
+    status: 'compose_deferred',
+    lastError: JSON.stringify({ reason: 'budget', issues: [] }),
+    deferCount: 1,
+  });
+  db.prepare(
+    `INSERT INTO select_batch (source_id, run_id, prompt_version, model_version, n_records,
+                               tokens_in, tokens_out, status, error, created_at)
+     VALUES ('vnw', ?, 'pv-1', 'fake', 1, 0, 0, 'ok', NULL, ?)`,
+  ).run(seed.runId, NOW.toISOString());
+
+  let calls = 0;
+  const counting: Llm = async () => {
+    calls += 1;
+    return { text: 'không phải JSON', tokensIn: 1, tokensOut: 1 };
+  };
+  await runPipeline(db, pipelineDeps(workerConfig(), NOW, { writerLlm: counting }));
+  assert.ok(calls > 0, 'đề xuất hoãn vì ngân sách phải được viết lại');
+  const row = db
+    .prepare('SELECT pipeline_retry_count FROM selection_proposal WHERE id = 1')
+    .get() as { pipeline_retry_count: number };
+  assert.equal(row.pipeline_retry_count, 0, 'không tốn lượt thử lại của lỗi nội dung');
+});

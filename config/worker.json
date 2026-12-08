@@ -24,14 +24,14 @@
     "batch": 20,
     "maxRecordsPerRun": 200,
     "maxPublishPerBatch": 3,
-    "maxTokensPerDay": 700000,
+    "maxTokensPerDay": 2200000,
     "bench": {
       "minRecall": 0.7,
       "maxFalsePublish": 0.2
     }
   },
   "compose": {
-    "reserveTokens": 500000,
+    "reserveTokens": 2000000,
     "fallbackDeadline": "07:30",
     "maxEventAgeDays": 14
   },

@@ -572,7 +572,7 @@ test('config/worker.json có khối select đúng phanh; khoá lạ hay số sai
     batch: 20,
     maxRecordsPerRun: 200,
     maxPublishPerBatch: 3,
-    maxTokensPerDay: 700_000,
+    maxTokensPerDay: 2_200_000,
     bench: { minRecall: 0.7, maxFalsePublish: 0.2 },
   });
 
