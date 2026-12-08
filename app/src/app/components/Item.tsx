@@ -8,7 +8,7 @@ import { avatarTone, entityInitials, formatDate, isoOrEmpty, laneClass, laneLabe
  * Tiêu đề luôn là sự kiện (F5); thực thể ở dòng đầu cạnh ô chữ viết tắt
  * (CPO chọn kiểu A ở bước 0, 06/12/2026).
  *
- * - `framed`: thẻ có viền 1px, không bóng (Radar). Bản tin `/b/<số>` giữ đường kẻ.
+ * - `framed`: thẻ có viền 1px, không bóng (Radar). Bản tin `/issues/<số>` giữ đường kẻ.
  */
 export function Item({
   card,
@@ -24,12 +24,12 @@ export function Item({
   if (framed) classes.push('framed');
   const name = card.entityName;
   const titleId = `card-${card.id}-title`;
-  // Cả khối (đầu thẻ, tiêu đề, tóm tắt, nhận định) là MỘT link thật tới /t/<thẻ> (F1, DESIGN.md §6.1):
+  // Cả khối (đầu thẻ, tiêu đề, tóm tắt, nhận định) là MỘT link thật tới /news/<thẻ> (F1, DESIGN.md §6.1):
   // không lồng link khác bên trong, nên làn và nguồn ở dòng meta là chữ thường.
   // Có JS thì /rightly-ui.js mở ngăn chi tiết thay vì rời trang.
   return (
     <article className={classes.join(' ')} data-card-item={card.id}>
-      <a className="card-link" href={`/t/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
+      <a className="card-link" href={`/news/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
         <span className="card-head">
           {name ? (
             <span className={`avatar av-${avatarTone(card.entity_id)}`} aria-hidden="true">
@@ -99,7 +99,7 @@ export function Item({
             className="act"
             type="button"
             data-share
-            data-share-url={`/t/${card.id}`}
+            data-share-url={`/news/${card.id}`}
             data-share-title={card.headline_vi ?? ''}
           >
             Chia sẻ
@@ -146,7 +146,7 @@ function shortDate(iso: string | null | undefined): string {
 /**
  * Thẻ trong lưới Radar (DESIGN v0.5 §6.1, học AlphaSignal): ô hình (ô thực thể vì chưa có ảnh được phép),
  * meta mono, tiêu đề, tóm tắt hai dòng; chân thẻ [▲ số thật | LÀN | ↗ | Lưu | …].
- * Phần trên chân là MỘT link tới /t/<thẻ> (F1); chân thẻ nằm ngoài link.
+ * Phần trên chân là MỘT link tới /news/<thẻ> (F1); chân thẻ nằm ngoài link.
  */
 export function Tile({ card, worth = 0 }: { card: CardView; worth?: number }) {
   const name = card.entityName;
@@ -154,7 +154,7 @@ export function Tile({ card, worth = 0 }: { card: CardView; worth?: number }) {
   const tone = avatarTone(card.entity_id);
   return (
     <article className="item tile" data-card-item={card.id}>
-      <a className="card-link" href={`/t/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
+      <a className="card-link" href={`/news/${card.id}`} data-open-card={card.id} aria-labelledby={titleId}>
         <span className={`tile-visual tv-${tone}`} aria-hidden="true">
           <span className="tile-initials">{entityInitials(name ?? card.sourceName)}</span>
           <span className="tile-name">{name ?? card.sourceName}</span>
@@ -249,7 +249,7 @@ export function Tile({ card, worth = 0 }: { card: CardView; worth?: number }) {
               className="act"
               type="button"
               data-share
-              data-share-url={`/t/${card.id}`}
+              data-share-url={`/news/${card.id}`}
               data-share-title={card.headline_vi ?? ''}
             >
               Chia sẻ

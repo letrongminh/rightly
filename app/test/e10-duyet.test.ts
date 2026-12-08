@@ -217,20 +217,20 @@ test('Trang tin: "N nguồn" đủ mọi bản ghi theo thứ tự, bản ghi kh
   assert.match(html, /href="https:\/\/example.com\/a"[^>]*><span class="src-title">APIZ trên PH/);
   assert.match(html, /<span class="src-nolink"><span class="src-title">APIZ trên HN/);
   assert.match(html, /Đọc tiếp/);
-  assert.match(html, /<a class="entity" href="\/cong-ty\/ent-apiz">APIZ<\/a>/);
+  assert.match(html, /<a class="entity" href="\/companies\/ent-apiz">APIZ<\/a>/);
   assert.match(html, /class="insight-box"/);
   assert.doesNotMatch(html, /Tin 4/, 'tin kín không lọt vào Đọc tiếp');
-  const fragment = await handleCardRequest(db, 'http://localhost/t/1?manh=1', '1', { demoPublic: false }).text();
+  const fragment = await handleCardRequest(db, 'http://localhost/t/1?partial=1', '1', { demoPublic: false }).text();
   assert.doesNotMatch(fragment, /<main|<header class="site-header"/);
   assert.match(fragment, /2 nguồn/);
 });
 
 test('safeNext: nhận trang công ty, chủ đề, lưu trữ bản tin; vẫn chặn đường lạ', () => {
-  assert.equal(safeNext('/cong-ty'), '/cong-ty');
-  assert.equal(safeNext('/cong-ty/ent-apiz'), '/cong-ty/ent-apiz');
-  assert.equal(safeNext('/chu-de/topic:market'), '/chu-de/topic:market');
-  assert.equal(safeNext('/b'), '/b');
-  assert.equal(safeNext('/cong-ty/a/b'), '/');
-  assert.equal(safeNext('//evil.example/cong-ty'), '/');
+  assert.equal(safeNext('/companies'), '/companies');
+  assert.equal(safeNext('/companies/ent-apiz'), '/companies/ent-apiz');
+  assert.equal(safeNext('/topics/topic:market'), '/topics/topic:market');
+  assert.equal(safeNext('/issues'), '/issues');
+  assert.equal(safeNext('/companies/a/b'), '/');
+  assert.equal(safeNext('//evil.example/companies'), '/');
   assert.equal(safeNext('/admin'), '/');
 });

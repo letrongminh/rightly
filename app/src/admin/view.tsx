@@ -170,8 +170,8 @@ export function AdminView({ data }: { data: AdminData }) {
         >
           <input type="hidden" name="action" value="remove" />
           <label>
-            Mã tin hoặc link <code>/t/&lt;id&gt;</code>
-            <input name="card" required placeholder="12 hoặc /t/12" />
+            Mã tin hoặc link <code>/news/&lt;id&gt;</code>
+            <input name="card" required placeholder="12 hoặc /news/12" />
           </label>
           <label>
             Lý do (bắt buộc)

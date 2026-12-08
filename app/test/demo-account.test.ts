@@ -78,7 +78,7 @@ test('phiên: DB chỉ giữ hash, hết hạn và thu hồi thì không còn l�
 test('đăng nhập demo: tắt khi không có mật khẩu demo; bật thì đặt cookie HttpOnly và vào được', async (t) => {
   const { db } = createTempDb(t);
   const request = () =>
-    new Request('http://x.trycloudflare.com/api/dang-nhap/demo', {
+    new Request('http://x.trycloudflare.com/api/login/demo', {
       method: 'POST',
       headers: { host: 'x.trycloudflare.com', origin: 'https://x.trycloudflare.com', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'x.trycloudflare.com' },
     });
@@ -91,7 +91,7 @@ test('đăng nhập demo: tắt khi không có mật khẩu demo; bật thì đ�
   assert.match(cookie, /Secure/u);
   assert.equal(readerOfSession(db, tokenFromSetCookie(response), NOW)?.id, DEMO_READER_ID);
   // Gửi chéo trang bị chặn.
-  const cross = new Request('http://x.trycloudflare.com/api/dang-nhap/demo', {
+  const cross = new Request('http://x.trycloudflare.com/api/login/demo', {
     method: 'POST',
     headers: { host: 'x.trycloudflare.com', origin: 'https://evil.example' },
   });
@@ -104,7 +104,7 @@ test('phản hồi: khách bị từ chối; người đăng nhập ghi, đổi,
   const readerId = ensureDemoReader(db, NOW);
   const { token } = createSession(db, readerId, NOW);
   const post = (body: unknown, cookie?: string) =>
-    new Request('http://localhost/api/phan-hoi', {
+    new Request('http://localhost/api/feedback', {
       method: 'POST',
       headers: { host: 'localhost', 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
       body: JSON.stringify(body),
@@ -118,7 +118,7 @@ test('phản hồi: khách bị từ chối; người đăng nhập ghi, đổi,
   assert.equal((await handleFeedbackPost(db, post({ card_id: 7, value: 'like' }, cookie), NOW)).status, 400);
   assert.equal((await handleFeedbackPost(db, post({ card_id: 999, value: 'worth' }, cookie), NOW)).status, 404);
 
-  const state = (await handleFeedbackState(db, new Request('http://localhost/api/phan-hoi', { headers: { cookie } }), NOW).json()) as {
+  const state = (await handleFeedbackState(db, new Request('http://localhost/api/feedback', { headers: { cookie } }), NOW).json()) as {
     signedIn: boolean;
     feedback: Record<string, string>;
   };
@@ -128,11 +128,11 @@ test('phản hồi: khách bị từ chối; người đăng nhập ghi, đổi,
   assert.equal((await handleFeedbackPost(db, post({ card_id: 7, value: null }, cookie), NOW)).status, 200);
   assert.equal((db.prepare(`SELECT COUNT(*) AS n FROM card_feedback`).get() as { n: number }).n, 0);
 
-  const logout = handleLogout(db, new Request('http://localhost/api/dang-xuat', { method: 'POST', headers: { host: 'localhost', cookie } }), NOW);
+  const logout = handleLogout(db, new Request('http://localhost/api/logout', { method: 'POST', headers: { host: 'localhost', cookie } }), NOW);
   assert.equal(logout.status, 303);
   assert.match(logout.headers.get('set-cookie') ?? '', /Max-Age=0/u);
   assert.equal((await handleFeedbackPost(db, post({ card_id: 7, value: 'worth' }, cookie), NOW)).status, 401);
-  const guest = (await handleFeedbackState(db, new Request('http://localhost/api/phan-hoi'), NOW).json()) as { signedIn: boolean };
+  const guest = (await handleFeedbackState(db, new Request('http://localhost/api/feedback'), NOW).json()) as { signedIn: boolean };
   assert.equal(guest.signedIn, false);
 });
 
@@ -142,12 +142,12 @@ test('xoá tài khoản trên web: khách bị đưa về đăng nhập; ngườ
   const readerId = ensureDemoReader(db, NOW);
   const { token } = createSession(db, readerId, NOW);
   const req = (cookie?: string) =>
-    new Request('http://localhost/api/xoa-tai-khoan', {
+    new Request('http://localhost/api/delete-account', {
       method: 'POST',
       headers: { host: 'localhost', ...(cookie ? { cookie: `rightly_session=${cookie}` } : {}) },
     });
   const guest = handleAccountDelete(db, req(), NOW);
-  assert.equal(guest.headers.get('location'), '/dang-nhap');
+  assert.equal(guest.headers.get('location'), '/login');
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM reader').get() as { n: number }).n, 1);
   const done = handleAccountDelete(db, req(token), NOW);
   assert.equal(done.status, 303);

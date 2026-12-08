@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'Danh sách nguồn RIGHTLY Radar: cách lấy, tầng pháp lý và cờ hiển thị công khai.',
 };
 
-/** `/nguon` — một dòng mỗi nguồn: cách lấy + cờ D11 (DESIGN §6.3). */
+/** `/sources` — một dòng mỗi nguồn: cách lấy + cờ D11 (DESIGN §6.3). */
 export default function SourcesPage() {
   const db = getDb();
   const sources = loadSources(db);

@@ -29,10 +29,10 @@ export function ActivityChart({ bars, label }: { bars: MonthBar[]; label: string
   );
 }
 
-/** Ô một công ty trong lưới `/cong-ty` hay "Công ty liên quan". */
+/** Ô một công ty trong lưới `/companies` hay "Công ty liên quan". */
 export function CompanyCell({ company }: { company: CompanySummary }) {
   return (
-    <a className="company-cell" href={`/cong-ty/${encodeURIComponent(company.id)}`}>
+    <a className="company-cell" href={`/companies/${encodeURIComponent(company.id)}`}>
       <span className={`avatar av-${avatarTone(company.id)}`} aria-hidden="true">
         {entityInitials(company.name)}
       </span>
@@ -46,10 +46,10 @@ export function CompanyCell({ company }: { company: CompanySummary }) {
   );
 }
 
-/** Ô một chủ đề trong lưới `/chu-de`. */
+/** Ô một chủ đề trong lưới `/topics`. */
 export function TopicCell({ id, label, count, latest }: { id: string; label: string; count: number; latest: string }) {
   return (
-    <a className="company-cell topic-cell" href={`/chu-de/${encodeURIComponent(id)}`}>
+    <a className="company-cell topic-cell" href={`/topics/${encodeURIComponent(id)}`}>
       <span className="topic-hash" aria-hidden="true">
         #
       </span>

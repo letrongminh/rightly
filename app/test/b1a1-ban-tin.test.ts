@@ -326,8 +326,8 @@ test('issue send: tạo dòng idempotent, sent_at một lần, in link cho ngư�
   assert.equal(first.manualLinks.length, 3, 'chưa ai /start → in cả 3 link');
   assert.equal(first.botTargets.length, 0);
   assert.equal(first.firstSend, true);
-  assert.equal(first.manualLinks[0]?.link, `https://rightly.vn/b/1?r=${encodeURIComponent(first.deliveries[0]?.code as string)}`);
-  assert.equal(readerIssueLink(1, 'abc', ''), '/b/1?r=abc');
+  assert.equal(first.manualLinks[0]?.link, `https://rightly.vn/issues/1?r=${encodeURIComponent(first.deliveries[0]?.code as string)}`);
+  assert.equal(readerIssueLink(1, 'abc', ''), '/issues/1?r=abc');
 
   const sentAt = (db.prepare('SELECT sent_at FROM issue WHERE issue_no = 1').get() as { sent_at: string }).sent_at;
   assert.equal(sentAt, T0.toISOString());

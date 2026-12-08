@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/tim?q=` — tìm tin trên Radar, dựng phía máy chủ (chạy cả khi không có JS).
- * Có JS thì ⌘K / Ctrl+K / nút tìm ở đầu trang mở ô tìm nổi gọi `/api/tim`.
+ * `/search?q=` — tìm tin trên Radar, dựng phía máy chủ (chạy cả khi không có JS).
+ * Có JS thì ⌘K / Ctrl+K / nút tìm ở đầu trang mở ô tìm nổi gọi `/api/search`.
  * Chỉ trả tin còn công khai (D11), không bao giờ tin đã Gỡ.
  */
 export default async function SearchPage({
@@ -32,7 +32,7 @@ export default async function SearchPage({
       <div className="page-head">
         <h1>Tìm trên Radar</h1>
       </div>
-      <form className="search-form" method="get" action="/tim" role="search">
+      <form className="search-form" method="get" action="/search" role="search">
         <label className="sr-only" htmlFor="search-q">
           Tìm công ty, sản phẩm, chủ đề
         </label>

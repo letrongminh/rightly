@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/da-luu` (DESIGN.md §6.8, CPO 06/12/2026): danh sách Lưu nằm trong trình duyệt
+ * `/saved` (DESIGN.md §6.8, CPO 06/12/2026): danh sách Lưu nằm trong trình duyệt
  * (`rightly-saved-v1`); /rightly-ui.js mở trang này kèm `?ids=`. Máy chủ chỉ dựng các tin
  * còn công khai (D11, chưa Gỡ) theo đúng thứ tự đã lưu; tin đã gỡ thì đếm và báo.
  */

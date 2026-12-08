@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Bản tin' };
 
-/** `/b` — lưu trữ các số đã chốt, mới trước (DESIGN v0.5 §6.4, planning E10-S5). */
+/** `/issues` — lưu trữ các số đã chốt, mới trước (DESIGN v0.5 §6.4, planning E10-S5). */
 export default function IssuesPage() {
   const issues = recentClosedIssues(getDb(), 200);
   return (
@@ -30,7 +30,7 @@ export default function IssuesPage() {
         <ol className="issue-list">
           {issues.map((issue) => (
             <li key={issue.issue_no}>
-              <a href={`/b/${issue.issue_no}`}>
+              <a href={`/issues/${issue.issue_no}`}>
                 <span className="issue-no">Số {issue.issue_no}</span>
                 <span className="issue-day">{formatVnDay(issue.day_vn)}</span>
                 {issue.intro_vi ? <span className="issue-intro-line">{issue.intro_vi}</span> : null}

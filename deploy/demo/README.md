@@ -9,7 +9,7 @@ Máy `linux-box` (cấu hình SSH ở `linux-box.ssh-config`, không commit) là
 
 Cập nhật bản mới (từ gốc repo, sau khi commit): `deploy/demo/update.sh` (thêm `--db <file>` để thay DB). Script đóng gói `HEAD`, chép lên, build trong `src.new`, đổi thư mục rồi giết `node server.js` để vòng lặp chạy bản mới; in mã `/api/health` và địa chỉ tunnel. `deploy/demo/remote.exp <file-lệnh>` chạy lệnh bất kỳ trên máy.
 
-Tài khoản: `/dang-nhap` có nút "Vào bằng tài khoản demo" (chỉ khi có `RIGHTLY_DEMO_PASSWORD`); tên hiển thị đặt bằng `RIGHTLY_DEMO_READER_NAME` (mặc định "CPO RIGHTLY"). Phiên 30 ngày, cookie HttpOnly; phản hồi Đáng đọc / Không hợp ghi vào `card_feedback`. Google OAuth là B2b.
+Tài khoản: `/login` có nút "Vào bằng tài khoản demo" (chỉ khi có `RIGHTLY_DEMO_PASSWORD`); tên hiển thị đặt bằng `RIGHTLY_DEMO_READER_NAME` (mặc định "CPO RIGHTLY"). Phiên 30 ngày, cookie HttpOnly; phản hồi Đáng đọc / Không hợp ghi vào `card_feedback`. Google OAuth là B2b.
 
 - `/opt/rightly/run-worker.sh`: worker (vòng lặp, log `/opt/rightly/logs/worker.log`). Mỗi tick: đồng bộ bản khai, đặt lịch (nguồn chưa duyệt pháp lý bị cổng chặn nên không lấy dữ liệu, không cần token Apify), chốt số 07:45, câu mở số (vai Publisher, khoá FPT ở `/root/.config/rightly/fpt.env` chmod 600), xoá dữ liệu người đọc quá hạn. Log `missing_token` của settle-cost mỗi giờ là bình thường khi chưa có token Apify.
 

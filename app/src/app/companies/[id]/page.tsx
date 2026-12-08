@@ -21,7 +21,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: Promise<{ ma: string }>;
+  params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
@@ -34,17 +34,17 @@ function decode(raw: string): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { ma } = await params;
+  const { id: ma } = await params;
   const info = entityInfo(getDb(), decode(ma));
   return { title: info ? info.name : 'Không tìm thấy công ty' };
 }
 
 /**
- * `/cong-ty/<mã>` (DESIGN v0.5 §6.10): giới thiệu bằng số thật, Theo dõi, HOẠT ĐỘNG theo tháng,
+ * `/companies/<mã>` (DESIGN v0.5 §6.10): giới thiệu bằng số thật, Theo dõi, HOẠT ĐỘNG theo tháng,
  * CHỦ ĐỀ, CÔNG TY LIÊN QUAN, lưới tin có tab theo làn. Không có tin công khai → 404.
  */
 export default async function CompanyPage({ params, searchParams }: Props) {
-  const { ma } = await params;
+  const { id: ma } = await params;
   const query = await searchParams;
   const id = decode(ma);
   const db = getDb();
@@ -62,12 +62,12 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   const dates = own.map(cardDate).filter(Boolean).sort();
   const topics = topicsOf(own);
   const related = relatedCompanies(snapshot.visible, id);
-  const base = `/cong-ty/${encodeURIComponent(id)}`;
+  const base = `/companies/${encodeURIComponent(id)}`;
 
   return (
     <main className="wrap wide" data-page="company">
       <p className="crumbs">
-        <a href="/cong-ty">Công ty</a> <span aria-hidden="true">/</span> {info.name}
+        <a href="/companies">Công ty</a> <span aria-hidden="true">/</span> {info.name}
       </p>
       <header className="profile-head">
         <span className={`avatar xl av-${avatarTone(id)}`} aria-hidden="true">
@@ -111,7 +111,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           {topics.length > 0 ? (
             <div className="chips">
               {topics.map((topic) => (
-                <a key={topic.tag} className="chip" href={`/chu-de/${encodeURIComponent(topic.tag)}`}>
+                <a key={topic.tag} className="chip" href={`/topics/${encodeURIComponent(topic.tag)}`}>
                   {topic.label} <span className="n">{topic.count}</span>
                 </a>
               ))}

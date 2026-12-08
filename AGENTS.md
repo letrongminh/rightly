@@ -91,7 +91,7 @@ Mọi tên kỹ thuật đặt bằng **tiếng Anh**, không dùng tiếng Vi�
 
 Chữ người dùng đọc (nhãn, nút, tiêu đề, thông báo) và tài liệu vẫn viết tiếng Việt. Chú thích trong code viết tiếng Việt như hiện nay.
 
-Các đường dẫn tiếng Việt đã có từ trước (`/cong-ty`, `/chu-de`, `/theo-doi`, `/da-luu`, `/tim`, `/dang-nhap`, `/chinh-sach`, `/nguon`, `/api/luu`, `/api/theo-doi`…) là nợ cũ. Đổi chúng thì phải có redirect 301 từ tên cũ, vì link đã chia sẻ không được gãy.
+Ngày 08/12/2026 mọi đường dẫn cũ đã đổi sang tiếng Anh, không giữ redirect (CPO: chưa có người dùng thật): `/companies`, `/topics`, `/following`, `/saved`, `/search`, `/login`, `/privacy`, `/sources`, `/news/<id>`, `/issues/<số>`; API `/api/save`, `/api/feedback`, `/api/follow`, `/api/search`, `/api/login/demo`, `/api/logout`, `/api/delete-account`; tham số `sort=worth`, `view`, `page`, `partial=1`, `deleted=1`.
 
 ## 5. Commit và push
 

@@ -36,7 +36,7 @@
 | D6 | Giữ gì của A0 mà B định bỏ | **Giữ cả hai:** người canh độc lập (A0 §4.9: timer 30 phút kiểm nhịp sống worker, độ trễ Litestream, đĩa trống; sai thì nhắn Telegram) và màn chấm RAD-056 (lưu `card_eval`) |
 | D7 | Bảo vệ trang quản trị khi app mở ra Internet | **Chỉ tài khoản admin hệ thống (của CPO).** Không thêm lớp Tailscale. Route quản trị và API ghi của CPO kiểm `is_cpo` ở máy chủ; người khác nhận 404. Khuyến nghị (không bắt buộc): tài khoản Google đó bật xác thực 2 bước |
 | D8 | Cookie đo khách chưa đăng nhập | **Giữ `anon_id`, chỉ đặt sau khi khách bấm đồng ý** trên banner cookie. Không đồng ý thì chỉ đếm gộp theo tin và theo số, không định danh. Cookie `ref` của chia sẻ không định danh khách, không cần đồng ý |
-| D9 | Mẫu số mốc 25/12 (outside voice: Critical, mẫu tự chọn) | **Link ký theo người để đo.** Mỗi người được mời có mã ký (HMAC) trong link bản tin `/b/<số>?r=<mã>`. Mẫu số là toàn bộ người được mời; ai không mở thì tính là không đọc. Đăng nhập Google vẫn giữ cho cá nhân hoá, phản hồi, chia sẻ (D1 không đổi) |
+| D9 | Mẫu số mốc 25/12 (outside voice: Critical, mẫu tự chọn) | **Link ký theo người để đo.** Mỗi người được mời có mã ký (HMAC) trong link bản tin `/issues/<số>?r=<mã>`. Mẫu số là toàn bộ người được mời; ai không mở thì tính là không đọc. Đăng nhập Google vẫn giữ cho cá nhân hoá, phản hồi, chia sẻ (D1 không đổi) |
 | D10 | Đổi sản phẩm giữa lúc đo | **Đóng băng tính năng từ 15/12.** Tính năng nào ảnh hưởng người đọc (B4, B5 trừ khảo sát) phải ra trước 15/12; tuần thứ hai (18–24/12) đo trên sản phẩm đứng yên; sau 15/12 chỉ sửa lỗi. Ngoại lệ: khảo sát ngày 14, DSAR, thời hạn lưu |
 | D11 | Pháp lý khi hiển thị và lập chỉ mục công khai | **Cờ theo nguồn, CPO bật.** Mỗi `config/sources/<nguồn>.json` có `publicDisplay` và `publicIndex`, mặc định tắt; CPO bật từng nguồn sau khi xem điều khoản (điều #8, agent không tự bật). Thẻ của nguồn chưa bật chỉ hiện cho người đã đăng nhập, không vào sitemap và OG. Nguồn chưa bật `publicIndex` thì trang có `noindex` |
 | E1 | Duyệt trên Telegram | **Bỏ.** Duyệt trên web |
@@ -54,7 +54,7 @@
 | Radar công khai: 3 làn có dữ liệu (`product`, `invest`, `event` của S5a); làn "Nỗi đau đang lên" hiện ghi chú "chưa có nguồn" (luật dữ liệu thật, AGENTS §7); trang từng tin; SSR + `sitemap.xml` + OG | Cơ hội, Hỏi RIGHTLY, Theo dõi |
 | Màn chấm RAD-056 (D6), chỉ CPO | — |
 | Đăng nhập Google; hồ sơ ngắn; câu nối cá nhân lồng trong Nhận định (`07` §3.3), không có khối "Liên quan tới bạn" | Đăng nhập khác (email, Zalo) |
-| Bản tin: một số = trang `/b/<số>`, tự chốt sau lô cuối; bot Telegram nhắn riêng link ký cho từng người đã `/start` (`07` §6.4) | Email (cần SPF/DKIM) |
+| Bản tin: một số = trang `/issues/<số>`, tự chốt sau lô cuối; bot Telegram nhắn riêng link ký cho từng người đã `/start` (`07` §6.4) | Email (cần SPF/DKIM) |
 | Bộ đếm theo tin, theo người, theo số; phản hồi (E2); chia sẻ (E3) | Phân tích sâu, A/B |
 | Trang số liệu cho CPO (đo lường, không phải bảng quản trị) | Bảng quản trị đầy đủ |
 | `worker content-report` (E4 mới), `compose-bench` | — |
@@ -152,8 +152,8 @@ Mỗi phiên ≤ 2 giờ, worktree `../LeadGenTools-b<n>`, Claude kiểm trướ
 | **B1d1** | Migration 008 (`compose_deferred`, `defer_count`, `next_retry_at`, `last_error_json`, `compose_batch.status` thêm `deferred`, bảng `agent_action` chỉ thêm, `model_binding`, `template_active`, `issue_skipped`, `issue_correction`; `07` §0.4). **Bộ viết `compose` trọn một đường** trong `app/src/compose/` (chỉ file mới, không sửa `pipeline.mjs`): nạp template, dựng prompt, gọi LLM, đọc khuôn ra có tham chiếu (`value_refs`, `entity_refs`), ghi `compose_batch`/`compose_check`, quyết định hoãn (không có nhánh chữ mẫu); 4 template trong `config/content/templates/` (ví dụ từ tin thật); kiểm khuôn/độ dài/giọng/link/ngôn ngữ, tuổi tin. **Ngân sách:** một hàm tính token đã dùng trên cả `select_batch` và `compose_batch` (thay `tokensSpentToday` ở `select.ts:575`); `select` ≤ trần − `compose.reserveTokens`, `compose` ≤ phần giữ, giữ chỗ chi phí xấu nhất trước khi viết; chi phí `compose` ghi `cost_event` với `run_id` NULL, một dòng cho mỗi `compose_batch` (ngoài chỉ mục chống trùng `uq_cost_event_run`, nên không đụng chi phí `select` cùng lần chạy; khoá cũ giữ nguyên, quyết định lúc kiểm B1a1) | Một template chạy trọn từ đề xuất tới thẻ có `text_origin=llm` trên DB tạm; test mỗi luật một ca đạt, một ca trượt từ tin thật; `select` không ăn phần giữ chỗ của `compose`; hết trần thì tin Telegram ghi "hết trần token", không ghi "API lỗi" | 07/12 |
 | **B1d2** | `07` §5 phần còn lại: kiểm số (cả số bằng chữ, chỉ trường có kiểu, nguyên token), tên, phủ định, gán nhầm bản ghi, thời gian, mức chắc chắn, trích dẫn; **lượt LLM kiểm chéo có đoạn chứng do máy kiểm** (`07` §0.4 mục 1); `verify-bench`; **luật tuổi tin theo kiểu sự kiện** trong `config/event_types.json` (`freshness: occurred | observed`: quảng cáo đang chạy, tin tuyển còn hạn tính theo lần thấy gần nhất; ra mắt, bài viết tính theo ngày xảy ra); **template v2** cho Nhận định bớt lặp khuôn "Người làm AI nên lưu ý…"; tập dò / tập giữ cố định; **vòng tự sửa ≤ 2** (Kiểm trả lỗi có đoạn chứng cho Viết; vẫn trượt thì `compose_deferred`, không đăng chữ mẫu); bảng `agent_action` (`07` §0.3); `compose-bench`; **bật đường LLM** | Test các ca phủ định, số bằng chữ, hai bản ghi cùng chuyện; `compose-bench` thật trên `fpt-gemma` in tỷ lệ đạt từng kiểm và **tỷ lệ tin đạt trọn (mục tiêu ≥ 70%)**; dưới mục tiêu thì phiên tiếp sửa template trước số thử, không tắt đường LLM; Claude đọc 20 tin đạt kiểm (kiểm phiên thi công, AGENTS §4), ghi số câu sai lọt qua vào nhật ký | **08/12** (số thử 09/12 đi bằng chữ LLM) |
 | **B1e** | **Agent Biên tập sau đăng + phục hồi** (`07` §0.2, §0.4 mục 4, 11): mỗi giờ kiểm lại tin đã đăng; chỉ Gỡ vì bằng chứng sự thật (hai lần liên tiếp), tín hiệu người đọc chỉ hạ thứ tự; tự khôi phục trong 72 giờ; trần Gỡ mỗi ngày; `issue_correction` + một tin đính chính cho người đã nhận; `compose-retry` (≤ 3 lần); báo cáo vận hành hằng ngày; `model_binding` + khối `roles` trong `config/ai-providers.json` | Test: nguồn 404 một lần không Gỡ, hai lần Gỡ; nguồn khớp lại thì tự khôi phục; 4 phiếu Không hợp không Gỡ; tin đã gửi bị Gỡ thì đúng người nhận một tin đính chính; tin hoãn được thử lại và dừng sau 3 lần | 10/12 |
-| **B1c** | `issue` + `issue_card`, **tự chốt số bằng một việc theo lịch ở giờ chốt** (mặc định 07:45 giờ VN; từ chối chạy khi còn việc `running`, thử lại sau 5 phút, quá 08:30 thì chốt với những gì đã đăng; tạo số theo khoá ngày VN nên chạy lại không tạo số thứ hai), chọn tin chính (độ tin cậy cao nhất trong các tin có chữ `llm`), bot nhắn riêng link ký cho từng `invitee` có `telegram_chat_id` (`07` §6.4); DSAR người đọc (xoá cứng 7 bảng + `invitee`) và job xoá theo thời hạn lưu (kéo lên trước khi mở tài khoản, điều #4) | Test: bia mộ không đăng lại; số đã chốt bất biến, không chốt được số rỗng; mỗi người một link ký đúng mã, gửi lỗi thì thử lại và ghi log, không gửi hai lần; thẻ Gỡ khỏi số đã gửi thì `/b/<số>` ghi "1 tin đã được gỡ"; DSAR xoá đủ trong ≤ 72 giờ | 08/12 |
-| **B2a** | Next.js đọc công khai theo thiết kế `07` §6 (tin chính lên đầu, tin là link, chữ 16 px, `DESIGN.md`, `/nguon`) (kèm banner đồng ý cookie, D8): Radar (làn có thẻ thì hiện, làn rỗng ghi "chưa có tin"; khối "Nỗi đau đang lên" ghi "chưa có nguồn"), `/t/<card>`, `/b/<số>`, SSR + sitemap + OG, `read_event` ghi qua **beacon POST riêng** sau khi trang tải (không ghi lúc dựng trang, để trang công khai được cache ngắn và bot không chạy JS thì không bị đếm), trang chính sách riêng tư (thời hạn lưu, cookie), thẻ bị Gỡ trả 410 | Ảnh 390 px, 1440 px, tối; smoke `next build && next start`; test lọc bot; `/b/<số>` chưa chốt trả 404; `console --errors` sạch | 08/12 |
+| **B1c** | `issue` + `issue_card`, **tự chốt số bằng một việc theo lịch ở giờ chốt** (mặc định 07:45 giờ VN; từ chối chạy khi còn việc `running`, thử lại sau 5 phút, quá 08:30 thì chốt với những gì đã đăng; tạo số theo khoá ngày VN nên chạy lại không tạo số thứ hai), chọn tin chính (độ tin cậy cao nhất trong các tin có chữ `llm`), bot nhắn riêng link ký cho từng `invitee` có `telegram_chat_id` (`07` §6.4); DSAR người đọc (xoá cứng 7 bảng + `invitee`) và job xoá theo thời hạn lưu (kéo lên trước khi mở tài khoản, điều #4) | Test: bia mộ không đăng lại; số đã chốt bất biến, không chốt được số rỗng; mỗi người một link ký đúng mã, gửi lỗi thì thử lại và ghi log, không gửi hai lần; thẻ Gỡ khỏi số đã gửi thì `/issues/<số>` ghi "1 tin đã được gỡ"; DSAR xoá đủ trong ≤ 72 giờ | 08/12 |
+| **B2a** | Next.js đọc công khai theo thiết kế `07` §6 (tin chính lên đầu, tin là link, chữ 16 px, `DESIGN.md`, `/sources`) (kèm banner đồng ý cookie, D8): Radar (làn có thẻ thì hiện, làn rỗng ghi "chưa có tin"; khối "Nỗi đau đang lên" ghi "chưa có nguồn"), `/news/<card>`, `/issues/<số>`, SSR + sitemap + OG, `read_event` ghi qua **beacon POST riêng** sau khi trang tải (không ghi lúc dựng trang, để trang công khai được cache ngắn và bot không chạy JS thì không bị đếm), trang chính sách riêng tư (thời hạn lưu, cookie), thẻ bị Gỡ trả 410 | Ảnh 390 px, 1440 px, tối; smoke `next build && next start`; test lọc bot; `/issues/<số>` chưa chốt trả 404; `console --errors` sạch | 08/12 |
 | **B2b** | Đăng nhập Google (thử trên `http://localhost:3000`), phiên + CSRF + giới hạn 5 lần lỗi đăng nhập mỗi 15 phút + quyền CPO; trang quản trị (xem `agent_action`, Gỡ/khôi phục khẩn, số liệu); trang số liệu; màn chấm RAD-056 | Test CSRF, giới hạn đăng nhập, phiên thu hồi, route CPO trả 404 cho người khác; một lượt chấm ghi đúng `card_eval` và có `audit_log`; ảnh chụp | 09/12 |
 | **B3a** | **Deploy mỏng trước số thử** (ngay khi B2a merge): Deploy theo A0 §4.8 (build `next build` ngoài máy chủ, chép bản standalone lên; máy 8GB đang chạy worker và hai model): DNS, Caddy, redirect URI thật, tệp bí mật chmod 600, systemd (web, worker), Telegram thật, lịch 06:00 bật; chạy `select` trên dữ liệu mới để có đề xuất cho số đầu | Số thử mở được trên tên miền thật; CPO đăng nhập Google trên tên miền thật bằng điện thoại; một vòng ngày chạy trọn | 09/12 (số thử tối 09/12 trên tên miền thật) |
 | **B3b** | Litestream (A0 §4.10) + khôi phục thử; người canh độc lập (A0 §4.9) | Khôi phục ra máy khác, `integrity_check` ok; tắt worker thì người canh nhắn trong ≤ 30 phút | 10–11/12 |
@@ -167,7 +167,7 @@ Mỗi phiên ≤ 2 giờ, worktree `../LeadGenTools-b<n>`, Claude kiểm trướ
 3. trang số liệu (đọc thẳng DB);
 4. diễn tập khôi phục và người canh (B3b) dời ra sau số đầu; trước 11/12 chỉ cần đường ghi Litestream và systemd tự khởi động lại;
 5. bot nhắn riêng (B1a2): `issue send` in link ký để gửi tay là đường dự phòng;
-6. ngưỡng cuối: số đầu gửi qua kênh với link ký `/b/<số>?r=` trên tên miền thật, dù chưa có đăng nhập.
+6. ngưỡng cuối: số đầu gửi qua kênh với link ký `/issues/<số>?r=` trên tên miền thật, dù chưa có đăng nhập.
 
 ## 7. Quy tắc chi tiết
 
@@ -185,11 +185,11 @@ Mỗi phiên ≤ 2 giờ, worktree `../LeadGenTools-b<n>`, Claude kiểm trướ
 - **Bản tin:**
   - số tăng dần;
   - một số gồm các thẻ đăng từ sau số trước, tối đa 10 thẻ, tin chính đầu, còn lại xếp theo làn rồi độ tin cậy;
-  - bot nhắn riêng link ký `/b/<số>?r=<mã>`; giờ gửi và nhịp do CPO chốt (§8);
+  - bot nhắn riêng link ký `/issues/<số>?r=<mã>`; giờ gửi và nhịp do CPO chốt (§8);
   - mã chia sẻ nằm trong query `?s=<mã>`.
-- **Chia sẻ:** link `/t/<card>?s=<mã>` mở được không cần đăng nhập. Mỗi lần mở ghi `card_open` kèm mã, và cookie `ref` giữ mã 30 ngày (mã mở sau cùng thắng). Đăng ký trong 30 ngày đó thì ghi `reader.referred_by_code`.
-- **Bản tin, thời điểm:** `issue` được tự chốt sau lô cuối buổi sáng; `/b/<số>` chỉ tồn tại từ lúc đó. Thẻ vượt quá 10 thì sang số sau.
-- **Thẻ bị Gỡ:** `/t/<card>` trả 410 với dòng "Tin đã được gỡ"; `/b/<số>` bỏ thẻ đó; OG và sitemap bỏ theo.
+- **Chia sẻ:** link `/news/<card>?s=<mã>` mở được không cần đăng nhập. Mỗi lần mở ghi `card_open` kèm mã, và cookie `ref` giữ mã 30 ngày (mã mở sau cùng thắng). Đăng ký trong 30 ngày đó thì ghi `reader.referred_by_code`.
+- **Bản tin, thời điểm:** `issue` được tự chốt sau lô cuối buổi sáng; `/issues/<số>` chỉ tồn tại từ lúc đó. Thẻ vượt quá 10 thì sang số sau.
+- **Thẻ bị Gỡ:** `/news/<card>` trả 410 với dòng "Tin đã được gỡ"; `/issues/<số>` bỏ thẻ đó; OG và sitemap bỏ theo.
 - **Nhãn cho vòng tối ưu:** CPO Gỡ và phản hồi người đọc, hai cột riêng trong `content-report`; không cột nào ghi đè cột kia.
 - **DSAR và sao lưu:** xoá trong DB ≤ 72 giờ; bản đã xoá còn trong Litestream tối đa 30 ngày (A0 §4.7). Trang chính sách nói rõ điều này.
 
@@ -232,7 +232,7 @@ Mỗi phiên ≤ 2 giờ, worktree `../LeadGenTools-b<n>`, Claude kiểm trướ
 | Ghi `read_event` | DB bận | Bỏ qua lượt ghi đó, ghi log đếm số lần bỏ; không làm hỏng trang | Trang vẫn hiện |
 | Worker chết hoặc lịch không chạy | tiến trình chết | systemd khởi động lại; người canh nhắn trong ≤ 30 phút | CPO nhận Telegram |
 | Litestream ngừng | mạng, khoá R2 | Người canh kiểm độ trễ > 1 giờ thì nhắn | CPO nhận Telegram |
-| Thẻ sai đã lên | LLM chọn sai hay viết sai mà lọt kiểm (G6: không có người duyệt trước) | Gỡ một chạm từ Telegram: bia mộ, 410, bỏ khỏi `/b/` và sitemap | "Tin đã được gỡ" |
+| Thẻ sai đã lên | LLM chọn sai hay viết sai mà lọt kiểm (G6: không có người duyệt trước) | Gỡ một chạm từ Telegram: bia mộ, 410, bỏ khỏi `/issues/` và sitemap | "Tin đã được gỡ" |
 
 Không có lỗi nào được nuốt im: mỗi dòng trên hoặc hiện cho người dùng, hoặc nhắn CPO, hoặc có số đếm trong log.
 
@@ -264,7 +264,7 @@ Không có lỗi nào được nuốt im: mỗi dòng trên hoặc hiện cho ng
               Internet (HTTPS, Caddy, tên miền làm việc)
                  │
      ┌───────────┴─────────────┐
-     │ web (Next.js standalone)│── /, /t/<card>, /b/<số> (công khai, cache ngắn, cờ D11)
+     │ web (Next.js standalone)│── /, /news/<card>, /issues/<số> (công khai, cache ngắn, cờ D11)
      │                         │── /api/beacon (read_event), /auth/google (state+PKCE)
      │                         │── /duyet /so-lieu /cham (chỉ is_cpo, D7)
      └───────────┬─────────────┘
@@ -390,7 +390,7 @@ CODE PATHS                                              USER FLOWS
   ├── [GAP] chọn template theo section/event_type          ├── [GAP] [→E2E] (headless) 06:00 → gửi 08:00, server LLM + Telegram giả
   ├── [GAP] khuôn ra có tham chiếu (thiếu ref → mẫu)       └── [GAP] [→E2E] (headless) API LLM lỗi → chữ mẫu, số vẫn gửi
   ├── [GAP] 12 kiểm máy, mỗi kiểm đạt + trượt            [+] CPO Gỡ
-  ├── [GAP] [→EVAL] kiểm chéo LLM                         ├── [GAP] Gỡ từ Telegram → 410, bỏ khỏi /b/
+  ├── [GAP] [→EVAL] kiểm chéo LLM                         ├── [GAP] Gỡ từ Telegram → 410, bỏ khỏi /issues/
   └── [GAP] ngân sách chung, reserve                       └── [GAP] chat lạ / HMAC sai bị từ chối
 [+] publish (B1b)                                       [+] Người được mời
   ├── [★★ có] trượt feed-check (S5a)                       ├── [GAP] /start ghi chat_id, số sau nhận DM

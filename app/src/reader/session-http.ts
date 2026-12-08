@@ -73,13 +73,13 @@ export function safeNext(raw: unknown): string {
     return '/';
   }
   if (url.host !== 'rightly.local') return '/';
-  const allowed = /^\/(|t\/\d+|b|b\/\d+|da-luu|theo-doi|tim|nguon|cong-ty|chu-de|cong-ty\/[A-Za-z0-9%._:-]{1,120}|chu-de\/[A-Za-z0-9%._:-]{1,120})$/;
+  const allowed = /^\/(|news\/\d+|issues|issues\/\d+|saved|following|search|sources|companies|topics|companies\/[A-Za-z0-9%._:-]{1,120}|topics\/[A-Za-z0-9%._:-]{1,120})$/;
   if (!allowed.test(url.pathname)) return '/';
   url.searchParams.delete('r');
   return url.pathname + url.search;
 }
 
-/** POST /api/dang-nhap/demo — chỉ khi bản demo có mật khẩu. Form có thể gửi `next`. */
+/** POST /api/login/demo — chỉ khi bản demo có mật khẩu. Form có thể gửi `next`. */
 export async function handleDemoLogin(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!demoLoginEnabled()) return new Response('Đăng nhập demo đang tắt.', { status: 404 });
   if (!sameOrigin(request)) return new Response('Sai nguồn yêu cầu.', { status: 403 });
@@ -96,7 +96,7 @@ export async function handleDemoLogin(db: Db, request: Request, now = new Date()
   return redirect(next, sessionCookie(request, token, maxAge));
 }
 
-/** POST /api/dang-xuat — thu hồi phiên, xoá cookie. */
+/** POST /api/logout — thu hồi phiên, xoá cookie. */
 export function handleLogout(db: Db, request: Request, now = new Date()): Response {
   if (!sameOrigin(request)) return new Response('Sai nguồn yêu cầu.', { status: 403 });
   revokeSession(db, cookieOf(request, SESSION_COOKIE), now);
@@ -110,7 +110,7 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-/** GET /api/phan-hoi — trạng thái đăng nhập và phản hồi đã chọn của người đọc. */
+/** GET /api/feedback — trạng thái đăng nhập và phản hồi đã chọn của người đọc. */
 export function handleFeedbackState(db: Db, request: Request, now = new Date()): Response {
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
   if (!reader) return json({ signedIn: false });
@@ -134,7 +134,7 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 }
 
 /**
- * POST /api/luu — `{card_id, on}` bật/tắt Lưu; `{merge: [mã…]}` gộp danh sách trong trình duyệt
+ * POST /api/save — `{card_id, on}` bật/tắt Lưu; `{merge: [mã…]}` gộp danh sách trong trình duyệt
  * lúc mới đăng nhập. Trả danh sách lưu sau khi ghi.
  */
 export async function handleSavedPost(db: Db, request: Request, now = new Date()): Promise<Response> {
@@ -155,7 +155,7 @@ export async function handleSavedPost(db: Db, request: Request, now = new Date()
   return json({ ok: true, saved: savedCardIds(db, reader.id).map(String) });
 }
 
-/** POST /api/theo-doi — `{entity_id, on}` theo dõi / bỏ theo dõi một công ty. */
+/** POST /api/follow — `{entity_id, on}` theo dõi / bỏ theo dõi một công ty. */
 export async function handleWatchPost(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
@@ -168,7 +168,7 @@ export async function handleWatchPost(db: Db, request: Request, now = new Date()
   return json({ ok: true, watching: watchedEntityIds(db, reader.id) });
 }
 
-/** GET /api/tim?q= — tin còn công khai khớp câu tìm (ô tìm ⌘K). Không cần đăng nhập. */
+/** GET /api/search?q= — tin còn công khai khớp câu tìm (ô tìm ⌘K). Không cần đăng nhập. */
 export function handleSearch(db: Db, request: Request): Response {
   const query = new URL(request.url).searchParams.get('q') ?? '';
   const results = searchVisible(db, loadSnapshot(db), query).map((card) => ({
@@ -188,7 +188,7 @@ export function handleSearch(db: Db, request: Request): Response {
   });
 }
 
-/** POST /api/phan-hoi `{card_id, value: "worth"|"not_fit"|null}`. */
+/** POST /api/feedback `{card_id, value: "worth"|"not_fit"|null}`. */
 export async function handleFeedbackPost(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
@@ -208,11 +208,11 @@ export async function handleFeedbackPost(db: Db, request: Request, now = new Dat
   return json({ ok: true, card_id: cardId, value });
 }
 
-/** POST /api/xoa-tai-khoan — người đọc tự xoá tài khoản và mọi dữ liệu gắn với mình (DSAR, xoá cứng ngay). */
+/** POST /api/delete-account — người đọc tự xoá tài khoản và mọi dữ liệu gắn với mình (DSAR, xoá cứng ngay). */
 export function handleAccountDelete(db: Db, request: Request, now = new Date()): Response {
   if (!sameOrigin(request)) return new Response('Sai nguồn yêu cầu.', { status: 403 });
   const reader = readerOfSession(db, cookieOf(request, SESSION_COOKIE), now);
-  if (!reader) return redirect('/dang-nhap');
+  if (!reader) return redirect('/login');
   deleteReader(db, reader.id, { now, actor: 'reader' });
-  return redirect('/?da-xoa=1', sessionCookie(request, '', 0));
+  return redirect('/?deleted=1', sessionCookie(request, '', 0));
 }

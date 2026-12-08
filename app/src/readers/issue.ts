@@ -9,7 +9,7 @@ import { signReaderCode } from './signing.ts';
  *  - tạo dòng `issue_delivery` cho TỪNG người được mời, idempotent theo
  *    UNIQUE(issue_no, invitee_id);
  *  - đặt `issue.sent_at` đúng MỘT lần;
- *  - in link `/b/<số>?r=<mã>` cho người chưa `/start` (chưa có chat_id).
+ *  - in link `/issues/<số>?r=<mã>` cho người chưa `/start` (chưa có chat_id).
  *
  * Mã `r` ký theo (người, số) và KHÔNG đổi giữa các lần chạy: lấy lại mã đã lưu
  * nếu dòng đã có, chỉ ký mã mới cho dòng tạo lần này.
@@ -27,7 +27,7 @@ export interface IssueDelivery {
 export interface SendIssueOptions {
   now?: Date;
   timezone?: string;
-  /** Tiền tố link in ra; bỏ trống thì in dạng tương đối `/b/…`. */
+  /** Tiền tố link in ra; bỏ trống thì in dạng tương đối `/issues/…`. */
   baseUrl?: string;
 }
 
@@ -66,7 +66,7 @@ export function readerIssueLink(
   baseUrl = '',
 ): string {
   const base = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
-  return `${base}/b/${issueNo}?r=${encodeURIComponent(code)}`;
+  return `${base}/issues/${issueNo}?r=${encodeURIComponent(code)}`;
 }
 
 export function sendIssue(db: Db, issueNo: number, options: SendIssueOptions = {}): SendIssueResult {
@@ -79,7 +79,7 @@ export function sendIssue(db: Db, issueNo: number, options: SendIssueOptions = {
   const baseUrl = options.baseUrl ?? '';
 
   return db.transaction((): SendIssueResult => {
-    // Chỉ gửi số ĐÃ CHỐT (kien-truc/06 §7: /b/<số> chỉ tồn tại từ lúc chốt, không
+    // Chỉ gửi số ĐÃ CHỐT (kien-truc/06 §7: /issues/<số> chỉ tồn tại từ lúc chốt, không
     // có số rỗng). Chốt số là việc của B1c; lệnh này không tự tạo số.
     const issue = db
       .prepare('SELECT sent_at, closed_at FROM issue WHERE issue_no = ?')

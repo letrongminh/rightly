@@ -151,15 +151,15 @@ test('/api/admin/cards: POST sai Origin bị từ chối dù là CPO', async (t)
 
 /* ---------- gỡ / khôi phục ---------- */
 
-test('gỡ tin bằng số và bằng link /t/<id>, thiếu lý do bị trả lỗi, khôi phục lại được', async (t) => {
+test('gỡ tin bằng số và bằng link /news/<id>, thiếu lý do bị trả lỗi, khôi phục lại được', async (t) => {
   const { db } = createTempDb(t);
   seedCard(db, 1);
   seedCard(db, 2);
   const cpoToken = cookieFor(db, 'cpo', NOW);
 
   assert.equal(parseCardRef('12'), 12);
-  assert.equal(parseCardRef('/t/12'), 12);
-  assert.equal(parseCardRef('https://rightly.vn/t/12?ref=abcd'), 12);
+  assert.equal(parseCardRef('/news/12'), 12);
+  assert.equal(parseCardRef('https://rightly.vn/news/12?ref=abcd'), 12);
   assert.equal(parseCardRef('không phải'), null);
 
   const missingReason = await handleAdminCards(
@@ -177,7 +177,7 @@ test('gỡ tin bằng số và bằng link /t/<id>, thiếu lý do bị trả l�
     db,
     post(
       'http://localhost/api/admin/cards',
-      { card: '/t/2', reason: 'sai nguồn' },
+      { card: '/news/2', reason: 'sai nguồn' },
       { cookie: cpoToken },
     ),
   );

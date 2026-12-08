@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Chủ đề' };
 
-/** `/chu-de` (DESIGN v0.5 §6.10): mọi chủ đề có tin công khai. */
+/** `/topics` (DESIGN v0.5 §6.10): mọi chủ đề có tin công khai. */
 export default function TopicsPage() {
   const topics = topicIndex(loadSnapshot(getDb()).visible, new Date());
   return (

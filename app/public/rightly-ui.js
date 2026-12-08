@@ -82,7 +82,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (link) {
     var prefix = link.getAttribute('data-nav');
     var path = location.pathname;
-    var here = prefix === '/' ? path === '/' || path.indexOf('/t/') === 0 : path === prefix || path.indexOf(prefix + '/') === 0;
+    var here = prefix === '/' ? path === '/' || path.indexOf('/news/') === 0 : path === prefix || path.indexOf(prefix + '/') === 0;
     if (here) link.setAttribute('aria-current', 'page');
   });
 
@@ -264,7 +264,7 @@
   }
 
   if (window.fetch && feedbackButtons().length + document.querySelectorAll('[data-account-link]').length > 0) {
-    fetch('/api/phan-hoi', { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/api/feedback', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (response) {
         return response.ok ? response.json() : { signedIn: false };
       })
@@ -305,12 +305,12 @@
   var guestSheet = null;
   var guestReturn = null;
 
-  /** /dang-nhap?next=<trang đang đọc> (bỏ ?r= để mã người đọc không đi qua URL đăng nhập). */
+  /** /login?next=<trang đang đọc> (bỏ ?r= để mã người đọc không đi qua URL đăng nhập). */
   function loginHref() {
     var params = new URLSearchParams(location.search);
     params.delete('r');
     var query = params.toString();
-    return '/dang-nhap?next=' + encodeURIComponent(location.pathname + (query ? '?' + query : ''));
+    return '/login?next=' + encodeURIComponent(location.pathname + (query ? '?' + query : ''));
   }
 
   function closeGuestSheet() {
@@ -330,7 +330,7 @@
       guestSheet.innerHTML =
         '<p class="guest-title" id="guest-sheet-title">Đăng nhập để RIGHTLY học từ lựa chọn của bạn</p>' +
         '<p class="guest-sub">Đáng đọc và Không hợp giúp Radar chọn tin hợp hơn cho bạn.</p>' +
-        '<div class="guest-actions"><a class="btn primary" href="/dang-nhap" data-login-next>Đăng nhập</a>' +
+        '<div class="guest-actions"><a class="btn primary" href="/login" data-login-next>Đăng nhập</a>' +
         '<button type="button" class="btn ghost" data-guest-close>Để sau</button></div>';
       document.body.appendChild(guestSheet);
       guestSheet.addEventListener('click', function (event) {
@@ -357,7 +357,7 @@
     var cardId = button.getAttribute('data-card-id');
     var value = button.getAttribute('aria-pressed') === 'true' ? null : button.getAttribute('data-feedback');
     var before = account.feedback[cardId] || null;
-    fetch('/api/phan-hoi', {
+    fetch('/api/feedback', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
@@ -427,7 +427,7 @@
     savedIds = serverIds.slice();
     paintSaved(document);
     if (local.length === 0) return;
-    fetch('/api/luu', {
+    fetch('/api/save', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
@@ -457,7 +457,7 @@
     var count = savedIds.length;
     Array.prototype.forEach.call(document.querySelectorAll('[data-saved-link]'), function (link) {
       link.hidden = count === 0 && page !== 'saved';
-      link.setAttribute('href', account.signedIn || count === 0 ? '/da-luu' : '/da-luu?ids=' + savedIds.join(','));
+      link.setAttribute('href', account.signedIn || count === 0 ? '/saved' : '/saved?ids=' + savedIds.join(','));
       var n = link.querySelector('[data-saved-count]');
       if (n) n.textContent = count > 0 ? String(count) : '';
     });
@@ -485,14 +485,14 @@
   paintRead(document);
   if (page === 'card' && main) markRead(main.getAttribute('data-card'));
 
-  // Trang /da-luu mở không kèm ?ids= (gõ tay, link cũ): chuyển sang danh sách trong trình duyệt.
+  // Trang /saved mở không kèm ?ids= (gõ tay, link cũ): chuyển sang danh sách trong trình duyệt.
   if (
     page === 'saved' &&
     !(main && main.getAttribute('data-signed-in')) &&
     !new URLSearchParams(location.search).get('ids') &&
     savedIds.length > 0
   ) {
-    location.replace('/da-luu?ids=' + savedIds.join(','));
+    location.replace('/saved?ids=' + savedIds.join(','));
   }
 
   document.addEventListener('click', function (event) {
@@ -503,7 +503,7 @@
     var at = savedIds.indexOf(id);
     var message = at >= 0 ? 'Đã bỏ lưu' : 'Đã lưu. Xem lại ở "Đã lưu" trên đầu trang';
     if (account.signedIn) {
-      fetch('/api/luu', {
+      fetch('/api/save', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
@@ -670,7 +670,7 @@
     var entityId = button.getAttribute('data-entity-id');
     var name = button.getAttribute('data-entity-name') || 'công ty này';
     var on = account.watching.indexOf(entityId) < 0;
-    fetch('/api/theo-doi', {
+    fetch('/api/follow', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
@@ -744,7 +744,7 @@
     search.hidden = true;
     search.innerHTML =
       '<div class="search-panel" role="dialog" aria-modal="true" aria-label="Tìm trên Radar">' +
-      '<form class="search-form" action="/tim" method="get" role="search">' +
+      '<form class="search-form" action="/search" method="get" role="search">' +
       '<label class="sr-only" for="search-overlay-q">Tìm công ty, sản phẩm, chủ đề</label>' +
       '<input id="search-overlay-q" class="search-input" type="search" name="q" maxlength="120" autocomplete="off" placeholder="Tìm công ty, sản phẩm, chủ đề…">' +
       '<button type="button" class="icon-btn" data-search-close aria-label="Đóng">✕</button>' +
@@ -793,7 +793,7 @@
       list.replaceChildren();
       return;
     }
-    fetch('/api/tim?q=' + encodeURIComponent(query), { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/api/search?q=' + encodeURIComponent(query), { credentials: 'same-origin', cache: 'no-store' })
       .then(function (response) {
         return response.ok ? response.json() : { results: [] };
       })
@@ -806,7 +806,7 @@
           results.map(function (item) {
             var li = document.createElement('li');
             var a = document.createElement('a');
-            a.href = '/t/' + item.id;
+            a.href = '/news/' + item.id;
             a.setAttribute('data-search-hit', String(item.id));
             var title = document.createElement('span');
             title.className = 'search-title';
@@ -881,9 +881,9 @@
   }, true);
 
   /* ---------- ngăn chi tiết (DESIGN.md §6.8, CPO 06/12/2026) ----------
-   * Tăng cường trên link thật /t/<thẻ>: bấm thường thì mở ngăn (màn rộng: ngăn phải,
+   * Tăng cường trên link thật /news/<thẻ>: bấm thường thì mở ngăn (màn rộng: ngăn phải,
    * điện thoại: sheet đáy), ⌘/Ctrl/Shift/chuột giữa vẫn mở trang như cũ. Địa chỉ đổi sang
-   * /t/<thẻ> CHUẨN (không mang ?r=), Back đóng ngăn. Đo: ngăn mở ≥ 5 giây khi tab đang xem
+   * /news/<thẻ> CHUẨN (không mang ?r=), Back đóng ngăn. Đo: ngăn mở ≥ 5 giây khi tab đang xem
    * mới gửi `card_open`, một lần mỗi tin mỗi lần tải trang; đóng sớm thì huỷ. */
 
   var drawer = null;
@@ -1014,7 +1014,7 @@
       button.disabled = !neighbour(drawerCard, Number(button.getAttribute('data-drawer-step')));
     });
     var full = drawer.querySelector('[data-drawer-full]');
-    if (full) full.setAttribute('href', '/t/' + drawerCard);
+    if (full) full.setAttribute('href', '/news/' + drawerCard);
   }
 
   /**
@@ -1025,7 +1025,7 @@
     ensureDrawer();
     var ticket = ++drawerLoading;
     var wasOpen = !drawer.hidden;
-    fetch('/t/' + encodeURIComponent(id) + '?manh=1', { credentials: 'same-origin', cache: 'no-store' })
+    fetch('/news/' + encodeURIComponent(id) + '?partial=1', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (response) {
         return response.text().then(function (text) {
           return { status: response.status, text: text };
@@ -1048,8 +1048,8 @@
         drawerCard = String(id);
         var detail = drawerBody.querySelector('[data-title]');
         document.title = detail ? detail.getAttribute('data-title') + ' · RIGHTLY Radar' : drawerPrevTitle;
-        if (mode === 'push') history.pushState({ rightlyDrawer: drawerCard }, '', '/t/' + drawerCard);
-        else if (mode === 'replace') history.replaceState({ rightlyDrawer: drawerCard }, '', '/t/' + drawerCard);
+        if (mode === 'push') history.pushState({ rightlyDrawer: drawerCard }, '', '/news/' + drawerCard);
+        else if (mode === 'replace') history.replaceState({ rightlyDrawer: drawerCard }, '', '/news/' + drawerCard);
         drawerBody.scrollTop = 0;
         updateSteps();
         paintSaved(drawerBody);
@@ -1070,7 +1070,7 @@
       .catch(function () {
         if (ticket !== drawerLoading) return;
         // Không tải được mảnh: đi trang tin như không có JS.
-        location.href = '/t/' + encodeURIComponent(id);
+        location.href = '/news/' + encodeURIComponent(id);
       });
   }
 
@@ -1103,7 +1103,7 @@
     else teardownDrawer();
   });
 
-  // Chỉ các trang danh sách mới mở ngăn; trang /t thì đi link bình thường.
+  // Chỉ các trang danh sách mới mở ngăn; trang /news thì đi link bình thường.
   if (page !== 'card') {
     document.addEventListener('click', function (event) {
       if (event.defaultPrevented || event.button !== 0) return;

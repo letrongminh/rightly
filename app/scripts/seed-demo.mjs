@@ -513,7 +513,7 @@ const counts = { sources: 0, records: 0, entities: 0, stories: 0, cards: 0, issu
 const sourceNames = new Map();
 
 const insertAll = db.transaction(() => {
-  // Bản khai nguồn: cần cho /nguon và cờ công khai D11.
+  // Bản khai nguồn: cần cho /sources và cờ công khai D11.
   for (const src of SOURCES) {
     const cfg = S[src].cfg;
     upsertSource(db, {

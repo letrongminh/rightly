@@ -8,7 +8,7 @@ import { join } from 'node:path';
  *
  * Bí mật máy chủ lấy từ env `RIGHTLY_SIGNING_SECRET` hoặc tệp
  * `~/.config/rightly/signing.env` (dòng `RIGHTLY_SIGNING_SECRET=…`). Không bao
- * giờ ghi log hay commit. Mã `r` trên link `/b/<số>?r=<mã>` ký đúng cặp
+ * giờ ghi log hay commit. Mã `r` trên link `/issues/<số>?r=<mã>` ký đúng cặp
  * (invitee_id, issue_no) và KHÔNG dùng lại giữa các số.
  *
  * Định dạng mã tự đủ để kiểm mà không cần DB:

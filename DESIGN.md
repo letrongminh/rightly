@@ -17,8 +17,8 @@ Mọi màn của app (`app/`) dùng file này. Có điều chưa ghi ở đây t
 | Thứ | Tên | Không dùng |
 |---|---|---|
 | Màn chính `/` | **Radar** | "Hôm nay", "Feed", "Trang chủ" |
-| Một số bản tin `/b/<số>` | "Số 7 · Thứ Hai 14/12/2026" | "Digest #7" |
-| Trang một tin `/t/<card>` | tiêu đề của tin | — |
+| Một số bản tin `/issues/<số>` | "Số 7 · Thứ Hai 14/12/2026" | "Digest #7" |
+| Trang một tin `/news/<card>` | tiêu đề của tin | — |
 | Logo chữ | `RIGHTLY` (viết hoa toàn bộ, `prd/00` §6.4) | "Rightly", "rightly" |
 | Phản hồi | "Đáng đọc" / "Không hợp" | "Thích", "👍" |
 | Tin đã gỡ | "Tin đã được gỡ" | "Lỗi", "Không tìm thấy" |
@@ -64,7 +64,7 @@ Hình mẫu dùng Instrument Serif, Funnel Sans, CP Mono. Hai font đầu không
 | Vai | Cỡ / dòng |
 |---|---|
 | Tiêu đề trang (Radar, công ty, chủ đề, số) | serif 40/44 (390 px: 32/36) |
-| Tiêu đề bài `/t` | serif 40/46, giữa (390 px: 30/34) |
+| Tiêu đề bài `/news` | serif 40/46, giữa (390 px: 30/34) |
 | Tiêu đề tin trong lưới | Inter Tight 18/23 (tin chính 22/27) |
 | Chữ thân, tóm tắt | Inter 15/23 (trang bài 17/28) |
 | Meta, thanh mục, nhãn | mono 12/16, viết hoa |
@@ -79,7 +79,7 @@ Hình mẫu dùng Instrument Serif, Funnel Sans, CP Mono. Hai font đầu không
 - **Giữa hai tin:** 20–24 px, có `1px solid var(--line)`.
 - **Bo góc:** **0** cho thẻ, nút, ô, chip (hình mẫu). Chỉ sheet đáy trên điện thoại và hộp thoại lớn bo 4 px.
 - **Bóng:** `--shadow` (sheet, hộp thoại), `--shadow-small` (menu). Danh sách tin không có bóng.
-- **Lưới thẻ trên Radar:** các thẻ ghép sát, chung viền 1 px `--line` (lưới kẻ ô, không khe hở). Đệm 16 px. Bản tin `/b/<số>` giữ đường kẻ giữa tin (đọc như email).
+- **Lưới thẻ trên Radar:** các thẻ ghép sát, chung viền 1 px `--line` (lưới kẻ ô, không khe hở). Đệm 16 px. Bản tin `/issues/<số>` giữ đường kẻ giữa tin (đọc như email).
 - **Đầu trang:** cao `--header-h: 56px`, dính trên cùng. Dưới 768 px có thanh mục đáy cao 60 px (+ vùng an toàn).
 
 ## 6. Thành phần
@@ -100,19 +100,19 @@ Hình mẫu dùng Instrument Serif, Funnel Sans, CP Mono. Hai font đầu không
 └──────┴───────────┴───┴───┴─────┘
 ```
 
-- Cả phần trên chân thẻ là **một** `<a href="/t/<thẻ>">` (F1), `aria-labelledby` tiêu đề; mở ngăn chi tiết khi có JS (§6.8).
+- Cả phần trên chân thẻ là **một** `<a href="/news/<thẻ>">` (F1), `aria-labelledby` tiêu đề; mở ngăn chi tiết khi có JS (§6.8).
 - **▲ Đáng đọc:** nút `data-feedback="worth"`, kèm số người chọn thật lấy từ `card_feedback`; 0 thì không in số. Khách bấm thì hiện lời mời đăng nhập. Đã chọn thì có màu cam và số cộng 1 ngay.
 - **LÀN:** chữ mono, có chấm màu làn.
 - **↗ Nguồn:** mở link gốc ở tab mới; dấu trang (Lưu); **…** là menu gồm Theo dõi (khi đã đăng nhập, thẻ có thực thể), Chia sẻ, Không hợp. Nút chỉ có biểu tượng thì có `aria-label`.
 - **Dưới 768 px:** mỗi tin một hàng. Chữ bên trái; ô hình thu thành ô vuông 72 px bên phải; tóm tắt ẩn; chân thẻ giữ nguyên.
 - Kiểu danh sách (`?xem=list`) ở màn rộng: một cột, ô hình 120 px bên phải.
-- Bản tin `/b/<số>` và Theo dõi giữ kiểu dòng cũ (đầu thẻ + tiêu đề + tóm tắt + nhận định + hàng nút), dùng token mới.
+- Bản tin `/issues/<số>` và Theo dõi giữ kiểu dòng cũ (đầu thẻ + tiêu đề + tóm tắt + nhận định + hàng nút), dùng token mới.
 
 ### 6.2. Tin chính
 
-Từ v0.5 Radar không còn tin chính. Tin chính chỉ còn ở đầu mỗi số `/b/<số>`: dùng khuôn dòng, tiêu đề 24 px, Nhận định dài tới 280 ký tự. Không có ảnh minh hoạ nếu nguồn không có ảnh được phép dùng (D11).
+Từ v0.5 Radar không còn tin chính. Tin chính chỉ còn ở đầu mỗi số `/issues/<số>`: dùng khuôn dòng, tiêu đề 24 px, Nhận định dài tới 280 ký tự. Không có ảnh minh hoạ nếu nguồn không có ảnh được phép dùng (D11).
 
-### 6.3. Trang tin `/t/<thẻ>` dạng bài, dòng nguồn, `/nguon`
+### 6.3. Trang tin `/news/<thẻ>` dạng bài, dòng nguồn, `/sources`
 
 Khối giữa rộng tối đa 680 px, theo trang bài của hình mẫu. Thứ tự trên trang:
 1. meta mono: LÀN · NGUỒN · NGÀY;
@@ -125,7 +125,7 @@ Khối giữa rộng tối đa 680 px, theo trang bài của hình mẫu. Thứ 
 8. hàng nút;
 9. **ĐỌC TIẾP**: tối đa 3 tin, ưu tiên cùng chuyện, rồi cùng công ty, rồi mới nhất. Nếu ở ngăn chi tiết thì là danh sách link.
 
-Bấm tên nguồn mở `/nguon#<nguồn>`, trang này cho biết cách lấy tin, cờ công khai (D11) và ngày cập nhật. Không có băng cảnh báo lặp lại ở đầu làn (G8).
+Bấm tên nguồn mở `/sources#<nguồn>`, trang này cho biết cách lấy tin, cờ công khai (D11) và ngày cập nhật. Không có băng cảnh báo lặp lại ở đầu làn (G8).
 
 ### 6.4. Đầu trang và thanh mục
 
@@ -153,24 +153,24 @@ Bấm tên nguồn mở `/nguon#<nguồn>`, trang này cho biết cách lấy ti
 
 ### 6.8. Đọc và thao tác
 
-- **Ngăn chi tiết:** bấm thường vào thẻ trên Radar, `/b/<số>`, `/da-luu` mở tin trong ngăn (≥ 768 px: ngăn phải rộng tối đa 560 px; < 768 px: sheet đáy cao 92dvh, bo trên `--r-lg`), nền mờ `--scrim`, nền phía sau `inert`. Thanh trên: ‹ Tin trước · Tin sau › (theo thứ tự trên trang) · Mở trang · ✕. Địa chỉ đổi sang `/t/<thẻ>` chuẩn (không mang `?r=`); Back, Esc, ✕, bấm nền đều đóng; tiêu điểm vào ngăn, bẫy Tab, đóng thì về đúng thẻ đã mở. ⌘/Ctrl/Shift/chuột giữa, không có JS, hay tải lỗi: mở trang `/t` như cũ. Nội dung lấy từ `/t/<thẻ>?manh=1` (mảnh không `<main>`, `no-store`, `noindex`); tin đã gỡ: báo trong ngăn và ẩn thẻ khỏi danh sách.
-- **Đo:** ngăn mở ≥ 5 giây khi tab đang xem mới gửi `card_open` (một lần mỗi tin mỗi lần tải trang), giống trang `/t`.
+- **Ngăn chi tiết:** bấm thường vào thẻ trên Radar, `/issues/<số>`, `/saved` mở tin trong ngăn (≥ 768 px: ngăn phải rộng tối đa 560 px; < 768 px: sheet đáy cao 92dvh, bo trên `--r-lg`), nền mờ `--scrim`, nền phía sau `inert`. Thanh trên: ‹ Tin trước · Tin sau › (theo thứ tự trên trang) · Mở trang · ✕. Địa chỉ đổi sang `/news/<thẻ>` chuẩn (không mang `?r=`); Back, Esc, ✕, bấm nền đều đóng; tiêu điểm vào ngăn, bẫy Tab, đóng thì về đúng thẻ đã mở. ⌘/Ctrl/Shift/chuột giữa, không có JS, hay tải lỗi: mở trang `/news` như cũ. Nội dung lấy từ `/news/<thẻ>?partial=1` (mảnh không `<main>`, `no-store`, `noindex`); tin đã gỡ: báo trong ngăn và ẩn thẻ khỏi danh sách.
+- **Đo:** ngăn mở ≥ 5 giây khi tab đang xem mới gửi `card_open` (một lần mỗi tin mỗi lần tải trang), giống trang `/news`.
 - **Đã đọc:** mở tin (ngăn hay trang) hoặc bấm Nguồn. Chỉ làm mờ: tiêu đề và tên `--muted`, nền thẻ `--surface-2`; không ẩn, không đổi thứ tự. Lưu trong trình duyệt (`rightly-read-v1`, 500 mã); người chọn "Không" ở banner cookie thì chỉ giữ trong tab.
-- **Lưu:** nút "Lưu" / "Đã lưu" (`aria-pressed`), toast xác nhận; danh sách trong trình duyệt (`rightly-saved-v1`, 200 mã, không gửi máy chủ); đầu trang hiện "Đã lưu N" khi có; `/da-luu?ids=` dựng phía máy chủ các tin còn công khai theo thứ tự lưu, `noindex`.
+- **Lưu:** nút "Lưu" / "Đã lưu" (`aria-pressed`), toast xác nhận; danh sách trong trình duyệt (`rightly-saved-v1`, 200 mã, không gửi máy chủ); đầu trang hiện "Đã lưu N" khi có; `/saved?ids=` dựng phía máy chủ các tin còn công khai theo thứ tự lưu, `noindex`.
 - **Khách bấm Đáng đọc / Không hợp:** nút mang `aria-disabled="true"` (không `disabled`, để còn bấm được), bấm mở lời mời nhỏ "Đăng nhập để RIGHTLY học từ lựa chọn của bạn" (Đăng nhập · Để sau), Esc đóng.
 - **Toast** một chỗ, `role=status`, trên mọi lớp; mở lời mời thì ẩn toast.
 
 ### 6.9. Theo dõi, Tìm, menu "…"
 
 - **Hàng nút:** khách: Nguồn ↗ · Lưu · Chia sẻ · Đáng đọc · Không hợp. Đã đăng nhập: Nguồn ↗ · Lưu · Theo dõi · "…" (menu nổi: Chia sẻ, Đáng đọc, Không hợp; Esc đóng, tiêu điểm về "…"). Một dòng ở 390 px.
-- **Theo dõi:** chỉ thẻ có thực thể; "Theo dõi" / "Đang theo dõi" (`aria-pressed`, nền `--good-soft`), toast "Đang theo dõi X. Tin mới gom ở mục Theo dõi". Trang `/theo-doi`: mỗi công ty một khối (tên + "N mới" + nút bỏ theo dõi), 3 tin mới nhất; rỗng thì hướng dẫn; khách thì mời đăng nhập.
-- **Tìm:** ô tìm nổi giữa màn (rộng tối đa 640 px), kết quả: tiêu đề + "công ty · làn · ngày"; < 2 ký tự: "Gõ ít nhất 2 ký tự"; không có: "Không có tin nào khớp". `/tim` cùng nội dung, dựng phía máy chủ.
+- **Theo dõi:** chỉ thẻ có thực thể; "Theo dõi" / "Đang theo dõi" (`aria-pressed`, nền `--good-soft`), toast "Đang theo dõi X. Tin mới gom ở mục Theo dõi". Trang `/following`: mỗi công ty một khối (tên + "N mới" + nút bỏ theo dõi), 3 tin mới nhất; rỗng thì hướng dẫn; khách thì mời đăng nhập.
+- **Tìm:** ô tìm nổi giữa màn (rộng tối đa 640 px), kết quả: tiêu đề + "công ty · làn · ngày"; < 2 ký tự: "Gõ ít nhất 2 ký tự"; không có: "Không có tin nào khớp". `/search` cùng nội dung, dựng phía máy chủ.
 - **Đăng nhập:** lời mời và trang Theo dõi gửi `?next=`; sau đăng nhập về đúng trang; trang tài khoản có nút "Quay lại trang đang đọc" khi có `next`.
 
 ### 6.10. Trang công ty và chủ đề
 
-- **`/cong-ty`:** lưới ô công ty, mỗi ô có ô chữ viết tắt, tên, "N TIN · MỚI NHẤT dd/mm". Sắp theo số tin trong 30 ngày, rồi theo tổng số tin. Chỉ đếm tin công khai.
-- **`/cong-ty/<mã>`:**
+- **`/companies`:** lưới ô công ty, mỗi ô có ô chữ viết tắt, tên, "N TIN · MỚI NHẤT dd/mm". Sắp theo số tin trong 30 ngày, rồi theo tổng số tin. Chỉ đếm tin công khai.
+- **`/companies/<mã>`:**
   - ô chữ viết tắt lớn, tên serif, loại thực thể, tên miền (nếu có);
   - nút Theo dõi;
   - dòng số thật: số tin, ngày tin đầu, ngày tin mới nhất;
@@ -178,7 +178,7 @@ Bấm tên nguồn mở `/nguon#<nguồn>`, trang này cho biết cách lấy ti
   - **CHỦ ĐỀ**: chip dẫn tới trang chủ đề;
   - **CÔNG TY LIÊN QUAN**: các công ty chung chủ đề;
   - lưới tin, có tab theo làn kèm số tin.
-- **`/chu-de`** và **`/chu-de/<nhãn>`:** cùng khuôn với trang công ty. Trang chủ đề có thêm **CÔNG TY HÀNG ĐẦU** trong chủ đề đó.
+- **`/topics`** và **`/topics/<nhãn>`:** cùng khuôn với trang công ty. Trang chủ đề có thêm **CÔNG TY HÀNG ĐẦU** trong chủ đề đó.
 - Mã lạ, hay không có tin công khai: 404.
 - Không viết văn giới thiệu khi chưa có nguồn; phần giới thiệu chỉ là số thật.
 
@@ -195,8 +195,8 @@ Một dòng sau tin chính: "Khai sản phẩm của bạn để Radar nói rõ 
 | Màn | Rỗng | Lỗi | Khác |
 |---|---|---|---|
 | Radar | "Chưa có tin mới hôm nay. Số gần nhất: …" + link | Nguồn lỗi không hiện cho người đọc | Làn chưa có nguồn: một dòng chữ, không khung rỗng |
-| `/t/<card>` | — | 404 | Gỡ: 410 "Tin đã được gỡ" + link về Radar |
-| `/b/<số>` | không có số rỗng | Số chưa chốt: 404 | Tin bị Gỡ: "1 tin đã được gỡ" |
+| `/news/<card>` | — | 404 | Gỡ: 410 "Tin đã được gỡ" + link về Radar |
+| `/issues/<số>` | không có số rỗng | Số chưa chốt: 404 | Tin bị Gỡ: "1 tin đã được gỡ" |
 
 Trang dựng phía máy chủ (SSR), không skeleton.
 

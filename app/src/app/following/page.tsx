@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/theo-doi` (DESIGN.md §6.9, CPO 06/12/2026): các công ty người đọc bấm "Theo dõi",
+ * `/following` (DESIGN.md §6.9, CPO 06/12/2026): các công ty người đọc bấm "Theo dõi",
  * mỗi công ty 3 tin mới nhất còn công khai, đếm tin mới từ lần mở trước. Báo chỉ trong app.
  * Mở trang này là đã xem: cập nhật `watch_seen` sau khi đếm.
  */
@@ -28,7 +28,7 @@ export default async function WatchPage() {
         </div>
         <div className="empty">
           <p>Đăng nhập để theo dõi công ty: tin mới về công ty đó sẽ gom ở đây.</p>
-          <a href="/dang-nhap?next=/theo-doi">Đăng nhập →</a>
+          <a href="/login?next=/following">Đăng nhập →</a>
         </div>
       </main>
     );

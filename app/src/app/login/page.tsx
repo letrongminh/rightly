@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/dang-nhap` — tài khoản người đọc. Google OAuth là B2b; bản demo có mật khẩu
+ * `/login` — tài khoản người đọc. Google OAuth là B2b; bản demo có mật khẩu
  * cho vào bằng tài khoản demo (CPO 05/12/2026).
  */
 export default async function LoginPage({
@@ -41,7 +41,7 @@ export default async function LoginPage({
             Bạn đang đăng nhập là <strong>{name}</strong>. Bấm “Đáng đọc” hay “Không hợp” trên từng tin để
             Radar biết tin nào hợp với bạn.
           </p>
-          <form method="post" action="/api/dang-xuat">
+          <form method="post" action="/api/logout">
             <button className="btn" type="submit">
               Đăng xuất
             </button>
@@ -51,7 +51,7 @@ export default async function LoginPage({
             Xoá ngay tài khoản và mọi dữ liệu gắn với nó: phiên đăng nhập, phản hồi, tin đã lưu, công ty đang theo dõi, hồ sơ, lượt đọc.
             Không khôi phục được.
           </p>
-          <form method="post" action="/api/xoa-tai-khoan" data-confirm="Xoá tài khoản và mọi dữ liệu? Không khôi phục được.">
+          <form method="post" action="/api/delete-account" data-confirm="Xoá tài khoản và mọi dữ liệu? Không khôi phục được.">
             <button className="btn" type="submit">
               Xoá tài khoản và dữ liệu
             </button>
@@ -72,7 +72,7 @@ export default async function LoginPage({
         {demoLoginEnabled() ? (
           <>
             <p>Bản demo: vào bằng tài khoản demo để dùng Radar như người đọc có tài khoản.</p>
-            <form method="post" action="/api/dang-nhap/demo">
+            <form method="post" action="/api/login/demo">
               <input type="hidden" name="next" value={next} />
               <button className="btn primary" type="submit">
                 Vào bằng tài khoản demo

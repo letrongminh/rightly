@@ -74,7 +74,7 @@ test('CardView có tên thực thể; trang tin có ô chữ viết tắt + tên
   assert.equal(snapshot.visible[0]?.entityName, 'APIZ');
   const html = await handleCardRequest(db, 'http://localhost/t/9', '9').text();
   assert.match(html, /class="avatar av-\d" aria-hidden="true">AP</);
-  assert.match(html, /<a class="entity" href="\/cong-ty\/ent-9">APIZ<\/a>/);
+  assert.match(html, /<a class="entity" href="\/companies\/ent-9">APIZ<\/a>/);
   assert.match(html, /<h1 id="card-title">APIZ ra mắt khoá API<\/h1>/);
 });
 
@@ -98,10 +98,10 @@ test('recentClosedIssues: chỉ số đã chốt, mới trước, có giới h�
 
 /* ---------- V1b: ngăn chi tiết, Lưu (DESIGN.md §6.8) ---------- */
 
-test('mảnh ngăn chi tiết (?manh=1): không <main>, không khung trang, no-store + noindex, có nút Lưu', async (t) => {
+test('mảnh ngăn chi tiết (?partial=1): không <main>, không khung trang, no-store + noindex, có nút Lưu', async (t) => {
   const { db } = createTempDb(t);
   seed(db);
-  const response = handleCardRequest(db, 'http://localhost/t/9?manh=1', '9');
+  const response = handleCardRequest(db, 'http://localhost/t/9?partial=1', '9');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.equal(response.headers.get('x-robots-tag'), 'noindex');
@@ -118,17 +118,17 @@ test('mảnh ngăn chi tiết: tin đã gỡ 410, không có 404, đều là m�
   const { db } = createTempDb(t);
   seed(db);
   db.prepare(`UPDATE card SET status = 'removed', removed_at = ? WHERE id = 9`).run(AT);
-  const gone = handleCardRequest(db, 'http://localhost/t/9?manh=1', '9');
+  const gone = handleCardRequest(db, 'http://localhost/t/9?partial=1', '9');
   assert.equal(gone.status, 410);
   const goneHtml = await gone.text();
   assert.match(goneHtml, /data-gone="1"/);
   assert.doesNotMatch(goneHtml, /<html/);
-  const missing = handleCardRequest(db, 'http://localhost/t/999?manh=1', '999');
+  const missing = handleCardRequest(db, 'http://localhost/t/999?partial=1', '999');
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /data-gone="1"/);
 });
 
-test('trang /t đầy đủ vẫn như cũ: có <main data-page="card">, cache công khai khi không ký', async (t) => {
+test('trang /news đầy đủ vẫn như cũ: có <main data-page="card">, cache công khai khi không ký', async (t) => {
   const { db } = createTempDb(t);
   seed(db);
   const response = handleCardRequest(db, 'http://localhost/t/9', '9');

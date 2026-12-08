@@ -274,7 +274,7 @@ test('trang tin: nguồn không công khai thì khách chưa đăng nhập nhậ
   assert.equal(demo.status, 200);
 });
 
-test('/b/<số>: số chưa chốt không tồn tại (404), số đã chốt đọc được; đếm tin đã gỡ', (t) => {
+test('/issues/<số>: số chưa chốt không tồn tại (404), số đã chốt đọc được; đếm tin đã gỡ', (t) => {
   const { db } = createTempDb(t);
   seedSourceWithFlags(db, 'ph', { publicDisplay: true, publicIndex: true });
   seedCard(db, { id: 1, storyId: 's-issue' });

@@ -8,7 +8,7 @@ import { shareRefForReader } from '../../readers/share.ts';
 
 /**
  * Khung dùng chung của app đọc (DESIGN v0.5 §6.4): đầu trang + thanh mục, thanh mục đáy,
- * chân trang, banner cookie (D8). HTML lấy từ `reader/chrome.ts` (chung với route handler `/t`);
+ * chân trang, banner cookie (D8). HTML lấy từ `reader/chrome.ts` (chung với route handler `/news`);
  * `display: contents` để `<header>` vẫn dính đầu trang như con trực tiếp của `<body>`.
  */
 

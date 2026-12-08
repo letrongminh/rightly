@@ -29,13 +29,13 @@ function badOrigin(): Response {
   });
 }
 
-/** Nhận `12`, `/t/12`, `https://…/t/12?ref=abc`; trả null khi không đọc được. */
+/** Nhận `12`, `/news/12`, `https://…/news/12?ref=abc`; trả null khi không đọc được. */
 export function parseCardRef(raw: string): number | null {
   const text = raw.trim();
   if (text.length === 0) return null;
   const direct = /^(\d{1,12})$/.exec(text);
   if (direct) return Number(direct[1]);
-  const link = /(?:^|\/)t\/(\d{1,12})(?:$|[/?#\s])/.exec(text);
+  const link = /(?:^|\/)news\/(\d{1,12})(?:$|[/?#\s])/.exec(text);
   return link ? Number(link[1]) : null;
 }
 
@@ -68,7 +68,7 @@ async function cardsAction(db: Db, request: Request, now: Date): Promise<Respons
   const action = String(form.get('action') ?? 'remove');
   const cardId = parseCardRef(String(form.get('card') ?? ''));
   if (cardId === null) {
-    return backError('Không đọc được mã tin. Nhập số hoặc dán link /t/<id>.');
+    return backError('Không đọc được mã tin. Nhập số hoặc dán link /news/<id>.');
   }
 
   try {

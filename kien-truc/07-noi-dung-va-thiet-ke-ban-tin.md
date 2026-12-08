@@ -17,7 +17,7 @@ Lời CPO: *"Bỏ qua cái gọi là gửi để duyệt đi. Hãy đi theo chi�
 ### 0.1. Nguyên tắc
 
 1. **Không có người trong vòng nội dung.** Không duyệt trước, không tin "Đã đăng N tin" kèm nút Gỡ cho CPO mỗi sáng. Chọn, viết, kiểm, đăng, gỡ, tối ưu đều do agent.
-2. **Người đọc luôn thấy lớp AI trước.** Mỗi tin công khai có Tóm tắt và Nhận định do LLM viết, đã qua kiểm. **Chữ mẫu không bao giờ là chữ chính.** Dữ kiện dựng từ mẫu chỉ còn là khối "Dữ kiện từ nguồn" thu gọn dưới tin trên `/t/<thẻ>`.
+2. **Người đọc luôn thấy lớp AI trước.** Mỗi tin công khai có Tóm tắt và Nhận định do LLM viết, đã qua kiểm. **Chữ mẫu không bao giờ là chữ chính.** Dữ kiện dựng từ mẫu chỉ còn là khối "Dữ kiện từ nguồn" thu gọn dưới tin trên `/news/<thẻ>`.
 3. **Tin chưa có lớp AI đạt kiểm thì chưa đăng**, không đăng bằng chữ mẫu. Agent viết lại; không được thì để lần chạy sau.
 4. **Kiến trúc theo vai, không theo model.** Mỗi vai agent là một hợp đồng (đầu vào, đầu ra có kiểu, bộ kiểm, bộ đo). Đổi model hay nhà cung cấp là đổi cấu hình và chạy lại bộ đo, không đổi code.
 5. **Người chỉ giữ những gì luật bắt buộc** (`prd/06` §3): bật pháp lý và lịch cho nguồn (#3, #8), bật cờ công khai theo nguồn (D11), DSAR. Còn lại agent làm, mọi hành động có nhật ký và đảo ngược được.
@@ -173,7 +173,7 @@ Vai Chọn (S5a) giữ nguyên tên kỹ thuật `select`. `agent_action.role` d
 | G6 | Người đứng ở đâu trong dây chuyền | **Tự động hoàn toàn, đăng ngay.** Không có hàng chờ duyệt, không có cửa sổ phủ quyết. Lớp chặn trước khi đăng là bộ kiểm tự động (§5). Sau khi đăng: CPO nhận tin Telegram kèm nút Gỡ, mọi lần Gỡ và phản hồi thành dữ liệu tối ưu (§7) |
 | G7 | Đầu trang (mặc định Claude chọn, CPO đổi được) | Logo chữ `RIGHTLY`; tên màn là "Radar" (G9), nên đầu trang không lặp "Radar". Không đặt tagline trên app (`prd/00` §6.1: app dùng product line + tên tầng). Ẩn chip "Prototype" ở bản công khai |
 | G9 | Tên màn chính | **"Radar" thay "Hôm nay"** (CPO, 05/12/2026: "hay và thú vị hơn"). Trùng tên tầng 01 của brand (`prd/00` §4), đúng vai: màn này là Radar. Đường dẫn `/` giữ nguyên. Chữ "hôm nay" chỉ còn trong câu văn chỉ ngày |
-| G8 | Nguồn gốc tin (mặc định Claude chọn) | Mỗi tin **một** dòng nguồn (tên nguồn · ngày · link), bấm mở trang `/nguon` liệt kê nguồn, cách lấy, cờ D11. Bỏ băng cảnh báo lặp ở đầu mỗi làn |
+| G8 | Nguồn gốc tin (mặc định Claude chọn) | Mỗi tin **một** dòng nguồn (tên nguồn · ngày · link), bấm mở trang `/sources` liệt kê nguồn, cách lấy, cờ D11. Bỏ băng cảnh báo lặp ở đầu mỗi làn |
 
 **G6 đổi các quyết định trước (CPO chủ động đổi, ghi lại để không ai làm theo bản cũ):**
 - bản ghi nhớ `docs/memos/ban-tin-chu-y-truoc.md` (đã xoá 08/12/2026) mục 4 ("tự đăng chỉ bật lại khi bộ đo đạt ngưỡng") và `06` D3 ("lớp bảo vệ: chỉ thẻ CPO duyệt mới lên");
@@ -328,15 +328,15 @@ Bộ kiểm đối chiếu từng tham chiếu với đúng bản ghi và đúng
 ### 6.1. Radar `/`
 
 - Màn đầu 390 px: đầu trang (G7) → **tin chính** (§3.1) → 2–3 tin kế. Bộ lọc làn và Chủ đề xuống dưới các tin của số hôm nay (G1).
-- Tin dạng **danh sách có đường kẻ**, không xếp chồng thẻ có bóng. Mỗi tin là `<article>` có tiêu đề là `<a href="/t/<card>">` (sửa F1: thẻ hiện là `role=button`). Link nguồn là link thứ hai, mở tab mới.
+- Tin dạng **danh sách có đường kẻ**, không xếp chồng thẻ có bóng. Mỗi tin là `<article>` có tiêu đề là `<a href="/news/<card>">` (sửa F1: thẻ hiện là `role=button`). Link nguồn là link thứ hai, mở tab mới.
 - Bỏ: nhãn "Mới" trên mọi tin, chip "+0", băng nguồn gốc lặp (G8), chip "Prototype" (G7).
 - Làn chưa có nguồn ("Nỗi đau đang lên"): một dòng "Chưa có nguồn cho làn này", không hiện khung rỗng.
 
-### 6.2. Trang tin `/t/<card>`
+### 6.2. Trang tin `/news/<card>`
 
 Khuôn §3.1 đầy đủ (không cắt tiêu đề) + trích nguyên văn ngắn từ nguồn nếu cờ D11 cho phép + "Tin cùng chuyện" (theo `story_id`) + nút Chia sẻ. Thẻ bị Gỡ: 410, "Tin đã được gỡ" kèm link về Radar.
 
-### 6.3. Bản tin `/b/<số>`
+### 6.3. Bản tin `/issues/<số>`
 
 ```
 RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
@@ -351,8 +351,8 @@ RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 ### 6.4. Gửi số (tự động, G6)
 
 - Người được mời bấm link `t.me/<bot>?start=<mã mời>` (CPO gửi một lần). Bot ghi `chat_id` cho `invitee` đó.
-- Sau lô cuối buổi sáng, worker tự chốt số rồi **bot nhắn riêng từng người** link ký `/b/<số>?r=<mã>`. Đây là cách giữ phép đo theo người (D9) mà không cần CPO gửi tay. Người chưa bấm `/start` thì `worker issue send` in link để CPO gửi qua kênh khác.
-- Mã `r` ký theo **(người, số)**, không dùng lại giữa các số. Trang `/b/` gửi `Referrer-Policy: no-referrer` để mã không lộ khi bấm sang nguồn. Mỗi lần gửi thành công ghi `delivered_at` theo người và theo số.
+- Sau lô cuối buổi sáng, worker tự chốt số rồi **bot nhắn riêng từng người** link ký `/issues/<số>?r=<mã>`. Đây là cách giữ phép đo theo người (D9) mà không cần CPO gửi tay. Người chưa bấm `/start` thì `worker issue send` in link để CPO gửi qua kênh khác.
+- Mã `r` ký theo **(người, số)**, không dùng lại giữa các số. Trang `/issues/` gửi `Referrer-Policy: no-referrer` để mã không lộ khi bấm sang nguồn. Mỗi lần gửi thành công ghi `delivered_at` theo người và theo số.
 - Đếm "mở" chỉ khi beacon báo trang hiện thật (tab đang xem, ≥ 5 giây). Lượt chạm thô ghi riêng một cột. Link bị chuyển tiếp vào nhóm thì nhiều người mở cùng một mã: báo số trình duyệt khác nhau theo mã để thấy.
 - Giờ gửi và nhịp do CPO chốt (`06` §8). Số không có tin nào thì không chốt, không gửi.
 
@@ -370,8 +370,8 @@ RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 | Màn | Đang tải | Rỗng | Lỗi | Khác |
 |---|---|---|---|---|
 | Radar | SSR, không skeleton | "Chưa có tin mới hôm nay. Số gần nhất: …" + link | Nguồn lỗi: không hiện cho người đọc; CPO nhận Telegram | Làn không nguồn: một dòng |
-| `/t/<card>` | SSR | — | 404 | Gỡ: 410 |
-| `/b/<số>` | SSR | Không có số rỗng | Số chưa chốt: 404 | Tin bị Gỡ: "1 tin đã được gỡ" |
+| `/news/<card>` | SSR | — | 404 | Gỡ: 410 |
+| `/issues/<số>` | SSR | Không có số rỗng | Số chưa chốt: 404 | Tin bị Gỡ: "1 tin đã được gỡ" |
 | Hồ sơ | — | Chưa khai: một dòng mời khai sau tin chính, không chặn đọc | Lưu lỗi: giữ chữ đã nhập, báo lỗi | — |
 | Cookie (D8) | — | — | — | Banner một dòng ở đáy, không che tin chính |
 
@@ -379,7 +379,7 @@ RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 
 | Bước | Thấy | Cần cảm thấy |
 |---|---|---|
-| 1. Mở `/t/<card>?s=` | Tin đầy đủ, nguồn rõ | "Tin này có thật, viết gọn" |
+| 1. Mở `/news/<card>?s=` | Tin đầy đủ, nguồn rõ | "Tin này có thật, viết gọn" |
 | 2. Cuộn | Tin cùng chuyện, 3 tin chính của hôm nay | "Còn nhiều thứ như vậy" |
 | 3. Bấm "Nhận mỗi sáng" | Đăng nhập Google, hồ sơ 3 ô (sản phẩm, đối thủ, nhóm khách), bỏ qua được | Không bị ép (F4: hiện đòi đăng nhập trước) |
 | 4. Số sau | Nhận định có câu nối với sản phẩm của họ | "Cái này viết cho mình" |
@@ -406,7 +406,7 @@ RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 | F4 | Đăng ký nhận digest đòi đăng nhập trước | §6.7 bước 3; đọc không cần đăng nhập (D3) |
 | F5 | Thứ bậc ngược (thực thể đậm, sự kiện 13 px) | §6.5 |
 | F6 | Chữ 15/13/11 px, dòng ~85ch | §6.5 |
-| F7 | Băng nguồn gốc lặp, không có bảng nguồn | G8, trang `/nguon` |
+| F7 | Băng nguồn gốc lặp, không có bảng nguồn | G8, trang `/sources` |
 | F8 | Gợi ý theo dõi không liên quan, ba nút tắt tiếng đồng nghĩa | Ngoài B (Theo dõi hoãn) |
 | F9 | Chip "Prototype" ở đầu trang công khai | G7 |
 | F10 | Không có dòng thương hiệu | G7 |
@@ -422,7 +422,7 @@ RIGHTLY Radar — Số 7 · Thứ Hai 14/12/2026
 - **B1d1 (mới, 07/12):** bộ viết `compose` trọn một đường, template, khuôn ra có tham chiếu, kiểm khuôn/độ dài/giọng/link/ngôn ngữ, tuổi tin, ngân sách token chung. Sửa tách câu `voiceLint`, `{observed_vn}`, định dạng số `renderParts` thuộc B1b (phiên duy nhất sửa `pipeline.mjs`).
 - **B1d2 (mới, 08/12):** kiểm số (cả số bằng chữ), tên, phủ định, gán nhầm bản ghi, thời gian, mức chắc chắn, trích dẫn; lượt kiểm chéo §5.1; `compose-bench`. **Bật đường LLM trước số thử 09/12: chữ LLM từ số đầu** (CPO, 05/12/2026).
 - **B1c:** issue tự chốt sau lô cuối; bot DM link ký.
-- **B2a:** §6.1–6.3, 6.5, 6.6, `DESIGN.md`, `/nguon`.
+- **B2a:** §6.1–6.3, 6.5, 6.6, `DESIGN.md`, `/sources`.
 - **B2b:** trang duyệt bỏ; còn trang "Đã đăng" (Gỡ, đổi tin chính), số liệu, màn chấm RAD-056.
 - **B4:** câu nối cá nhân §3.3 thay khối "Liên quan tới bạn", sinh trước lúc `compose`.
 - **B6:** thay `select-bench --labels` bằng `worker content-report` (§7) cộng nhãn Gỡ và phản hồi.
@@ -494,4 +494,4 @@ Hồ sơ sản phẩm của AlphaSignal ở [`research/R10`](../research/R10-alp
 ### 12.4. Phần còn lại
 
 - **Takeaways có kiểm trên trang tin.** Cần một trường ra mới, kiểm từng dòng, và cột mới trong `card`. Làm thành Story riêng, không gộp vào S6.
-- **Tiêu đề số là luận điểm và câu mở theo mẫu hình.** Làm cùng E10-S5, vì cần chỗ hiện trên `/b/<số>` và có thể cần cột `issue.title_vi`.
+- **Tiêu đề số là luận điểm và câu mở theo mẫu hình.** Làm cùng E10-S5, vì cần chỗ hiện trên `/issues/<số>` và có thể cần cột `issue.title_vi`.

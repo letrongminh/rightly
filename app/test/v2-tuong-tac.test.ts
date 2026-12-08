@@ -116,11 +116,11 @@ function signedIn(db: Db): { readerId: string; cookie: string } {
 }
 
 test('safeNext: chỉ đường dẫn nội bộ của trang đọc, bỏ ?r=, chặn open redirect', () => {
-  assert.equal(safeNext('/t/12'), '/t/12');
-  assert.equal(safeNext('/b/3?r=abc&x=1'), '/b/3?x=1');
-  assert.equal(safeNext('/da-luu'), '/da-luu');
-  assert.equal(safeNext('/tim?q=apiz'), '/tim?q=apiz');
-  for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', 'javascript:alert(1)', '/api/xoa-tai-khoan', '/t/abc', '', null, '/t\n/1']) {
+  assert.equal(safeNext('/news/12'), '/news/12');
+  assert.equal(safeNext('/issues/3?r=abc&x=1'), '/issues/3?x=1');
+  assert.equal(safeNext('/saved'), '/saved');
+  assert.equal(safeNext('/search?q=apiz'), '/search?q=apiz');
+  for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', 'javascript:alert(1)', '/api/delete-account', '/news/abc', '', null, '/t\n/1']) {
     assert.equal(safeNext(bad), '/', String(bad));
   }
 });
@@ -168,7 +168,7 @@ test('Tìm: tên công ty và toàn văn; không trả tin đã gỡ hay nguồn
   assert.deepEqual(searchVisible(db, snapshot, 'agent').map((card) => card.id), [2]);
   assert.deepEqual(searchVisible(db, snapshot, 'Ẩn Corp'), []);
   assert.deepEqual(searchVisible(db, snapshot, 'a'), []);
-  const response = handleSearch(db, request('/api/tim?q=APIZ'));
+  const response = handleSearch(db, request('/api/search?q=APIZ'));
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const body = (await response.json()) as { results: Array<{ id: number; entity: string }> };
   assert.deepEqual(body.results.map((item) => item.id), [1]);
@@ -178,20 +178,20 @@ test('Tìm: tên công ty và toàn văn; không trả tin đã gỡ hay nguồn
 test('API Lưu / Theo dõi: khách 401, khác nguồn 403, đã đăng nhập ghi được; trạng thái trả saved + watching', async (t) => {
   const { db } = createTempDb(t);
   seedAll(db);
-  assert.equal((await handleSavedPost(db, request('/api/luu', { card_id: 1, on: true }), NOW)).status, 401);
-  assert.equal((await handleWatchPost(db, request('/api/theo-doi', { entity_id: 'e-apiz', on: true }), NOW)).status, 401);
+  assert.equal((await handleSavedPost(db, request('/api/save', { card_id: 1, on: true }), NOW)).status, 401);
+  assert.equal((await handleWatchPost(db, request('/api/follow', { entity_id: 'e-apiz', on: true }), NOW)).status, 401);
   const { cookie } = signedIn(db);
   const cross = { cookie, origin: 'https://evil.example' };
-  assert.equal((await handleSavedPost(db, request('/api/luu', { card_id: 1, on: true }, cross), NOW)).status, 403);
-  assert.equal((await handleWatchPost(db, request('/api/theo-doi', { entity_id: 'e-apiz', on: true }, cross), NOW)).status, 403);
-  const saved = await handleSavedPost(db, request('/api/luu', { card_id: 1, on: true }, { cookie }), NOW);
+  assert.equal((await handleSavedPost(db, request('/api/save', { card_id: 1, on: true }, cross), NOW)).status, 403);
+  assert.equal((await handleWatchPost(db, request('/api/follow', { entity_id: 'e-apiz', on: true }, cross), NOW)).status, 403);
+  const saved = await handleSavedPost(db, request('/api/save', { card_id: 1, on: true }, { cookie }), NOW);
   assert.deepEqual(((await saved.json()) as { saved: string[] }).saved, ['1']);
-  const merged = await handleSavedPost(db, request('/api/luu', { merge: [2, 'x', 999] }, { cookie }), NOW);
+  const merged = await handleSavedPost(db, request('/api/save', { merge: [2, 'x', 999] }, { cookie }), NOW);
   assert.equal(((await merged.json()) as { added: number }).added, 1);
-  assert.equal((await handleSavedPost(db, request('/api/luu', { card_id: 1 }, { cookie }), NOW)).status, 400);
-  const watched = await handleWatchPost(db, request('/api/theo-doi', { entity_id: 'e-apiz', on: true }, { cookie }), NOW);
+  assert.equal((await handleSavedPost(db, request('/api/save', { card_id: 1 }, { cookie }), NOW)).status, 400);
+  const watched = await handleWatchPost(db, request('/api/follow', { entity_id: 'e-apiz', on: true }, { cookie }), NOW);
   assert.deepEqual(((await watched.json()) as { watching: string[] }).watching, ['e-apiz']);
-  const state = (await handleFeedbackState(db, request('/api/phan-hoi', undefined, { cookie }), NOW).json()) as {
+  const state = (await handleFeedbackState(db, request('/api/feedback', undefined, { cookie }), NOW).json()) as {
     saved: string[];
     watching: string[];
   };

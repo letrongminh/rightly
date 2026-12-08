@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Công ty' };
 
-/** `/cong-ty` (DESIGN v0.5 §6.10): mọi công ty có tin công khai, nhiều tin trong 30 ngày trước. */
+/** `/companies` (DESIGN v0.5 §6.10): mọi công ty có tin công khai, nhiều tin trong 30 ngày trước. */
 export default function CompaniesPage() {
   const db = getDb();
   const companies = companyIndex(loadSnapshot(db).visible, new Date());

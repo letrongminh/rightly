@@ -16,19 +16,19 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface IssuePageProps {
-  params: Promise<{ so: string }>;
+  params: Promise<{ number: string }>;
 }
 
 export async function generateMetadata({ params }: IssuePageProps): Promise<Metadata> {
-  const { so } = await params;
+  const { number: so } = await params;
   const issueNo = Number(so);
   if (!Number.isInteger(issueNo) || issueNo <= 0) return { title: 'Số không tồn tại' };
   return { title: `Số ${issueNo}` };
 }
 
-/** `/b/<số>` — chỉ tồn tại từ lúc số chốt; chưa chốt/không có → 404 (kien-truc/06 §7). */
+/** `/issues/<số>` — chỉ tồn tại từ lúc số chốt; chưa chốt/không có → 404 (kien-truc/06 §7). */
 export default async function IssuePage({ params }: IssuePageProps) {
-  const { so } = await params;
+  const { number: so } = await params;
   const issueNo = Number(so);
   const db = getDb();
   const issue = getClosedIssue(db, issueNo);
@@ -87,7 +87,7 @@ export default async function IssuePage({ params }: IssuePageProps) {
           className="act"
           type="button"
           data-share
-          data-share-url={`/b/${issueNo}`}
+          data-share-url={`/issues/${issueNo}`}
           data-share-title={`RIGHTLY Radar — Số ${issueNo}`}
         >
           Chia sẻ số này

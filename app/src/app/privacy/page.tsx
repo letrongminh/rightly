@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: 'RIGHTLY giữ dữ liệu đọc trong bao lâu và dùng cookie nào.',
 };
 
-/** `/chinh-sach` — bản nháp, câu chữ chờ CPO duyệt (kien-truc/06 §4). */
+/** `/privacy` — bản nháp, câu chữ chờ CPO duyệt (kien-truc/06 §4). */
 export default function PrivacyPage() {
   return (
     <main className="wrap" data-page="privacy">

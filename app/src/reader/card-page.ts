@@ -8,7 +8,7 @@ import { REF_PATTERN } from './beacon.ts';
 import { subscribeFormHtml } from './subscribe-form.ts';
 
 /**
- * Trang `/t/<card>`. Dựng bằng route handler để trả đúng HTTP 410 cho thẻ đã
+ * Trang `/news/<card>`. Dựng bằng route handler để trả đúng HTTP 410 cho thẻ đã
  * Gỡ — `notFound()` của Next chỉ trả 404. Phần HTML dùng CHUNG bộ kiểu
  * `/rightly.css` và script `/rightly-ui.js` với các trang App Router.
  */
@@ -53,13 +53,13 @@ ${cookieBannerHtml()}
 
 function metaHtml(card: CardView): string {
   const lane = laneClass(card.lane);
-  return `<p class="meta"><span class="dot ${lane}" aria-hidden="true"></span><a href="/?lane=${encodeURIComponent(card.lane ?? '')}">${escapeHtml(laneLabel(card.lane))}</a><span class="sep">·</span><a href="/nguon#${encodeURIComponent(card.sourceId ?? '')}">${escapeHtml(card.sourceName)}</a><span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>`;
+  return `<p class="meta"><span class="dot ${lane}" aria-hidden="true"></span><a href="/?lane=${encodeURIComponent(card.lane ?? '')}">${escapeHtml(laneLabel(card.lane))}</a><span class="sep">·</span><a href="/sources#${encodeURIComponent(card.sourceId ?? '')}">${escapeHtml(card.sourceName)}</a><span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></p>`;
 }
 
 /** Hàng thực thể dưới tiêu đề: ô chữ viết tắt + tên (link tới trang công ty) + Theo dõi (DESIGN v0.5 §6.3). */
 function entityRowHtml(card: CardView): string {
   if (!card.entityName) return '';
-  return `<div class="card-head entity-row"><span class="avatar av-${avatarTone(card.entity_id)}" aria-hidden="true">${escapeHtml(entityInitials(card.entityName))}</span><div class="card-id"><a class="entity" href="/cong-ty/${encodeURIComponent(card.entity_id)}">${escapeHtml(card.entityName)}</a><span class="entity-sub">Xem mọi tin về công ty này</span></div><button class="act watch-btn signin-only" type="button" data-watch data-entity-id="${escapeHtml(card.entity_id)}" data-entity-name="${escapeHtml(card.entityName)}" aria-pressed="false">Theo dõi</button></div>`;
+  return `<div class="card-head entity-row"><span class="avatar av-${avatarTone(card.entity_id)}" aria-hidden="true">${escapeHtml(entityInitials(card.entityName))}</span><div class="card-id"><a class="entity" href="/companies/${encodeURIComponent(card.entity_id)}">${escapeHtml(card.entityName)}</a><span class="entity-sub">Xem mọi tin về công ty này</span></div><button class="act watch-btn signin-only" type="button" data-watch data-entity-id="${escapeHtml(card.entity_id)}" data-entity-name="${escapeHtml(card.entityName)}" aria-pressed="false">Theo dõi</button></div>`;
 }
 
 function actionsHtml(card: CardView): string {
@@ -69,7 +69,7 @@ function actionsHtml(card: CardView): string {
   return `<div class="actions">
   ${source}
   <button class="act" type="button" data-save data-card-id="${card.id}" aria-pressed="false">Lưu</button>
-  <button class="act" type="button" data-share data-share-url="/t/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
+  <button class="act" type="button" data-share data-share-url="/news/${card.id}" data-share-title="${escapeHtml(card.headline_vi ?? '')}">Chia sẻ</button>
   <button class="act" type="button" aria-disabled="true" data-feedback="worth" data-card-id="${card.id}" aria-pressed="false">▲ Đáng đọc</button>
   <button class="act" type="button" aria-disabled="true" data-feedback="not_fit" data-card-id="${card.id}" aria-pressed="false">Không hợp</button>
 </div>`;
@@ -97,7 +97,7 @@ function nextReadsHtml(cards: CardView[]): string {
   const items = cards
     .map(
       (card) => `<li>
-  <a class="next-read" href="/t/${card.id}" data-open-card="${card.id}">
+  <a class="next-read" href="/news/${card.id}" data-open-card="${card.id}">
     <span class="tile-meta"><span class="dot ${laneClass(card.lane)}" aria-hidden="true"></span>${escapeHtml(laneLabel(card.lane))}<span class="sep">·</span>${escapeHtml(card.sourceName)}<span class="sep">·</span><time datetime="${escapeHtml(isoOrEmpty(card.sourceDate))}">${escapeHtml(formatDate(card.sourceDate))}</time></span>
     <span class="next-title">${escapeHtml(card.headline_vi ?? 'Không có tiêu đề')}</span>
     ${card.entityName ? `<span class="next-entity">${escapeHtml(card.entityName)}</span>` : ''}
@@ -116,7 +116,7 @@ interface DetailInput {
   subscribeRef: string | null;
 }
 
-/** Phần thân một tin dạng bài, dùng chung cho trang `/t` và ngăn chi tiết (`?manh=1`). */
+/** Phần thân một tin dạng bài, dùng chung cho trang `/news` và ngăn chi tiết (`?partial=1`). */
 function detailArticle(input: DetailInput, titleId: string): string {
   const { card } = input;
   const body = card.body_vi ? `<p class="summary dek">${escapeHtml(card.body_vi)}</p>` : '';
@@ -193,7 +193,7 @@ export interface CardRequestOptions {
 }
 
 /**
- * GET `/t/<card>`:
+ * GET `/news/<card>`:
  *  - không có / không phải số → 404;
  *  - `status='removed'` → 410;
  *  - nguồn không bật `publicDisplay` (D11) → 404 với khách chưa đăng nhập;
@@ -208,7 +208,7 @@ export function handleCardRequest(
   const url = new URL(requestUrl);
   const signed = url.searchParams.get('r') !== null;
   // Mảnh cho ngăn chi tiết: không cache (Biên tập có thể Gỡ bất cứ lúc nào), không index.
-  const partial = url.searchParams.get('manh') === '1';
+  const partial = url.searchParams.get('partial') === '1';
   const security: Record<string, string> = partial
     ? { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' }
     : signed

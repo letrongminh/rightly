@@ -26,7 +26,7 @@ function readParam(value: string | string[] | undefined): string | null {
 function radarHref(current: Record<string, string | null>, change: Record<string, string | null>): string {
   const merged = { ...current, ...change };
   const params = new URLSearchParams();
-  for (const key of ['sap', 'lane', 'topic', 'xem', 'trang']) {
+  for (const key of ['sort', 'lane', 'topic', 'view', 'page']) {
     const value = merged[key];
     if (value) params.set(key, value);
   }
@@ -47,17 +47,17 @@ export default async function RadarPage({
   const lane = readParam(query.lane);
   const activeLane = lane && (LANE_ORDER as readonly string[]).includes(lane) ? lane : null;
   const activeTopic = readParam(query.topic);
-  const sort = readParam(query.sap) === 'dang-doc' ? 'dang-doc' : null;
-  const list = readParam(query.xem) === 'list';
+  const sort = readParam(query.sort) === 'worth' ? 'worth' : null;
+  const list = readParam(query.view) === 'list';
   const refParam = readParam(query.ref);
   const subscribeRef = refParam && /^[A-Za-z0-9_-]{4,32}$/.test(refParam) ? refParam : null;
-  const pageNo = Math.max(1, Math.min(1000, Number.parseInt(readParam(query.trang) ?? '1', 10) || 1));
+  const pageNo = Math.max(1, Math.min(1000, Number.parseInt(readParam(query.page) ?? '1', 10) || 1));
   const current = {
-    sap: sort,
+    sort: sort,
     lane: activeLane,
     topic: activeTopic,
-    xem: list ? 'list' : null,
-    trang: null,
+    view: list ? 'list' : null,
+    page: null,
   };
 
   const db = getDb();
@@ -72,7 +72,7 @@ export default async function RadarPage({
     if (activeTopic && !card.tags.includes(activeTopic)) return false;
     return true;
   });
-  const ordered = sort === 'dang-doc' ? sortByWorth(filtered, worth) : [...filtered].sort(byLatest);
+  const ordered = sort === 'worth' ? sortByWorth(filtered, worth) : [...filtered].sort(byLatest);
   const shown = ordered.slice(0, pageNo * PAGE_SIZE);
   const hasMore = ordered.length > shown.length;
 
@@ -110,7 +110,7 @@ export default async function RadarPage({
             <span>{all.length} tin trên Radar</span>
             {fresh > 0 ? <span>{fresh} mới trong 24 giờ</span> : null}
             {latest ? (
-              <a href={`/b/${latest.issue_no}`}>
+              <a href={`/issues/${latest.issue_no}`}>
                 Đọc Số {latest.issue_no} · {formatDate(latest.closed_at)} <span aria-hidden="true">→</span>
               </a>
             ) : null}
@@ -128,7 +128,7 @@ export default async function RadarPage({
           <>
             <div className="empty">
               <p>Chưa có tin mới hôm nay.{latest ? ` Số gần nhất: Số ${latest.issue_no}.` : ''}</p>
-              {latest ? <a href={`/b/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
+              {latest ? <a href={`/issues/${latest.issue_no}`}>Đọc số {latest.issue_no} →</a> : null}
             </div>
             {subscribeSlot}
           </>
@@ -137,15 +137,15 @@ export default async function RadarPage({
         <>
           <div className="feed-bar">
             <nav className="tabs" aria-label="Sắp xếp">
-              <a href={radarHref(current, { sap: null })} aria-current={sort ? undefined : 'page'}>
+              <a href={radarHref(current, { sort: null })} aria-current={sort ? undefined : 'page'}>
                 Mới nhất
               </a>
-              <a href={radarHref(current, { sap: 'dang-doc' })} aria-current={sort ? 'page' : undefined}>
+              <a href={radarHref(current, { sort: 'worth' })} aria-current={sort ? 'page' : undefined}>
                 Đáng đọc
               </a>
             </nav>
             <div className="view-toggle" role="group" aria-label="Kiểu xem">
-              <a href={radarHref(current, { xem: null })} aria-current={list ? undefined : 'true'} aria-label="Xem dạng lưới">
+              <a href={radarHref(current, { view: null })} aria-current={list ? undefined : 'true'} aria-label="Xem dạng lưới">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <rect x="4" y="4" width="6.5" height="6.5" />
                   <rect x="13.5" y="4" width="6.5" height="6.5" />
@@ -153,7 +153,7 @@ export default async function RadarPage({
                   <rect x="13.5" y="13.5" width="6.5" height="6.5" />
                 </svg>
               </a>
-              <a href={radarHref(current, { xem: 'list' })} aria-current={list ? 'true' : undefined} aria-label="Xem dạng danh sách">
+              <a href={radarHref(current, { view: 'list' })} aria-current={list ? 'true' : undefined} aria-label="Xem dạng danh sách">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -221,7 +221,7 @@ export default async function RadarPage({
 
           {hasMore ? (
             <div className="more-row">
-              <a className="btn" href={radarHref(current, { trang: String(pageNo + 1) })}>
+              <a className="btn" href={radarHref(current, { page: String(pageNo + 1) })}>
                 Xem thêm {Math.min(PAGE_SIZE, ordered.length - shown.length)} tin
               </a>
             </div>

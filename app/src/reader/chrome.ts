@@ -2,7 +2,7 @@ import { entityInitials, escapeHtml } from './format.ts';
 
 /**
  * Khung trang dùng chung (DESIGN v0.5 §6.4): đầu trang có thanh mục, thanh mục đáy trên điện thoại,
- * chân trang, banner cookie. MỘT nguồn HTML cho cả App Router (`Chrome.tsx`) và route handler `/t`.
+ * chân trang, banner cookie. MỘT nguồn HTML cho cả App Router (`Chrome.tsx`) và route handler `/news`.
  */
 
 /** Chuỗi khởi động chạy trước khi vẽ: tối là mặc định, chỉ áp Sáng nếu người đọc đã chọn (DESIGN §3). */
@@ -26,9 +26,9 @@ export const ICONS = {
 /** Các mục của thanh mục; `nav` là tiền tố đường dẫn để đánh dấu mục đang xem (rightly-ui.js). */
 export const NAV_ITEMS = [
   { href: '/', nav: '/', label: 'Radar', icon: ICONS.radar },
-  { href: '/b', nav: '/b', label: 'Bản tin', icon: ICONS.issue },
-  { href: '/chu-de', nav: '/chu-de', label: 'Chủ đề', icon: ICONS.topic },
-  { href: '/cong-ty', nav: '/cong-ty', label: 'Công ty', icon: ICONS.company },
+  { href: '/issues', nav: '/issues', label: 'Bản tin', icon: ICONS.issue },
+  { href: '/topics', nav: '/topics', label: 'Chủ đề', icon: ICONS.topic },
+  { href: '/companies', nav: '/companies', label: 'Công ty', icon: ICONS.company },
 ] as const;
 
 export function headerHtml(name: string | null): string {
@@ -41,11 +41,11 @@ export function headerHtml(name: string | null): string {
     <a class="wordmark" href="/">RIGHTLY</a>
     <nav class="top-nav" aria-label="Mục chính">${nav}</nav>
     <div class="header-actions">
-      <a class="search-box" href="/tim" data-search-open aria-label="Tìm trên Radar (⌘K)">${ICONS.search}<span class="search-hint">Tìm tin, công ty…</span><span class="kbd" aria-hidden="true">⌘K</span></a>
-      <a class="saved-link" href="/da-luu" data-saved-link hidden>${ICONS.saved}<span class="label">Đã lưu</span> <span class="n" data-saved-count></span></a>
-      <a class="watch-link" href="/theo-doi" data-watch-link${name ? '' : ' hidden'}>${ICONS.watch}<span class="label">Theo dõi</span><span class="new-dot" data-watch-dot hidden></span></a>
+      <a class="search-box" href="/search" data-search-open aria-label="Tìm trên Radar (⌘K)">${ICONS.search}<span class="search-hint">Tìm tin, công ty…</span><span class="kbd" aria-hidden="true">⌘K</span></a>
+      <a class="saved-link" href="/saved" data-saved-link hidden>${ICONS.saved}<span class="label">Đã lưu</span> <span class="n" data-saved-count></span></a>
+      <a class="watch-link" href="/following" data-watch-link${name ? '' : ' hidden'}>${ICONS.watch}<span class="label">Theo dõi</span><span class="new-dot" data-watch-dot hidden></span></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">${ICONS.theme}</button>
-      <a class="login-link" href="/dang-nhap" data-account-link>${account}</a>
+      <a class="login-link" href="/login" data-account-link>${account}</a>
     </div>
   </div>
 </header>`;
@@ -55,7 +55,7 @@ export function headerHtml(name: string | null): string {
 export function bottomNavHtml(): string {
   const items = [
     ...NAV_ITEMS,
-    { href: '/da-luu', nav: '/da-luu', label: 'Đã lưu', icon: ICONS.saved },
+    { href: '/saved', nav: '/saved', label: 'Đã lưu', icon: ICONS.saved },
   ]
     .map((item) => `<a href="${item.href}" data-nav="${item.nav}">${item.icon}<span>${escapeHtml(item.label)}</span></a>`)
     .join('');
@@ -68,11 +68,11 @@ export function footerHtml(showPrototype = false): string {
     <span class="footer-mark">RIGHTLY</span>
     <nav aria-label="Chân trang">
       <a href="/">Radar</a>
-      <a href="/b">Bản tin</a>
-      <a href="/chu-de">Chủ đề</a>
-      <a href="/cong-ty">Công ty</a>
-      <a href="/nguon">Nguồn</a>
-      <a href="/chinh-sach">Chính sách riêng tư</a>${showPrototype ? '\n      <a href="/prototype">Prototype đầy đủ</a>' : ''}
+      <a href="/issues">Bản tin</a>
+      <a href="/topics">Chủ đề</a>
+      <a href="/companies">Công ty</a>
+      <a href="/sources">Nguồn</a>
+      <a href="/privacy">Chính sách riêng tư</a>${showPrototype ? '\n      <a href="/prototype">Prototype đầy đủ</a>' : ''}
     </nav>
   </div>
 </footer>`;
@@ -81,7 +81,7 @@ export function footerHtml(showPrototype = false): string {
 export function cookieBannerHtml(): string {
   return `<section class="cookie" data-cookie-banner aria-label="Đồng ý cookie" hidden>
   <div class="cookie-inner">
-    <p>RIGHTLY dùng cookie để đếm lượt xem và số ngày quay lại bằng một mã ẩn danh. <a href="/chinh-sach">Chính sách riêng tư</a>.</p>
+    <p>RIGHTLY dùng cookie để đếm lượt xem và số ngày quay lại bằng một mã ẩn danh. <a href="/privacy">Chính sách riêng tư</a>.</p>
     <div class="cookie-actions">
       <button type="button" data-consent="yes">Đồng ý</button>
       <button type="button" data-consent="no">Không</button>

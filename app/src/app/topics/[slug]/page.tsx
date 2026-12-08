@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: Promise<{ nhan: string }>;
+  params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
@@ -24,13 +24,13 @@ function decode(raw: string): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { nhan } = await params;
+  const { slug: nhan } = await params;
   return { title: tagLabel(decode(nhan)) };
 }
 
-/** `/chu-de/<nhãn>` (DESIGN v0.5 §6.10): số thật, HOẠT ĐỘNG, CÔNG TY HÀNG ĐẦU, lưới tin. Không có tin → 404. */
+/** `/topics/<nhãn>` (DESIGN v0.5 §6.10): số thật, HOẠT ĐỘNG, CÔNG TY HÀNG ĐẦU, lưới tin. Không có tin → 404. */
 export default async function TopicPage({ params, searchParams }: Props) {
-  const { nhan } = await params;
+  const { slug: nhan } = await params;
   const query = await searchParams;
   const tag = decode(nhan);
   const db = getDb();
@@ -46,12 +46,12 @@ export default async function TopicPage({ params, searchParams }: Props) {
   const shown = activeLane ? cards.filter((card) => card.lane === activeLane) : cards;
   const companies = companyIndex(cards, now).slice(0, 8);
   const dates = cards.map(cardDate).filter(Boolean).sort();
-  const base = `/chu-de/${encodeURIComponent(tag)}`;
+  const base = `/topics/${encodeURIComponent(tag)}`;
 
   return (
     <main className="wrap wide" data-page="topic">
       <p className="crumbs">
-        <a href="/chu-de">Chủ đề</a> <span aria-hidden="true">/</span> {label}
+        <a href="/topics">Chủ đề</a> <span aria-hidden="true">/</span> {label}
       </p>
       <header className="page-hero">
         <h1 className="display">{label}</h1>
