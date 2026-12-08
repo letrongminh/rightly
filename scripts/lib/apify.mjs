@@ -127,7 +127,7 @@ export function envelopes(src, runId, items, { kind, ref, log = null, fetchedAt 
     const id = external == null ? `#${i}` : String(external);
     return {
       schema_version: "raw_envelope@1",
-      envelope_id: `env-${src}-${sha256(`${src}|${runId}|${id}|${i}`).slice(0, 12)}`,
+      envelope_id: `env-${String(src).toLowerCase().replace(/[^a-z0-9]/g, "")}-${sha256(`${src}|${runId}|${id}|${i}`).slice(0, 12)}`,
       source_id: src,
       owner_tenant_id: null,
       provider: { kind: k, ref: r, run_id: String(runId) },

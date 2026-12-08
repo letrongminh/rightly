@@ -94,6 +94,9 @@ check("payload_hash xác định qua hai lần gọi", ad.payload_hash === adAga
 const jobAgain = envelopes("vnw", RUN, [JOB], { request: { queries: ["sales"] }, fetchedAt: FETCHED })[0];
 check("envelope_id của job xác định qua hai lần gọi", jobEnvs[0].envelope_id === jobAgain.envelope_id, `${jobEnvs[0].envelope_id} ≠ ${jobAgain.envelope_id}`);
 
+const underscoreEnv = envelopes("aws_ml", RUN, [{ id: "post-1", title: "x" }], { request: {}, fetchedAt: FETCHED })[0];
+check("Mã nguồn có gạch dưới (aws_ml) vẫn ra envelope_id hợp lệ", /^env-[a-z0-9]+-[0-9a-f]{12}$/.test(underscoreEnv?.envelope_id ?? ""), underscoreEnv?.envelope_id);
+
 // ---------- 3. Phong bì cũng không còn PII, kể cả khi đầu vào chưa che ----------
 
 const envText = JSON.stringify(all);
