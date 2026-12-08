@@ -81,7 +81,7 @@ export function footerHtml(showPrototype = false): string {
 export function cookieBannerHtml(): string {
   return `<section class="cookie" data-cookie-banner aria-label="Đồng ý cookie" hidden>
   <div class="cookie-inner">
-    <p>RIGHTLY dùng cookie để đếm lượt đọc gộp. <a href="/chinh-sach">Chính sách riêng tư</a>.</p>
+    <p>RIGHTLY dùng cookie để đếm lượt xem và số ngày quay lại bằng một mã ẩn danh. <a href="/chinh-sach">Chính sách riêng tư</a>.</p>
     <div class="cookie-actions">
       <button type="button" data-consent="yes">Đồng ý</button>
       <button type="button" data-consent="no">Không</button>

@@ -50,6 +50,7 @@ export function deleteReader(
     run('watch_seen', 'DELETE FROM watch_seen WHERE reader_id = ?', readerId);
     run('share_link', 'DELETE FROM share_link WHERE reader_id = ?', readerId);
     run('read_event', 'DELETE FROM read_event WHERE reader_id = ?', readerId);
+    run('visit_day', 'DELETE FROM visit_day WHERE visitor_key = ?', `r:${readerId}`);
     for (const inviteeId of invitees) {
       run('read_event', 'DELETE FROM read_event WHERE invitee_id = ?', inviteeId);
       run('issue_delivery', 'DELETE FROM issue_delivery WHERE invitee_id = ?', inviteeId);
@@ -81,6 +82,8 @@ export function purgeReaderData(db: Db, now: Date = new Date()): ReaderPurgeResu
   };
   db.transaction(() => {
     run('read_event', 'DELETE FROM read_event WHERE created_at < ?', days(90));
+    // visit_day.day là ngày VN YYYY-MM-DD; so với 10 ký tự đầu của mốc 90 ngày (lệch ≤ 1 ngày là chấp nhận được).
+    run('visit_day', 'DELETE FROM visit_day WHERE day < ?', days(90).slice(0, 10));
     run('issue_delivery', 'DELETE FROM issue_delivery WHERE created_at < ?', days(90));
     run('telegram_update', 'DELETE FROM telegram_update WHERE processed_at < ?', days(90));
     run(

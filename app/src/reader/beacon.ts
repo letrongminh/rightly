@@ -3,7 +3,7 @@ import { verifyReaderCode } from '../readers/signing.ts';
 import { SESSION_COOKIE, readerOfSession } from './session.ts';
 
 /**
- * Beacon đo đọc (kien-truc/07 §6.4) và đếm người quay lại (012_do_cong).
+ * Beacon đo đọc (kien-truc/07 §6.4) và đếm người quay lại (012_gate_metrics).
  *
  * Trang công khai không ghi gì lúc dựng. Script nhỏ gửi POST sau khi trang
  * hiện thật ≥ 5 giây, tab đang xem. Máy chủ:

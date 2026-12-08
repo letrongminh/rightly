@@ -1,4 +1,4 @@
--- 012_do_cong — đo cổng 25/12 và form "Nhận tin mỗi ngày"
+-- 012_gate_metrics — đo cổng 25/12 và form "Nhận tin mỗi ngày"
 -- (planning/mo-radar-va-do-cong.md việc 3–4, CPO 07/12/2026).
 --
 --  * visit_day: một dòng cho mỗi (người, ngày VN) — đo người xem quay lại ở

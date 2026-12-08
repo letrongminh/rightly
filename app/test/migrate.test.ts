@@ -45,7 +45,7 @@ test('migration chạy hai lần: không lỗi, lược đồ không đổi', (t
       '009_publish.sql',
       '010_issue_intro.sql',
       '011_luu_theo_doi.sql',
-      '012_do_cong.sql',
+      '012_gate_metrics.sql',
     ],
   );
 });

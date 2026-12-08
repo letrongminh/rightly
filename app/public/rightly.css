@@ -3226,7 +3226,7 @@ html.signed-in .more.open {
   border-radius: 0;
 }
 
-/* Nhận tin mỗi ngày (012_do_cong): nền tối mặc định, viền vuông 1px, accent cam. */
+/* Nhận tin mỗi ngày (012_gate_metrics): nền tối mặc định, viền vuông 1px, accent cam. */
 .sub-slot {
   margin: 18px 0 8px;
 }

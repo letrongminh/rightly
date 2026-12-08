@@ -21,6 +21,7 @@ import {
   handleSubscribe,
   resetSubscribeRateLimit,
 } from '../src/reader/subscribe.ts';
+import { deleteReader, purgeReaderData } from '../src/readers/retention.ts';
 import { createTempDb } from './helpers.ts';
 
 /** Việc 3–4 của planning/mo-radar-va-do-cong.md: đếm người quay lại + form nhận tin. */
@@ -68,7 +69,7 @@ function visitRequest(cookie: string | null, extra: Record<string, unknown> = {}
 
 function formRequest(
   fields: Record<string, string>,
-  url = 'http://localhost/api/nhan-tin',
+  url = 'http://localhost/api/subscribe',
   headers: Record<string, string> = {},
 ): Request {
   return new Request(url, {
@@ -96,15 +97,15 @@ test('012 chạy trên DB mới: có visit_day, visit_count_day, subscription', 
   const applied = db
     .prepare('SELECT name FROM schema_migrations ORDER BY name')
     .all() as { name: string }[];
-  assert.ok(applied.some((row) => row.name === '012_do_cong.sql'));
+  assert.ok(applied.some((row) => row.name === '012_gate_metrics.sql'));
 });
 
 test('012 chạy tiếp trên DB đã có 001–011', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'rightly-do-cong-mig-'));
+  const dir = mkdtempSync(join(tmpdir(), 'rightly-gate-mig-'));
   const oldDir = join(dir, 'old');
   mkdirSync(oldDir);
   for (const name of readdirSync(DEFAULT_MIGRATIONS_DIR)) {
-    if (name.endsWith('.sql') && name < '012_do_cong.sql') {
+    if (name.endsWith('.sql') && name < '012_gate_metrics.sql') {
       copyFileSync(join(DEFAULT_MIGRATIONS_DIR, name), join(oldDir, name));
     }
   }
@@ -117,7 +118,7 @@ test('012 chạy tiếp trên DB đã có 001–011', (t) => {
   migrate(db, oldDir);
   assert.equal(tableExists(db, 'visit_day'), false, 'DB cũ chưa có bảng của 012');
   const result = migrate(db, DEFAULT_MIGRATIONS_DIR);
-  assert.deepEqual(result.applied, ['012_do_cong.sql']);
+  assert.deepEqual(result.applied, ['012_gate_metrics.sql']);
   for (const name of ['visit_day', 'visit_count_day', 'subscription']) {
     assert.ok(tableExists(db, name), `thiếu bảng ${name} sau khi nâng cấp`);
   }
@@ -327,7 +328,7 @@ test('nhận tin: email hợp lệ tạo dòng, chuẩn hoá, token băm SHA-256
   assert.equal(row.address_norm, 'an@example.com');
   assert.equal(row.consent_version, CONSENT_VERSION);
   assert.match(row.cancel_token_hash, /^[0-9a-f]{64}$/);
-  const token = new URL(body.cancelUrl, 'http://localhost').searchParams.get('ma') ?? '';
+  const token = new URL(body.cancelUrl, 'http://localhost').searchParams.get('token') ?? '';
   assert.equal(row.cancel_token_hash, createHash('sha256').update(token).digest('hex'));
   assert.match(body.message, /Bắt đầu gửi từ tháng 1\/2027/);
   const cookie = response.headers.get('set-cookie') ?? '';
@@ -427,26 +428,26 @@ test('huỷ: GET chỉ hiện nút, POST token đúng xoá dòng, token sai khô
     formRequest({ channel: 'email', address: 'cancel@example.com', consent: '1' }),
   );
   const body = (await created.json()) as { cancelUrl: string };
-  const token = new URL(body.cancelUrl, 'http://localhost').searchParams.get('ma') ?? '';
+  const token = new URL(body.cancelUrl, 'http://localhost').searchParams.get('token') ?? '';
 
-  const get = handleCancelGet(db, new Request(`http://localhost/nhan-tin/huy?ma=${token}`));
+  const get = handleCancelGet(db, new Request(`http://localhost/unsubscribe?token=${token}`));
   assert.equal(get.status, 200);
   assert.match(await get.text(), /Huỷ và xoá địa chỉ/);
   assert.equal(count(db, 'subscription'), 1, 'GET không huỷ');
 
   const wrong = await handleCancelPost(
     db,
-    formRequest({ ma: 'x'.repeat(32) }, 'http://localhost/nhan-tin/huy'),
+    formRequest({ token: 'x'.repeat(32) }, 'http://localhost/unsubscribe'),
   );
   assert.equal(wrong.status, 404);
   assert.equal(count(db, 'subscription'), 1);
 
-  const wrongGet = handleCancelGet(db, new Request('http://localhost/nhan-tin/huy?ma=abcd'));
+  const wrongGet = handleCancelGet(db, new Request('http://localhost/unsubscribe?token=abcd'));
   assert.equal(wrongGet.status, 404);
 
   const post = await handleCancelPost(
     db,
-    formRequest({ ma: token }, 'http://localhost/nhan-tin/huy'),
+    formRequest({ token: token }, 'http://localhost/unsubscribe'),
   );
   assert.equal(post.status, 200);
   assert.match(await post.text(), /Đã huỷ và xoá địa chỉ/);
@@ -464,14 +465,29 @@ test('huỷ: cookie rightly_sub cho phép huỷ không cần link', async (t) =>
   const cookie = (created.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
   assert.match(cookie, /^rightly_sub=/);
 
-  const get = handleCancelGet(db, new Request('http://localhost/nhan-tin/huy', { headers: { cookie } }));
+  const get = handleCancelGet(db, new Request('http://localhost/unsubscribe', { headers: { cookie } }));
   assert.equal(get.status, 200);
   assert.match(await get.text(), /Huỷ và xoá địa chỉ/);
 
   const post = await handleCancelPost(
     db,
-    formRequest({}, 'http://localhost/nhan-tin/huy', { cookie }),
+    formRequest({}, 'http://localhost/unsubscribe', { cookie }),
   );
   assert.equal(post.status, 200);
   assert.equal(count(db, 'subscription'), 0);
+});
+
+test('xoá tài khoản xoá visit_day của người đó; dọn hằng ngày xoá visit_day quá 90 ngày', (t) => {
+  const { db } = createTempDb(t);
+  seedReader(db, 'rd1', false);
+  recordVisit(db, { visitorKey: 'r:rd1', refCode: null, now: atVnDay('2026-12-10') });
+  recordVisit(db, { visitorKey: 'a:abcdefghijklmnopqr', refCode: null, now: atVnDay('2026-12-10') });
+  recordVisit(db, { visitorKey: 'a:oldoldoldoldoldold', refCode: null, now: atVnDay('2026-08-01') });
+  const deleted = deleteReader(db, 'rd1', { now: atVnDay('2026-12-11') });
+  assert.equal(deleted.rows.visit_day, 1);
+  assert.equal(count(db, 'visit_day'), 2);
+  const purged = purgeReaderData(db, atVnDay('2026-12-11'));
+  assert.equal(purged.rows.visit_day, 1);
+  const left = db.prepare('SELECT visitor_key FROM visit_day').all() as { visitor_key: string }[];
+  assert.deepEqual(left.map((row) => row.visitor_key), ['a:abcdefghijklmnopqr']);
 });

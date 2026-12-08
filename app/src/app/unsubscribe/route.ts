@@ -1,5 +1,5 @@
-import { getDb } from '../../../db/server.ts';
-import { handleCancelGet, handleCancelPost } from '../../../reader/subscribe.ts';
+import { getDb } from '../../db/server.ts';
+import { handleCancelGet, handleCancelPost } from '../../reader/subscribe.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

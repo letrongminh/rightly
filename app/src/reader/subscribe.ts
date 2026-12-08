@@ -6,16 +6,16 @@ import { escapeHtml } from './format.ts';
 import { isHttps, sameOrigin } from './session.ts';
 
 /**
- * Form "Nhận tin mỗi ngày" (planning/mo-radar-va-do-cong.md việc 4, 012_do_cong).
+ * Form "Nhận tin mỗi ngày" (planning/mo-radar-va-do-cong.md việc 4, 012_gate_metrics).
  *
- * - `POST /api/nhan-tin`: form HTML thường hoặc fetch (JSON).
+ * - `POST /api/subscribe`: form HTML thường hoặc fetch (JSON).
  * - Huỷ = XOÁ CỨNG dòng `subscription`; DB chỉ giữ sha256 của mã huỷ.
  * - Chống spam: ô honeypot ẩn, kiểm Origin cùng host, 5 lần gửi mỗi IP mỗi giờ.
  */
 
 export const SUB_COOKIE = 'rightly_sub';
 export const SUB_COOKIE_DAYS = 400;
-export const CONSENT_VERSION = 'nhan-tin-v1';
+export const CONSENT_VERSION = 'subscribe-v1';
 export const SUB_RATE_LIMIT = 5;
 
 const RATE_WINDOW_MS = 60 * 60 * 1000;
@@ -275,7 +275,7 @@ function refOf(form: FormData, request: Request): string | null {
   return REF_PATTERN.test(fromUrl) ? fromUrl : null;
 }
 
-/** POST /api/nhan-tin — nhận form thường hoặc fetch JSON. */
+/** POST /api/subscribe — nhận form thường hoặc fetch JSON. */
 export async function handleSubscribe(db: Db, request: Request, now = new Date()): Promise<Response> {
   if (!sameOrigin(request)) {
     return wantsJson(request)
@@ -330,7 +330,7 @@ export async function handleSubscribe(db: Db, request: Request, now = new Date()
   });
 
   const message = successMessage(normalized.channel, normalized.address);
-  const cancelUrl = `/nhan-tin/huy?ma=${result.token}`;
+  const cancelUrl = `/unsubscribe?token=${result.token}`;
   const cookie = subCookie(request, result.token, SUB_COOKIE_DAYS * 24 * 60 * 60);
 
   if (wantsJson(request)) {
@@ -341,7 +341,7 @@ export async function handleSubscribe(db: Db, request: Request, now = new Date()
   return htmlPage('Đã ghi nhận', confirmationContent(message, cancelUrl), 200, cookie);
 }
 
-/** GET /api/nhan-tin — trình duyệt này đã đăng ký chưa (theo cookie). */
+/** GET /api/subscribe — trình duyệt này đã đăng ký chưa (theo cookie). */
 export function handleSubscribeState(db: Db, request: Request): Response {
   const token = cancelToken(request);
   return json({ subscribed: token ? subscriptionExists(db, token) : false });
@@ -349,7 +349,7 @@ export function handleSubscribeState(db: Db, request: Request): Response {
 
 function cancelPage(db: Db, request: Request): Response {
   const url = new URL(request.url);
-  const fromUrl = url.searchParams.get('ma');
+  const fromUrl = url.searchParams.get('token');
   const token = fromUrl && TOKEN_PATTERN.test(fromUrl) ? fromUrl : cancelToken(request);
   if (!token || !subscriptionExists(db, token)) {
     return htmlPage(
@@ -362,8 +362,8 @@ function cancelPage(db: Db, request: Request): Response {
   <div class="page-head"><h1>Huỷ nhận tin</h1></div>
   <div class="sub-confirm">
     <p class="sub-msg">RIGHTLY sẽ xoá địa chỉ này khỏi danh sách nhận tin. Không thể hoàn tác.</p>
-    <form method="post" action="/nhan-tin/huy">
-      <input type="hidden" name="ma" value="${escapeHtml(token)}">
+    <form method="post" action="/unsubscribe">
+      <input type="hidden" name="token" value="${escapeHtml(token)}">
       <button class="sub-submit" type="submit">Huỷ và xoá địa chỉ</button>
     </form>
     <p class="sub-note"><a href="/">Giữ đăng ký, về Radar</a></p>
@@ -372,12 +372,12 @@ function cancelPage(db: Db, request: Request): Response {
   return htmlPage('Huỷ nhận tin', content);
 }
 
-/** GET /nhan-tin/huy — chỉ hiện nút xác nhận, KHÔNG huỷ bằng GET. */
+/** GET /unsubscribe — chỉ hiện nút xác nhận, KHÔNG huỷ bằng GET. */
 export function handleCancelGet(db: Db, request: Request): Response {
   return cancelPage(db, request);
 }
 
-/** POST /nhan-tin/huy — xoá cứng dòng theo băm mã huỷ. */
+/** POST /unsubscribe — xoá cứng dòng theo băm mã huỷ. */
 export async function handleCancelPost(db: Db, request: Request): Promise<Response> {
   if (!sameOrigin(request)) {
     return htmlPage('Sai nguồn yêu cầu', errorContent('Sai nguồn yêu cầu.'), 403);
@@ -388,8 +388,8 @@ export async function handleCancelPost(db: Db, request: Request): Promise<Respon
   } catch {
     form = new FormData();
   }
-  const fromForm = readField(form, 'ma');
-  const fromUrl = new URL(request.url).searchParams.get('ma');
+  const fromForm = readField(form, 'token');
+  const fromUrl = new URL(request.url).searchParams.get('token');
   const token =
     fromForm && TOKEN_PATTERN.test(fromForm)
       ? fromForm

@@ -1109,7 +1109,7 @@
     }
   });
 
-  /* ---------- form Nhận tin mỗi ngày (012_do_cong) ---------- */
+  /* ---------- form Nhận tin mỗi ngày (012_gate_metrics) ---------- */
 
   var subBlock = document.querySelector('[data-subscribe]');
   var subForm = subBlock ? subBlock.querySelector('[data-sub-form]') : null;
@@ -1127,11 +1127,11 @@
     if (!subBlock) return;
     subBlock.className = 'sub-block sub-block-compact';
     subBlock.innerHTML =
-      '<p class="sub-compact">Đã đăng ký nhận tin <span aria-hidden="true">·</span> <a href="/nhan-tin/huy">Huỷ</a></p>';
+      '<p class="sub-compact">Đã đăng ký nhận tin <span aria-hidden="true">·</span> <a href="/unsubscribe">Huỷ</a></p>';
   }
 
   if (subBlock && window.fetch) {
-    fetch('/api/nhan-tin', {
+    fetch('/api/subscribe', {
       headers: { accept: 'application/json' },
       credentials: 'same-origin',
     })
@@ -1175,7 +1175,7 @@
       event.preventDefault();
       var data = new FormData(subForm);
       if (!data.get('ref') && refCode) data.set('ref', refCode);
-      fetch('/api/nhan-tin', {
+      fetch('/api/subscribe', {
         method: 'POST',
         headers: { accept: 'application/json', 'x-rightly-fetch': '1' },
         credentials: 'same-origin',
