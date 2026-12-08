@@ -41,6 +41,7 @@ Cách trả lời:
 - Mỗi bản ghi trong DATA trả về đúng một mục, "id" giữ nguyên mã trong DATA.
 - "is_demand": true chỉ khi bản ghi thật sự nói nhu cầu VỀ SẢN PHẨM, DỊCH VỤ hay NHÂN LỰC mà một doanh nghiệp có thể đáp ứng. Tin giới thiệu sản phẩm, tin chung chung, tuyển dụng không rõ vai trò, bài chỉ kể chuyện: false.
 - Chuyện cá nhân KHÔNG phải nhu cầu thị trường: hỏi chuyện xin việc, đổi nghề, lương của bản thân, xin lời khuyên sự nghiệp: false.
+- Than phiền về một công cụ/dịch vụ đang dùng (chậm, đắt, thiếu tính năng, hỗ trợ kém, khó dùng) LÀ nhu cầu "ask": thị trường đang cần thứ tốt hơn. Nhãn cụm nói nhu cầu đằng sau lời than (ví dụ "CRM tải nhanh và ổn định hơn"), không nêu tên công cụ bị than. Người hỏi tìm công cụ, so sánh giải pháp, hỏi cách tự động hoá một việc cũng là "ask".
 - ƯU TIÊN DÙNG CỤM CÓ SẴN: nếu bản ghi cùng nhu cầu với một cụm (dù khác cách nói, khác cơ quan, khác địa phương), chọn "cluster_id". Chỉ đặt cụm mới khi không cụm nào khớp. Nhãn cụm mới nên đủ rộng để gom các tin cùng loại (ví dụ "Phần mềm quản lý bệnh viện", không phải "Phần mềm quản lý bệnh viện tỉnh X đợt 2").
 - "kind": phải đúng loại gợi ý "hint_kind" của bản ghi.
 - Chọn ĐÚNG MỘT trong hai: "cluster_id" (mã cụm có sẵn ĐÚNG loại) hoặc "new_label" (đặt cụm mới).
