@@ -36,16 +36,16 @@ Giữ chân tuần 4 được đo liên tục từ GĐ1, nhưng chỉ là cổng
 
 ### 2.1. Đang ở đâu (08/12/2026)
 
-- **Sản phẩm:** app thật (`app/`) chạy trên bản demo, với dữ liệu thật của 20 tin; worker tự chọn tin, LLM viết theo template `radar@v6`, chốt số mỗi ngày.
-  - Mọi nguồn vẫn chặn ở cổng pháp lý cho tới khi CPO chạy lệnh duyệt.
+- **Sản phẩm:** app thật (`app/`) chạy trên **localhost** (máy chủ demo đã huỷ 08/12; `deploy/local/run.sh`, xem `Operation_Instructions.md`). Worker tự lấy → chọn → viết (LLM FPT, template `radar@v9`) → đăng → chốt số mỗi ngày; DB local có 38 tin, gồm tab AI News.
+  - Nguồn: CPO duyệt mặc định mọi nguồn (08/12/2026); 20 nguồn đã ghi duyệt (11 nguồn cũ + 9 nguồn AI News), tự đăng bật.
   - Prototype `prototype/rightly.html` chỉ còn là tham chiếu.
 - **Cổng gần nhất:** KILL / CONTINUE ngày **25/12/2026**, đo trên Radar công khai (người tự quay lại + người đăng ký nhận tin). Ngưỡng và điều kiện mở công khai ở [`planning/mo-radar-va-do-cong.md`](planning/mo-radar-va-do-cong.md).
   - Cổng này đi trước cổng mở GĐ2 ở bảng trên.
   - Cổng mở GĐ2 giữ nguyên định nghĩa, chưa đo được vì chưa có người dùng.
 - **Đang chặn:**
-  - **D7:** tên miền;
-  - CPO chạy lệnh duyệt pháp lý 11 nguồn (CPO đã quyết duyệt tất cả ngày 07/12/2026);
-  - OAuth Google.
+  - **D7:** tên miền (và chỗ chạy công khai, vì máy chủ demo đã huỷ);
+  - OAuth Google;
+  - ngày mở Radar công khai (muốn đo đủ 7 ngày quay lại trước 25/12 thì phải mở chậm nhất khoảng 14/12).
 
 ---
 
