@@ -187,7 +187,7 @@ export function AdminView({ data }: { data: AdminData }) {
           <p className="note">Chưa có tin đăng.</p>
         ) : (
           <div className="admin-table-wrap">
-            <table className="admin-table">
+            <table className="admin-table admin-table-cards">
               <thead>
                 <tr>
                   <th>Tin</th>

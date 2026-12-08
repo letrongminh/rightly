@@ -3733,3 +3733,26 @@ html.signed-in .more.open {
     flex-direction: column;
   }
 }
+
+/* /admin trên màn hẹp: mỗi tin một khối, ô lý do và nút Gỡ xuống dòng riêng. */
+@media (max-width: 720px) {
+  .admin-table-cards thead { display: none; }
+  .admin-table-cards, .admin-table-cards tbody, .admin-table-cards tr, .admin-table-cards td { display: block; width: 100%; }
+  .admin-table-cards tr { border-bottom: 1px solid var(--line, currentColor); padding: 10px 0; }
+  .admin-table-cards td { border: 0; padding: 4px 12px; }
+  .admin-table-cards .admin-inline-form { display: flex; gap: 8px; }
+  .admin-table-cards .admin-reason { flex: 1; min-width: 0; }
+}
+
+/* Form nhận tin theo bề rộng khối chứa (không theo màn hình): trong cột bài
+   của trang tin (~664 px) phải xếp dọc dù màn rộng 1440 px. */
+.sub-block { container-type: inline-size; }
+@container (max-width: 900px) {
+  .sub-form { display: flex; flex-direction: column; align-items: stretch; }
+  .sub-channels { align-self: flex-start; }
+  .sub-submit { width: 100%; }
+}
+
+/* Đọc tiếp: dòng meta xuống dòng trong ô, không tràn sang ô bên cạnh. */
+.next-read .tile-meta { display: flex; flex-wrap: wrap; align-items: center; white-space: normal; min-width: 0; row-gap: 2px; }
+.next-list li { min-width: 0; }
